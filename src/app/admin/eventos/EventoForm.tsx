@@ -13,6 +13,7 @@ import { Aviso, Carregando } from "@/components/ui";
 import { useImagem } from "@/components/useImagem";
 import type { Endereco, Evento, Instituto, Pessoa, TagEvento, TipoEvento } from "@/lib/types";
 import { EscolhaEquipe } from "./Equipe";
+import { EditorDescricao } from "./EditorDescricao";
 import { formatarIdRitual } from "@/lib/format";
 
 type Props = {
@@ -32,7 +33,7 @@ type Props = {
   podeConfigurar?: boolean;
   /** Há chave da OpenAI cadastrada: libera o botão “Gerar com IA” da capa. */
   iaPronta?: boolean;
-  /** Bloco de renumeração dos próximos rituais, exibido logo abaixo do grupo Numeração. */
+  /** Renumeração dos próximos rituais, exibida dentro do grupo Numeração. */
   renumerar?: React.ReactNode;
 };
 
@@ -51,10 +52,10 @@ function Bloco({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`cartao space-y-5 ${destaque ? "border-ouro-300 bg-gradient-to-br from-ouro-50 via-white to-white ring-1 ring-ouro-200/70" : ""}`}>
+    <section className={`cartao space-y-5 ${destaque ? "bloco-mestres border-ouro-300 bg-gradient-to-br from-ouro-50 via-white to-white ring-1 ring-ouro-200/70" : ""}`}>
       <div className={Icone ? "flex items-start gap-3" : ""}>
         {Icone && (
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${destaque ? "bg-gradient-to-br from-ouro-300 to-ouro-600 text-white shadow-sm" : "bg-mata-50 text-mata-600"}`}>
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${destaque ? "bloco-mestres-icone bg-gradient-to-br from-ouro-300 to-ouro-600 text-white shadow-sm" : "bg-mata-50 text-mata-600"}`}>
             <Icone size={19} />
           </span>
         )}
@@ -301,7 +302,7 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
             </div>
             <div>
               <label className="rotulo" htmlFor="descricao">Descrição e observações</label>
-              <textarea id="descricao" name="descricao" rows={5} defaultValue={evento?.descricao ?? ""} className="campo" placeholder="Informações específicas sobre este evento" />
+              <EditorDescricao inicial={evento?.descricao ?? ""} />
             </div>
           </Bloco>
 
@@ -362,37 +363,29 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
                   );
                 })}
               </div>
-              {tags!.filter((t) => tagsSel.includes(t.$id) && t.ativo && t.descricao?.trim()).map((t) => (
-                <p key={t.$id} className="rounded-xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line text-stone-700 ring-1 ring-inset" style={{ background: `${t.cor || "#57534e"}0d`, ["--tw-ring-color" as string]: `${t.cor || "#57534e"}26` }}>
-                  <strong className="mb-0.5 block text-xs tracking-wide uppercase" style={{ color: t.cor || "#57534e" }}>{t.nome}</strong>
-                  {t.descricao}
-                </p>
-              ))}
             </Bloco>
           )}
 
           {tipo?.conta_como_ritual && (
-            <>
             <Bloco titulo="Numeração" sub={podeNumerar ? "Automática ao salvar. Você pode ajustar se precisar." : "Gerada automaticamente ao salvar."}>
-              <div className="flex items-center gap-2.5 rounded-xl bg-mata-50 px-3.5 py-2.5 text-sm text-mata-800 ring-1 ring-mata-100">
+              <div className="numeracao-atual flex items-center gap-2.5 rounded-xl bg-mata-50 px-3.5 py-2.5 text-sm text-mata-800 ring-1 ring-mata-100">
                 <Hash size={16} className="shrink-0" />
                 {idRitual ? <span>Numeração atual: <strong className="font-mono">{idRitual}</strong></span> : "O número geral e o do ano serão gerados ao salvar."}
               </div>
               {podeNumerar && evento?.ritual_numero_geral && (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div className="min-w-0">
                     <label className="rotulo" htmlFor="rng">Nº geral</label>
                     <input id="rng" name="ritual_numero_geral" type="number" min={1} defaultValue={evento.ritual_numero_geral ?? ""} className="campo" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="rotulo" htmlFor="rna">Nº no ano {evento.ritual_ano}</label>
                     <input id="rna" name="ritual_numero_ano" type="number" min={1} defaultValue={evento.ritual_numero_ano ?? ""} className="campo" />
                   </div>
                 </div>
               )}
+              {renumerar}
             </Bloco>
-            {renumerar}
-            </>
           )}
 
           <Bloco titulo="Mestres" sub="Quem conduz o ritual. Toque nos nomes para escolher." icone={Flame} destaque>

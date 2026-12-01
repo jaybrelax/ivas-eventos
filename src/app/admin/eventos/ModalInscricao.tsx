@@ -16,7 +16,7 @@ import { Carregando } from "@/components/ui";
 import { anexarComprovanteAction, excluirComprovanteAction, salvarDosesAction, definirPrimeiraVezAction, confirmarPagamentoAction, informarDadosAction, isentarPagamentoAction, reabrirPagamentoAction, removerParticipanteAction, excluirInscricaoAction, usarCreditoAction, bonificarAniversarioAction } from "./participantes-actions";
 import { InputTelefone } from "@/components/InputTelefone";
 import { useImagem } from "@/components/useImagem";
-import { Dosagem } from "./Dosagem";
+import { BotoesDosagem, Dosagem, type ControlesDosagem } from "./Dosagem";
 import type { Dose } from "@/lib/doses";
 import { UFS } from "@/lib/perfil-extra";
 import { gerarPayloadPix } from "@/lib/pix";
@@ -161,6 +161,8 @@ export function ModalInscricao({
   const [verDados, setVerDados] = useState(abrirEditando);
   // Doses como a tela mostra (atualizadas na hora pelo card Dosagem), para a linha do tempo
   const [dosesTela, setDosesTela] = useState<Dose[]>(p.doses ?? []);
+  const [doseAberta, setDoseAberta] = useState(false);
+  const doseControles = useRef<ControlesDosagem>(null);
   const [editando, setEditando] = useState(abrirEditando);
   // "Informar dados": abre a lista (se estiver só nos ícones) e deixa os textos editáveis ali mesmo
   const informar = () => { setMsg(undefined); setVerDados(true); setEditando(true); };
@@ -394,7 +396,7 @@ export function ModalInscricao({
 
           {/* Dosagem: ml de cada dose consumida (só quem gerencia, pela lista do evento) */}
           {dados.gerenciar && !evento && !financeiro && inscricao !== "cancelada" && (
-              <div className="modal-dosagem-cabecalho"><Dosagem salvarDoses={(l) => salvarDosesAction(dados.eventoId, p.inscricaoId, l)} inicial={p.doses ?? []} aoSalvar={setMsg} aoMudarDoses={setDosesTela} /></div>
+              <div className="modal-dosagem-cabecalho"><Dosagem salvarDoses={(l) => salvarDosesAction(dados.eventoId, p.inscricaoId, l)} inicial={p.doses ?? []} aoSalvar={setMsg} aoMudarDoses={setDosesTela} controlesRef={doseControles} onEditorChange={setDoseAberta} /></div>
           )}
 
           {/* 1° VEZ: ativador da primeira vez da pessoa em um ritual (aparece como tag na lista).
@@ -717,6 +719,9 @@ export function ModalInscricao({
 
         {/* Rodapé: cancelar a participação (só sem contribuição confirmada) */}
         <footer className="flex shrink-0 items-center gap-3 border-t border-stone-100 bg-stone-50/70 px-5 py-3.5 sm:px-6">
+          {doseAberta ? (
+            <BotoesDosagem onCancelar={() => doseControles.current?.cancelar()} onSalvar={() => doseControles.current?.salvar()} />
+          ) : (<>
           {/* Excluir só aparece quando "Cancelar inscrição" não existe (ex.: ritual já realizado), para não duplicar */}
           {dados.gerenciar && p.pagamento === "pendente" && !cancelavel && (
             <button
@@ -752,6 +757,7 @@ export function ModalInscricao({
               {msg.erro ? <X size={14} className="shrink-0" /> : <CheckCircle2 size={14} className="shrink-0" />} {msg.erro ?? msg.ok}
             </span>
           ) : null}
+          </>)}
         </footer>
 
         {/* Exclusão definitiva da participação (só com a contribuição pendente) */}

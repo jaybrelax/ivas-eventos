@@ -269,15 +269,17 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   const contagem: Record<FiltroPg, number> = { todos: ocupadas, conferir: resumo.conferir, aberto: resumo.aberto, pago: resumo.pago, isento: resumo.isento };
 
   const total = dados.confirmados.length + dados.espera.length;
-  const mostrarBusca = total > 8 && !financeiro;
+  const mostrarBusca = !financeiro;
   // O menu ⋮ fica no cabeçalho, ao lado do título (no celular o título voltou, já que as abas foram para o rodapé)
   const acoesNaLinha = false;
-  // No celular, com a busca visível, "Incluir participante" vira um botão só com o ícone ao lado dela
-  const incluirNaBusca = dados.gerenciar && !financeiro && mostrarBusca && total > 0;
+  const incluirNaBusca = dados.gerenciar && !financeiro;
   const termo = semAcento(busca.trim());
   const casa = FILTROS_PG.find((f) => f.id === filtro)!.casa;
   const filtrar = (l: ItemParticipanteInscrito[]) => l.filter((p) => (!dados.temContribuicao || casa(p.pagamento)) && (!termo || semAcento(p.nome).includes(termo)));
   const confirmados = filtrar(dados.confirmados);
+  const naoConfirmados = termo.replace(/[^a-z]/g, "").length >= 3 && filtro === "todos" && incluirNaBusca
+    ? dados.disponiveis.filter((p) => semAcento(p.nome).includes(termo))
+    : [];
   // A posição na espera é a real, mesmo com filtro: guarda o índice original
   const espera = dados.espera.map((p, i) => ({ p, pos: i + 1 })).filter(({ p }) => filtrar([p]).length);
   const filtrando = filtro !== "todos" || termo !== "";
@@ -360,7 +362,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
       </div>
 
       {/* Filtros e busca */}
-      {((dados.temContribuicao && dados.gerenciar) || mostrarBusca) && total > 0 && (
+      {((dados.temContribuicao && dados.gerenciar && total > 0) || mostrarBusca) && (
         <div className={`flex gap-2 sm:flex-row sm:items-center sm:justify-start ${acoesNaLinha || incluirNaBusca ? "max-sm:flex-wrap max-sm:items-center" : "flex-col"} ${!filtroNoMobile && !mostrarBusca ? "max-md:hidden" : ""}`}>
           {dados.temContribuicao && dados.gerenciar ? (
             <div ref={filtroRef} className={`relative flex items-center gap-1.5 ${acoesNaLinha ? "max-sm:basis-full" : ""} ${filtroNoMobile ? "" : "max-md:hidden"}`} role="group" aria-label="Filtrar por contribuição">
@@ -429,7 +431,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
           )}
           {acoesNaLinha && <div className="shrink-0 md:hidden">{acoes}</div>}
           {incluirNaBusca && (
-            <div className="shrink-0 md:hidden">
+            <div className="shrink-0">
               <Incluir soIcone opcoes={dados.disponiveis} pendente={pendente} cheio={!livres} aoIncluir={(id) => incluir(() => incluirParticipanteAction(dados.eventoId, id))} aoIncluirAvulso={(nome) => incluir(() => incluirAvulsoAction(dados.eventoId, nome), true)} />
             </div>
           )}
@@ -482,6 +484,24 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
             {filtrando ? "Ninguém nesta situação." : "Ninguém confirmado ainda."}
             {filtrando && <button type="button" onClick={() => { setFiltro("todos"); setBusca(""); }} className="ml-2 font-semibold text-mata-700 hover:underline">Ver todos</button>}
           </p>
+        )}
+
+        {naoConfirmados.length > 0 && (
+          <div className="mt-4 border-t border-stone-200/80 pt-3">
+            <p className="px-1.5 pb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase">Não confirmados <span className="tabular-nums">({naoConfirmados.length})</span></p>
+            <ul className="space-y-1.5">
+              {naoConfirmados.slice(0, 20).map((p) => (
+                <li key={p.id} className="flex min-w-0 items-center gap-2.5 rounded-xl bg-stone-50 px-2.5 py-2">
+                  <Avatar nome={p.nome} foto={p.foto} tamanho={32} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-stone-800">{p.nome}</span>
+                  <button type="button" disabled={pendente} onClick={() => incluir(() => incluirParticipanteAction(dados.eventoId, p.id))} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-mata-50 px-2.5 text-xs font-semibold text-mata-800 transition hover:bg-mata-100 disabled:opacity-50" aria-label={`Adicionar ${p.nome}`}>
+                    <UserPlus size={14} aria-hidden /> Adicionar
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {naoConfirmados.length > 20 && <p className="px-1.5 pt-2 text-xs text-stone-500">Refine a busca para ver mais pessoas.</p>}
+          </div>
         )}
 
         {espera.length > 0 && (

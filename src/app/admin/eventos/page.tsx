@@ -97,11 +97,13 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
       acao={podeEditar && <Link href="/admin/eventos/novo" className="btn-primario"><Plus size={17} /> Criar evento</Link>}
     />
   );
-  const calendario = <><div className="mb-3 flex justify-end">{contagemMes}</div><Calendario mes={mes} eventos={eventos} tipoPorId={tipoPorId} endPorId={endPorId} hj={hj} /></>;
+  const calendario = <><div className="mb-3 hidden justify-end sm:flex">{contagemMes}</div><Calendario mes={mes} eventos={eventos} tipoPorId={tipoPorId} endPorId={endPorId} hj={hj} /></>;
 
   return (
       <AgendaNavegacao
         titulo="Eventos e rituais"
+        rotuloMes={`${p.mesNome} ${p.ano}`}
+        contagemMes={contagemMes}
         subtitulo={<span className="hidden sm:inline">Acompanhe o mês, filtre por tipo e abra um evento para editar.</span>}
         acoes={podeEditar && <Link href="/admin/eventos/novo" className="btn-primario hidden sm:inline-flex"><Plus size={17} /> Novo evento</Link>}
         avisos={<>
@@ -122,14 +124,14 @@ function Secao({ titulo, total, direita, children }: { titulo?: string; total: n
   return (
     <section>
       {(titulo || direita) && (
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className={`mb-3 flex items-center justify-between gap-3 ${titulo ? "" : "max-sm:hidden"}`}>
           {titulo ? (
             <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-500">
               {titulo}
               <span className="rounded-full bg-stone-200/70 px-2 py-0.5 text-xs text-stone-600 tabular-nums">{total}</span>
             </h2>
           ) : <span />}
-          {direita}
+          {direita && <span className="hidden sm:inline">{direita}</span>}
         </div>
       )}
       <div className="grid gap-2">{children}</div>
@@ -194,7 +196,6 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
         <div className="flex min-w-0 items-start gap-2">
           {ehHoje && <span className="chip bg-mata-700 text-white">Hoje</span>}
           <h3 className={`min-w-0 flex-1 line-clamp-2 text-[17px] leading-snug ${passado ? "font-semibold" : "font-bold"} tracking-tight text-stone-900 transition-colors group-hover:text-mata-700 sm:text-[21px]`} title={e.titulo}>{e.titulo}</h3>
-          {e.destaque && <Star size={15} className="shrink-0 fill-ouro-400 text-ouro-500 md:hidden" aria-label="Destaque" />}
         </div>
         {t && !t.conta_como_ritual && endereco && <p className="flex min-w-0 items-center gap-1 text-xs text-stone-500 sm:text-[13px]" title={endereco}><MapPin size={13} className="shrink-0 text-mata-600" aria-hidden /><span className="truncate">{endereco}</span></p>}
         {(mestres.length > 0 || guardioes.length > 0) && <div className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Equipe do evento">
@@ -207,7 +208,8 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
         </div>
       </div>
 
-      <time dateTime={e.data} aria-label={dataPorExtenso(e.data)} className="evento-data-admin flex w-16 shrink-0 flex-col items-center justify-center border-l border-stone-200 bg-stone-50/70 px-1 text-center text-stone-700 min-[420px]:w-[4.5rem] sm:w-24">
+      <time dateTime={e.data} aria-label={dataPorExtenso(e.data)} className="evento-data-admin relative flex w-16 shrink-0 flex-col items-center justify-center border-l border-stone-200 bg-stone-50/70 px-1 text-center text-stone-700 min-[420px]:w-[4.5rem] sm:w-24">
+        {e.destaque && <Star size={16} className="absolute top-2 left-1/2 -translate-x-1/2 fill-ouro-400 text-ouro-500" aria-label="Evento em destaque" />}
         <span className="text-[2.1rem] leading-none font-black tracking-tight text-stone-900 tabular-nums sm:text-[2.6rem]">{d.dia}</span>
         <span className="mt-0.5 text-xs font-extrabold tracking-[0.12em] uppercase text-mata-700 sm:text-sm">{d.mesCurto}</span>
         <span className="mt-2 w-full border-t border-stone-200 pt-2 text-[10px] font-bold leading-tight uppercase sm:text-[11px]">{d.diaSemana}</span>

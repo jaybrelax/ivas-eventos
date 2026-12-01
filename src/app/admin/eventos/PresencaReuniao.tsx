@@ -18,9 +18,33 @@ export function PresencaReuniao({ dados }: { dados: DadosReuniao }) {
           <Divisao pessoas={dados.justificados} detalhe={(p) => <p className="mt-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs whitespace-pre-line text-amber-950">{p.texto}{p.por && <span className="block text-[11px] text-amber-700/80">registrada por {p.por}</span>}</p>} />
         </Coluna>
         <Coluna icone={<UserX size={16} className="text-stone-500" />} titulo="Sem resposta" total={dados.semResposta.length} vazio="Todos responderam.">
-          <Divisao pessoas={dados.semResposta} />
+          <Divisao pessoas={dados.semResposta} semResposta />
         </Coluna>
       </div>
+    </section>
+  );
+}
+
+/** Painéis separados nas abas de gestão da reunião. */
+export function SituacaoReuniao({ dados, situacao }: { dados: DadosReuniao; situacao: "justificados" | "semResposta" }) {
+  const justificados = situacao === "justificados";
+  const pessoas = justificados ? dados.justificados : dados.semResposta;
+  return (
+    <section className="space-y-3 p-3.5 sm:p-4 md:p-5" aria-label={justificados ? "Justificados" : "Sem resposta"}>
+      <div className="flex items-center gap-3">
+        <span className={`grid h-9 w-9 place-items-center rounded-xl ${justificados ? "bg-amber-100 text-amber-700" : "bg-stone-100 text-stone-600"}`}>
+          {justificados ? <FileText size={18} aria-hidden /> : <UserX size={18} aria-hidden />}
+        </span>
+        <div>
+          <h2 className="cartao-titulo">{justificados ? "Justificados" : "Sem resposta"} <span className="font-normal text-stone-400">({pessoas.length})</span></h2>
+          <p className="cartao-sub">{justificados ? "Pessoas que justificaram a ausência." : "Pessoas que ainda não responderam à reunião."}</p>
+        </div>
+      </div>
+      {pessoas.length ? (
+        justificados
+          ? <Divisao pessoas={dados.justificados} detalhe={(p) => <p className="mt-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs whitespace-pre-line text-amber-950">{p.texto}{p.por && <span className="block text-[11px] text-amber-700/80">registrada por {p.por}</span>}</p>} />
+          : <Divisao pessoas={dados.semResposta} semResposta />
+      ) : <p className="py-6 text-center text-sm text-stone-500">{justificados ? "Ninguém justificou." : "Todos responderam."}</p>}
     </section>
   );
 }
@@ -37,7 +61,7 @@ function Coluna({ icone, titulo, total, vazio, children }: { icone: React.ReactN
 }
 
 /** Mestres primeiro e, separados, os guardiões do dia e os demais guardiões. */
-function Divisao<T extends PessoaReuniao>({ pessoas, detalhe }: { pessoas: T[]; detalhe?: (p: T) => React.ReactNode }) {
+function Divisao<T extends PessoaReuniao>({ pessoas, detalhe, semResposta = false }: { pessoas: T[]; detalhe?: (p: T) => React.ReactNode; semResposta?: boolean }) {
   const grupos = [
     { rotulo: "Mestres", lista: pessoas.filter((p) => p.mestre) },
     { rotulo: "Guardiões do dia", lista: pessoas.filter((p) => !p.mestre && p.guardiaoDoDia) },
@@ -54,11 +78,11 @@ function Divisao<T extends PessoaReuniao>({ pessoas, detalhe }: { pessoas: T[]; 
           </span>
           <span aria-hidden className="h-px flex-1 bg-stone-200" />
         </div>
-          <ul className="mt-2 space-y-1.5">
+          <ul className={semResposta ? "mt-2 flex flex-col gap-[6px]" : "mt-2 space-y-1.5"}>
             {g.lista.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className={semResposta ? "py-1" : undefined}>
                 <div className="flex items-center gap-2.5">
-                  <Avatar nome={p.nome} foto={p.foto} tamanho={28} />
+                  <Avatar nome={p.nome} foto={p.foto} tamanho={28} className={semResposta ? "avatar-sem-resposta-reuniao" : ""} />
                   <span className="min-w-0 flex-1 truncate text-sm text-stone-800">
                     {p.nome}
                     {p.mestre && <span className="ml-1 text-xs font-semibold text-emerald-700">({p.sexo === "feminino" ? "Mestra" : "Mestre"})</span>}

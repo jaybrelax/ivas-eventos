@@ -56,7 +56,7 @@ export function Filtros({ tipos }: { tipos: Pick<TipoEvento, "$id" | "nome" | "c
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-haspopup="dialog"
-        className={`btn h-10 border px-3.5 ${
+        className={`btn h-10 border px-3.5 lg:h-11 lg:px-4 lg:text-base ${
           ativos ? "border-mata-300 bg-mata-50 text-mata-800" : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
         }`}
       >

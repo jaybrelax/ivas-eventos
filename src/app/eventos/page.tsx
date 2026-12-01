@@ -14,6 +14,7 @@ import {
   Star,
 } from "lucide-react";
 import { descricaoComTags, getDadosInstituto, listarEventos } from "@/lib/data";
+import { textoSemFormatacao } from "@/components/TextoFormatado";
 import { dataCurta, hoje, partesData } from "@/lib/format";
 import { IconeTipo } from "@/components/IconeTipo";
 import { CabecalhoPublico } from "@/components/publico/CabecalhoPublico";
@@ -316,7 +317,7 @@ export default async function AgendaPublica({ searchParams }: Props) {
                       {/* Descrição resumida */}
                       {descricao && (
                         <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-stone-600">
-                          {descricao.replace(/\r?\n+/g, " ")}
+                          {textoSemFormatacao(descricao)}
                         </p>
                       )}
                     </div>

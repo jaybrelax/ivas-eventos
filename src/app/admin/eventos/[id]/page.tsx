@@ -28,7 +28,8 @@ import { BadgeDestaque, BadgeTipo } from "@/components/Titulo";
 import { IconeGenero } from "@/components/genero";
 import { Guarnicao } from "../Guarnicao";
 import { dadosGuarnicao } from "../guarnicao-dados";
-import { PresencaReuniao } from "../PresencaReuniao";
+import { PresencaReuniao, SituacaoReuniao } from "../PresencaReuniao";
+import { ParticipantesReuniao } from "./ParticipantesReuniao";
 import { Participantes, type MembroLista } from "../Participantes";
 import { dadosParticipantes } from "../participantes-dados";
 import { resumoContribuicoes } from "./EstatisticasEvento";
@@ -170,7 +171,12 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
   const temEquipe = mestres.length > 0 || guardioes.length > 0 || !!guarnicao || reuniaoTipo;
   // Consumo: doses da inscrição e, para a equipe sem inscrição, as guardadas no evento
   const consumo: ConsumoPessoa[] = (() => {
-    if (!gerenciar || !participantes) return [];
+    if (!gerenciar) return [];
+    if (reuniao) {
+      const doses = lerDosesEquipe(evento.doses_equipe);
+      return reuniao.confirmados.map((p) => ({ id: p.id, nome: p.nome, foto: p.foto, doses: doses[p.id] ?? [] }));
+    }
+    if (!participantes) return [];
     const mapa = new Map<string, ConsumoPessoa>();
     for (const m of membros) mapa.set(m.id, { id: m.id, nome: m.nome, foto: m.foto, doses: [] });
     const equipeDoses = lerDosesEquipe(evento.doses_equipe);
@@ -200,8 +206,9 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
     </dl>
   ) : null;
   // Gestão do evento: abas (no celular, menu no rodapé). A aba aberta no carregamento vem do `?aba=`.
-  const comAbas = gerenciar && !!participantes;
-  const abaInicial = ["lista", "consumo", "central", "avaliacoes", "financeiro"].includes(um(sp.aba) ?? "") ? um(sp.aba)! : "lista";
+  const comAbas = gerenciar && (!!participantes || !!reuniao);
+  const abasValidas = reuniao ? ["lista", "consumo", "justificados", "semResposta", "central"] : ["lista", "consumo", "central", "avaliacoes", "financeiro"];
+  const abaInicial = abasValidas.includes(um(sp.aba) ?? "") ? um(sp.aba)! : "lista";
 
   return (
     <>
@@ -233,9 +240,9 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
       {/* Faixa do evento: capa (sem nada por cima) e, ao lado, tudo na altura dela: quando/onde, números e equipe */}
       <section className="mb-3 grid grid-cols-2 gap-3 md:mb-4 md:gap-4 md:grid-cols-[15rem_minmax(0,1fr)]">
         {/* Celular: ao trocar para Consumo/Central/Financeiro, capa e data encolhem e somem com suavidade (a linha recolhe) enquanto a miniatura aparece ao lado do título */}
-        <div className="col-span-2 grid grid-rows-[1fr] transition-[grid-template-rows,opacity,margin] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none in-data-[aba=consumo]:-mb-3 in-data-[aba=consumo]:grid-rows-[0fr] in-data-[aba=consumo]:opacity-0 in-data-[aba=central]:-mb-3 in-data-[aba=central]:grid-rows-[0fr] in-data-[aba=central]:opacity-0 in-data-[aba=financeiro]:-mb-3 in-data-[aba=financeiro]:grid-rows-[0fr] in-data-[aba=financeiro]:opacity-0 md:contents">
+        <div className="col-span-2 grid grid-rows-[1fr] transition-[grid-template-rows,opacity,margin] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none in-data-[aba=consumo]:-mb-3 in-data-[aba=consumo]:grid-rows-[0fr] in-data-[aba=consumo]:opacity-0 in-data-[aba=justificados]:-mb-3 in-data-[aba=justificados]:grid-rows-[0fr] in-data-[aba=justificados]:opacity-0 in-data-[aba=semResposta]:-mb-3 in-data-[aba=semResposta]:grid-rows-[0fr] in-data-[aba=semResposta]:opacity-0 in-data-[aba=central]:-mb-3 in-data-[aba=central]:grid-rows-[0fr] in-data-[aba=central]:opacity-0 in-data-[aba=financeiro]:-mb-3 in-data-[aba=financeiro]:grid-rows-[0fr] in-data-[aba=financeiro]:opacity-0 md:contents">
         <div className="-mx-6 -mt-2 -mb-10 grid min-h-0 grid-cols-2 gap-3 overflow-hidden px-6 pt-2 pb-10 md:contents">
-        <div className="relative aspect-square origin-top-left overflow-hidden rounded-2xl bg-mata-950 shadow-elevado max-md:transition-transform max-md:duration-500 max-md:ease-[cubic-bezier(0.32,0.72,0,1)] max-md:in-data-[aba=consumo]:scale-[0.28] max-md:in-data-[aba=central]:scale-[0.28] max-md:in-data-[aba=financeiro]:scale-[0.28] motion-reduce:transition-none md:rounded-[22px] md:shadow-[0_2px_4px_rgb(0_0_0/0.06),0_18px_40px_-14px_rgb(20_42_29/0.4)] md:ring-1 md:ring-black/[0.06]">
+        <div className="relative aspect-square origin-top-left overflow-hidden rounded-2xl bg-mata-950 shadow-elevado max-md:transition-transform max-md:duration-500 max-md:ease-[cubic-bezier(0.32,0.72,0,1)] max-md:in-data-[aba=consumo]:scale-[0.28] max-md:in-data-[aba=justificados]:scale-[0.28] max-md:in-data-[aba=semResposta]:scale-[0.28] max-md:in-data-[aba=central]:scale-[0.28] max-md:in-data-[aba=financeiro]:scale-[0.28] motion-reduce:transition-none md:rounded-[22px] md:shadow-[0_2px_4px_rgb(0_0_0/0.06),0_18px_40px_-14px_rgb(20_42_29/0.4)] md:ring-1 md:ring-black/[0.06]">
           {evento.capa_file_id ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={urlImagem(evento.capa_file_id, 640)} alt="" className="h-full w-full object-cover" />
@@ -277,9 +284,9 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
 
         <div className={`cartao cabecalho-resumo-evento col-span-2 flex min-w-0 flex-col overflow-hidden p-0 sm:p-0 max-md:border-0! max-md:bg-transparent! max-md:shadow-none! max-md:backdrop-blur-none! md:col-span-1 md:justify-between md:divide-y-0 ${SUPERFICIE}`}>
           {/* Título; a partir do tablet, a data fica à esquerda dele e horário e local logo abaixo */}
-          <div className="flex items-center gap-3 px-4 pt-3.5 pb-3 max-md:px-1! max-md:pt-1! max-md:pb-1! in-data-[aba=consumo]:py-2.5 in-data-[aba=central]:py-2.5 in-data-[aba=financeiro]:py-2.5 in-data-[aba=consumo]:pl-2.5 in-data-[aba=central]:pl-2.5 in-data-[aba=financeiro]:pl-2.5 md:flex-wrap md:items-start md:gap-x-4 md:gap-y-3.5 md:px-6! md:pt-5! md:pb-0!">
+          <div className="flex items-center gap-3 px-4 pt-3.5 pb-3 max-md:px-1! max-md:pt-1! max-md:pb-1! in-data-[aba=consumo]:py-2.5 in-data-[aba=justificados]:py-2.5 in-data-[aba=semResposta]:py-2.5 in-data-[aba=central]:py-2.5 in-data-[aba=financeiro]:py-2.5 in-data-[aba=consumo]:pl-2.5 in-data-[aba=justificados]:pl-2.5 in-data-[aba=semResposta]:pl-2.5 in-data-[aba=central]:pl-2.5 in-data-[aba=financeiro]:pl-2.5 md:flex-wrap md:items-start md:gap-x-4 md:gap-y-3.5 md:px-6! md:pt-5! md:pb-0!">
             {/* Celular, fora de Participantes: a capa vira uma miniatura ao lado do título */}
-            <span aria-hidden className="block h-12 w-0 -mr-3 shrink-0 scale-50 overflow-hidden rounded-xl bg-mata-900 opacity-0 ring-1 ring-black/[0.06] transition-all delay-100 duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none in-data-[aba=consumo]:mr-0 in-data-[aba=consumo]:w-12 in-data-[aba=consumo]:scale-100 in-data-[aba=consumo]:opacity-100 in-data-[aba=central]:mr-0 in-data-[aba=central]:w-12 in-data-[aba=central]:scale-100 in-data-[aba=central]:opacity-100 in-data-[aba=financeiro]:mr-0 in-data-[aba=financeiro]:w-12 in-data-[aba=financeiro]:scale-100 in-data-[aba=financeiro]:opacity-100 md:hidden!">
+            <span aria-hidden className="block h-12 w-0 -mr-3 shrink-0 scale-50 overflow-hidden rounded-xl bg-mata-900 opacity-0 ring-1 ring-black/[0.06] transition-all delay-100 duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none in-data-[aba=consumo]:mr-0 in-data-[aba=consumo]:w-12 in-data-[aba=consumo]:scale-100 in-data-[aba=consumo]:opacity-100 in-data-[aba=justificados]:mr-0 in-data-[aba=justificados]:w-12 in-data-[aba=justificados]:scale-100 in-data-[aba=justificados]:opacity-100 in-data-[aba=semResposta]:mr-0 in-data-[aba=semResposta]:w-12 in-data-[aba=semResposta]:scale-100 in-data-[aba=semResposta]:opacity-100 in-data-[aba=central]:mr-0 in-data-[aba=central]:w-12 in-data-[aba=central]:scale-100 in-data-[aba=central]:opacity-100 in-data-[aba=financeiro]:mr-0 in-data-[aba=financeiro]:w-12 in-data-[aba=financeiro]:scale-100 in-data-[aba=financeiro]:opacity-100 md:hidden!">
               {evento.capa_file_id && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={urlImagem(evento.capa_file_id, 128)} alt="" className="h-full w-full object-cover" />
@@ -292,7 +299,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
               <p className="pt-0.5 pb-1.5 text-[10px] font-medium tracking-[0.12em] text-stone-400 uppercase">{data.mesCurto}</p>
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="min-w-0 line-clamp-3 font-display text-[22px] leading-[1.15] font-semibold text-stone-900 transition-[font-size,color] duration-500 motion-reduce:transition-none max-md:in-data-[aba=consumo]:text-white max-md:in-data-[aba=consumo]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=central]:text-white max-md:in-data-[aba=central]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=financeiro]:text-white max-md:in-data-[aba=financeiro]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] in-data-[aba=consumo]:text-lg in-data-[aba=central]:text-lg in-data-[aba=financeiro]:text-lg md:text-[26px]! md:leading-[1.1] md:tracking-[-0.015em]" title={evento.titulo}>{evento.titulo}</h1>
+              <h1 className="min-w-0 line-clamp-3 font-display text-[22px] leading-[1.15] font-semibold text-stone-900 transition-[font-size,color] duration-500 motion-reduce:transition-none max-md:in-data-[aba=consumo]:text-white max-md:in-data-[aba=consumo]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=justificados]:text-white max-md:in-data-[aba=justificados]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=semResposta]:text-white max-md:in-data-[aba=semResposta]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=central]:text-white max-md:in-data-[aba=central]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=financeiro]:text-white max-md:in-data-[aba=financeiro]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] in-data-[aba=consumo]:text-lg in-data-[aba=justificados]:text-lg in-data-[aba=semResposta]:text-lg in-data-[aba=central]:text-lg in-data-[aba=financeiro]:text-lg md:text-[26px]! md:leading-[1.1] md:tracking-[-0.015em]" title={evento.titulo}>{evento.titulo}</h1>
             </div>
             {/* Horário e local: na linha de baixo, abaixo do card da data */}
             <p className="hidden basis-full flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-stone-700 md:flex">
@@ -340,7 +347,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
           {/* Título e engrenagem de gerenciar (fora da área rolável, para o menu não ser cortado) */}
           <div className="flex items-center justify-between gap-3 px-6 pt-4">
             <h2 className="text-sm font-semibold text-stone-900">Equipe do Ritual</h2>
-            {editor && <MenuEquipeCard mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }} guarnicao={guarnicao} />}
+            {editor && <MenuEquipeCard mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }} guarnicao={guarnicao} reuniao={reuniao ? { eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: guardioesDaReuniao(evento) } : undefined} />}
           </div>
           <div className="flex items-start overflow-x-auto px-6 pt-3 pb-4">
             <GrupoCompacto titulo="Mestres" Icone={Crown} cor="text-mata-700" anel="ring-mata-300" pessoas={mestres} />
@@ -357,7 +364,27 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
       {/* Com abas, os números ficam na aba Financeiro */}
       {numeros && !comAbas && <div className="mb-3 md:mb-4">{numeros}</div>}
 
-      {gerenciar && participantes ? (
+      {gerenciar && reuniao ? (
+        <div className="mb-3 md:mb-4">
+          <AbasEvento inicial={um(sp.aba)} abas={[
+            { id: "lista", rotulo: "Participantes", icone: "lista", detalhe: String(reuniao.confirmados.length), detalheSempre: true, painel: (
+              <ParticipantesReuniao
+                eventoId={evento.$id} pessoas={reuniao.confirmados} doses={lerDosesEquipe(evento.doses_equipe)}
+                disponiveis={editor ? equipe.filter((p) => !p.mock && (p.funcao === "mestre" || p.funcao === "guardiao") && !reuniao.confirmados.some((c) => c.id === p.$id)).map((p) => ({ id: p.$id, nome: p.nome, foto: p.foto })) : []}
+                podeIncluir={editor}
+                acoes={editor ? <MenuEquipeMobile
+                  mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }}
+                  reuniao={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: guardioesDaReuniao(evento) }}
+                /> : undefined}
+              />
+            ) },
+            { id: "consumo", rotulo: "Consumo", icone: "consumo", detalhe: totalMl ? `${totalMl} ml` : undefined, painel: <ConsumoMedicina pessoas={consumo} embutido /> },
+            ...(abaCentral ? [abaCentral] : []),
+            { id: "justificados", rotulo: "Justificados", icone: "justificados", detalhe: String(reuniao.justificados.length), painel: <SituacaoReuniao dados={reuniao} situacao="justificados" /> },
+            { id: "semResposta", rotulo: "Sem resposta", icone: "semResposta", detalhe: String(reuniao.semResposta.length), painel: <SituacaoReuniao dados={reuniao} situacao="semResposta" /> },
+          ]} />
+        </div>
+      ) : gerenciar && participantes ? (
         <div className="mb-3 md:mb-4">
           <AbasEvento
             inicial={um(sp.aba)}
@@ -418,15 +445,13 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
       )}
 
       {/* Guardião do ritual (sem gestão do evento): a Central num card próprio, logo abaixo da lista */}
-      {!(gerenciar && participantes) && abaCentral && (
+      {!comAbas && abaCentral && (
         <div className="mb-3 md:mb-4">
           <AbasEvento inicial={um(sp.aba)} abas={[abaCentral]} />
         </div>
       )}
 
-      {gerenciar ? (
-        reuniao && <div className="mb-6"><PresencaReuniao dados={reuniao} /></div>
-      ) : (
+      {!gerenciar && (
         // Quem não gerencia age por aqui: o guardião se candidata e a reunião marca presença
         <div className="space-y-6">
           {guarnicao && <Guarnicao dados={guarnicao} />}

@@ -9,7 +9,9 @@ import type { Pessoa } from "@/lib/types";
 import { Aviso, Carregando } from "@/components/ui";
 import { EscolhaEquipe } from "../Equipe";
 import { Guarnicao, type DadosGuarnicao } from "../Guarnicao";
-import { definirMestresAction } from "../actions";
+import { definirGuardioesReuniaoAction, definirMestresAction } from "../actions";
+
+type EquipeReuniao = { eventoId: string; equipe: Pessoa[]; inicial: string[] };
 
 /** Pop-up padrão da página do evento: Esc e clique fora fecham, a rolagem da página fica presa. */
 function Modal({ titulo, sub, fechar, children, rodape }: { titulo: string; sub?: string; fechar: () => void; children: ReactNode; rodape?: ReactNode }) {
@@ -118,10 +120,41 @@ export function GerenciarGuardioes({ dados, controle }: { dados: DadosGuarnicao;
   );
 }
 
+/** Reunião: escala guardiões diretamente, sem limite de vagas. */
+function GerenciarGuardioesReuniao({ eventoId, equipe, inicial, controle }: EquipeReuniao & { controle: Controle }) {
+  const [msg, setMsg] = useState<{ ok?: string; erro?: string }>();
+  const [pendente, iniciar] = useTransition();
+  const router = useRouter();
+  const fechar = () => { controle.setAberto(false); setMsg(undefined); };
+  if (!controle.aberto) return null;
+  return <Modal titulo="Guardiões da reunião" sub="Quem entrar na escala terá a presença confirmada automaticamente." fechar={fechar} rodape={
+    <div className="flex items-center justify-between gap-3">
+      <span className="min-w-0 text-xs">{pendente ? <span className="inline-flex items-center gap-1.5 text-stone-500"><Carregando tamanho={13} /> Salvando…</span> : msg?.erro && <span className="font-semibold text-red-700">{msg.erro}</span>}</span>
+      <div className="flex gap-2">
+        <button type="button" className="btn-secundario" onClick={fechar} disabled={pendente}>Cancelar</button>
+        <button type="submit" form="form-guardioes-reuniao" className="btn-primario" disabled={pendente}>Salvar</button>
+      </div>
+    </div>
+  }>
+    <form id="form-guardioes-reuniao" onSubmit={(e) => {
+      e.preventDefault();
+      const ids = new FormData(e.currentTarget).getAll("guardioes_escalados_reuniao").map(String);
+      iniciar(async () => {
+        const r = await definirGuardioesReuniaoAction(eventoId, ids);
+        setMsg(r);
+        if (r.ok) { router.refresh(); controle.setAberto(false); }
+      });
+    }}>
+      <EscolhaEquipe funcao="guardiao" equipe={equipe} inicial={inicial} campo="guardioes_escalados_reuniao" todaEquipe />
+    </form>
+  </Modal>;
+}
+
 /** Desktop: engrenagem no canto do card da equipe, com "Editar mestres" e "Editar guardiões". */
-export function MenuEquipeCard({ mestres, guarnicao }: {
+export function MenuEquipeCard({ mestres, guarnicao, reuniao }: {
   mestres?: { eventoId: string; equipe: Pessoa[]; inicial: string[] };
   guarnicao?: DadosGuarnicao | null;
+  reuniao?: EquipeReuniao;
 }) {
   const [menu, setMenu] = useState(false);
   const [editMestres, setEditMestres] = useState(false);
@@ -137,31 +170,33 @@ export function MenuEquipeCard({ mestres, guarnicao }: {
     return () => { document.removeEventListener("pointerdown", fora); document.removeEventListener("keydown", tecla); };
   }, [menu]);
 
-  if (!mestres && !guarnicao) return null;
+  if (!mestres && !guarnicao && !reuniao) return null;
   const item = "flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100";
 
   return (
     <div ref={raiz} className="relative">
       <button type="button" onClick={() => setMenu((v) => !v)} aria-haspopup="menu" aria-expanded={menu} aria-label="Gerenciar mestres e guardiões" title="Gerenciar equipe"
-        className="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-stone-200/70 active:scale-95">
+        className="grid h-9 w-9 place-items-center rounded-full bg-mata-600 text-white transition hover:bg-mata-700 active:scale-95">
         <Settings size={18} aria-hidden />
       </button>
       {menu && (
         <div role="menu" className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)]">
           {mestres && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditMestres(true); }}><Crown size={16} className="text-mata-600" aria-hidden /> Editar mestres</button>}
-          {guarnicao && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditGuardioes(true); }}><Shield size={16} className="text-sky-600" aria-hidden /> Editar guardiões</button>}
+          {(guarnicao || reuniao) && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditGuardioes(true); }}><Shield size={16} className="text-sky-600" aria-hidden /> Editar guardiões</button>}
         </div>
       )}
       {mestres && <GerenciarMestres {...mestres} controle={{ aberto: editMestres, setAberto: setEditMestres }} />}
       {guarnicao && <GerenciarGuardioes dados={guarnicao} controle={{ aberto: editGuardioes, setAberto: setEditGuardioes }} />}
+      {reuniao && <GerenciarGuardioesReuniao {...reuniao} controle={{ aberto: editGuardioes, setAberto: setEditGuardioes }} />}
     </div>
   );
 }
 
 /** Mobile: menu ⋮ do card da lista de presença: "Editar mestres", "Editar guardiões" e "Filtrar". */
-export function MenuEquipeMobile({ mestres, guarnicao }: {
+export function MenuEquipeMobile({ mestres, guarnicao, reuniao }: {
   mestres?: { eventoId: string; equipe: Pessoa[]; inicial: string[] };
   guarnicao?: DadosGuarnicao | null;
+  reuniao?: EquipeReuniao;
 }) {
   const [menu, setMenu] = useState(false);
   const [editMestres, setEditMestres] = useState(false);
@@ -178,25 +213,26 @@ export function MenuEquipeMobile({ mestres, guarnicao }: {
   }, [menu]);
 
   const { abrirFiltro, chamada } = useContext(AcoesListaContexto);
-  if (!mestres && !guarnicao && !abrirFiltro && !chamada) return null;
+  if (!mestres && !guarnicao && !reuniao && !abrirFiltro && !chamada) return null;
   const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100";
 
   return (
     <div ref={raiz} className="relative md:hidden">
       <button type="button" onClick={() => setMenu((v) => !v)} aria-haspopup="menu" aria-expanded={menu} aria-label="Editar equipe do ritual"
-        className="grid h-10 w-10 place-items-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-stone-200/70 active:bg-stone-200">
+        className="grid h-10 w-10 place-items-center rounded-full bg-violet-600 text-white transition hover:bg-violet-700 active:bg-violet-800">
         <Settings size={19} aria-hidden />
       </button>
       {menu && (
         <div role="menu" className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)]">
           {mestres && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditMestres(true); }}><Crown size={16} className="text-mata-600" aria-hidden /> Editar mestres</button>}
-          {guarnicao && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditGuardioes(true); }}><Shield size={16} className="text-sky-600" aria-hidden /> Editar guardiões</button>}
+          {(guarnicao || reuniao) && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditGuardioes(true); }}><Shield size={16} className="text-sky-600" aria-hidden /> Editar guardiões</button>}
           {chamada && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); chamada.alternar(); }}><ClipboardCheck size={16} className="text-emerald-600" aria-hidden /> {chamada.ativa ? "Encerrar chamada" : "Ativar chamada"}</button>}
           {abrirFiltro && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); abrirFiltro(); }}><SlidersHorizontal size={16} className="text-stone-500" aria-hidden /> Filtrar</button>}
         </div>
       )}
       {mestres && <GerenciarMestres {...mestres} controle={{ aberto: editMestres, setAberto: setEditMestres }} />}
       {guarnicao && <GerenciarGuardioes dados={guarnicao} controle={{ aberto: editGuardioes, setAberto: setEditGuardioes }} />}
+      {reuniao && <GerenciarGuardioesReuniao {...reuniao} controle={{ aberto: editGuardioes, setAberto: setEditGuardioes }} />}
     </div>
   );
 }

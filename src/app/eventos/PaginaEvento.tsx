@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, Flame, Info, MapPin, Navigation, Star } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Flame, Info, MapPin, Navigation, Pencil, Star } from "lucide-react";
 import { descricaoComTags, getDadosInstituto, listarEventos } from "@/lib/data";
 import { srcsetImagem, urlImagem, urlPublicaEvento } from "@/lib/links";
 import { listarEquipe } from "@/lib/usuarios";
-import { getUsuario } from "@/lib/auth";
+import { getUsuario, pode } from "@/lib/auth";
+import { PODE } from "@/lib/config";
 import { saldoDoUsuario } from "@/lib/creditos";
 import { bonusAniversarioDisponivel } from "@/lib/bonus-aniversario";
 import {
@@ -16,17 +17,19 @@ import type { Evento, Pessoa } from "@/lib/types";
 import { Avatar } from "@/components/Avatar";
 import { IconeGenero } from "@/components/genero";
 import { IconeTipo } from "@/components/IconeTipo";
-import { TextoFormatado } from "@/components/TextoFormatado";
+import { TextoFormatado, textoSemFormatacao } from "@/components/TextoFormatado";
 import { MarcaInstituto } from "@/components/Marca";
 import { CabecalhoPublico } from "@/components/publico/CabecalhoPublico";
 import { TipografiaPublica } from "@/components/publico/TipografiaPublica";
 import { RodapePublico } from "@/components/publico/RodapePublico";
 import { BotaoParticipar } from "@/components/publico/BotaoParticipar";
+import { BotaoPresencaReuniao } from "@/components/publico/BotaoPresencaReuniao";
 import { BarraParticipar } from "@/components/publico/BarraParticipar";
 import { FundoParallax } from "@/components/publico/FundoParallax";
 import { BotoesCompartilhar } from "@/components/publico/BotoesCompartilhar";
 import { CardContribuicaoPix } from "@/components/publico/CardContribuicaoPix";
 import { OutrosEventos } from "@/components/publico/OutrosEventos";
+import { dadosReuniao } from "@/lib/reuniao";
 
 /** Corta no limite sem partir palavra; só põe "…" quando o texto foi cortado. */
 function resumo(texto: string, max = 160) {
@@ -46,7 +49,7 @@ export async function metadadosEvento(evento: Evento | null): Promise<Metadata> 
   const semana = d.diaSemana.charAt(0).toUpperCase() + d.diaSemana.slice(1);
   const quando = `${semana}, ${d.dia} de ${d.mesNome} de ${d.ano} às ${evento.hora_inicio}`;
   const texto = descricaoComTags(evento.descricao, evento.tags, tags) || tipo?.descricao?.trim();
-  const desc = texto ? resumo(`${quando} · ${texto}`) : `${quando} · ${tipo?.nome ?? "Encontro"} no ${site}.`;
+  const desc = texto ? resumo(`${quando} · ${textoSemFormatacao(texto)}`) : `${quando} · ${tipo?.nome ?? "Encontro"} no ${site}.`;
 
   const titulo = `${evento.titulo} — ${instituto.nome_curto || "IVAS"}`;
   const imagem = evento.capa_file_id
@@ -125,6 +128,16 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
   const endereco = end ? [end.endereco, end.cidade].filter(Boolean).join(" — ") : null;
   // Inscrição de participantes (público geral): vagas, se o próprio usuário já está inscrito, se pode cancelar
   const usuario = await getUsuario();
+  const podeEditar = pode(usuario, PODE.editarEventos);
+  const editarHref = `/admin/eventos/${evento.$id}/editar`;
+  const reuniaoDaEquipe = !!tipo?.fechado_guardioes && !!usuario && (usuario.funcaoRitual === "guardiao" || usuario.funcaoRitual === "mestre")
+    ? await dadosReuniao(evento, usuario.id)
+    : null;
+  const botaoReuniao = reuniaoDaEquipe ? {
+    eventoId: evento.$id,
+    confirmada: reuniaoDaEquipe.eu.situacao === "confirmada",
+    encerrada: reuniaoDaEquipe.presencaEncerrada,
+  } : null;
   const aceitaPublico = aceitaParticipantes(tipo);
   const inscricoesAtivas = aceitaPublico ? await inscricoesDoEvento(evento.$id) : [];
   // Créditos de pacote: só rituais; se o banco dos créditos ainda não existe, a página segue sem eles
@@ -195,6 +208,24 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
   };
   const temContribuicao = ritual && !!instituto.info_contribuicao?.trim();
 
+  const etiquetaTipo = tipo && (
+    <span className="inline-flex min-w-0 max-w-[56%] items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 ring-inset backdrop-blur-md max-md:bg-[#21192e]/55 max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl md:max-w-none">
+      <span style={{ color: tipo.cor }} className="shrink-0 brightness-150"><IconeTipo nome={tipo.icone} size={14} strokeWidth={2.4} /></span>
+      <span className="truncate">{tipo.nome}</span>
+    </span>
+  );
+  const etiquetaPrazo = (
+    <span className={`inline-flex max-w-[48%] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset backdrop-blur-md max-md:ml-auto md:max-w-none ${sit.cor} max-md:bg-[#21192e]/55 max-md:text-white max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl`}>
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${sit.ponto}`} />
+      <span className="truncate">{sit.texto}</span>
+    </span>
+  );
+  const etiquetaDestaque = evento.destaque && (
+    <span className="inline-flex items-center gap-1 rounded-full bg-ouro-400/15 px-3 py-1.5 text-xs font-semibold text-ouro-200 ring-1 ring-ouro-300/30 ring-inset backdrop-blur-md max-md:bg-[#21192e]/55 max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl">
+      <Star size={13} className="fill-ouro-300 text-ouro-300" /> Destaque
+    </span>
+  );
+
 
   return (
     <div className="pagina-evento-publico min-h-screen bg-fundo text-stone-900 selection:bg-ouro-200 selection:text-mata-950">
@@ -212,14 +243,14 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
         <div aria-hidden className="pointer-events-none absolute -top-40 right-[-10%] -z-10 h-[34rem] w-[34rem] rounded-full bg-ouro-500/10 blur-3xl" />
 
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pt-16 lg:pb-20">
-          <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-14">
+          <div className="grid items-center gap-7 sm:gap-10 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-14">
             {/* Capa */}
-            <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-none">
+            <div className="relative mx-auto w-full max-w-[26rem] md:max-w-none">
               <div aria-hidden className="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-ouro-400/25 via-transparent to-mata-400/20 blur-2xl" />
               <div className="aspect-square overflow-hidden rounded-[1.75rem] bg-mata-900 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
                 {capa ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={capa} srcSet={srcsetImagem(evento.capa_file_id!, [640, 960, 1600])} sizes="(min-width: 1024px) 560px, 100vw" fetchPriority="high" decoding="async" alt={evento.titulo} className="h-full w-full object-cover" />
+                  <img src={capa} srcSet={srcsetImagem(evento.capa_file_id!, [640, 960, 1600])} sizes="(min-width: 1024px) 400px, (min-width: 768px) 288px, 100vw" fetchPriority="high" decoding="async" alt={evento.titulo} className="h-full w-full object-cover" />
                 ) : (
                   <div className="relative flex h-full w-full flex-col items-center justify-center gap-5 bg-[radial-gradient(circle_at_50%_35%,var(--color-mata-700),var(--color-mata-950)_70%)] p-8 text-center">
                     <div aria-hidden className="absolute inset-6 rounded-[1.25rem] border border-ouro-300/20" />
@@ -228,29 +259,27 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                   </div>
                 )}
               </div>
+              <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2 md:hidden">
+                {etiquetaTipo}
+                {etiquetaPrazo}
+              </div>
+              {evento.destaque && <div className="pointer-events-none absolute bottom-3 left-3 z-10 md:hidden">{etiquetaDestaque}</div>}
             </div>
 
             {/* Título e dados */}
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                {tipo && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-white ring-1 ring-white/15 ring-inset backdrop-blur sm:px-3 sm:py-1 sm:text-xs">
-                    <span style={{ color: tipo.cor }} className="brightness-150"><IconeTipo nome={tipo.icone} size={14} strokeWidth={2.4} /></span>
-                    {tipo.nome}
-                  </span>
+              <div className="hidden min-h-9 flex-wrap items-center gap-2 md:flex">
+                {etiquetaTipo}
+                {etiquetaDestaque}
+                {etiquetaPrazo}
+                {podeEditar && (
+                  <Link href={editarHref} aria-label={`Editar evento: ${evento.titulo}`} className="ml-auto inline-flex min-h-9 items-center gap-2 rounded-full bg-white/10 px-3 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-300 lg:px-3.5">
+                    <Pencil size={14} /> <span className="hidden lg:inline">Editar evento</span>
+                  </Link>
                 )}
-                {evento.destaque && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-ouro-400/15 px-3.5 py-1.5 text-[13px] font-semibold text-ouro-200 sm:px-3 sm:py-1 sm:text-xs ring-1 ring-ouro-300/30 ring-inset">
-                    <Star size={13} className="fill-ouro-300 text-ouro-300" /> Destaque
-                  </span>
-                )}
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-inset sm:px-3 sm:py-1 sm:text-xs ${sit.cor}`}>
-                  <span className={`h-1.5 w-1.5 rounded-full ${sit.ponto}`} />
-                  {sit.texto}
-                </span>
               </div>
 
-              <h1 className="mt-4 font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance text-white sm:mt-5 sm:text-5xl lg:text-[3.4rem]">
+              <h1 className="mt-4 font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance text-white sm:mt-5 sm:text-5xl md:text-[2.5rem] lg:text-[3.4rem]">
                 {evento.titulo}
               </h1>
               {evento.ritual_numero_geral && (
@@ -266,30 +295,39 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
               )}
 
               {/* Dados essenciais em uma faixa */}
-              <dl className="mt-6 grid overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-white/12 backdrop-blur-md grid-cols-[2fr_3fr] sm:mt-8 sm:grid-cols-[1.45fr_0.8fr_1fr]">
-                {[
-                  { Icone: CalendarDays, rotulo: "Data", valor: dataExtenso },
-                  { Icone: Clock, rotulo: "Início", valor: `${evento.hora_inicio.replace(":", "h")}` },
-                  { Icone: MapPin, rotulo: "Local", valor: local },
-                ].map(({ Icone, rotulo, valor }, i) => (
-                  <div
-                    key={rotulo}
-                    className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${
-                      // celular: data na linha toda, início e local lado a lado
-                      ["col-span-2 border-b border-white/10 sm:col-span-1 sm:border-b-0", "border-r border-white/10 sm:border-x", ""][i]
-                    }`}
-                  >
-                    <Icone size={18} className="shrink-0 text-ouro-300" />
-                    <div className="min-w-0">
-                      <dt className="text-[11px] font-medium tracking-wider text-white/50 uppercase">{rotulo}</dt>
-                      <dd className="text-[15px] leading-snug font-semibold text-white first-letter:uppercase">{valor}</dd>
+              <div className="relative mt-6 sm:mt-8">
+                <dl className="grid grid-cols-[2fr_3fr] overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-white/12 backdrop-blur-md lg:grid-cols-[1.45fr_0.8fr_1fr]">
+                  {[
+                    { Icone: CalendarDays, rotulo: "Data", valor: dataExtenso },
+                    { Icone: Clock, rotulo: "Início", valor: `${evento.hora_inicio.replace(":", "h")}` },
+                    { Icone: MapPin, rotulo: "Local", valor: local },
+                  ].map(({ Icone, rotulo, valor }, i) => (
+                    <div
+                      key={rotulo}
+                      className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${i === 0 && podeEditar ? "max-md:pr-28" : ""} ${
+                        // celular: data na linha toda, início e local lado a lado
+                        ["col-span-2 border-b border-white/10 lg:col-span-1 lg:border-b-0", "border-r border-white/10 lg:border-x", ""][i]
+                      }`}
+                    >
+                      <Icone size={18} className="shrink-0 text-ouro-300" />
+                      <div className="min-w-0">
+                        <dt className="text-[11px] font-medium tracking-wider text-white/50 uppercase">{rotulo}</dt>
+                        <dd className="text-[15px] leading-snug font-semibold text-white first-letter:uppercase">{valor}</dd>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </dl>
+                  ))}
+                </dl>
+                {podeEditar && (
+                  <Link href={editarHref} aria-label={`Editar evento: ${evento.titulo}`} className="absolute top-2 right-2 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-300 md:hidden">
+                    <Pencil size={14} /> Editar
+                  </Link>
+                )}
+              </div>
 
               <div className="mt-6 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
-                {sit.passou ? (
+                {botaoReuniao ? (
+                  <div className="hidden sm:block"><BotaoPresencaReuniao {...botaoReuniao} variante="hero" /></div>
+                ) : sit.passou ? (
                   <Link href="#proximos" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-white/10 px-6 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15">
                     Ver próximos encontros <ArrowRight size={16} />
                   </Link>
@@ -298,9 +336,9 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                   <div className="hidden sm:block"><BotaoParticipar {...participar} variante="hero" /></div>
                 )}
                 {/* Celular: botão verde logo abaixo das informações, antes de compartilhar */}
-                {!sit.passou && (
+                {(botaoReuniao || !sit.passou) && (
                   <div className="w-full sm:hidden">
-                    <BotaoParticipar {...participar} variante="sidebar" rotulo="Quero participar" />
+                    {botaoReuniao ? <BotaoPresencaReuniao {...botaoReuniao} /> : <BotaoParticipar {...participar} variante="sidebar" rotulo="Quero participar" />}
                   </div>
                 )}
                 <BotoesCompartilhar titulo={evento.titulo} data={dataExtenso} hora={evento.hora_inicio} />
@@ -321,7 +359,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                 <div className="mb-5 max-w-[68ch] text-[16px] leading-[1.8] whitespace-pre-line text-stone-700 sm:text-[17px]">{tipo.descricao}</div>
               )}
               {descricaoFinal ? (
-                <div className="max-w-[68ch] text-[16px] leading-[1.8] whitespace-pre-line text-stone-700 sm:text-[17px]">{descricaoFinal}</div>
+                <TextoFormatado texto={descricaoFinal} className="max-w-[68ch] text-[16px] leading-[1.8] text-stone-700 sm:text-[17px]" />
               ) : (
                 (ritual || !tipo?.descricao?.trim()) && (
                   <p className="text-[15px] text-stone-500 italic">Informações e temática específica serão compartilhadas pela coordenação do Instituto.</p>
@@ -403,9 +441,9 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                   </ul>
                 </div>
               )}
-              {!sit.passou && (
+              {(botaoReuniao || !sit.passou) && (
                 <div className="hidden border-t border-stone-100 p-5 lg:block">
-                  <BotaoParticipar {...participar} variante="sidebar" />
+                  {botaoReuniao ? <BotaoPresencaReuniao {...botaoReuniao} /> : <BotaoParticipar {...participar} variante="sidebar" />}
                 </div>
               )}
             </section>
@@ -418,17 +456,17 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
       </main>
 
       {/* Barra fixa no celular: aparece depois de rolar a página */}
-      {!sit.passou && (
+      {(botaoReuniao || !sit.passou) && (
         <BarraParticipar
           titulo={evento.titulo}
           quando={`${d.diaSemana.slice(0, 3)}, ${d.dia} ${d.mesCurto.toLowerCase()} · ${evento.hora_inicio}`}
-          participar={participar}
+          {...(botaoReuniao ? { botao: <BotaoPresencaReuniao {...botaoReuniao} variante="sticky" /> } : { participar })}
         />
       )}
 
       <RodapePublico instituto={instituto} enderecos={enderecos} telefones={telefones} redes={redes} />
       {/* espaço para a barra fixa do celular não cobrir o fim do rodapé */}
-      {!sit.passou && <div className="h-20 bg-mata-950 sm:hidden" />}
+      {(botaoReuniao || !sit.passou) && <div className="h-20 bg-mata-950 sm:hidden" />}
     </div>
   );
 }

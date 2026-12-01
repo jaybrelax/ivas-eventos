@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { BotaoParticipar } from "./BotaoParticipar";
 
 /** Rolagem (px) a partir da qual a barra aparece: antes disso o botão do topo ainda está à vista. */
@@ -14,10 +14,12 @@ export function BarraParticipar({
   titulo,
   quando,
   participar,
+  botao,
 }: {
   titulo: string;
   quando: string;
-  participar: ComponentProps<typeof BotaoParticipar>;
+  participar?: ComponentProps<typeof BotaoParticipar>;
+  botao?: ReactNode;
 }) {
   const [visivel, setVisivel] = useState(false);
 
@@ -48,7 +50,7 @@ export function BarraParticipar({
             visivel ? "" : "translate-y-3 scale-90"
           }`}
         >
-          <BotaoParticipar {...participar} variante="sticky" />
+          {botao ?? (participar && <BotaoParticipar {...participar} variante="sticky" />)}
         </div>
       </div>
     </div>

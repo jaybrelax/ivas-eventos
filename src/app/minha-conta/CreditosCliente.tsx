@@ -12,6 +12,7 @@ type Resultado = { ok?: string; erro?: string };
 export type PlanoVisivel = { id: string; nome: string; quantidade: number; valor: number; descricao: string | null };
 
 const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const formatoRealSemCentavos = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0, minimumFractionDigits: 0 });
 
 function Mensagem({ r }: { r?: Resultado }) {
   if (!r) return null;
@@ -56,14 +57,14 @@ export function ComprarPacote({ planos, chavePix }: { planos: PlanoVisivel[]; ch
               <button
                 type="button"
                 onClick={() => { setPlanoId(p.id); setMsg(undefined); }}
-                aria-label={`${p.nome}: ${p.quantidade} ${p.quantidade === 1 ? "crédito" : "créditos"} por ${formatoReal(p.valor)}`}
+                aria-label={`${p.nome}: ${p.quantidade} ${p.quantidade === 1 ? "crédito" : "créditos"} por ${formatoRealSemCentavos(p.valor)}`}
                 className="pacote-compra-card group relative flex w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-gradient-to-br from-white via-white to-mata-50 p-3.5 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-mata-300 hover:shadow-cartao focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 active:scale-[0.99] sm:p-4"
               >
                 <span aria-hidden className="pacote-compra-numero pointer-events-none absolute -right-3 -bottom-8 select-none text-[9rem] leading-none font-black tracking-tighter tabular-nums text-mata-100/80 transition duration-300 group-hover:text-mata-200/80">{p.quantidade}</span>
-                <span className="pacote-compra-titulo relative text-base font-bold tracking-wide text-stone-900 sm:text-lg">{p.nome}</span>
+                <span className="pacote-compra-titulo relative text-base font-bold tracking-wide text-violet-700 sm:text-lg">{p.nome}</span>
                 <span className="pacote-compra-detalhe relative mt-0.5 text-xs text-stone-500">{p.quantidade} {p.quantidade === 1 ? "crédito" : "créditos"} · 1 por ritual</span>
-                <span className="pacote-compra-preco relative mt-auto pt-10 text-xl font-semibold tracking-tight tabular-nums text-mata-800">{formatoReal(p.valor)}</span>
-                {p.descricao && <span className="pacote-compra-descricao relative mt-1 text-xs text-stone-500">{p.descricao}</span>}
+                <span className="pacote-compra-preco relative mt-auto pt-10 text-xl font-semibold tracking-tight tabular-nums text-mata-800">{formatoRealSemCentavos(p.valor)}</span>
+                {p.descricao && <span className="pacote-compra-descricao relative mt-1 text-sm text-stone-500">{p.descricao}</span>}
               </button>
             </li>
           ))}
@@ -72,7 +73,7 @@ export function ComprarPacote({ planos, chavePix }: { planos: PlanoVisivel[]; ch
 
       {plano && (
         <form
-          className="space-y-4"
+          className="compra-pacote-form space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
@@ -84,7 +85,7 @@ export function ComprarPacote({ planos, chavePix }: { planos: PlanoVisivel[]; ch
             });
           }}
         >
-          <div className="rounded-xl bg-mata-50/60 p-3 ring-1 ring-mata-100">
+          <div className="pacote-compra-resumo rounded-xl bg-mata-50/60 p-3 ring-1 ring-mata-100">
             <p className="text-sm font-semibold text-stone-900">{plano.nome}</p>
             <p className="text-xs text-stone-500">{plano.quantidade} {plano.quantidade === 1 ? "crédito" : "créditos"}</p>
             <p className="mt-1 text-xl font-semibold tabular-nums text-mata-800">{formatoReal(plano.valor)}</p>
@@ -109,19 +110,19 @@ export function ComprarPacote({ planos, chavePix }: { planos: PlanoVisivel[]; ch
           </div>
 
           <Mensagem r={msg} />
-          <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+          <div className="pacote-compra-instrucoes rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
             <p className="font-semibold">Antes de finalizar:</p>
             <ol className="mt-1 list-decimal space-y-0.5 pl-4">
               <li>Pague pelo QR Code ou pela chave Pix.</li>
               <li>Anexe o comprovante do pagamento aqui em cima.</li>
-              <li>Toque em “Já paguei”.</li>
+              <li>Toque em “Finalizar”.</li>
             </ol>
             <p className="mt-1.5 text-amber-800">Os créditos ficam disponíveis assim que a coordenação confirmar o pagamento.</p>
           </div>
           <div className="flex gap-2">
             <button type="button" className="btn-secundario flex-1" onClick={() => setPlanoId(null)} disabled={pendente}><ArrowLeft size={15} aria-hidden /> Voltar</button>
-            <button type="submit" disabled={pendente || otimizando || !!msg?.ok} className="btn-primario flex-1">
-              {pendente ? <><Upload size={15} className="animate-pulse" aria-hidden /> Enviando…</> : "Já paguei"}
+            <button type="submit" disabled={pendente || otimizando || !!msg?.ok} className="btn flex-1 bg-violet-600 text-white hover:bg-violet-700">
+              {pendente ? <><Upload size={15} className="animate-pulse" aria-hidden /> Enviando…</> : "Finalizar"}
             </button>
           </div>
         </form>

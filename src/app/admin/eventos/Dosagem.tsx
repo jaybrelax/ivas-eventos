@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import { useRouter } from "next/navigation";
 import { Check, GlassWater, Minus, Plus, RotateCw, Trash2 } from "lucide-react";
 import { toast } from "@/components/Toaster";
@@ -8,10 +8,23 @@ import { Carregando } from "@/components/ui";
 import { DOSE_MAX_ML, totalDoses, type Dose } from "@/lib/doses";
 
 type Resultado = { ok?: string; erro?: string };
+export type ControlesDosagem = { cancelar: () => void; salvar: () => void };
+
+export function BotoesDosagem({ onCancelar, onSalvar }: { onCancelar: () => void; onSalvar: () => void }) {
+  return (
+    <div className="flex w-full justify-end gap-2">
+      <button type="button" onClick={onCancelar} className="btn-secundario h-10 min-w-0 flex-1 justify-center px-4 sm:flex-none sm:min-w-24">Cancelar</button>
+      <button type="button" onClick={onSalvar} className="inline-flex h-10 min-w-0 flex-[1.4] items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white shadow-sm shadow-violet-950/25 transition hover:bg-violet-700 active:scale-[0.98] sm:flex-none sm:min-w-36">
+        <Check size={15} aria-hidden /> Salvar dose
+      </button>
+    </div>
+  );
+}
 
 const ORDINAL: Record<Dose["n"], string> = { 1: "1ª dose", 2: "2ª dose", 3: "3ª dose" };
 // Líquido marrom-escuro: mais claro na superfície, quase preto no fundo do copo
 const LIQUIDO = "linear-gradient(180deg, #8a4b26 0%, #5a2d13 45%, #2a1308 100%)";
+const PASSO_SLIDER_ML = 5;
 const FUSO = "America/Sao_Paulo";
 const hora = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const limitar = (v: number) => Math.min(DOSE_MAX_ML, Math.max(0, Math.round(Number.isFinite(v) ? v : 0)));
@@ -30,12 +43,14 @@ function completar(doses: Dose[]): Dose[] {
  * dose abre o copo grande, que se enche (slider vertical, arrastar no copo ou −/+). Salvar atualiza a
  * tela na hora e grava em segundo plano, em fila (sem perder a última versão) e com novas tentativas.
  */
-export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses }: {
+export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controlesRef, onEditorChange }: {
   /** Grava a lista (ação da inscrição ou da equipe). */
   salvarDoses: (doses: Dose[]) => Promise<Resultado>;
   inicial: Dose[]; aoSalvar: (r: Resultado) => void;
   /** Doses que a tela mostra (inclusive as ainda gravando), para a linha do tempo do modal. */
   aoMudarDoses?: (doses: Dose[]) => void;
+  controlesRef?: Ref<ControlesDosagem>;
+  onEditorChange?: (aberta: boolean) => void;
 }) {
   const router = useRouter();
   // O que a tela mostra como salvo: muda na hora (otimista); o banco acompanha em segundo plano
@@ -165,6 +180,14 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses }: {
   const temTerceira = lista.some((d) => d.n === 3);
   const proximaRotulo = `Informar a ${(salvas.find((d) => d.ml === 0)?.n ?? 3)}ª dose`;
   const atual = aberta ? rascunho.find((d) => d.n === aberta) : undefined;
+  useImperativeHandle(controlesRef, () => ({
+    cancelar,
+    salvar: () => { if (aberta !== null) aplicar(rascunho); },
+  }));
+  useEffect(() => {
+    onEditorChange?.(aberta !== null);
+    return () => onEditorChange?.(false);
+  }, [aberta, onEditorChange]);
 
   return (
     <section className="overflow-hidden rounded-2xl border border-amber-900/10 bg-gradient-to-b from-amber-50/70 to-white shadow-sm">
@@ -203,10 +226,7 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses }: {
         {atual ? (
           <DoseAberta
             dose={atual}
-            salvando={false}
             onMudar={(ml) => mudar(atual.n, ml)}
-            onCancelar={cancelar}
-            onSalvar={() => aplicar(rascunho)}
             onRemover={atual.n === 3 ? () => aplicar(rascunho.filter((d) => d.n !== 3)) : undefined}
           />
         ) : (
@@ -240,38 +260,20 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses }: {
   );
 }
 
-/** A dose aberta: copo grande com slider vertical, valor e −/+; Cancelar e Salvar. */
-function DoseAberta({ dose, salvando, onMudar, onCancelar, onSalvar, onRemover }: {
-  dose: Dose; salvando: boolean; onMudar: (ml: number) => void; onCancelar: () => void; onSalvar: () => void; onRemover?: () => void;
+/** A dose aberta: copo grande com slider vertical, valor e −/+. As ações ficam no rodapé do modal. */
+function DoseAberta({ dose, onMudar, onRemover }: {
+  dose: Dose; onMudar: (ml: number) => void; onRemover?: () => void;
 }) {
   const copo = useRef<HTMLDivElement>(null);
   const arrastando = useRef(false);
-  const repetir = useRef<{ t?: ReturnType<typeof setTimeout>; i?: ReturnType<typeof setInterval> }>({});
-  const valor = useRef(dose.ml);
-  valor.current = dose.ml;
 
   // Arrastar no copo: a altura do toque define o nível
   const pelaAltura = (y: number) => {
     const r = copo.current?.getBoundingClientRect();
     if (!r) return;
-    onMudar(((r.bottom - y) / r.height) * DOSE_MAX_ML);
+    onMudar(Math.round(((r.bottom - y) / r.height) * DOSE_MAX_ML / PASSO_SLIDER_ML) * PASSO_SLIDER_ML);
   };
-  // Segurar − ou + repete o passo
-  const parar = () => { clearTimeout(repetir.current.t); clearInterval(repetir.current.i); };
-  const passo = (d: number) => {
-    onMudar(valor.current + d);
-    parar();
-    repetir.current.t = setTimeout(() => {
-      repetir.current.i = setInterval(() => onMudar((valor.current = limitar(valor.current + d))), 70);
-    }, 400);
-  };
-  useEffect(() => parar, []);
-
-  const botaoPasso = "grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-amber-900/15 bg-white text-amber-950 shadow-sm transition hover:bg-amber-50 active:scale-95 disabled:opacity-40";
-  const atalhos = (d: number) => ({
-    onPointerDown: () => passo(d), onPointerUp: parar, onPointerLeave: parar, onPointerCancel: parar,
-    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onMudar(valor.current + d); } },
-  });
+  const botaoPasso = "dose-botao-passo grid h-11 w-11 shrink-0 place-items-center rounded-xl transition active:scale-95 disabled:opacity-40";
 
   return (
     <div className="animate-surgir">
@@ -310,8 +312,8 @@ function DoseAberta({ dose, salvando, onMudar, onCancelar, onSalvar, onRemover }
           type="range"
           min={0}
           max={DOSE_MAX_ML}
-          step={1}
-          value={dose.ml}
+          step={PASSO_SLIDER_ML}
+          value={Math.round(dose.ml / PASSO_SLIDER_ML) * PASSO_SLIDER_ML}
           onChange={(e) => onMudar(Number(e.target.value))}
           aria-label={`${ORDINAL[dose.n]} em ml`}
           aria-valuetext={`${dose.ml} ml`}
@@ -321,8 +323,8 @@ function DoseAberta({ dose, salvando, onMudar, onCancelar, onSalvar, onRemover }
 
         {/* + em cima e − embaixo, ao lado do slider */}
         <div className="flex flex-col justify-between">
-          <button type="button" className={botaoPasso} aria-label="Aumentar 1 ml" disabled={dose.ml >= DOSE_MAX_ML} {...atalhos(1)}><Plus size={18} aria-hidden /></button>
-          <button type="button" className={botaoPasso} aria-label="Diminuir 1 ml" disabled={dose.ml <= 0} {...atalhos(-1)}><Minus size={18} aria-hidden /></button>
+          <button type="button" className={botaoPasso} aria-label="Aumentar 1 ml" disabled={dose.ml >= DOSE_MAX_ML} onClick={() => onMudar(dose.ml + 1)}><Plus size={18} aria-hidden /></button>
+          <button type="button" className={botaoPasso} aria-label="Diminuir 1 ml" disabled={dose.ml <= 0} onClick={() => onMudar(dose.ml - 1)}><Minus size={18} aria-hidden /></button>
         </div>
       </div>
 
@@ -344,19 +346,11 @@ function DoseAberta({ dose, salvando, onMudar, onCancelar, onSalvar, onRemover }
         </label>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2">
-        {onRemover ? (
-          <button type="button" disabled={salvando} onClick={onRemover} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-60">
-            <Trash2 size={14} aria-hidden /> Remover dose
-          </button>
-        ) : <span />}
-        <div className="flex gap-2">
-          <button type="button" disabled={salvando} onClick={onCancelar} className="btn-secundario h-10 min-w-24 justify-center px-4">Cancelar</button>
-          <button type="button" disabled={salvando} onClick={onSalvar} className="inline-flex h-10 min-w-28 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60" style={{ background: LIQUIDO }}>
-            {salvando ? <><Carregando tamanho={14} /> Salvando…</> : <><Check size={15} aria-hidden /> Salvar</>}
-          </button>
-        </div>
-      </div>
+      {onRemover && (
+        <button type="button" onClick={onRemover} className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-red-700 transition hover:bg-red-50">
+          <Trash2 size={14} aria-hidden /> Remover dose
+        </button>
+      )}
     </div>
   );
 }
@@ -373,7 +367,7 @@ function Copo({ ml, pequeno = false }: { ml: number; pequeno?: boolean }) {
     >
       {/* Marcas de 10 em 10 ml */}
       {!pequeno && Array.from({ length: DOSE_MAX_ML / 10 - 1 }, (_, i) => (i + 1) * 10).map((m) => (
-        <span key={m} className="absolute right-0 z-10 flex items-center gap-1" style={{ bottom: `${(m / DOSE_MAX_ML) * 100}%` }}>
+        <span key={m} className="absolute right-0 z-10 flex items-center gap-1" style={{ bottom: `${(m / DOSE_MAX_ML) * 100}%`, transform: "translateY(50%)" }}>
           <span className={`text-[9px] font-semibold tabular-nums transition-colors ${m <= ml ? "text-amber-100/80" : "text-stone-400"}`}>{m}</span>
           <span className={`h-px w-2.5 transition-colors ${m <= ml ? "bg-amber-100/50" : "bg-stone-400/70"}`} />
         </span>
@@ -386,7 +380,7 @@ function Copo({ ml, pequeno = false }: { ml: number; pequeno?: boolean }) {
         {pct > 0 && <span className="absolute inset-x-0 top-0 h-1 bg-amber-600/50" />}
       </span>
       {/* Reflexo do vidro */}
-      <span className={`dose-medidor-reflexo absolute top-1.5 bottom-2 left-1.5 rounded-full bg-white/50 ${pequeno ? "w-0.5" : "w-1.5"}`} />
+      <span className={`dose-medidor-reflexo absolute top-1.5 bottom-2 left-1.5 rounded-full ${pequeno ? "w-1" : "w-2.5"}`} />
     </span>
   );
 }

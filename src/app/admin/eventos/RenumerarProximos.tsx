@@ -26,10 +26,10 @@ export function RenumerarProximos({ eventoId, numero }: { eventoId: string; nume
     });
 
   return (
-    <details className="group cartao">
+    <details className="group border-t border-stone-200 pt-4">
       <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-stone-800 select-none">
         <Hash size={16} className="text-mata-700" /> Renumerar os próximos rituais
-        <span className="ml-auto text-xs font-normal text-stone-500 group-open:hidden">Recalcular a partir do Nº {numero}…</span>
+        <span className="ml-auto hidden text-xs font-normal text-stone-500 group-open:hidden sm:inline">Recalcular a partir do Nº {numero}…</span>
       </summary>
       <div className="mt-3 space-y-3">
         <p className="text-sm leading-relaxed text-stone-600">

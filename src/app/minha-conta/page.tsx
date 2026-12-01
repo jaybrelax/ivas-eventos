@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Gift, History, Receipt, Ticket } from "lucide-react";
+import { Gift, History, Package, Receipt, Ticket } from "lucide-react";
 import { Star } from "lucide-react";
 import { exigirSessao } from "@/lib/auth";
 import { urlImagem } from "@/lib/links";
@@ -315,12 +315,15 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
             {pacotes.map((p) => (
               <li key={p.$id} className="cartao !p-3 sm:!p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-semibold text-stone-900">{p.nome ?? "Pacote"} <span className="font-normal text-stone-500">· {p.quantidade} {p.quantidade === 1 ? "crédito" : "créditos"}</span></p>
-                    <p className="mt-0.5 text-xs text-stone-500">
-                      {p.valor != null ? `${formatoReal(p.valor)} · ` : ""}{dataHora(p.$createdAt)}
-                      {p.situacao === "pago" && ` · ${p.disponiveis} disponíveis, ${p.utilizados} usados${p.cedidos ? `, ${p.cedidos} cedidos` : ""}`}
-                    </p>
+                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700"><Package size={18} aria-hidden /></span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-stone-900">{p.nome ?? "Pacote"} <span className="font-normal text-stone-500">· {p.quantidade} {p.quantidade === 1 ? "crédito" : "créditos"}</span></p>
+                      <p className="mt-0.5 text-xs text-stone-500">
+                        {p.valor != null ? `${formatoReal(p.valor)} · ` : ""}{dataHora(p.$createdAt)}
+                        {p.situacao === "pago" && ` · ${p.disponiveis} disponíveis, ${p.utilizados} usados${p.cedidos ? `, ${p.cedidos} cedidos` : ""}`}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     {p.comprovante_file_id && <BotaoComprovante id={p.comprovante_file_id} />}

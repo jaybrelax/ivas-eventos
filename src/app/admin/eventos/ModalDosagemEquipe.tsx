@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { ChevronDown, IdCard, Mail, MapPin, MessageCircle, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import type { Dose } from "@/lib/doses";
-import { Dosagem } from "./Dosagem";
+import { BotoesDosagem, Dosagem, type ControlesDosagem } from "./Dosagem";
 import { salvarDosesEquipeAction } from "./participantes-actions";
 import type { ContatoEquipe } from "./Participantes";
 
@@ -16,6 +17,8 @@ export function ModalDosagemEquipe({ eventoId, pessoa, rotulo, inicial, fechar, 
 }) {
   // Informações do guardião: sempre começam ocultas; o botão mostra o conteúdo
   const [infoAberta, setInfoAberta] = useState(false);
+  const [doseAberta, setDoseAberta] = useState(false);
+  const doseControles = useRef<ControlesDosagem>(null);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && fechar();
     document.addEventListener("keydown", esc);
@@ -32,7 +35,9 @@ export function ModalDosagemEquipe({ eventoId, pessoa, rotulo, inicial, fechar, 
           <button type="button" onClick={fechar} className="absolute top-4 right-4 grid h-8 w-8 place-items-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-700" aria-label="Fechar">
             <X size={17} />
           </button>
-          <Avatar nome={pessoa.nome} foto={pessoa.foto} tamanho={56} />
+          <Link href={`/admin/participantes/${pessoa.id}`} title="Ver ficha técnica" aria-label={`Ver ficha técnica de ${pessoa.nome}`} className="shrink-0 rounded-full transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500">
+            <Avatar nome={pessoa.nome} foto={pessoa.foto} tamanho={56} />
+          </Link>
           <div className="min-w-0 pr-8">
             <p className="text-[11px] font-semibold tracking-wider text-mata-600 uppercase">{rotulo} do ritual</p>
             <h3 className="truncate text-lg font-semibold text-stone-900">{pessoa.nome}</h3>
@@ -81,10 +86,14 @@ export function ModalDosagemEquipe({ eventoId, pessoa, rotulo, inicial, fechar, 
             </section>
           )}
           <div className="modal-dosagem-cabecalho">
-            <Dosagem salvarDoses={(l) => salvarDosesEquipeAction(eventoId, pessoa.id, l)} inicial={inicial} aoSalvar={() => {}} />
+            <Dosagem salvarDoses={(l) => salvarDosesEquipeAction(eventoId, pessoa.id, l)} inicial={inicial} aoSalvar={() => {}} controlesRef={doseControles} onEditorChange={setDoseAberta} />
           </div>
-          <div aria-hidden className="h-[100px]" />
         </div>
+        {doseAberta && (
+          <footer className="flex shrink-0 border-t border-stone-100 bg-stone-50/70 px-5 py-3.5">
+            <BotoesDosagem onCancelar={() => doseControles.current?.cancelar()} onSalvar={() => doseControles.current?.salvar()} />
+          </footer>
+        )}
       </div>
     </div>,
     document.body,

@@ -16,7 +16,7 @@ import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { listarEquipe } from "@/lib/usuarios";
 import type { Pessoa } from "@/lib/types";
 import { comNumeracao, isConflito } from "@/lib/ritual";
-import { registrarConfirmacoesDaEquipe, VAGAS_PADRAO, reorganizar } from "@/lib/guarnicao";
+import { incluirNaReuniao, registrarConfirmacoesDaEquipe, VAGAS_PADRAO, reorganizar } from "@/lib/guarnicao";
 import { aplicarRenumeracao, planejarRenumeracao } from "@/lib/renumerar";
 
 const esquema = z.object({
@@ -228,6 +228,58 @@ export async function definirMestresAction(eventoId: string, ids: string[]): Pro
   revalidatePath(`/admin/eventos/${eventoId}/editar`);
   revalidatePath("/admin/eventos");
   return { ok: mestres.length ? `${mestres.length} ${mestres.length === 1 ? "mestre escalado" : "mestres escalados"}.` : "Nenhum mestre escalado." };
+}
+
+/** Escala guardiões da reunião sem alterar a presença de quem sai da equipe do dia. */
+export async function definirGuardioesReuniaoAction(eventoId: string, ids: string[]): Promise<{ ok?: string; erro?: string }> {
+  const g = await exigirGestaoDoEvento(eventoId);
+  if (g.erro !== undefined) return { erro: g.erro };
+  const { u, evento } = g;
+  const [equipe, tipos] = await Promise.all([listarEquipe(), listarTipos()]);
+  if (!tipos.find((t) => t.$id === evento.tipo_id)?.fechado_guardioes) return { erro: "Este evento não é uma reunião." };
+  const validos = new Set(equipe.filter((p) => !p.mock).map((p) => p.$id));
+  if (ids.some((id) => !validos.has(id))) return { erro: "Há pessoas inválidas na seleção." };
+  const selecionados = [...new Set(ids)];
+  const anteriores = new Set([...(evento.guardioes_escalados_reuniao ?? []), ...(evento.guardioes ?? [])]);
+  const mestres = new Set(evento.mestres ?? []);
+  const removidos = [...anteriores].filter((id) => !selecionados.includes(id) && !mestres.has(id));
+  const novos = selecionados.filter((id) => !anteriores.has(id) && !mestres.has(id));
+  try {
+    if (removidos.length) await registrarConfirmacoesDaEquipe(evento, removidos, u.id, 0);
+    const { tablesDB } = createAdminClient();
+    await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLES.eventos, rowId: eventoId, data: {
+      guardioes_escalados_reuniao: selecionados,
+      guardioes: (evento.guardioes ?? []).filter((id) => selecionados.includes(id)),
+      atualizado_por: u.id,
+    } });
+    const salvo = await getEvento(eventoId);
+    if (salvo && novos.length) await registrarConfirmacoesDaEquipe(salvo, novos, u.id);
+  } catch (e) {
+    console.error("Escala de guardiões da reunião:", e);
+    return { erro: "Não foi possível salvar a escala. Atualize a página e tente novamente." };
+  }
+  revalidatePath(`/admin/eventos/${eventoId}`);
+  revalidatePath(`/admin/eventos/${eventoId}/editar`);
+  revalidatePath("/admin/eventos");
+  return { ok: `${selecionados.length} ${selecionados.length === 1 ? "pessoa escalada" : "pessoas escaladas"}.` };
+}
+
+/** Inclui na presença da reunião um mestre ou guardião ainda não confirmado. */
+export async function incluirPresencaReuniaoAction(eventoId: string, usuarioId: string): Promise<{ ok?: string; erro?: string }> {
+  const g = await exigirGestaoDoEvento(eventoId);
+  if (g.erro !== undefined) return { erro: g.erro };
+  const [tipos, equipe] = await Promise.all([listarTipos(), listarEquipe()]);
+  if (!tipos.find((t) => t.$id === g.evento.tipo_id)?.fechado_guardioes) return { erro: "Este evento não é uma reunião." };
+  const pessoa = equipe.find((p) => p.$id === usuarioId && !p.mock && (p.funcao === "mestre" || p.funcao === "guardiao"));
+  if (!pessoa) return { erro: "Pessoa não disponível para esta reunião." };
+  try {
+    const resultado = await incluirNaReuniao(g.evento, { id: pessoa.$id, sexo: pessoa.sexo }, g.u.id);
+    if (resultado.ok) revalidatePath(`/admin/eventos/${eventoId}`);
+    return resultado;
+  } catch (e) {
+    console.error("Incluir presença na reunião:", e);
+    return { erro: "Não foi possível adicionar esta pessoa. Tente novamente." };
+  }
 }
 
 export async function excluirEvento(form: FormData) {

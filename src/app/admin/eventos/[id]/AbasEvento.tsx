@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { CircleDollarSign, GlassWater, MessagesSquare, Star, Users } from "lucide-react";
+import { CircleDollarSign, FileText, GlassWater, MessagesSquare, Star, UserRoundX, Users } from "lucide-react";
 
-const ICONES = { lista: Users, consumo: GlassWater, central: MessagesSquare, avaliacoes: Star, financeiro: CircleDollarSign };
+const ICONES = { lista: Users, consumo: GlassWater, justificados: FileText, semResposta: UserRoundX, central: MessagesSquare, avaliacoes: Star, financeiro: CircleDollarSign };
 
 export type AbaEvento = {
   id: string;
@@ -110,7 +110,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
       // No celular as abas ficam no rodapé; aqui só um respiro no topo do card
       <div className="pt-2 max-md:pb-0 md:pt-1">
       {/* Abas simples: texto com ícone e uma linha colorida sob a aba ativa, sobre uma linha de base fina */}
-      <div ref={barraRef} role="tablist" aria-label="Seções do evento" className="relative hidden justify-between border-b border-stone-200 px-8 md:flex">
+      <div ref={barraRef} role="tablist" aria-label="Seções do evento" className="relative hidden justify-between gap-3 overflow-x-auto border-b border-stone-200 px-5 md:flex">
         {/* Linha da aba ativa: um único traço que desliza até a aba clicada */}
         <span
           aria-hidden
@@ -132,7 +132,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
               tabIndex={on ? 0 : -1}
               onClick={() => escolher(a.id)}
               onKeyDown={(e) => teclas(e, i)}
-              className={`relative -mb-px flex h-12 items-center gap-2 px-0.5 text-sm transition-colors ${a.id === "consumo" ? "aba-consumo-evento" : ""} ${on ? "font-semibold text-stone-900" : "font-medium text-stone-500 hover:text-stone-800"}`}
+              className={`relative -mb-px flex h-12 shrink-0 items-center gap-1.5 px-0.5 text-xs transition-colors lg:gap-2 lg:text-sm ${a.id === "consumo" ? "aba-consumo-evento" : ""} ${on ? "font-semibold text-stone-900" : "font-medium text-stone-500 hover:text-stone-800"}`}
             >
               <Icone size={16} aria-hidden className={`transition-colors ${on ? "text-mata-600" : ""}`} />
               <span className="truncate">{a.rotulo}</span>
@@ -199,7 +199,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
                         <span className="absolute -top-1 right-1.5 grid h-4 min-w-4 animate-[surgir_0.35s_cubic-bezier(0.34,1.7,0.64,1)_both] place-items-center rounded-full bg-ouro-400 px-1 text-[10px] leading-none font-bold text-mata-950 tabular-nums">{a.detalhe}</span>
                       )}
                     </span>
-                    <span className={`transition-all duration-300 ${on ? "translate-y-0 text-white" : "translate-y-px text-white/60"}`}>{a.rotulo}</span>
+                    <span className={`max-[370px]:text-[10px] transition-all duration-300 ${on ? "translate-y-0 text-white" : "translate-y-px text-white/60"}`}>{a.rotulo}</span>
                   </button>
                 </li>
               );

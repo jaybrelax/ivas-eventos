@@ -12,6 +12,7 @@ import { anexarComprovantePagamento, cancelarInscricao, contribuirNaHora, inform
 import { usarBonusAniversario } from "@/lib/bonus-aniversario";
 import { usarCreditoNaInscricao } from "@/lib/creditos";
 import { lerValor } from "@/lib/pagamento-regras";
+import { ingressarReuniao } from "@/lib/guarnicao";
 
 async function contexto(eventoId: string) {
   const [evento, tipos] = await Promise.all([getEvento(eventoId), listarTipos()]);
@@ -32,6 +33,16 @@ export async function confirmarParticipacaoAction(eventoId: string, usarCredito 
   if (!evento) return { erro: "Evento não encontrado." };
   const r = await inscrever(evento, tipo, u.id, usarCredito);
   revalidar(eventoId, evento.ritual_numero_geral);
+  return r;
+}
+
+/** Guardiões e mestres confirmam a própria presença numa reunião fechada. */
+export async function confirmarPresencaReuniaoAction(eventoId: string): Promise<Resultado> {
+  const u = await exigirSessao(`/eventos/${eventoId}`);
+  const { evento, tipo } = await contexto(eventoId);
+  if (!evento) return { erro: "Evento não encontrado." };
+  const r = await ingressarReuniao(evento, tipo, u);
+  if (r.ok) revalidar(eventoId, evento.ritual_numero_geral);
   return r;
 }
 

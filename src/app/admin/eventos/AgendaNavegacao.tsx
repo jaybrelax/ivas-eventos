@@ -14,11 +14,11 @@ export function NavegacaoMes({ mes, rotulo, anterior, proximo, atual }: { mes: s
   };
 
   return (
-    <div className="flex w-full items-center justify-between gap-1 border-b border-stone-100 pb-2 sm:w-auto sm:justify-center sm:border-0 sm:pb-0">
-      <Link href={hrefMes(anterior)} className="btn-icone" aria-label="Mês anterior"><ChevronLeft size={18} /></Link>
-      <span className="min-w-36 text-center text-base font-semibold tracking-tight text-stone-900 capitalize">{rotulo}</span>
-      <Link href={hrefMes(proximo)} className="btn-icone" aria-label="Próximo mês"><ChevronRight size={18} /></Link>
-      {mes !== atual && <Link href={hrefMes(atual)} className="btn-secundario h-8 px-3 text-xs">Hoje</Link>}
+    <div className="flex w-full items-center justify-between gap-2 border-b border-stone-100 pb-2 sm:w-auto sm:justify-center sm:border-0 sm:pb-0">
+      <Link href={hrefMes(anterior)} className="btn-icone lg:h-11 lg:w-11" aria-label="Mês anterior"><ChevronLeft size={21} /></Link>
+      <span className="min-w-36 text-center text-base font-semibold tracking-tight text-stone-900 capitalize lg:min-w-44 lg:text-[22px]">{rotulo}</span>
+      <Link href={hrefMes(proximo)} className="btn-icone lg:h-11 lg:w-11" aria-label="Próximo mês"><ChevronRight size={21} /></Link>
+      {mes !== atual && <Link href={hrefMes(atual)} className="btn-secundario h-9 px-3 text-sm lg:h-11 lg:px-4">Hoje</Link>}
     </div>
   );
 }
@@ -26,6 +26,8 @@ export function NavegacaoMes({ mes, rotulo, anterior, proximo, atual }: { mes: s
 /** Título da agenda e navegação mensal, recolhível em telas pequenas. */
 export function AgendaNavegacao({
   titulo,
+  rotuloMes,
+  contagemMes,
   subtitulo,
   acoes,
   avisos,
@@ -36,6 +38,8 @@ export function AgendaNavegacao({
   calendario,
 }: {
   titulo: string;
+  rotuloMes: string;
+  contagemMes: ReactNode;
   subtitulo?: ReactNode;
   acoes?: ReactNode;
   avisos?: ReactNode;
@@ -46,6 +50,7 @@ export function AgendaNavegacao({
   calendario: ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
+  const [resumoMobileVisivel, setResumoMobileVisivel] = useState(true);
   const [mobile, setMobile] = useState(false);
   const [vista, setVista] = useState(vistaInicial);
 
@@ -58,6 +63,15 @@ export function AgendaNavegacao({
   }, []);
 
   useEffect(() => setVista(vistaInicial), [vistaInicial]);
+
+  useEffect(() => {
+    if (!aberto) {
+      setResumoMobileVisivel(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setResumoMobileVisivel(false), 100);
+    return () => window.clearTimeout(timer);
+  }, [aberto]);
 
   useEffect(() => {
     const sincronizar = () => setVista(new URLSearchParams(window.location.search).get("vista") === "calendario" ? "calendario" : "lista");
@@ -77,7 +91,7 @@ export function AgendaNavegacao({
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+      <header className="mb-3 flex flex-wrap items-start justify-between gap-2 sm:mb-8 sm:items-end sm:gap-4">
         <div className="min-w-0">
           <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-stone-900 sm:text-[30px]">{titulo}</h1>
           {subtitulo && <p className="mt-1.5 max-w-2xl text-sm text-stone-500">{subtitulo}</p>}
@@ -89,7 +103,7 @@ export function AgendaNavegacao({
             aria-expanded={aberto}
             aria-controls="agenda-controles-mensais"
             onClick={() => setAberto((atual) => !atual)}
-            className={`grid size-10 place-items-center rounded-full border-0 text-stone-600 transition-colors hover:bg-stone-200/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 sm:hidden ${aberto ? "bg-stone-200/60 text-mata-700" : "bg-transparent"}`}
+            className="grid size-10 place-items-center rounded-full border-0 bg-mata-700 text-white shadow-sm transition-colors hover:bg-mata-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 sm:hidden"
           >
             <CalendarDays size={20} aria-hidden />
           </button>
@@ -104,9 +118,9 @@ export function AgendaNavegacao({
         className={`grid overflow-hidden transition-[grid-template-rows,opacity,margin] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none sm:mb-5 sm:grid-rows-[1fr] sm:opacity-100 ${aberto ? "mb-5 grid-rows-[1fr] opacity-100" : "mb-0 grid-rows-[0fr] opacity-0 sm:mb-5"}`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="cartao flex flex-wrap items-center justify-between gap-2 p-2.5 sm:flex-nowrap sm:p-3">
+          <div className="cartao flex flex-wrap items-center justify-between gap-2 p-2.5 sm:flex-nowrap sm:p-3 lg:p-3.5">
             {controlesMes}
-            <div className="segmentado" role="group" aria-label="Formato da agenda">
+            <div className="segmentado lg:text-base lg:[&>button]:h-10 lg:[&>button]:px-4" role="group" aria-label="Formato da agenda">
               <button type="button" data-ativo={vista === "lista"} aria-pressed={vista === "lista"} onClick={() => escolherVista("lista")}><List size={15} aria-hidden /> Lista</button>
               <button type="button" data-ativo={vista === "calendario"} aria-pressed={vista === "calendario"} onClick={() => escolherVista("calendario")}><CalendarDays size={15} aria-hidden /> Calendário</button>
             </div>
@@ -114,6 +128,10 @@ export function AgendaNavegacao({
           </div>
         </div>
       </div>
+      {resumoMobileVisivel && <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
+        <span className="text-sm font-semibold text-stone-700 capitalize">{rotuloMes}</span>
+        {contagemMes}
+      </div>}
       <div hidden={vista !== "lista"}>{lista}</div>
       <div hidden={vista !== "calendario"}>{calendario}</div>
     </>

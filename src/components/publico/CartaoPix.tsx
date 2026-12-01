@@ -60,7 +60,7 @@ export function CartaoPix({ chave, valor, descricao, exibirChave = true, onFecha
       </div>
 
       {exibirChave && (
-        <div className="mt-3 rounded-xl bg-white/80 px-3 py-2.5 ring-1 ring-mata-100">
+        <div className="cartao-pix-chave mt-3 rounded-xl bg-white/80 px-3 py-2.5 ring-1 ring-mata-100">
           <p className="text-[11px] font-medium text-stone-500">Chave</p>
           <p className="mt-0.5 font-mono text-sm leading-snug font-semibold break-all text-stone-900 select-all">{chave.chave}</p>
         </div>
