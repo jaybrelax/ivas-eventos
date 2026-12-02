@@ -10,6 +10,7 @@ import { Aviso, Carregando } from "@/components/ui";
 import { EscolhaEquipe } from "../Equipe";
 import { Guarnicao, type DadosGuarnicao } from "../Guarnicao";
 import { definirGuardioesReuniaoAction, definirMestresAction } from "../actions";
+import { useWebhookListaMenuItem } from "./WebhookListaButton";
 
 type EquipeReuniao = { eventoId: string; equipe: Pessoa[]; inicial: string[] };
 
@@ -151,10 +152,11 @@ function GerenciarGuardioesReuniao({ eventoId, equipe, inicial, controle }: Equi
 }
 
 /** Desktop: engrenagem no canto do card da equipe, com "Editar mestres" e "Editar guardiões". */
-export function MenuEquipeCard({ mestres, guarnicao, reuniao }: {
+export function MenuEquipeCard({ mestres, guarnicao, reuniao, webhookLista }: {
   mestres?: { eventoId: string; equipe: Pessoa[]; inicial: string[] };
   guarnicao?: DadosGuarnicao | null;
   reuniao?: EquipeReuniao;
+  webhookLista?: { eventoId: string; eventoNome: string };
 }) {
   const [menu, setMenu] = useState(false);
   const [editMestres, setEditMestres] = useState(false);
@@ -170,7 +172,8 @@ export function MenuEquipeCard({ mestres, guarnicao, reuniao }: {
     return () => { document.removeEventListener("pointerdown", fora); document.removeEventListener("keydown", tecla); };
   }, [menu]);
 
-  if (!mestres && !guarnicao && !reuniao) return null;
+  const webhook = useWebhookListaMenuItem(webhookLista);
+  if (!mestres && !guarnicao && !reuniao && !webhookLista) return null;
   const item = "flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100";
 
   return (
@@ -180,11 +183,13 @@ export function MenuEquipeCard({ mestres, guarnicao, reuniao }: {
         <Settings size={18} aria-hidden />
       </button>
       {menu && (
-        <div role="menu" className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)]">
+        <div role="menu" onClick={(e) => { if ((e.target as HTMLElement).closest("[data-fechar-menu]")) setMenu(false); }} className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)]">
           {mestres && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditMestres(true); }}><Crown size={16} className="text-mata-600" aria-hidden /> Editar mestres</button>}
           {(guarnicao || reuniao) && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditGuardioes(true); }}><Shield size={16} className="text-sky-600" aria-hidden /> Editar guardiões</button>}
+          {webhook.item}
         </div>
       )}
+      {webhook.modal}
       {mestres && <GerenciarMestres {...mestres} controle={{ aberto: editMestres, setAberto: setEditMestres }} />}
       {guarnicao && <GerenciarGuardioes dados={guarnicao} controle={{ aberto: editGuardioes, setAberto: setEditGuardioes }} />}
       {reuniao && <GerenciarGuardioesReuniao {...reuniao} controle={{ aberto: editGuardioes, setAberto: setEditGuardioes }} />}
@@ -193,10 +198,11 @@ export function MenuEquipeCard({ mestres, guarnicao, reuniao }: {
 }
 
 /** Mobile: menu ⋮ do card da lista de presença: "Editar mestres", "Editar guardiões" e "Filtrar". */
-export function MenuEquipeMobile({ mestres, guarnicao, reuniao }: {
+export function MenuEquipeMobile({ mestres, guarnicao, reuniao, webhookLista }: {
   mestres?: { eventoId: string; equipe: Pessoa[]; inicial: string[] };
   guarnicao?: DadosGuarnicao | null;
   reuniao?: EquipeReuniao;
+  webhookLista?: { eventoId: string; eventoNome: string };
 }) {
   const [menu, setMenu] = useState(false);
   const [editMestres, setEditMestres] = useState(false);
@@ -213,23 +219,26 @@ export function MenuEquipeMobile({ mestres, guarnicao, reuniao }: {
   }, [menu]);
 
   const { abrirFiltro, chamada } = useContext(AcoesListaContexto);
-  if (!mestres && !guarnicao && !reuniao && !abrirFiltro && !chamada) return null;
+  const webhook = useWebhookListaMenuItem(webhookLista);
+  if (!mestres && !guarnicao && !reuniao && !abrirFiltro && !chamada && !webhookLista) return null;
   const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100";
 
   return (
     <div ref={raiz} className="relative md:hidden">
       <button type="button" onClick={() => setMenu((v) => !v)} aria-haspopup="menu" aria-expanded={menu} aria-label="Editar equipe do ritual"
-        className="grid h-10 w-10 place-items-center rounded-full bg-violet-600 text-white transition hover:bg-violet-700 active:bg-violet-800">
+        className={`grid h-10 w-10 place-items-center rounded-full text-white transition active:scale-95 ${menu ? "bg-[#7c3aed] shadow-[0_0_0_3px_rgb(167_139_250/0.22)]" : "bg-[#5b21b6] hover:bg-[#6d28d9]"}`}>
         <Settings size={19} aria-hidden />
       </button>
       {menu && (
-        <div role="menu" className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)]">
+        <div role="menu" onClick={(e) => { if ((e.target as HTMLElement).closest("[data-fechar-menu]")) setMenu(false); }} className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)]">
           {mestres && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditMestres(true); }}><Crown size={16} className="text-mata-600" aria-hidden /> Editar mestres</button>}
           {(guarnicao || reuniao) && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditGuardioes(true); }}><Shield size={16} className="text-sky-600" aria-hidden /> Editar guardiões</button>}
           {chamada && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); chamada.alternar(); }}><ClipboardCheck size={16} className="text-emerald-600" aria-hidden /> {chamada.ativa ? "Encerrar chamada" : "Ativar chamada"}</button>}
           {abrirFiltro && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); abrirFiltro(); }}><SlidersHorizontal size={16} className="text-stone-500" aria-hidden /> Filtrar</button>}
+          {webhook.item}
         </div>
       )}
+      {webhook.modal}
       {mestres && <GerenciarMestres {...mestres} controle={{ aberto: editMestres, setAberto: setEditMestres }} />}
       {guarnicao && <GerenciarGuardioes dados={guarnicao} controle={{ aberto: editGuardioes, setAberto: setEditGuardioes }} />}
       {reuniao && <GerenciarGuardioesReuniao {...reuniao} controle={{ aberto: editGuardioes, setAberto: setEditGuardioes }} />}

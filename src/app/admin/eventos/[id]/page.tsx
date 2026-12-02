@@ -37,6 +37,7 @@ import { ListaPresenca, type PessoaPresenca } from "./ListaPresenca";
 import { MenuEquipeCard, MenuEquipeMobile } from "./GerenciarEquipe";
 import { LeituraGuardiaoRitual } from "./LeituraGuardiaoRitual";
 import { contarAvaliacoesRitual } from "@/lib/depoimentos";
+import { listarWebhooksPublicos } from "@/lib/webhooks";
 
 type MembroEquipe = { id: string; nome: string; foto: string | null; sexo: Sexo | null };
 
@@ -60,6 +61,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
   // só pode entrar quando a leitura geral estiver habilitada.
   const acessoLeitura = await acessoLeituraGuardiao();
   const perfilGestor = pode(atual, PODE.editarEventos);
+  const temWebhookLista = perfilGestor && (await listarWebhooksPublicos()).some((h) => h.ativo && h.funcao === "lista_participantes");
   const gestaoGuardiao = !perfilGestor && await guardiaoEmGestao(atual, evento);
   const somenteLeitura = !perfilGestor && !gestaoGuardiao;
   if (somenteLeitura) {
@@ -347,7 +349,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
           {/* Título e engrenagem de gerenciar (fora da área rolável, para o menu não ser cortado) */}
           <div className="flex items-center justify-between gap-3 px-6 pt-4">
             <h2 className="text-sm font-semibold text-stone-900">Equipe do Ritual</h2>
-            {editor && <MenuEquipeCard mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }} guarnicao={guarnicao} reuniao={reuniao ? { eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: guardioesDaReuniao(evento) } : undefined} />}
+            {editor && <MenuEquipeCard mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }} guarnicao={guarnicao} reuniao={reuniao ? { eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: guardioesDaReuniao(evento) } : undefined} webhookLista={temWebhookLista ? { eventoId: evento.$id, eventoNome: evento.titulo } : undefined} />}
           </div>
           <div className="flex items-start overflow-x-auto px-6 pt-3 pb-4">
             <GrupoCompacto titulo="Mestres" Icone={Crown} cor="text-mata-700" anel="ring-mata-300" pessoas={mestres} />
@@ -372,10 +374,13 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
                 eventoId={evento.$id} pessoas={reuniao.confirmados} doses={lerDosesEquipe(evento.doses_equipe)}
                 disponiveis={editor ? equipe.filter((p) => !p.mock && (p.funcao === "mestre" || p.funcao === "guardiao") && !reuniao.confirmados.some((c) => c.id === p.$id)).map((p) => ({ id: p.$id, nome: p.nome, foto: p.foto })) : []}
                 podeIncluir={editor}
-                acoes={editor ? <MenuEquipeMobile
-                  mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }}
-                  reuniao={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: guardioesDaReuniao(evento) }}
-                /> : undefined}
+                acoes={editor ? <div className="flex items-center gap-2">
+                  <MenuEquipeMobile
+                    mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }}
+                    reuniao={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: guardioesDaReuniao(evento) }}
+                    webhookLista={temWebhookLista ? { eventoId: evento.$id, eventoNome: evento.titulo } : undefined}
+                  />
+                </div> : undefined}
               />
             ) },
             { id: "consumo", rotulo: "Consumo", icone: "consumo", detalhe: totalMl ? `${totalMl} ml` : undefined, painel: <ConsumoMedicina pessoas={consumo} embutido /> },
@@ -394,12 +399,13 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
         {participantes ? (
           <Participantes
             dados={{ ...participantes, linkPerfil: pode(u, PODE.editarEventos) }} semResumo embutido equipe={membros} guardioes={guardioesGerais} titulo="Lista de presença"
-            acoes={editor ? (
+            acoes={editor ? <div className="flex items-center gap-2">
               <MenuEquipeMobile
                 mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }}
                 guarnicao={guarnicao}
+                webhookLista={temWebhookLista ? { eventoId: evento.$id, eventoNome: evento.titulo } : undefined}
               />
-            ) : undefined}
+            </div> : undefined}
           />
         ) : (
           <ListaPresenca pessoas={presenca} espera={0} vagas={null} linkFicha={editor} />
@@ -431,12 +437,13 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
         {participantes ? (
           <Participantes
             dados={{ ...participantes, linkPerfil: pode(u, PODE.editarEventos) }} semResumo equipe={membros} guardioes={guardioesGerais} titulo="Lista de presença"
-            acoes={editor ? (
+            acoes={editor ? <div className="flex items-center gap-2">
               <MenuEquipeMobile
                 mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }}
                 guarnicao={guarnicao}
+                webhookLista={temWebhookLista ? { eventoId: evento.$id, eventoNome: evento.titulo } : undefined}
               />
-            ) : undefined}
+            </div> : undefined}
           />
         ) : (
           <ListaPresenca pessoas={presenca} espera={0} vagas={null} linkFicha={editor} />

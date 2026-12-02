@@ -215,7 +215,7 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controle
             onClick={abrirProxima}
             title={proximaRotulo}
             aria-label={proximaRotulo}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-amber-900 ring-1 ring-amber-900/20 transition hover:bg-amber-100 active:scale-95"
+            className="dose-botao-passo grid h-8 w-8 shrink-0 place-items-center rounded-full transition active:scale-95"
           >
             <Plus size={16} aria-hidden />
           </button>

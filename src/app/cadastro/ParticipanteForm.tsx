@@ -51,7 +51,7 @@ export function ParticipanteForm({
 
   return (
     <form
-      className="space-y-4"
+      className="cadastro-form space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         const alvo = e.currentTarget;

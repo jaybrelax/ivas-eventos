@@ -749,6 +749,125 @@ html[data-tema-ivas="escuro"] .cartao-pix-fechar:hover {
   background: rgb(255 255 255 / 0.08) !important;
   color: #fff !important;
 }
+
+/* Cadastro: superfície opaca e cores pareadas, inclusive em campos preenchidos pelo navegador. */
+.cadastro-form {
+  --cadastro-campo-fundo: #ffffff;
+  --cadastro-campo-texto: #292333;
+  --cadastro-campo-secundario: #625b70;
+  --cadastro-campo-borda: #b5adbf;
+  color-scheme: only light;
+}
+html[data-tema-ivas="escuro"] .cadastro-form {
+  --cadastro-campo-fundo: #292431;
+  --cadastro-campo-texto: #f4f1f7;
+  --cadastro-campo-secundario: #c8bfd3;
+  --cadastro-campo-borda: #6c6278;
+  color-scheme: only dark;
+}
+.cadastro-form .campo-md-grupo {
+  background: var(--cadastro-campo-fundo) !important;
+  color: var(--cadastro-campo-texto) !important;
+  --tw-ring-color: var(--cadastro-campo-borda);
+}
+.cadastro-form :is(.campo, .campo-md, .campo-md-area) {
+  background-color: var(--cadastro-campo-fundo) !important;
+  color: var(--cadastro-campo-texto) !important;
+  caret-color: currentColor;
+  color-scheme: inherit !important;
+  opacity: 1;
+}
+.cadastro-form .campo { border-color: var(--cadastro-campo-borda) !important; }
+.cadastro-form :is(.campo, .campo-md, .campo-md-area)::placeholder {
+  color: var(--cadastro-campo-secundario) !important;
+  opacity: 1;
+}
+.cadastro-form :is(.campo-md-grupo label, .rotulo) { color: var(--cadastro-campo-secundario) !important; }
+.cadastro-form .campo-md-grupo > span { color: var(--cadastro-campo-secundario); }
+.cadastro-form .campo-md-grupo:focus-within > span { color: white; }
+.cadastro-form :is(input, select, textarea):disabled { color: var(--cadastro-campo-secundario) !important; opacity: 1; }
+.cadastro-form option { color: var(--cadastro-campo-texto); background: var(--cadastro-campo-fundo); }
+.cadastro-form :is(input, textarea):autofill {
+  color: var(--cadastro-campo-texto) !important;
+  box-shadow: 0 0 0 1000px var(--cadastro-campo-fundo) inset !important;
+}
+.cadastro-form :is(input, textarea):-webkit-autofill {
+  -webkit-text-fill-color: var(--cadastro-campo-texto) !important;
+  caret-color: var(--cadastro-campo-texto);
+  box-shadow: 0 0 0 1000px var(--cadastro-campo-fundo) inset !important;
+}
+/* Respeita a paleta de acessibilidade do usuário; não bloqueia forced-colors. */
+@media (forced-colors: active) {
+  .cadastro-form {
+    --cadastro-campo-fundo: Canvas;
+    --cadastro-campo-texto: CanvasText;
+    --cadastro-campo-secundario: CanvasText;
+    --cadastro-campo-borda: CanvasText;
+  }
+  html[data-tema-ivas="escuro"] .cadastro-form {
+    --cadastro-campo-fundo: Canvas;
+    --cadastro-campo-texto: CanvasText;
+    --cadastro-campo-secundario: CanvasText;
+    --cadastro-campo-borda: CanvasText;
+  }
+  .cadastro-form .campo-md-grupo { border: 1px solid CanvasText; }
+  .cadastro-form .campo-md-grupo:focus-within { outline: 2px solid Highlight; }
+  .cadastro-form .campo-md-grupo:focus-within > span { color: CanvasText; }
+}
+
+.webhooks-label { color: #57534e; }
+.webhooks-check-label { color: #78716c; }
+html[data-tema-ivas="escuro"] .webhooks-label { color: #e7e0ed !important; }
+html[data-tema-ivas="escuro"] .webhooks-check-label { color: #c6bfce !important; }
+.webhooks-painel { min-width: 0; }
+.webhooks-heading { color: #1c1917; }
+.webhooks-copy,
+.webhooks-entry-copy,
+.webhooks-empty { color: #575569; }
+.webhooks-form,
+.webhooks-entry,
+.webhooks-attempt { background: #f6f4f8; }
+.webhooks-feedback { background: #f3e8ff; color: #5b21b6; }
+.webhooks-icon { background: #ede9fe; color: #6d28d9; }
+.webhooks-entry-title { color: #292333; }
+.webhooks-endpoint { color: #625b70; }
+.webhooks-switch { display: inline-flex; width: 44px; height: 26px; align-items: center; border: 0; border-radius: 999px; padding: 3px; background: #a8a29e; transition: background-color 160ms ease, opacity 160ms ease; }
+.webhooks-switch[aria-checked="true"] { background: #7c3aed; }
+.webhooks-switch:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+.webhooks-switch:disabled { cursor: wait; opacity: 0.6; }
+.webhooks-switch-thumb { width: 20px; height: 20px; border-radius: 999px; background: white; box-shadow: 0 1px 3px rgb(0 0 0 / 0.22); transform: translateX(0); transition: transform 160ms ease; }
+.webhooks-switch[aria-checked="true"] .webhooks-switch-thumb { transform: translateX(18px); }
+.webhooks-log { border-color: #e7e2ec; }
+.webhooks-ok { color: #047857; }
+.webhooks-fail { color: #be123c; }
+.webhooks-attempt-copy { color: #494253; }
+html[data-tema-ivas="escuro"] .webhooks-heading { color: #f3edf9 !important; }
+html[data-tema-ivas="escuro"] .webhooks-copy,
+html[data-tema-ivas="escuro"] .webhooks-entry-copy,
+html[data-tema-ivas="escuro"] .webhooks-empty { color: #c8bfd3 !important; }
+html[data-tema-ivas="escuro"] .webhooks-form,
+html[data-tema-ivas="escuro"] .webhooks-entry,
+html[data-tema-ivas="escuro"] .webhooks-attempt { background: #292431 !important; }
+html[data-tema-ivas="escuro"] .webhooks-feedback { background: #382b4d !important; color: #e6d5ff !important; }
+html[data-tema-ivas="escuro"] .webhooks-icon { background: #3a2d4b !important; color: #d9c4fb !important; }
+html[data-tema-ivas="escuro"] .webhooks-entry-title { color: #f0eaf6 !important; }
+html[data-tema-ivas="escuro"] .webhooks-switch { background: #625b69 !important; }
+html[data-tema-ivas="escuro"] .webhooks-switch[aria-checked="true"] { background: #8b5cf6 !important; }
+html[data-tema-ivas="escuro"] .webhooks-log { border-color: rgb(255 255 255 / 0.13) !important; }
+html[data-tema-ivas="escuro"] .webhooks-ok { color: #6ee7b7 !important; }
+html[data-tema-ivas="escuro"] .webhooks-fail { color: #fda4af !important; }
+html[data-tema-ivas="escuro"] .webhooks-attempt-copy { color: #d7cedf !important; }
+html[data-tema-ivas="escuro"] .webhook-confirm-body { color: #d8d0e0 !important; }
+html[data-tema-ivas="escuro"] .webhook-confirm-body .text-stone-500 { color: #b9afc6 !important; }
+html[data-tema-ivas="escuro"] .webhook-confirm-evento { background: #2a2433 !important; color: #f2ebfa !important; }
+html[data-tema-ivas="escuro"] .webhook-confirm-evento > p:first-child { color: #bba8d3 !important; }
+html[data-tema-ivas="escuro"] .webhook-confirm-ok { background: rgb(16 185 129 / 0.14) !important; color: #8cf0c4 !important; }
+html[data-tema-ivas="escuro"] .webhook-confirm-erro { background: rgb(244 63 94 / 0.14) !important; color: #fecdd3 !important; }
+html[data-tema-ivas="escuro"] .webhook-menuitem { color: #e9e1f1 !important; }
+html[data-tema-ivas="escuro"] .webhook-menuitem:hover { background: rgb(167 139 250 / 0.14) !important; }
+@media (max-width: 639px) {
+  .webhooks-painel { padding: 1rem !important; }
+}
 html[data-tema-ivas="escuro"] .cartao-pix-qr {
   background: #fff !important;
   --tw-ring-color: rgb(220 207 237 / 0.55) !important;
@@ -1104,7 +1223,11 @@ html[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:focus-vi
     box-shadow: 0 10px 24px -20px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
   }
   html[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao {
-    background-color: #1a1621;
+    background-color: #1a1621 !important;
+  }
+  html[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao > span:first-child {
+    background-color: #272030 !important;
+    color: #b7a4d0 !important;
   }
   html[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao:hover,
   html[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao:active {
@@ -1113,6 +1236,46 @@ html[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:focus-vi
   html[data-tema-ivas="escuro"] .config-mobile-categoria.divide-y > :not(:last-child) {
     border-color: #292330 !important;
   }
+}
+
+/* A tabela usa a mesma superfície dos cartões móveis de pessoas. */
+html[data-tema-ivas="escuro"] .participantes-lista tbody > tr {
+  background-color: #211c29 !important;
+}
+html[data-tema-ivas="escuro"] .participantes-lista tbody > tr > td {
+  background-color: transparent !important;
+}
+html[data-tema-ivas="escuro"] .participantes-lista tbody > tr:hover {
+  background-color: #292332 !important;
+}
+html[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-conferir {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html[data-tema-ivas="escuro"] .participantes-lista .participante-nome:hover {
+  color: #d2b5ff !important;
+}
+html[data-tema-ivas="escuro"] .participantes-lista .participante-telefone {
+  color: #c5bdcf !important;
+  text-decoration: none !important;
+}
+html[data-tema-ivas="escuro"] .participantes-lista .participante-telefone:hover {
+  color: #6ee7b7 !important;
+  text-decoration: none !important;
+}
+html[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-conferir {
+  background-color: #3a2b1b !important;
+  color: #f4c46e !important;
+}
+
+/* Tablet: compacta os filtros para preservar espaço para a busca e os controles. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .participantes-lista .participantes-filtros { flex: 0 1 auto; }
+  .participantes-lista .participantes-filtro { width: 10.5rem; flex: 0 1 10.5rem; }
+  .participantes-lista .participantes-ordem { width: 9.75rem; flex: 0 1 9.75rem; }
+  .participantes-lista .participantes-exportar { width: 2.75rem; padding-inline: 0; justify-content: center; }
+  .participantes-lista .participantes-exportar span { display: none; }
 }
 
 html[data-tema-ivas="escuro"] .cartao-evento-admin {
@@ -1298,6 +1461,11 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-liquido {
 .dose-medidor-reflexo {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0.28) 50%, transparent 100%);
 }
+.modal-inscricao-painel .modal-primeira-vez[aria-checked="true"] {
+  background: linear-gradient(110deg, #fff5d8 0%, #fffcf3 62%, #fff 100%);
+  border-color: #d9b769;
+  box-shadow: inset 3px 0 0 #c79b3b, 0 8px 24px rgb(113 78 26 / 0.1);
+}
 html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-reflexo {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.52) 0%, rgb(255 255 255 / 0.26) 50%, transparent 100%) !important;
 }
@@ -1306,9 +1474,14 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez {
   border-color: #393044 !important;
   box-shadow: none !important;
 }
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez[aria-checked="true"] {
+  background: linear-gradient(110deg, #382e32 0%, #2c2530 58%, #211c29 100%) !important;
+  border-color: #886c47 !important;
+  box-shadow: inset 3px 0 0 #d9ad60, 0 0 0 1px rgb(217 173 96 / 0.12), 0 8px 24px rgb(0 0 0 / 0.16) !important;
+}
 html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle {
-  background-color: #30283d !important;
-  color: #e6d7f5 !important;
+  background-color: rgb(18 17 30 / 0.28) !important;
+  color: #d8d1e3 !important;
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
@@ -1317,7 +1490,7 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
 html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle:hover {
-  background-color: #3b304c !important;
+  background-color: rgb(18 17 30 / 0.42) !important;
 }
 html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-card {
   background-color: #292332 !important;

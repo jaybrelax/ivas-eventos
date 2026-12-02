@@ -4,6 +4,7 @@ import { hoje } from "@/lib/format";
 import { listarEventos, listarTipos } from "@/lib/data";
 import { todasInscricoesAtivas } from "@/lib/inscricoes";
 import { listarTodasAsPessoas } from "@/lib/usuarios";
+import { saldosDe } from "@/lib/creditos";
 import { Titulo } from "@/components/Titulo";
 import { TabelaPessoas, type LinhaPessoa } from "./TabelaPessoas";
 
@@ -22,6 +23,7 @@ export default async function Participantes({ searchParams }: PageProps<"/admin/
   const texto = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
   const [pessoas, inscricoes, eventos, tipos] = await Promise.all([listarTodasAsPessoas(), todasInscricoesAtivas(), listarEventos(), listarTipos()]);
+  const saldos = await saldosDe(pessoas.map((p) => p.id));
   const comContribuicao = new Set(tipos.filter((t) => t.conta_como_ritual).map((t) => t.$id));
   const eventoPorId = new Map(eventos.map((e) => [e.$id, e]));
   const hj = hoje();
@@ -59,6 +61,7 @@ export default async function Participantes({ searchParams }: PageProps<"/admin/
       local: [p.cidade, p.estado].filter(Boolean).join("/") || null,
       equipe: !!p.perfil || p.funcao !== "nenhuma", etiqueta,
       participou: r?.participou ?? 0, proximos: r?.proximos ?? 0, emAberto: r?.emAberto ?? 0, aguardando: r?.aguardando ?? 0,
+      saldo: saldos.get(p.id)?.saldo ?? 0,
       ultimaParticipacao: r?.ultimaParticipacao ?? null, criadoEm: p.criadoEm,
     };
   });

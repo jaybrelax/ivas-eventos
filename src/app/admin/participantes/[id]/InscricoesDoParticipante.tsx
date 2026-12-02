@@ -11,15 +11,15 @@ import type { PessoaParticipante } from "@/app/admin/eventos/Participantes";
 import type { ChavePix } from "@/lib/types";
 
 const SITUACAO: Record<ItemInscricao["situacao"], { rotulo: string; cor: string }> = {
-  confirmada: { rotulo: "Confirmado", cor: "bg-mata-100 text-mata-800" },
+  confirmada: { rotulo: "Participante", cor: "bg-mata-100 text-mata-800" },
   espera: { rotulo: "Lista de espera", cor: "bg-amber-50 text-amber-700" },
   cancelada: { rotulo: "Cancelado", cor: "bg-stone-100 text-stone-500" },
 };
 
 const PAGAMENTO: Record<ItemInscricao["pagamento"], { rotulo: string; cor: string }> = {
-  pendente: { rotulo: "Pendente", cor: "bg-stone-100 text-stone-600" },
+  pendente: { rotulo: "Em aberto", cor: "bg-stone-100 text-stone-600" },
   informado: { rotulo: "Informado", cor: "bg-amber-50 text-amber-700" },
-  pago: { rotulo: "Pago", cor: "bg-emerald-50 text-emerald-700" },
+  pago: { rotulo: "Contribuído", cor: "bg-emerald-50 text-emerald-700" },
   isento: { rotulo: "Isento", cor: "bg-sky-50 text-sky-700" },
   na_hora: { rotulo: "Na hora", cor: "bg-ouro-100 text-ouro-700" },
   credito: { rotulo: "Crédito", cor: "bg-violet-50 text-violet-700" },

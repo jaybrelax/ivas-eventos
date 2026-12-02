@@ -45,6 +45,10 @@ export type Instituto = {
   config_hero_agenda?: string | null;
   /** Preferências de cessão dos créditos de pacotes, em JSON. */
   config_creditos?: string | null;
+  /** Endpoints de integrações administrativas, incluindo segredos (nunca serializar ao navegador). */
+  config_webhooks?: string | null;
+  /** Histórico técnico de tentativas de webhook, sem payloads pessoais. */
+  config_webhook_logs?: string | null;
 };
 
 export type Endereco = { $id: string; apelido: string; endereco: string; cidade: string; link_maps: string | null; foto_file_id: string | null; padrao: boolean };
@@ -109,7 +113,7 @@ export type SituacaoCandidatura = "confirmada" | "espera" | "cancelada" | "remov
 
 export type SituacaoInscricao = "confirmada" | "espera" | "cancelada";
 /** na_hora: o participante avisou que vai contribuir no dia do ritual. credito: paga com 1 crédito de um pacote. */
-/** Como a contribuição confirmada foi paga. Pacote = crédito (pagamento "credito"); pix e dinheiro ficam em `forma_pagamento`. */
+/** Modalidade escolhida ou confirmada. Pacote = crédito (pagamento "credito"); Pix e dinheiro ficam em `forma_pagamento`. */
 export type FormaPagamento = "pix" | "dinheiro" | "pacote";
 export type SituacaoPagamento = "pendente" | "informado" | "pago" | "isento" | "na_hora" | "credito" | "aniversario";
 
@@ -137,7 +141,7 @@ export type Inscricao = {
   credito_id?: string | null;
   /** Bônus anual de aniversário usado nesta participação, sem vínculo financeiro. */
   bonus_aniversario_id?: string | null;
-  /** Forma da contribuição confirmada (pix ou dinheiro). Com crédito, a forma é pacote. */
+  /** Modalidade informada ou confirmada (pix ou dinheiro). Com crédito, a forma é pacote. */
   forma_pagamento?: FormaPagamento | null;
   alterado_por: string | null;
   $createdAt: string;

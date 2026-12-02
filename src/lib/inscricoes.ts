@@ -308,7 +308,7 @@ export async function validarAnexoComprovante(inscricaoId: string, usuarioId: st
 }
 
 /** O próprio participante avisa que contribuiu (comprovante opcional); fica aguardando confirmação da coordenação. */
-export async function informarPagamento(inscricaoId: string, usuarioId: string, valor: number | null, comprovanteFileId: string | null): Promise<Resultado> {
+export async function informarPagamento(inscricaoId: string, usuarioId: string, valor: number | null, comprovanteFileId: string | null, forma: "pix" | null = null): Promise<Resultado> {
   const { tablesDB } = createAdminClient();
   const row = await tablesDB.getRow({ ...base, rowId: inscricaoId }).catch(() => null) as unknown as Inscricao | null;
   if (!row || row.usuario_id !== usuarioId) return { erro: "Inscrição não encontrada." };
@@ -316,7 +316,7 @@ export async function informarPagamento(inscricaoId: string, usuarioId: string, 
   if (bloqueio) return { erro: bloqueio };
   await tablesDB.updateRow({
     ...base, rowId: inscricaoId,
-    data: { pagamento: "informado", valor, informado_em: new Date().toISOString(), comprovante_file_id: comprovanteFileId, alterado_por: usuarioId },
+    data: { pagamento: "informado", valor, informado_em: new Date().toISOString(), comprovante_file_id: comprovanteFileId, forma_pagamento: forma, alterado_por: usuarioId },
   });
   await registrarHistorico({
     inscricao_id: inscricaoId, evento_id: row.evento_id, usuario_id: usuarioId, acao: "pagamento_informado",
@@ -328,6 +328,7 @@ export async function informarPagamento(inscricaoId: string, usuarioId: string, 
 /** Anexa o comprovante depois de informar o Pix; se ainda estava pendente, também registra o aviso. */
 export async function anexarComprovantePagamento(
   inscricaoId: string, usuarioId: string, comprovanteFileId: string, valor: number | null,
+  forma: "pix" | null = null,
 ): Promise<Resultado> {
   const { tablesDB } = createAdminClient();
   const row = await tablesDB.getRow({ ...base, rowId: inscricaoId }).catch(() => null) as unknown as Inscricao | null;
@@ -342,6 +343,7 @@ export async function anexarComprovantePagamento(
       rowId: inscricaoId,
       data: {
         comprovante_file_id: comprovanteFileId,
+        ...(forma ? { forma_pagamento: forma } : {}),
         alterado_por: usuarioId,
         ...(informarAgora ? { pagamento: "informado", valor, informado_em: new Date().toISOString() } : {}),
       },
@@ -375,12 +377,12 @@ export async function contribuirNaHora(inscricaoId: string, usuarioId: string, d
   // Só muda enquanto a contribuição não foi informada, confirmada ou isentada
   if (desfazer) {
     if (row.pagamento !== "na_hora") return { erro: "Nada a desfazer." };
-    await tablesDB.updateRow({ ...base, rowId: inscricaoId, data: { pagamento: "pendente", alterado_por: usuarioId } });
+    await tablesDB.updateRow({ ...base, rowId: inscricaoId, data: { pagamento: "pendente", forma_pagamento: null, alterado_por: usuarioId } });
     await registrarHistorico({ ...historico, acao: "pagamento_desfeito", pagamento_para: "pendente" });
     return { ok: "Combinado, a escolha foi desfeita." };
   }
   if (row.pagamento !== "pendente" && row.pagamento !== "na_hora") return { erro: "A contribuição desta inscrição já foi resolvida." };
-  await tablesDB.updateRow({ ...base, rowId: inscricaoId, data: { pagamento: "na_hora", alterado_por: usuarioId } });
+  await tablesDB.updateRow({ ...base, rowId: inscricaoId, data: { pagamento: "na_hora", forma_pagamento: "dinheiro", alterado_por: usuarioId } });
   await registrarHistorico({ ...historico, acao: "pagamento_na_hora", pagamento_para: "na_hora" });
   return { ok: "Combinado! Você contribui na hora, no dia do ritual." };
 }

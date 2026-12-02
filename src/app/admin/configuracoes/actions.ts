@@ -18,6 +18,8 @@ import { slugify } from "@/lib/format";
 import { conferirImagem } from "@/lib/imagem";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { CAMPOS, type Campo, type TabelaEditavel } from "./campos";
+import { gravarWebhook, lerWebhooksPrivados, validarUrlWebhook, type FuncaoWebhook, type WebhookPrivado } from "@/lib/webhooks";
+import { randomUUID } from "node:crypto";
 
 export type Resultado = { ok?: string; erro?: string } | undefined;
 
@@ -38,6 +40,65 @@ export async function salvarPreferenciasCreditos(_: Resultado, form: FormData): 
   revalidatePath("/admin/configuracoes");
   revalidatePath("/minha-conta");
   return { ok: "Preferências de créditos atualizadas." };
+}
+
+export async function salvarWebhook(form: FormData): Promise<Resultado> {
+  await exigir(["admin"]);
+  const nome = String(form.get("nome") ?? "").trim().slice(0, 80);
+  const funcao = String(form.get("funcao") ?? "") as FuncaoWebhook;
+  const url = String(form.get("url") ?? "").trim().slice(0, 2048);
+  const id = String(form.get("id") ?? "").trim();
+  const ativo = form.get("ativo") === "on";
+  const segredo = String(form.get("segredo") ?? "").trim().slice(0, 500);
+  const removerSegredo = form.get("removerSegredo") === "on";
+  if (!nome) return { erro: "Informe um nome para o webhook." };
+  if (funcao !== "lista_participantes" && funcao !== "nova_inscricao") return { erro: "Escolha uma função válida." };
+  const erroUrl = validarUrlWebhook(url);
+  if (erroUrl) return { erro: erroUrl };
+  try {
+    let lista = await lerWebhooksPrivados();
+    const existente = lista.find((h) => h.id === id);
+    const item: WebhookPrivado = { id: existente?.id ?? randomUUID(), nome, funcao, url, ativo, ...(segredo ? { segredo } : !removerSegredo && existente?.segredo ? { segredo: existente.segredo } : {}) };
+    lista = existente ? lista.map((h) => h.id === id ? item : h) : [...lista, item];
+    await gravarWebhook(lista);
+  } catch (e) {
+    console.error("Salvar webhook:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível salvar o webhook. Verifique se a migração do banco foi aplicada." };
+  }
+  revalidatePath("/admin/configuracoes");
+  return { ok: "Webhook salvo." };
+}
+
+export async function excluirWebhook(id: string): Promise<Resultado> {
+  await exigir(["admin"]);
+  try {
+    const lista: WebhookPrivado[] = await lerWebhooksPrivados();
+    await gravarWebhook(lista.filter((h) => h.id !== id));
+  } catch { return { erro: "Não foi possível excluir o webhook." }; }
+  revalidatePath("/admin/configuracoes");
+  return { ok: "Webhook excluído." };
+}
+
+export async function definirWebhookAtivo(id: string, ativo: boolean): Promise<Resultado> {
+  await exigir(["admin"]);
+  try {
+    const lista = await lerWebhooksPrivados();
+    if (!lista.some((h) => h.id === id)) return { erro: "Webhook não encontrado." };
+    await gravarWebhook(lista.map((h) => h.id === id ? { ...h, ativo } : h));
+  } catch (e) {
+    console.error("Alterar estado do webhook:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível alterar o estado do webhook." };
+  }
+  revalidatePath("/admin/configuracoes");
+  return { ok: ativo ? "Webhook ativado." : "Webhook desativado." };
+}
+
+export async function reenviarWebhook(tentativaId: string): Promise<Resultado> {
+  await exigir(["admin"]);
+  const { reexecutarTentativaWebhook } = await import("@/lib/webhooks");
+  const r = await reexecutarTentativaWebhook(tentativaId);
+  revalidatePath("/admin/configuracoes");
+  return r.ok ? { ok: "Webhook reenviado." } : { erro: r.erro ?? "Falha no reenvio." };
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;

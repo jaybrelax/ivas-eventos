@@ -71,7 +71,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
     { rotulo: "Rituais participados", valor: historico.length, Icone: History, cor: "bg-mata-50 text-mata-600" },
     { rotulo: "Próximos", valor: proximos.length, Icone: CalendarCheck, cor: "bg-sky-50 text-sky-600" },
     { rotulo: "Pagamentos em aberto", valor: emAberto, Icone: Clock, cor: "bg-amber-50 text-amber-600" },
-    { rotulo: "Total pago", valor: formatoReal(totalPago), Icone: Wallet, cor: "bg-emerald-50 text-emerald-600" },
+    { rotulo: "Total contribuído", valor: formatoReal(totalPago), Icone: Wallet, cor: "bg-emerald-50 text-emerald-600" },
   ];
 
   return (

@@ -469,6 +469,9 @@ export function ModalInscricao({
                     )}
                   </p>
                   <p className="mt-0.5 text-xs text-stone-600">{situacao.detalhe}</p>
+                  {(p.pagamento === "pendente" || p.pagamento === "informado" || p.pagamento === "na_hora") && (
+                    <p className="mt-1.5 text-xs text-stone-600">Modalidade escolhida: <span className="font-semibold text-stone-800">{formaRotulo ?? "não informada"}</span></p>
+                  )}
                   {p.pagamento === "credito" && p.creditoOrigem && (
                     <div className="modal-credito-origem mt-2 border-t border-stone-200/60 pt-2 text-xs text-stone-600">
                       <p><span className="font-medium">Origem do crédito:</span> <span className="text-stone-500">{p.creditoOrigem.pacote}</span></p>
@@ -556,13 +559,13 @@ export function ModalInscricao({
                         </button>
                       )}
                     </div>
-                      {/* Isentar: só o Admin e o mestre escalado no evento; fica abaixo, centralizado, sem caixa */}
+                      {/* Isentar: ação secundária alinhada à esquerda, abaixo da confirmação. */}
                       {!p.bonusAniversarioDisponivel && dados.podeIsentar && p.pagamento === "pendente" && (
                         <button
                           type="button"
                           disabled={pendente}
                           onClick={() => rodar(() => isentarPagamentoAction(dados.eventoId, p.inscricaoId))}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-stone-600 transition hover:bg-stone-900/5 hover:text-stone-900 disabled:opacity-60"
+                          className="inline-flex h-9 items-center gap-1.5 self-start rounded-lg px-3 text-sm font-semibold text-stone-600 transition hover:bg-stone-900/5 hover:text-stone-900 disabled:opacity-60"
                         >
                           <ShieldCheck size={15} aria-hidden /> Isentar
                         </button>

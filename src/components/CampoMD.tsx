@@ -10,7 +10,7 @@ export function CampoMD({
 }: { id: string; rotulo: string; icone: LucideIcon; obrigatorio?: boolean; topo?: boolean; children: React.ReactNode }) {
   return (
     <div
-      className={`group flex gap-3 rounded-2xl bg-white/35 p-2 pr-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-stone-900/10 backdrop-blur-sm transition duration-200 hover:bg-white/50 hover:ring-stone-900/20 focus-within:bg-white/60 focus-within:shadow-[0_0_0_4px_var(--color-mata-100)] focus-within:ring-2 focus-within:ring-mata-600 ${
+      className={`campo-md-grupo group flex gap-3 rounded-2xl bg-white/35 p-2 pr-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-stone-900/10 backdrop-blur-sm transition duration-200 hover:bg-white/50 hover:ring-stone-900/20 focus-within:bg-white/60 focus-within:shadow-[0_0_0_4px_var(--color-mata-100)] focus-within:ring-2 focus-within:ring-mata-600 ${
         topo ? "items-start" : "items-center"
       }`}
     >

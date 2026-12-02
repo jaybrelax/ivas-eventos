@@ -337,8 +337,7 @@ function SemInscricao({
           iniciar(async () => {
             const r = await confirmarParticipacaoAction(eventoId, false);
             if (r.erro) setMsg(r);
-            // A inscrição atualizada determina se a próxima etapa é a contribuição ou o resultado.
-            if (r.ok) router.refresh();
+            if (r.ok) router.push("/minha-conta?aba=proximos");
           })
         }
         className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white shadow-md transition hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70"
@@ -505,6 +504,7 @@ function PagamentoBloco({
                 onClick={() => iniciar(async () => {
                   const fd = new FormData();
                   fd.set("valor", String(valorContribuicao));
+                  fd.set("forma", "pix");
                   const r = await informarPagamentoAction(eventoId, inscricaoId, fd);
                   setMsg(r);
                   if (r.ok) { onContribuicaoConcluida(); router.refresh(); }
@@ -622,6 +622,7 @@ function PagamentoBloco({
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         fd.set("valor", String(valorContribuicao));
+        if (mostrarPix) fd.set("forma", "pix");
         iniciar(async () => {
           const r = pagamentoAtual === "informado"
             ? await anexarComprovanteAction(eventoId, inscricaoId, fd)

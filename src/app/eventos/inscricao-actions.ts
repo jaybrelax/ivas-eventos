@@ -13,6 +13,19 @@ import { usarBonusAniversario } from "@/lib/bonus-aniversario";
 import { usarCreditoNaInscricao } from "@/lib/creditos";
 import { lerValor } from "@/lib/pagamento-regras";
 import { ingressarReuniao } from "@/lib/guarnicao";
+import { dispararWebhooksAtivos, payloadParaInscricao } from "@/lib/webhooks";
+import { preservarResultadoComWebhook, tentarWebhookSemBloquear } from "@/lib/webhooks-regras";
+
+async function notificarWebhookInscricao(eventoId: string, usuarioId: string, nome: string) {
+  const enviado = await tentarWebhookSemBloquear(async () => {
+    const payload = await payloadParaInscricao(eventoId, usuarioId, nome);
+    if (payload) await dispararWebhooksAtivos("nova_inscricao", payload, { eventoId, usuarioId });
+  });
+  if (!enviado) {
+    // Integrações externas nunca interrompem a confirmação de presença.
+    console.error("Aviso de nova inscrição por webhook falhou.");
+  }
+}
 
 async function contexto(eventoId: string) {
   const [evento, tipos] = await Promise.all([getEvento(eventoId), listarTipos()]);
@@ -32,6 +45,7 @@ export async function confirmarParticipacaoAction(eventoId: string, usarCredito 
   const { evento, tipo } = await contexto(eventoId);
   if (!evento) return { erro: "Evento não encontrado." };
   const r = await inscrever(evento, tipo, u.id, usarCredito);
+  if (r.ok) await preservarResultadoComWebhook(r, () => notificarWebhookInscricao(evento.$id, u.id, u.nome));
   revalidar(eventoId, evento.ritual_numero_geral);
   return r;
 }
@@ -42,7 +56,10 @@ export async function confirmarPresencaReuniaoAction(eventoId: string): Promise<
   const { evento, tipo } = await contexto(eventoId);
   if (!evento) return { erro: "Evento não encontrado." };
   const r = await ingressarReuniao(evento, tipo, u);
-  if (r.ok) revalidar(eventoId, evento.ritual_numero_geral);
+  if (r.ok) {
+    await preservarResultadoComWebhook(r, () => notificarWebhookInscricao(evento.$id, u.id, u.nome));
+    revalidar(eventoId, evento.ritual_numero_geral);
+  }
   return r;
 }
 
@@ -85,7 +102,8 @@ export async function informarPagamentoAction(eventoId: string, inscricaoId: str
     }
   }
 
-  const r = await informarPagamento(inscricaoId, u.id, valor, comprovanteFileId);
+  const forma = form.get("forma") === "pix" ? "pix" : null;
+  const r = await informarPagamento(inscricaoId, u.id, valor, comprovanteFileId, forma);
   if (r.erro && comprovanteFileId) {
     const { storage } = createAdminClient();
     await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
@@ -128,7 +146,8 @@ export async function anexarComprovanteAction(eventoId: string, inscricaoId: str
     return { erro: "Não foi possível enviar o comprovante. Use PNG, JPG ou WEBP." };
   }
 
-  const r = await anexarComprovantePagamento(inscricaoId, u.id, comprovanteFileId, valor);
+  const forma = form.get("forma") === "pix" ? "pix" : null;
+  const r = await anexarComprovantePagamento(inscricaoId, u.id, comprovanteFileId, valor, forma);
   if (r.erro) {
     const { storage } = createAdminClient();
     await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});

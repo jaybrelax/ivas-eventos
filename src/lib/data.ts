@@ -55,7 +55,10 @@ export const getInstituto = cache(async (): Promise<Instituto> => {
   const { tablesDB } = createAdminClient();
   try {
     const row = await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.instituto, rowId: INSTITUTO_ROW_ID });
-    return { ...INSTITUTO_PADRAO, ...simples<Partial<Instituto>>(row) };
+    const configuracao = simples<Partial<Instituto>>(row);
+    // Segredos e histórico de webhooks ficam disponíveis apenas por getters server-only dedicados.
+    const { config_webhooks: _segredosWebhook, config_webhook_logs: _logsWebhook, ...publico } = configuracao;
+    return { ...INSTITUTO_PADRAO, ...publico };
   } catch {
     return INSTITUTO_PADRAO;
   }

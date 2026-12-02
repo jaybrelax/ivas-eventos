@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, Clock, Download, MessageCircle, Receipt, Search, SearchX, Sparkles, UserRound, X } from "lucide-react";
+import { CalendarCheck, CalendarPlus, Clock, Download, Filter, Receipt, Search, SearchX, UserRound, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { csvCampo } from "@/lib/csv";
 import { MenuParticipante } from "./MenuParticipante";
@@ -19,6 +19,7 @@ export type LinhaPessoa = {
   etiqueta: { rotulo: string; cor: string };
   participou: number;
   proximos: number;
+  saldo: number;
   /** Pagamentos sem resolução (pendente ou na hora) e os já informados que aguardam a coordenação. */
   emAberto: number;
   aguardando: number;
@@ -65,8 +66,23 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
   const [busca, setBusca] = useState(buscaInicial);
   const [filtro, setFiltro] = useState<Filtro>(FILTROS.some((f) => f.id === filtroInicial) ? (filtroInicial as Filtro) : "todos");
   const [ordem, setOrdem] = useState<Ordem>((["recentes", "nome", "rituais", "ultima"] as const).includes(ordemInicial as Ordem) ? (ordemInicial as Ordem) : "recentes");
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const [filtroRascunho, setFiltroRascunho] = useState<Filtro>("todos");
+  const [ordemRascunho, setOrdemRascunho] = useState<Ordem>("recentes");
   const [limite, setLimite] = useState(POR_PAGINA);
   const campoBusca = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!filtrosAbertos) return;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const fecharNoEsc = (evento: KeyboardEvent) => { if (evento.key === "Escape") setFiltrosAbertos(false); };
+    document.addEventListener("keydown", fecharNoEsc);
+    return () => {
+      document.body.style.overflow = anterior;
+      document.removeEventListener("keydown", fecharNoEsc);
+    };
+  }, [filtrosAbertos]);
 
   // "/" foca a busca, como nos painéis conhecidos
   useEffect(() => {
@@ -139,9 +155,9 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
   const limpar = () => { setBusca(""); setFiltro("todos"); };
 
   const exportar = () => {
-    const cab = ["Nome", "E-mail", "WhatsApp", "Cidade", "Tipo", "Rituais", "Próximos", "Pagamentos em aberto", "Aguardando conferência", "Última participação", "Cadastro"];
+    const cab = ["Nome", "E-mail", "WhatsApp", "Cidade", "Tipo", "Rituais", "Saldo", "Pagamentos em aberto", "Aguardando conferência", "Última participação", "Cadastro"];
     const linhas = lista.map((p) => [
-      p.nome, p.email, p.telefone ?? "", p.local ?? "", p.etiqueta.rotulo, String(p.participou), String(p.proximos),
+      p.nome, p.email, p.telefone ?? "", p.local ?? "", p.etiqueta.rotulo, String(p.participou), String(p.saldo),
       String(p.emAberto), String(p.aguardando), p.ultimaParticipacao ? dataBr(`${p.ultimaParticipacao}T12:00:00`) : "", dataBr(p.criadoEm),
     ]);
     const csv = [cab, ...linhas].map((l) => l.map(csvCampo).join(";")).join("\r\n");
@@ -157,7 +173,7 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
     { filtro: "todos", rotulo: "Pessoas", Icone: UserRound, cor: "bg-mata-50 text-mata-600" },
     { filtro: "proximos", rotulo: "Com próximo ritual", Icone: CalendarCheck, cor: "bg-emerald-50 text-emerald-600" },
     { filtro: "aguardando", rotulo: "Aguardando conferência", Icone: Receipt, cor: "bg-amber-50 text-amber-600", destaque: contagem.aguardando > 0 },
-    { filtro: "novos", rotulo: `Novos em ${DIAS_NOVO} dias`, Icone: Sparkles, cor: "bg-sky-50 text-sky-600" },
+    { filtro: "novos", rotulo: `Novos em ${DIAS_NOVO} dias`, Icone: CalendarPlus, cor: "bg-sky-50 text-sky-600" },
   ];
 
   return (
@@ -190,38 +206,51 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
       <section className="participantes-lista cartao overflow-hidden p-0 sm:p-0">
         {/* Barra de ferramentas */}
         <div className="space-y-3 border-b border-stone-100 px-4 py-4 sm:px-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400" />
-              <input
-                ref={campoBusca}
-                type="search"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar por nome, e-mail ou telefone"
-                aria-label="Buscar pessoas"
-                className="campo h-10 pr-16 pl-9 text-sm"
-              />
-              {busca ? (
-                <button type="button" onClick={() => setBusca("")} aria-label="Limpar busca" className="absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-700">
-                  <X size={14} />
+          <div className="flex flex-col gap-2 md:flex-row md:items-center">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400" />
+                <input
+                  ref={campoBusca}
+                  type="search"
+                  value={busca}
+                  onChange={(e) => setBusca(e.target.value)}
+                  placeholder="Buscar por nome, e-mail ou telefone"
+                  aria-label="Buscar pessoas"
+                  className="campo h-10 pr-16 pl-9 text-sm"
+                />
+                {busca ? (
+                  <button type="button" onClick={() => setBusca("")} aria-label="Limpar busca" className="absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-700">
+                    <X size={14} />
+                  </button>
+                ) : (
+                  <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-stone-200 bg-stone-50 px-1.5 text-[11px] text-stone-400 sm:block">/</kbd>
+                )}
+              </div>
+              <div className="flex shrink-0 gap-2 md:hidden">
+                {temFiltro && <button type="button" onClick={limpar} aria-label="Limpar filtros" className="btn-secundario h-10 px-2.5 text-xs font-semibold">Limpar</button>}
+                <button
+                  type="button"
+                  onClick={() => { setFiltroRascunho(filtro); setOrdemRascunho(ordem); setFiltrosAbertos(true); }}
+                  aria-label="Abrir filtros de pessoas"
+                  className={`flex h-10 items-center justify-center gap-2 px-3 text-sm ${temFiltro ? "btn-primario" : "btn-secundario"}`}
+                >
+                  <Filter size={14} /> <span>Filtrar</span>
                 </button>
-              ) : (
-                <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-stone-200 bg-stone-50 px-1.5 text-[11px] text-stone-400 sm:block">/</kbd>
-              )}
+              </div>
             </div>
-            <div className="flex gap-2">
+            <div className="participantes-filtros hidden gap-2 md:flex">
               {/* Filtro em menu: cada opção mostra quantas pessoas tem */}
-              <select value={filtro} onChange={(e) => setFiltro(e.target.value as Filtro)} aria-label="Filtrar pessoas" className={`campo h-10 flex-1 text-sm sm:w-56 sm:flex-none ${filtro !== "todos" ? "border-mata-500 font-semibold text-mata-800" : ""}`}>
+              <select value={filtro} onChange={(e) => setFiltro(e.target.value as Filtro)} aria-label="Filtrar pessoas" className={`participantes-filtro campo h-10 flex-1 text-sm sm:w-56 sm:flex-none ${filtro !== "todos" ? "border-mata-500 font-semibold text-mata-800" : ""}`}>
                 {FILTROS.map((f) => <option key={f.id} value={f.id}>{f.rotulo} ({contagem[f.id]})</option>)}
               </select>
-              <select value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)} aria-label="Ordenar" className="campo h-10 flex-1 text-sm sm:w-48 sm:flex-none">
+              <select value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)} aria-label="Ordenar" className="participantes-ordem campo h-10 flex-1 text-sm sm:w-48 sm:flex-none">
                 <option value="recentes">Cadastro mais recente</option>
                 <option value="nome">Nome (A–Z)</option>
                 <option value="rituais">Mais rituais</option>
                 <option value="ultima">Participação mais recente</option>
               </select>
-              <button type="button" onClick={exportar} disabled={!lista.length} className="btn-secundario h-10 shrink-0 px-3 text-sm" title="Exporta as pessoas filtradas">
+              <button type="button" onClick={exportar} disabled={!lista.length} aria-label="Exportar pessoas filtradas" className="participantes-exportar btn-secundario h-10 shrink-0 px-3 text-sm" title="Exportar pessoas filtradas">
                 <Download size={15} /> <span className="hidden sm:inline">Exportar</span>
               </button>
             </div>
@@ -229,13 +258,48 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
 
         </div>
 
-        <div className="flex items-center justify-between px-4 py-2.5 text-xs text-stone-500 sm:px-6" aria-live="polite">
+        {filtrosAbertos && (
+          <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(evento) => { if (evento.target === evento.currentTarget) setFiltrosAbertos(false); }}>
+            <section role="dialog" aria-modal="true" aria-labelledby="titulo-filtros-pessoas" className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl">
+              <header className="mb-5 flex items-center justify-between gap-4">
+                <div>
+                  <h2 id="titulo-filtros-pessoas" className="text-lg font-semibold text-stone-900">Filtrar pessoas</h2>
+                  <p className="mt-1 text-sm text-stone-500">Escolha os critérios da lista.</p>
+                </div>
+                <button type="button" onClick={() => setFiltrosAbertos(false)} aria-label="Fechar filtros" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-stone-500 hover:bg-stone-100 hover:text-stone-900"><X size={18} /></button>
+              </header>
+              <div className="space-y-4">
+                <label className="block space-y-1.5 text-sm font-medium text-stone-700">
+                  <span>Tipo de pessoa e situação</span>
+                  <select value={filtroRascunho} onChange={(evento) => setFiltroRascunho(evento.target.value as Filtro)} className="campo h-11 text-sm">
+                    {FILTROS.map((f) => <option key={f.id} value={f.id}>{f.rotulo} ({contagem[f.id]})</option>)}
+                  </select>
+                </label>
+                <label className="block space-y-1.5 text-sm font-medium text-stone-700">
+                  <span>Ordenar por</span>
+                  <select value={ordemRascunho} onChange={(evento) => setOrdemRascunho(evento.target.value as Ordem)} className="campo h-11 text-sm">
+                    <option value="recentes">Cadastro mais recente</option>
+                    <option value="nome">Nome (A–Z)</option>
+                    <option value="rituais">Mais rituais</option>
+                    <option value="ultima">Participação mais recente</option>
+                  </select>
+                </label>
+              </div>
+              <footer className="mt-6 flex gap-3">
+                <button type="button" onClick={() => { setFiltroRascunho("todos"); setOrdemRascunho("recentes"); }} className="btn-secundario h-11 flex-1 text-sm">Limpar</button>
+                <button type="button" onClick={() => { setFiltro(filtroRascunho); setOrdem(ordemRascunho); setFiltrosAbertos(false); }} className="btn-primario h-11 flex-1 text-sm">Aplicar filtros</button>
+              </footer>
+            </section>
+          </div>
+        )}
+
+        <div className="flex items-stretch justify-between px-4 py-2.5 text-xs text-stone-500 sm:px-6" aria-live="polite">
           <span>
             {lista.length === pessoas.length ? `${pessoas.length} pessoas` : `${lista.length} de ${pessoas.length} pessoas`}
           </span>
-          {temFiltro && (
-            <button type="button" onClick={limpar} className="font-semibold text-mata-700 hover:underline">Limpar filtros</button>
-          )}
+          <span className="flex items-stretch gap-3">
+            {temFiltro && <button type="button" onClick={limpar} className="font-semibold text-mata-700 hover:underline">Limpar filtros</button>}
+          </span>
         </div>
 
         {lista.length === 0 ? (
@@ -251,20 +315,21 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
             <ul className="divide-y divide-stone-100 border-t border-stone-100 md:hidden">
               {visiveis.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 px-4 py-3">
-                  <Link href={`/admin/participantes/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                    <Avatar nome={p.nome} foto={p.foto} tamanho={40} className="participante-avatar ring-0" />
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <Link href={`/admin/participantes/${p.id}`} aria-label={`Ficha de ${p.nome}`}><Avatar nome={p.nome} foto={p.foto} tamanho={40} className="participante-avatar ring-0" /></Link>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
-                        <span className="truncate font-semibold text-stone-900">{p.nome}</span>
+                        <Link href={`/admin/participantes/${p.id}`} className="truncate font-semibold text-stone-900">{p.nome}</Link>
                         <span className={`chip participante-tag shrink-0 px-1.5 py-0 text-[10px] ring-1 ring-inset ${p.etiqueta.cor}`}>{p.etiqueta.rotulo}</span>
                       </span>
+                      <ContatoWhatsApp p={p} />
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-stone-500">
                         <span className="tabular-nums">{p.participou} {p.participou === 1 ? "ritual" : "rituais"}</span>
                         {p.proximos > 0 && <span className="text-emerald-700 tabular-nums">{p.proximos} próximo{p.proximos > 1 ? "s" : ""}</span>}
                         <Pagamentos p={p} compacto />
                       </span>
                     </span>
-                  </Link>
+                  </div>
                   <MenuParticipante userId={p.id} nome={p.nome} admin={admin} equipe={p.equipe} />
                 </li>
               ))}
@@ -278,7 +343,7 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
                     <th scope="col" className="px-6 py-3 font-medium">Pessoa</th>
                     <th scope="col" className="px-3 py-3 font-medium">Tipo</th>
                     <th scope="col" className="px-3 py-3 text-right font-medium">Rituais</th>
-                    <th scope="col" className="px-3 py-3 text-right font-medium">Próximos</th>
+                    <th scope="col" className="px-3 py-3 text-right font-medium" title="Saldo de créditos disponíveis menos débitos">Saldo</th>
                     <th scope="col" className="px-3 py-3 font-medium">Pagamentos</th>
                     <th scope="col" className="hidden px-3 py-3 font-medium whitespace-nowrap xl:table-cell">Última vez</th>
                     <th scope="col" className="hidden px-3 py-3 font-medium lg:table-cell">Cadastro</th>
@@ -302,21 +367,9 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
                         <div className="flex items-center gap-3">
                           <Avatar nome={p.nome} foto={p.foto} tamanho={34} className="participante-avatar ring-0" />
                           <span className="min-w-0">
-                            <Link href={`/admin/participantes/${p.id}`} className="block truncate font-medium text-stone-900 hover:text-mata-700">{p.nome}</Link>
-                            <span className="block truncate text-xs text-stone-500">{p.email}{p.local ? ` · ${p.local}` : ""}</span>
+                            <Link href={`/admin/participantes/${p.id}`} className="participante-nome block truncate font-medium text-stone-900 transition-colors hover:text-mata-700">{p.nome}</Link>
+                            <ContatoWhatsApp p={p} />
                           </span>
-                          {p.telefone && (
-                            <a
-                              href={linkWhats(p.telefone)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={`WhatsApp: ${p.telefone}`}
-                              aria-label={`Abrir WhatsApp de ${p.nome}`}
-                              className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-lg text-stone-300 transition hover:bg-emerald-50 hover:text-emerald-600"
-                            >
-                              <MessageCircle size={16} />
-                            </a>
-                          )}
                         </div>
                       </td>
                       <td className="px-3 py-2.5">
@@ -324,7 +377,7 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
                       </td>
                       <td className="px-3 py-2.5 text-right font-medium text-stone-800 tabular-nums">{p.participou}</td>
                       <td className="px-3 py-2.5 text-right tabular-nums">
-                        {p.proximos ? <span className="font-medium text-emerald-700">{p.proximos}</span> : <span className="text-stone-300">0</span>}
+                        <span className={`font-medium ${p.saldo < 0 ? "text-red-700" : p.saldo > 0 ? "text-violet-700" : "text-stone-500"}`} title="Saldo de créditos">{p.saldo}</span>
                       </td>
                       <td className="px-3 py-2.5"><Pagamentos p={p} /></td>
                       <td className="hidden px-3 py-2.5 whitespace-nowrap text-stone-500 tabular-nums xl:table-cell">
@@ -355,16 +408,20 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
 }
 
 /** Situação financeira da pessoa: o que aguarda conferência vem primeiro, porque pede ação da coordenação. */
+function ContatoWhatsApp({ p }: { p: LinhaPessoa }) {
+  return p.telefone ? <a href={linkWhats(p.telefone)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${p.nome}: ${p.telefone}`} className="participante-telefone mt-0.5 inline-block text-xs font-medium text-stone-600 transition-colors hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">{p.telefone}</a> : <span className="mt-0.5 block text-xs text-stone-500">Sem telefone</span>;
+}
+
 function Pagamentos({ p, compacto = false }: { p: LinhaPessoa; compacto?: boolean }) {
   if (p.aguardando)
     return (
-      <span className={compacto ? "inline-flex items-center gap-1 font-medium text-amber-700" : "chip whitespace-nowrap bg-amber-50 text-amber-800 ring-1 ring-amber-200 ring-inset"}>
+      <span className={compacto ? "inline-flex items-center gap-1 font-medium text-amber-700" : "participante-pagamento-conferir chip whitespace-nowrap bg-amber-50 text-amber-800 ring-1 ring-amber-200 ring-inset"}>
         <Receipt size={12} /> {p.aguardando} p/ conferir
       </span>
     );
   if (p.emAberto)
     return (
-      <span className={compacto ? "inline-flex items-center gap-1 text-stone-600" : "chip whitespace-nowrap bg-stone-100 text-stone-700"}>
+      <span className={compacto ? "inline-flex items-center gap-1 font-medium text-amber-700" : "participante-pagamento-conferir chip whitespace-nowrap bg-amber-50 text-amber-800 ring-1 ring-amber-200 ring-inset"}>
         <Clock size={12} /> {p.emAberto} em aberto
       </span>
     );

@@ -268,8 +268,16 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   }, [dados.confirmados]);
   const contagem: Record<FiltroPg, number> = { todos: ocupadas, conferir: resumo.conferir, aberto: resumo.aberto, pago: resumo.pago, isento: resumo.isento };
 
-  const total = dados.confirmados.length + dados.espera.length;
-  const mostrarBusca = !financeiro;
+  const papelDe = new Map(equipe.map((e) => [e.id, e.papel]));
+  const quantidadeParticipantes = [...dados.confirmados, ...dados.espera].filter((p) => !papelDe.has(p.id)).length;
+  const temControlesLista = quantidadeParticipantes >= 5;
+  const mostrarBusca = !financeiro && temControlesLista;
+  useEffect(() => {
+    if (temControlesLista) return;
+    setBusca("");
+    setFiltro("todos");
+    setFiltroAberto(false);
+  }, [temControlesLista]);
   // O menu ⋮ fica no cabeçalho, ao lado do título (no celular o título voltou, já que as abas foram para o rodapé)
   const acoesNaLinha = false;
   const incluirNaBusca = dados.gerenciar && !financeiro;
@@ -284,7 +292,6 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   const espera = dados.espera.map((p, i) => ({ p, pos: i + 1 })).filter(({ p }) => filtrar([p]).length);
   const filtrando = filtro !== "todos" || termo !== "";
   // Equipe que não se inscreveu: aparece no topo da lista; some quando o filtro é de contribuição
-  const papelDe = new Map(equipe.map((e) => [e.id, e.papel]));
   const ehGuardiao = new Set(guardioes);
   const inscritos = new Set([...dados.confirmados, ...dados.espera].map((p) => p.id));
   const soEquipe = filtro === "todos" ? equipe.filter((e) => !inscritos.has(e.id) && (!termo || semAcento(e.nome).includes(termo))) : [];
@@ -299,7 +306,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
     ...confirmados.filter((p) => papelDe.has(p.id)).map((p) => ({ id: p.id, nome: p.nome, foto: p.foto, papel: papelDe.get(p.id)!, p })),
   ].sort((a, b) => ordem(a.papel, a.id) - ordem(b.papel, b.id) || a.nome.localeCompare(b.nome, "pt-BR"));
 
-  const temFiltros = dados.temContribuicao && dados.gerenciar && total > 0;
+  const temFiltros = dados.temContribuicao && dados.gerenciar && temControlesLista;
   // No Financeiro não há menu ⋮ para abrir o filtro: ele fica sempre à mostra
   const filtroNoMobile = financeiro || filtro !== "todos" || filtroAberto;
 
@@ -362,7 +369,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
       </div>
 
       {/* Filtros e busca */}
-      {((dados.temContribuicao && dados.gerenciar && total > 0) || mostrarBusca) && (
+      {(temFiltros || mostrarBusca) && (
         <div className={`flex gap-2 sm:flex-row sm:items-center sm:justify-start ${acoesNaLinha || incluirNaBusca ? "max-sm:flex-wrap max-sm:items-center" : "flex-col"} ${!filtroNoMobile && !mostrarBusca ? "max-md:hidden" : ""}`}>
           {dados.temContribuicao && dados.gerenciar ? (
             <div ref={filtroRef} className={`relative flex items-center gap-1.5 ${acoesNaLinha ? "max-sm:basis-full" : ""} ${filtroNoMobile ? "" : "max-md:hidden"}`} role="group" aria-label="Filtrar por contribuição">

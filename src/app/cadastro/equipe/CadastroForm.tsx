@@ -30,7 +30,7 @@ export function CadastroForm({ funcao, loginHref = "/login", cadastroHref = "/ca
 
   return (
     <form
-      className="space-y-4"
+      className="cadastro-form space-y-4"
       onSubmit={(e) => {
         // Envia sem limpar o formulário (se houver erro, nada do que foi digitado se perde)
         e.preventDefault();

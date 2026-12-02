@@ -26,7 +26,7 @@ export function BotaoPresencaReuniao({ eventoId, confirmada, encerrada, variante
       try {
         const resultado = await confirmarPresencaReuniaoAction(eventoId);
         if (resultado.erro) setErro(resultado.erro);
-        else { setConcluida(true); router.refresh(); }
+        else { setConcluida(true); router.push("/minha-conta?aba=proximos"); }
       } catch {
         setErro("Não foi possível confirmar agora. Tente novamente.");
       }

@@ -14,6 +14,7 @@ export const DOMINIO_COOKIE: { domain?: string } = process.env.NODE_ENV === "pro
 
 export const TABLES = {
   instituto: "instituto",
+  webhooks: "webhooks",
   enderecos: "enderecos",
   telefones: "telefones",
   redes: "redes_sociais",

@@ -73,7 +73,7 @@ export async function dadosParticipantes(
       primeiraVez: gerenciar ? !!i.primeira_vez : false,
       jaParticipou: gerenciar ? jaParticiparam.has(i.usuario_id) : false,
       usouPacote: verFinanceiro && !!i.usou_pacote, pacoteObs: verFinanceiro && i.usou_pacote ? (i.observacao ?? null) : null,
-      forma: verFinanceiro ? (i.pagamento === "credito" ? "pacote" : (i.forma_pagamento ?? null)) : null,
+      forma: verFinanceiro ? (i.pagamento === "credito" ? "pacote" : i.pagamento === "na_hora" ? "dinheiro" : (i.forma_pagamento ?? null)) : null,
       creditoRotulo: verFinanceiro && i.credito_id ? (detalhesCredito.get(i.credito_id)?.rotulo ?? null) : null,
       creditoOrigem: verFinanceiro && i.credito_id ? (() => {
         const credito = detalhesCredito.get(i.credito_id);
