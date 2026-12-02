@@ -88,6 +88,25 @@ export async function excluirInscricaoAction(eventoId: string, inscricaoId: stri
 }
 
 /** Coordenação (ou o mestre do evento) confirma o pagamento de uma inscrição, com o valor recebido (vazio mantém o valor informado). */
+export async function editarValorContribuicaoAction(eventoId: string, inscricaoId: string, entrada: unknown): Promise<Resultado> {
+  const g = await exigirGestaoOperacionalDoEvento(eventoId);
+  if (g.erro !== undefined) return { erro: g.erro };
+  const lido = lerValor(entrada);
+  if ("erro" in lido) return { erro: lido.erro };
+  if (lido.valor === null) return { erro: "Informe o valor da contribuição." };
+  const { tablesDB } = createAdminClient();
+  try {
+    const atual = await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId }) as unknown as Inscricao;
+    if (atual.evento_id !== eventoId || atual.situacao === "cancelada") return { erro: "Inscrição inválida para este evento." };
+    if (["credito", "aniversario", "isento"].includes(atual.pagamento) || atual.usou_pacote) return { erro: "Esta contribuição não usa valor em dinheiro." };
+    await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId, data: { valor: lido.valor } });
+  } catch {
+    return { erro: "Não foi possível salvar o valor. Tente novamente." };
+  }
+  revalidar(eventoId);
+  return { ok: "Valor atualizado." };
+}
+
 export async function confirmarPagamentoAction(eventoId: string, inscricaoId: string, valorBruto?: unknown, pacoteBruto?: unknown, formaBruta?: unknown): Promise<Resultado> {
   const g = await exigirGestaoOperacionalDoEvento(eventoId);
   if (g.erro !== undefined) return { erro: g.erro };

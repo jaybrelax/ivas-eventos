@@ -110,7 +110,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
       // No celular as abas ficam no rodapé; aqui só um respiro no topo do card
       <div className="pt-2 max-md:pb-0 md:pt-1">
       {/* Abas simples: texto com ícone e uma linha colorida sob a aba ativa, sobre uma linha de base fina */}
-      <div ref={barraRef} role="tablist" aria-label="Seções do evento" className="relative hidden justify-between gap-3 overflow-x-auto border-b border-stone-200 px-5 md:flex">
+      <div ref={barraRef} role="tablist" aria-label="Seções do evento" className="relative hidden justify-between gap-3 overflow-x-auto overflow-y-hidden border-b border-stone-200 px-5 md:flex">
         {/* Linha da aba ativa: um único traço que desliza até a aba clicada */}
         <span
           aria-hidden
@@ -132,11 +132,11 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
               tabIndex={on ? 0 : -1}
               onClick={() => escolher(a.id)}
               onKeyDown={(e) => teclas(e, i)}
-              className={`relative -mb-px flex h-12 shrink-0 items-center gap-1.5 px-0.5 text-xs transition-colors lg:gap-2 lg:text-sm ${a.id === "consumo" ? "aba-consumo-evento" : ""} ${on ? "font-semibold text-stone-900" : "font-medium text-stone-500 hover:text-stone-800"}`}
+              className={`relative flex h-12 shrink-0 items-center gap-1.5 px-0.5 text-xs transition-colors focus-visible:outline-offset-[-3px] lg:gap-2 lg:text-sm ${a.id === "consumo" ? "aba-consumo-evento" : ""} ${on ? "font-semibold text-stone-900" : "font-medium text-stone-500 hover:text-stone-800"}`}
             >
               <Icone size={16} aria-hidden className={`transition-colors ${on ? "text-mata-600" : ""}`} />
               <span className="truncate">{a.rotulo}</span>
-              {a.detalhe && <span className={`shrink-0 rounded-full px-1.5 py-px text-[11px] whitespace-nowrap tabular-nums transition-colors ${on ? "bg-mata-100 text-mata-800" : "bg-stone-100 text-stone-500"}`}>{a.detalhe}</span>}
+              {a.detalhe && <span className={`evento-aba-contador shrink-0 rounded-full px-1.5 py-px text-[11px] whitespace-nowrap tabular-nums transition-colors ${on ? "bg-mata-100 text-mata-800" : "bg-stone-100 text-stone-500"}`}>{a.detalhe}</span>}
             </button>
           );
         })}
@@ -166,7 +166,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
       {comRodape && montado && createPortal(
         <nav
           aria-label="Seções do evento"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/20 bg-gradient-to-b from-mata-800/70 to-mata-900/80 pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_-8px_28px_-10px_rgb(20_42_29/0.45)] backdrop-blur-2xl backdrop-saturate-[1.8] md:hidden"
+          className="evento-nav-mobile fixed inset-x-0 bottom-0 z-40 border-t border-white/20 bg-gradient-to-b from-mata-800/70 to-mata-900/80 pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_-8px_28px_-10px_rgb(20_42_29/0.45)] backdrop-blur-2xl backdrop-saturate-[1.8] md:hidden"
         >
           <ul className="relative mx-auto grid h-[4.5rem] max-w-lg" style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }}>
             {/* Bolha de vidro que desliza (com mola) até a aba escolhida */}

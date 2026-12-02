@@ -217,7 +217,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
       <AtualizarAoVivo />
       {/* Mobile: a capa do evento ao fundo, atrás da capa e da data, desbotando para a cor da página */}
       {evento.capa_file_id && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[23rem] overflow-hidden md:h-[27rem]">
+        <div aria-hidden className="evento-fundo-capa pointer-events-none absolute inset-x-0 top-0 -z-10 h-[23rem] overflow-hidden md:h-[27rem]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={urlImagem(evento.capa_file_id, 640)} alt="" className="h-full w-full scale-110 object-cover blur-md" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-transparent" />
@@ -233,7 +233,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
         </Link>
         <MenuEventoMobile url={`${SITE_URL}${caminhoPublico}`} caminho={caminhoPublico} titulo={evento.titulo} resumo={{ capaFileId: evento.capa_file_id ?? null, data: `${dataPorExtenso(evento.data)} · ${evento.hora_inicio}`, numeros: formatarIdRitual(evento.ritual_numero_geral, evento.ritual_ano, evento.ritual_numero_ano), gestaoUrl: `${SITE_URL}/admin/eventos/${evento.$id}` }} claro={!!evento.capa_file_id} editarHref={editor ? `/admin/eventos/${evento.$id}/editar` : undefined} />
         <div className="hidden flex-wrap items-center gap-2 md:flex">
-          <Link href={caminhoPublico} target="_blank" rel="noopener noreferrer" className="botao-ver-publico btn-secundario rounded-full! border-white/70! bg-white/75! backdrop-blur-xl"><ExternalLink size={15} /> Ver público</Link>
+          <Link href={caminhoPublico} target="_blank" rel="noopener noreferrer" className="botao-ver-publico btn-secundario rounded-full!"><ExternalLink size={15} /> Ver público</Link>
           {editor && <Link href={`/admin/eventos/${evento.$id}/editar`} className="btn-primario rounded-full!"><Pencil size={15} /> Editar evento</Link>}
         </div>
       </div>

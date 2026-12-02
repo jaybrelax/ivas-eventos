@@ -1894,7 +1894,7 @@ html[data-tema-ivas="escuro"] .proximo-ritual-data-ano { color: #b9aec9 !importa
   to { background-position-x: -220%; }
 }
 html[data-tema-ivas="escuro"] .calendario-imagem-skeleton {
-  background: linear-gradient(105deg, #211a30 25%, #392b4b 42%, #211a30 64%);
+  background: linear-gradient(105deg, #17181d 25%, #23242c 42%, #17181d 64%);
   background-size: 220% 100%;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2028,3 +2028,153 @@ html[data-tema-ivas="escuro"] .avatar-sem-resposta-reuniao {
   --tw-ring-offset-shadow: 0 0 transparent !important;
   box-shadow: none !important;
 }
+
+/* Cards internos acompanham a tonalidade da contribuição no tema escuro. */
+html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="sky"] { --contribuicao-interno: #101925; --contribuicao-texto: #bcd6f3; }
+html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="emerald"] { --contribuicao-interno: #0c1c1a; --contribuicao-texto: #a2dfce; }
+html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-interno: #191323; --contribuicao-texto: #d3bcec; }
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante {
+  background: var(--contribuicao-interno) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar,
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-voltar {
+  background: rgb(255 255 255 / .075) !important;
+  color: var(--contribuicao-texto) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar svg,
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-editar-valor { color: var(--contribuicao-texto) !important; }
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar:hover,
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-voltar:hover { background: rgb(255 255 255 / .12) !important; }
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez { background: #173b50 !important; color: #95dbff !important; }
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #95dbff !important; }
+
+/* Superfícies claras e ações acompanham o status da contribuição. */
+.modal-card-contribuicao[data-contribuicao="sky"] { --contribuicao-claro: #fcfeff; --contribuicao-acao: #e0f0fa; --contribuicao-acao-hover: #cce6f7; --contribuicao-acao-texto: #175578; }
+.modal-card-contribuicao[data-contribuicao="emerald"] { --contribuicao-claro: #fcfffd; --contribuicao-acao: #ddf3e9; --contribuicao-acao-hover: #c6e9da; --contribuicao-acao-texto: #176149; }
+.modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-claro: #fefcff; --contribuicao-acao: #eee5fa; --contribuicao-acao-hover: #e1d2f4; --contribuicao-acao-texto: #643c88; }
+html:not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
+html:not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante { background: var(--contribuicao-claro) !important; }
+.modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao {
+  background: var(--contribuicao-acao) !important;
+  color: var(--contribuicao-acao-texto) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao:hover:not(:disabled) { background: var(--contribuicao-acao-hover) !important; }
+html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao] {
+  --contribuicao-acao: var(--contribuicao-interno);
+  --contribuicao-acao-hover: color-mix(in srgb, var(--contribuicao-interno), white 8%);
+  --contribuicao-acao-texto: var(--contribuicao-texto);
+}
+.modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao svg { color: inherit !important; }
+.modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao:focus-visible { outline: 2px solid var(--contribuicao-acao-texto); outline-offset: 3px; }
+
+/* Gestão do evento: base quase preta, com níveis sutis de superfície. */
+html[data-tema-ivas="escuro"] body:has(#pagina-evento) {
+  --color-fundo: #08090c;
+  background-color: #08090c !important;
+}
+html[data-tema-ivas="escuro"] body:has(#pagina-evento) .evento-fundo-capa { opacity: .38; }
+html[data-tema-ivas="escuro"] #pagina-evento {
+  --evento-superficie: #101115;
+  --evento-elevado: #17181e;
+  --evento-borda: #272830;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .cartao {
+  background-color: var(--evento-superficie) !important;
+  border-color: #202127 !important;
+  box-shadow: 0 8px 28px -20px rgb(0 0 0 / .75) !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .cabecalho-resumo-evento {
+  background: linear-gradient(145deg, rgb(27 25 34 / .44), rgb(13 15 20 / .28)) !important;
+  border-color: rgb(224 216 245 / .12) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(120%);
+  backdrop-filter: blur(22px) saturate(120%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .035), 0 12px 30px -20px rgb(0 0 0 / .65) !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .linha-participante-presenca {
+  background-color: rgb(170 158 196 / .025) !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .linha-participante-presenca:hover {
+  background-color: rgb(170 158 196 / .07) !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .linha-guardiao-presenca {
+  background-color: rgb(72 133 220 / .035) !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .linha-guardiao-presenca:hover {
+  background-color: rgb(72 133 220 / .09) !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .linha-presenca-informada { background-color: rgb(194 145 55 / .045) !important; }
+html[data-tema-ivas="escuro"] #pagina-evento .linha-presenca-ativa { background-color: rgb(48 174 127 / .065) !important; }
+html[data-tema-ivas="escuro"] #pagina-evento .campo {
+  background-color: #0c0d11 !important;
+  border-color: #30303a !important;
+  color: #eeedf3 !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .menu-pop {
+  background: #15151c !important;
+  border-color: #2a2932 !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] { border-color: #282730 !important; }
+html[data-tema-ivas="escuro"] .evento-nav-mobile {
+  background: rgb(10 10 14 / .96) !important;
+  border-color: #25242d !important;
+  box-shadow: 0 -8px 28px rgb(0 0 0 / .25) !important;
+}
+html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel {
+  background-color: #0e0f13 !important;
+}
+html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel > header,
+html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel > footer {
+  background: #17171e !important;
+  border-color: #282730 !important;
+}
+
+#pagina-evento .botao-ver-publico {
+  background: transparent !important;
+  border: 1px solid currentColor !important;
+  box-shadow: none !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico { color: #d9cee9 !important; border-color: rgb(217 206 233 / .45) !important; }
+html[data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico:hover { background: transparent !important; border-color: #e8ddf6 !important; color: #f4efff !important; }
+
+/* Carregamento escuro, sem flashes claros entre a navegação e os dados. */
+html[data-tema-ivas="escuro"] .esqueleto { background-color: #23242c !important; }
+html[data-tema-ivas="escuro"] body:has(.esqueleto-ritual) { --color-fundo: #08090c; background-color: #08090c !important; }
+html[data-tema-ivas="escuro"] .esqueleto-ritual .esqueleto { background-color: #1d1e26 !important; }
+html[data-tema-ivas="escuro"] .esqueleto-ritual section,
+html[data-tema-ivas="escuro"] .esqueleto-ritual [class~="bg-white/80"] { background: #101115 !important; border-color: #202127 !important; }
+html[data-tema-ivas="escuro"] .esqueleto-ritual [class~="border-stone-100"] { border-color: #1d1e25 !important; }
+
+/* Feedback de pressão em telas de toque, sem manter o hover após soltar. */
+@media (hover: none) {
+  html[data-tema-ivas="escuro"] #pagina-evento button.linha-participante-presenca:hover { background-color: rgb(170 158 196 / .025) !important; }
+  html[data-tema-ivas="escuro"] #pagina-evento button.linha-guardiao-presenca:hover { background-color: rgb(72 133 220 / .035) !important; }
+  html[data-tema-ivas="escuro"] #pagina-evento button.linha-participante-presenca:active { background-color: rgb(193 179 222 / .1) !important; }
+  html[data-tema-ivas="escuro"] #pagina-evento button.linha-guardiao-presenca:active { background-color: rgb(100 157 237 / .12) !important; }
+  html:not([data-tema-ivas="escuro"]) #pagina-evento button.linha-participante-presenca:active { background-color: #f0eaf8 !important; }
+}
+#pagina-evento [role="tablist"] .indicador-aba-evento { background-color: #8739de !important; }
+#pagina-evento [role="tablist"] [aria-selected="true"] .evento-aba-contador { background-color: #7030b5 !important; color: #fff !important; }
+html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] .indicador-aba-evento { background-color: #a563f0 !important; }
+html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="true"] { color: #f3eafb !important; }
+html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="true"] svg { color: #c89cf9 !important; }
+html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"] { color: #8f899b !important; }
+html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"] .evento-aba-contador { background-color: #1c1923 !important; color: #a59bb4 !important; }
+html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"]:hover { color: #c6b9d7 !important; }
+
+html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento {
+  background: #3a2e50 !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:first-child {
+  background: #1b1526 !important;
+  color: #e1d3f2 !important;
+}
+html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(2) { color: #faf5ff !important; }
+html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(3) { color: #e2d5ef !important; }

@@ -37,7 +37,7 @@ export function LinksEvento({ url, caminho, bannerHref, nomeArquivo }: { url: st
               // eslint-disable-next-line @next/next/no-img-element
               <img src={qr} alt="QR code da página pública do evento" className="h-full w-full" />
             ) : (
-              <span className="h-full w-full animate-pulse rounded-lg bg-stone-100" />
+              <span className="esqueleto h-full w-full rounded-lg" />
             )}
           </div>
           {qr && (

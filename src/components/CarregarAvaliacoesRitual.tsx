@@ -25,5 +25,5 @@ export function CarregarAvaliacoesRitual({ eventoId }: { eventoId: string }) {
 
   if (resumo) return <DepoimentosRitual resumo={resumo} />;
   if (erro) return <div className="p-5 text-center"><p role="alert" className="text-sm text-stone-600">Não foi possível carregar as avaliações.</p><button type="button" onClick={() => void carregar()} className="btn-secundario mt-3 min-h-10">Tentar novamente</button></div>;
-  return <div className="m-4 h-32 animate-pulse rounded-2xl bg-stone-100" aria-label="Carregando avaliações" />;
+  return <div className="esqueleto m-4 h-32 rounded-2xl" aria-label="Carregando avaliações" />;
 }

@@ -6,14 +6,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Camera, CalendarClock, CalendarX2, Check, CheckCircle2, ChevronDown, ExternalLink, IdCard, Pencil, FileImage, Hourglass, Lock, Mail, MapPin,
-  Banknote, Gift, ImagePlus, GlassWater, MessageCircle, QrCode, Receipt, Settings2, ShieldCheck, Ticket, Trash2, Undo2, UserRound, X, ZoomIn,
+  Eye, Banknote, Gift, ImagePlus, GlassWater, MessageCircle, QrCode, Receipt, ShieldCheck, Ticket, Trash2, Undo2, UserRound, X, ZoomIn,
 } from "lucide-react";
 import type { SituacaoInscricao, SituacaoPagamento } from "@/lib/types";
 import { urlImagem } from "@/lib/links";
 import { Avatar } from "@/components/Avatar";
 import { IconeGenero } from "@/components/genero";
 import { Carregando } from "@/components/ui";
-import { anexarComprovanteAction, excluirComprovanteAction, salvarDosesAction, definirPrimeiraVezAction, confirmarPagamentoAction, informarDadosAction, isentarPagamentoAction, reabrirPagamentoAction, removerParticipanteAction, excluirInscricaoAction, usarCreditoAction, bonificarAniversarioAction } from "./participantes-actions";
+import { editarValorContribuicaoAction, anexarComprovanteAction, excluirComprovanteAction, salvarDosesAction, definirPrimeiraVezAction, confirmarPagamentoAction, informarDadosAction, isentarPagamentoAction, reabrirPagamentoAction, removerParticipanteAction, excluirInscricaoAction, usarCreditoAction, bonificarAniversarioAction } from "./participantes-actions";
 import { InputTelefone } from "@/components/InputTelefone";
 import { useImagem } from "@/components/useImagem";
 import { BotoesDosagem, Dosagem, type ControlesDosagem } from "./Dosagem";
@@ -29,7 +29,7 @@ type Resultado = { ok?: string; erro?: string };
 /** Campo de edição que parece o próprio texto exibido: sem borda nem fundo, só o cursor. */
 const CAMPO_INLINE = "block w-full min-w-0 rounded-sm border-0 bg-transparent p-0 text-sm font-medium text-stone-800 caret-mata-600 outline-none placeholder:font-normal placeholder:text-stone-400 focus:ring-0 focus-visible:outline-none!";
 
-const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const quando = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
     .format(new Date(iso))
@@ -146,6 +146,8 @@ export function ModalInscricao({
   const [pendente, iniciar] = useTransition();
   const [ampliado, setAmpliado] = useState(false);
   const [comprovanteAberto, setComprovanteAberto] = useState(false);
+  const [editandoValor, setEditandoValor] = useState(false);
+  const [novoValor, setNovoValor] = useState("");
   // Confirmar contribuição: 1) escolher a forma (Pix, dinheiro ou pacote); 2) Pix/dinheiro pedem o valor recebido
   const [escolhendoForma, setEscolhendoForma] = useState(false);
   // QR Code Pix com o valor digitado (chave padrão de Configurações)
@@ -434,7 +436,7 @@ export function ModalInscricao({
 
           {/* Contribuição: situação, comprovante e o que a coordenação pode marcar */}
           {dados.temContribuicao && (
-            <section className={`modal-card-contribuicao overflow-hidden rounded-2xl border ${t.secao} shadow-sm`}>
+            <section data-contribuicao={p.pagamento === "credito" || p.pagamento === "aniversario" ? "violet" : p.pagamento === "pago" ? "emerald" : "sky"} className={`modal-card-contribuicao overflow-hidden rounded-2xl border ${t.secao} shadow-sm`}>
               {/* Cabeçalho inteiro clicável: exibe ou oculta */}
               <button
                 type="button"
@@ -465,9 +467,14 @@ export function ModalInscricao({
                   <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-bold">
                     <span>{situacao.rotulo}{pago && formaRotulo && <span className="font-medium opacity-75"> · {formaRotulo}</span>}</span>
                     {p.pagamento === "aniversario" ? <span className="text-base">Participação bonificada</span> : (p.valor ?? dados.valorContribuicao) != null && (
-                      <span className="text-base tabular-nums">{p.pagamento === "credito" ? `1 crédito${p.creditoRotulo ? ` · ${p.creditoRotulo}` : ""}` : p.usouPacote ? `Pacote${p.pacoteObs ? ` ${p.pacoteObs}` : ""}` : formatoReal((p.valor ?? dados.valorContribuicao) as number)}</span>
+                      <span className="inline-flex items-center gap-2">{dados.gerenciar && !p.usouPacote && !["credito", "aniversario", "isento"].includes(p.pagamento) && <button type="button" onClick={() => { setNovoValor(String(p.valor ?? dados.valorContribuicao ?? "")); setEditandoValor(true); }} className="modal-editar-valor inline-flex items-center gap-1 text-[11px] font-medium"><Pencil size={12} aria-hidden /> Editar</button>}<span className="text-base tabular-nums">{p.pagamento === "credito" ? `1 crédito${p.creditoRotulo ? ` · ${p.creditoRotulo}` : ""}` : p.usouPacote ? `Pacote${p.pacoteObs ? ` ${p.pacoteObs}` : ""}` : formatoReal((p.valor ?? dados.valorContribuicao) as number)}</span></span>
                     )}
                   </p>
+                  {editandoValor && <form className="my-2 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); iniciar(async () => { const resultado = await editarValorContribuicaoAction(dados.eventoId, p.inscricaoId, novoValor); setMsg(resultado); if (!resultado.erro) { setEditandoValor(false); router.refresh(); } }); }}>
+                    <input aria-label="Valor da contribuição em reais" inputMode="decimal" value={novoValor} onChange={(e) => setNovoValor(e.target.value)} className="campo h-9 max-w-32" autoFocus />
+                    <button type="submit" disabled={pendente} className="btn-primario h-9 px-3 text-xs">Salvar</button>
+                    <button type="button" onClick={() => setEditandoValor(false)} className="btn-secundario h-9 px-3 text-xs">Cancelar</button>
+                  </form>}
                   <p className="mt-0.5 text-xs text-stone-600">{situacao.detalhe}</p>
                   {(p.pagamento === "pendente" || p.pagamento === "informado" || p.pagamento === "na_hora") && (
                     <p className="mt-1.5 text-xs text-stone-600">Modalidade escolhida: <span className="font-semibold text-stone-800">{formaRotulo ?? "não informada"}</span></p>
@@ -508,9 +515,9 @@ export function ModalInscricao({
                   <button
                     type="button"
                     onClick={() => setComprovanteAberto(true)}
-                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition ${comprovante ? t.btnSec : "border border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300 hover:bg-stone-100"}`}
+                    className={`modal-comprovante-visualizar inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition ${comprovante ? t.btnSec : "border border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300 hover:bg-stone-100"}`}
                   >
-                    {comprovante ? <><Settings2 size={13} aria-hidden /> Gerenciar</> : <><ImagePlus size={13} aria-hidden /> Anexar</>}
+                    {comprovante ? <><Eye size={14} aria-hidden /> Visualizar</> : <><ImagePlus size={13} aria-hidden /> Anexar</>}
                   </button>
                 )}
               </div>
@@ -545,12 +552,12 @@ export function ModalInscricao({
                       {p.pagamento === "aniversario" ? null : p.pagamento === "pago" || p.pagamento === "credito" || p.pagamento === "isento" ? (
                         <>
                           {p.pagamento === "pago" && (
-                            <button type="button" className="btn-secundario h-10" disabled={pendente} onClick={() => { setMsg(undefined); setEscolhendoForma(true); }}>
+                            <button type="button" className="modal-contribuicao-acao btn-secundario h-10" disabled={pendente} onClick={() => { setMsg(undefined); setEscolhendoForma(true); }}>
                               <Pencil size={15} aria-hidden /> Editar forma e valor
                             </button>
                           )}
-                          <button type="button" className="btn-secundario h-10" disabled={pendente} onClick={() => rodar(() => reabrirPagamentoAction(dados.eventoId, p.inscricaoId))}>
-                            <Undo2 size={15} aria-hidden /> Reabrir (voltar a pendente)
+                          <button type="button" className="modal-contribuicao-acao btn-secundario h-10" disabled={pendente} onClick={() => rodar(() => reabrirPagamentoAction(dados.eventoId, p.inscricaoId))}>
+                            <Undo2 size={15} aria-hidden /> Voltar Em aberto
                           </button>
                         </>
                       ) : (
@@ -611,7 +618,7 @@ export function ModalInscricao({
                         })()}
                       </div>
                       <div className="flex justify-end">
-                        <button type="button" className={`inline-flex h-9 items-center rounded-lg ${t.voltar} px-3.5 text-xs font-semibold transition disabled:opacity-60`} disabled={pendente} onClick={() => setEscolhendoForma(false)}>Voltar</button>
+                        <button type="button" className={`modal-contribuicao-voltar inline-flex h-9 items-center rounded-lg ${t.voltar} px-3.5 text-xs font-semibold transition disabled:opacity-60`} disabled={pendente} onClick={() => setEscolhendoForma(false)}>Voltar</button>
                       </div>
                     </div>
                   )}
@@ -684,7 +691,7 @@ export function ModalInscricao({
                           </button>
                         ) : <span />}
                         <div className="flex gap-2">
-                          <button type="button" className={`inline-flex h-10 items-center rounded-xl ${t.voltar} px-4 text-sm font-semibold transition disabled:opacity-60`} disabled={pendente} onClick={() => { setPedirValor(false); setQrPix(null); setErroQr(null); setEscolhendoForma(true); }}>Voltar</button>
+                          <button type="button" className={`modal-contribuicao-voltar inline-flex h-10 items-center rounded-xl ${t.voltar} px-4 text-sm font-semibold transition disabled:opacity-60`} disabled={pendente} onClick={() => { setPedirValor(false); setQrPix(null); setErroQr(null); setEscolhendoForma(true); }}>Voltar</button>
                           <button type="submit" className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60" disabled={pendente}>Confirmar</button>
                         </div>
                       </div>

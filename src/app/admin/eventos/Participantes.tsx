@@ -678,8 +678,8 @@ function Linha({
           <span className="truncate text-sm font-medium text-stone-800">{p.nome}</span>
           {/* Primeira vez em um ritual: tag logo à direita do nome */}
           {gerenciar && p.primeiraVez && (
-            <span className="chip tag-primeira-vez shrink-0 gap-1 bg-amber-50 px-2 py-px text-[11px] font-bold tracking-wide whitespace-nowrap text-amber-800 uppercase" title="Primeira vez em um ritual">
-              <Sprout size={13} strokeWidth={2.4} className="text-orange-500" aria-hidden /> 1° VEZ
+            <span className="chip tag-primeira-vez shrink-0 gap-1 bg-sky-50 px-2 py-px text-[11px] font-bold tracking-wide whitespace-nowrap text-sky-800 uppercase" title="Primeira vez em um ritual">
+              <Sprout size={13} strokeWidth={2.4} className="text-sky-500" aria-hidden /> 1° VEZ
             </span>
           )}
           {/* Cargo (mestre/guardião) logo à direita do nome */}
@@ -689,22 +689,6 @@ function Linha({
             <span title="Guardião" className="shrink-0 text-sky-600">
               <Shield size={13} strokeWidth={2.4} aria-hidden />
               <span className="sr-only">Guardião</span>
-            </span>
-          )}
-          {/* Situação da contribuição na lista de presença; após duas doses, os copos ocupam esse espaço. */}
-          {mostrarTagPresenca && p.pagamento === "pendente" && (
-            <span className={`chip tag-pagamento-pendente shrink-0 gap-1 px-2 py-px text-[11px] whitespace-nowrap ${pg.cor}`} title={pg.rotulo}>
-              <Clock size={11} strokeWidth={2.4} aria-hidden />{pg.rotulo}
-            </span>
-          )}
-          {mostrarTagPresenca && confirmadoComPacote && (
-            <span className="chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 px-2 py-px text-[11px] whitespace-nowrap text-emerald-800" title="Confirmado com pacote" aria-label="Confirmado com pacote">
-              <Ticket size={11} strokeWidth={2.3} aria-hidden />Confirmado
-            </span>
-          )}
-          {mostrarTagPresenca && p.pagamento === "aniversario" && (
-            <span className="chip tag-bonus-aniversario shrink-0 gap-1 bg-emerald-100 px-2 py-px text-[11px] whitespace-nowrap text-emerald-800" title="Confirmado com bônus de aniversário" aria-label="Confirmado com bônus de aniversário">
-              <Gift size={11} strokeWidth={2.3} aria-hidden />Bônus
             </span>
           )}
         </span>
@@ -720,6 +704,22 @@ function Linha({
           </span>
         )}
       </span>
+          {/* Situação da contribuição na lista de presença; após duas doses, os copos ocupam esse espaço. */}
+          {mostrarTagPresenca && p.pagamento === "pendente" && (
+            <span className={`chip tag-pagamento-pendente shrink-0 gap-1 px-2 py-px text-[11px] whitespace-nowrap ${pg.cor}`} title={pg.rotulo}>
+              <Clock size={11} strokeWidth={2.4} aria-hidden />{pg.rotulo}
+            </span>
+          )}
+          {mostrarTagPresenca && !temDose && (confirmadoComPacote || p.pagamento === "pago") && (
+            <span className="chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 px-2 py-px text-[11px] whitespace-nowrap text-emerald-800" title={confirmadoComPacote ? "Confirmado com pacote" : "Contribuição confirmada"} aria-label="Contribuição confirmada">
+              {confirmadoComPacote ? <Ticket size={11} strokeWidth={2.3} aria-hidden /> : <Check size={11} aria-hidden />}Confirmado
+            </span>
+          )}
+          {mostrarTagPresenca && p.pagamento === "aniversario" && (
+            <span className="chip tag-bonus-aniversario shrink-0 gap-1 bg-emerald-100 px-2 py-px text-[11px] whitespace-nowrap text-emerald-800" title="Confirmado com bônus de aniversário" aria-label="Confirmado com bônus de aniversário">
+              <Gift size={11} strokeWidth={2.3} aria-hidden />Bônus
+            </span>
+          )}
       {gerenciar && !financeiro && <ChipsDose doses={p.doses ?? []} pagamentoNaHora={mostrarTagPresenca && p.pagamento === "na_hora"} />}
       {/* A situação da contribuição só aparece na aba Financeiro: o valor na ponta direita */}
       {financeiro && temContribuicao && <ValorContribuicao p={p} esperado={esperado} />}
