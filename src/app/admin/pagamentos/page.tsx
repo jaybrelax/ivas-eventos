@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Clock, FileImage, HandCoins, ShieldCheck, Wallet } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, FileImage, HandCoins, Heart, Wallet } from "lucide-react";
 import { exigir } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { dataCurta, hoje } from "@/lib/format";
@@ -10,6 +10,7 @@ import { Avatar } from "@/components/Avatar";
 import { FiltrosPagamentos } from "./FiltrosPagamentos";
 import { ExportarCsv } from "./ExportarCsv";
 import { LinhaPagamento, type DadosPagamento } from "./LinhaPagamento";
+import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
 
 const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -17,7 +18,7 @@ const PAGAMENTO: Record<SituacaoPagamento, { rotulo: string; cor: string }> = {
   pendente: { rotulo: "Pendente", cor: "bg-stone-100 text-stone-600" },
   informado: { rotulo: "Informado", cor: "bg-amber-50 text-amber-700" },
   pago: { rotulo: "Pago", cor: "bg-emerald-50 text-emerald-700" },
-  isento: { rotulo: "Isento", cor: "bg-sky-50 text-sky-700" },
+  isento: { rotulo: "Isento", cor: "bg-violet-100 text-violet-800" },
   na_hora: { rotulo: "Na hora", cor: "bg-ouro-100 text-ouro-700" },
   credito: { rotulo: "Crédito de pacote", cor: "bg-violet-50 text-violet-700" },
   aniversario: { rotulo: "Bônus de aniversário", cor: "bg-fuchsia-50 text-fuchsia-800" },
@@ -34,7 +35,7 @@ function dadosModal(i: ItemPagamento): DadosPagamento {
   return {
     usuarioId: i.usuarioId, nome: i.nome, foto: i.foto, eventoId: i.eventoId, evento: i.titulo, dataEvento: dataCurta(i.data), tipoNome: i.tipoNome,
     situacaoInscricao: SITUACAO_INSCRICAO[i.situacao] ?? i.situacao,
-    pagamentoRotulo: PAGAMENTO[i.pagamento].rotulo, pagamentoCor: PAGAMENTO[i.pagamento].cor,
+    pagamento: i.pagamento, pagamentoRotulo: PAGAMENTO[i.pagamento].rotulo, pagamentoCor: PAGAMENTO[i.pagamento].cor,
     valor: i.valor != null ? formatoReal(i.valor) : null,
     informadoEm: i.informadoEm ? dataHora(i.informadoEm) : null, pagoEm: i.pagoEm ? dataHora(i.pagoEm) : null,
     comprovante: i.comprovante,
@@ -72,7 +73,7 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
     { rotulo: "Recebido", valor: formatoReal(totalPago), Icone: Wallet, cor: "bg-emerald-50 text-emerald-600" },
     { rotulo: "Aguardando confirmação", valor: totalInformado, Icone: Clock, cor: "bg-amber-50 text-amber-600" },
     { rotulo: "Pendentes", valor: totalPendente, Icone: HandCoins, cor: "bg-stone-100 text-stone-600" },
-    { rotulo: "Isentos", valor: totalIsento, Icone: ShieldCheck, cor: "bg-sky-50 text-sky-600" },
+    { rotulo: "Isentos", valor: totalIsento, Icone: Heart, cor: "bg-violet-100 text-violet-700" },
   ];
 
   return (
@@ -126,7 +127,7 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
                 <span className="text-stone-400"> · {dataCurta(i.data)}</span>
               </p>
               <div className="flex items-center justify-between gap-3">
-                <span className={`chip ${PAGAMENTO[i.pagamento].cor}`}>{PAGAMENTO[i.pagamento].rotulo}</span>
+                <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>
                 {i.comprovante && (
                   <a href={`/api/comprovante/${i.comprovante}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir o comprovante de ${i.nome}`} className="inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-mata-700 hover:bg-mata-50">
                     <FileImage size={15} aria-hidden /> Comprovante
@@ -174,7 +175,7 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
                   <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums">{i.valor != null ? formatoReal(i.valor) : <span className="text-stone-300">—</span>}</td>
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-1.5">
-                      <span className={`chip whitespace-nowrap ${PAGAMENTO[i.pagamento].cor}`}>{PAGAMENTO[i.pagamento].rotulo}</span>
+                      <span className={`chip gap-1 whitespace-nowrap ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>
                       {i.comprovante && (
                         <a href={`/api/comprovante/${i.comprovante}`} target="_blank" rel="noopener noreferrer" title="Abrir o comprovante" aria-label={`Abrir o comprovante de ${i.nome}`} className="inline-grid h-8 w-8 shrink-0 place-items-center rounded-lg text-mata-700 transition hover:bg-mata-50">
                           <FileImage size={16} aria-hidden />

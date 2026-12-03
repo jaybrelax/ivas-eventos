@@ -7,6 +7,7 @@ import { listarTodasAsPessoas, mapaUsuarios } from "@/lib/usuarios";
 import { ocultarCpf } from "@/lib/cpf";
 import { lerDoses, lerDosesEquipe } from "@/lib/doses";
 import { bonusAniversarioDisponivel } from "@/lib/bonus-aniversario";
+import { historicoContribuicoes } from "@/lib/historico-inscricoes";
 import type { ChavePix, Evento, Inscricao, TipoEvento } from "@/lib/types";
 import type { DadosParticipantes, ItemParticipanteInscrito, PessoaParticipante } from "./Participantes";
 
@@ -38,6 +39,9 @@ export async function dadosParticipantes(
     // Só a coordenação vê o "1° VEZ": quem já tem participação confirmada em outro evento não é primeira vez
     gerenciar ? todasInscricoesAtivas() : Promise.resolve([]),
   ]);
+  const historicoPorInscricao = gerenciar && verFinanceiro
+    ? await historicoContribuicoes({ eventoId: evento.$id }, usuarios)
+    : {};
   // Créditos: saldo para a coordenação e origem do crédito para quem pode ver o financeiro.
   const [saldos, detalhesCredito] = verFinanceiro && tipo?.conta_como_ritual
     ? await Promise.all([
@@ -70,6 +74,7 @@ export async function dadosParticipantes(
       ...pessoa(i.usuario_id),
       pagamento: verFinanceiro ? i.pagamento : "pendente", inscricaoId: i.$id, comprovante: verFinanceiro ? i.comprovante_file_id : null,
       inscritoEm: i.$createdAt, valor: verFinanceiro ? i.valor : null, informadoEm: verFinanceiro ? i.informado_em : null, pagoEm: verFinanceiro ? i.pago_em : null,
+      historicoContribuicao: historicoPorInscricao[i.$id] ?? [],
       primeiraVez: gerenciar ? !!i.primeira_vez : false,
       jaParticipou: gerenciar ? jaParticiparam.has(i.usuario_id) : false,
       usouPacote: verFinanceiro && !!i.usou_pacote, pacoteObs: verFinanceiro && i.usou_pacote ? (i.observacao ?? null) : null,

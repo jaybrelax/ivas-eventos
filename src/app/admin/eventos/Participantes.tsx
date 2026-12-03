@@ -6,7 +6,9 @@ import { createContext, Fragment, useEffect, useMemo, useRef, useState, useTrans
 import { Check, ChevronRight, Clock, Crown, Gift, Receipt, Search, Shield, SlidersHorizontal, Sprout, Ticket, UserPlus, Users, X } from "lucide-react";
 import type { ChavePix, FormaPagamento, Sexo, SituacaoPagamento } from "@/lib/types";
 import type { Dose } from "@/lib/doses";
+import type { HistoricoContribuicao } from "@/lib/historico-inscricoes";
 import { Avatar } from "@/components/Avatar";
+import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
 import { Aviso, Carregando } from "@/components/ui";
 import { incluirAvulsoAction, incluirParticipanteAction } from "./participantes-actions";
 import { ModalInscricao } from "./ModalInscricao";
@@ -18,6 +20,8 @@ export type ContatoParticipante = { email: string; telefone: string | null; cida
 export type ItemParticipanteInscrito = PessoaParticipante & {
   pagamento: SituacaoPagamento; inscricaoId: string; comprovante: string | null;
   inscritoEm: string; valor: number | null; informadoEm: string | null; pagoEm: string | null;
+  /** Ações auditadas da contribuição, com data e responsável. */
+  historicoContribuicao?: HistoricoContribuicao[];
   /** Contribuição paga com pacote (valor em R$ = 0). */
   usouPacote?: boolean; /** Observação do pacote (ex.: "2/4 1"). */ pacoteObs?: string | null;
   /** Crédito usado na participação (ex.: "2/4") e saldo da pessoa: só para quem gerencia o evento. */
@@ -76,8 +80,8 @@ export type DadosParticipantes = {
 const PAGAMENTO: Record<SituacaoPagamento, { rotulo: string; cor: string }> = {
   pendente: { rotulo: "Pendente", cor: "bg-amber-50 text-amber-800" },
   informado: { rotulo: "Para conferir", cor: "bg-amber-50 text-amber-800" },
-  pago: { rotulo: "Pago", cor: "bg-emerald-50 text-emerald-800" },
-  isento: { rotulo: "Isento", cor: "bg-emerald-50 text-emerald-800" },
+  pago: { rotulo: "Contribuído", cor: "bg-emerald-50 text-emerald-800" },
+  isento: { rotulo: "Isento", cor: "bg-violet-100 text-violet-800" },
   na_hora: { rotulo: "Na hora", cor: "bg-amber-50 text-amber-800" },
   credito: { rotulo: "Crédito", cor: "bg-emerald-50 text-emerald-800" },
   aniversario: { rotulo: "Bônus de aniversário", cor: "bg-emerald-50 text-emerald-800" },
@@ -88,7 +92,7 @@ const FILTROS_PG: { id: FiltroPg; rotulo: string; casa: (p: SituacaoPagamento) =
   { id: "todos", rotulo: "Todos", casa: () => true },
   { id: "conferir", rotulo: "Para conferir", casa: (p) => p === "informado" },
   { id: "aberto", rotulo: "Em aberto", casa: (p) => p === "pendente" || p === "na_hora" },
-  { id: "pago", rotulo: "Pagos", casa: (p) => p === "pago" },
+  { id: "pago", rotulo: "Contribuídos", casa: (p) => p === "pago" },
   { id: "isento", rotulo: "Isentos", casa: (p) => p === "isento" },
 ];
 
@@ -370,40 +374,46 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
 
       {/* Filtros e busca */}
       {(temFiltros || mostrarBusca) && (
-        <div className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-start ${!filtroNoMobile && !mostrarBusca ? "max-md:hidden" : ""}`}>
+        <div className={`flex gap-2 ${financeiro ? "items-center justify-between" : "flex-col sm:flex-row sm:items-center sm:justify-start"} ${!filtroNoMobile && !mostrarBusca ? "max-md:hidden" : ""}`}>
+          {financeiro && <p className="px-0.5 text-xs font-semibold tracking-wider text-stone-500 uppercase">Confirmados <span className="tabular-nums">({confirmados.length})</span></p>}
           {dados.temContribuicao && dados.gerenciar ? (
-            <div ref={filtroRef} className={`relative flex items-center gap-1.5 ${acoesNaLinha ? "max-sm:basis-full" : ""} ${filtroNoMobile ? "" : "max-md:hidden"}`} role="group" aria-label="Filtrar por contribuição">
-              <button
+            <div ref={filtroRef} className={`relative flex items-center gap-1.5 ${financeiro ? "ml-auto" : ""} ${acoesNaLinha ? "max-sm:basis-full" : ""} ${filtroNoMobile ? "" : "max-md:hidden"}`} role="group" aria-label="Filtrar por contribuição">
+              {!financeiro && <button
                 type="button"
                 onClick={() => { setFiltro("todos"); setFiltroAberto(false); }}
                 aria-pressed={filtro === "todos"}
-                className={`inline-flex h-8 md:h-9 shrink-0 ${financeiro ? "" : "max-md:hidden"} items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap ring-1 transition ${
+                className={`inline-flex h-8 md:h-9 shrink-0 max-md:hidden items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap ring-1 transition ${
                   filtro === "todos" ? "bg-mata-700 text-white ring-mata-700" : "bg-white text-stone-600 ring-stone-200 hover:bg-stone-50"
                 }`}
               >
                 Todos
                 <span className={`rounded-full px-1.5 tabular-nums ${filtro === "todos" ? "bg-white/20" : "bg-stone-100 text-stone-500"}`}>{equipe.length ? totalPresentes : contagem.todos}</span>
-              </button>
-              <button
+              </button>}
+              <div className={financeiro ? `inline-flex shrink-0 items-center overflow-hidden rounded-full ring-1 transition ${filtro !== "todos" ? "bg-mata-700 text-white ring-mata-700" : "bg-white text-stone-600 ring-stone-200"}` : "contents"}>
+                <button
                 type="button"
                 onClick={() => setFiltroAberto((v) => !v)}
                 aria-haspopup="dialog"
                 aria-expanded={filtroAberto}
-                className={`inline-flex h-8 md:h-9 shrink-0 ${filtro === "todos" && !financeiro ? "max-md:hidden" : ""} items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap ring-1 transition ${
-                  filtro !== "todos" ? "bg-mata-700 text-white ring-mata-700" : "bg-white text-stone-600 ring-stone-200 hover:bg-stone-50"
-                }`}
-              >
-                <SlidersHorizontal size={13} aria-hidden />
-                {filtro !== "todos" ? FILTROS_PG.find((f) => f.id === filtro)!.rotulo : "Filtrar"}
-                {filtro !== "todos" && <span className="rounded-full bg-white/20 px-1.5 tabular-nums">{contagem[filtro]}</span>}
-              </button>
-              {filtro !== "todos" && (
-                <button type="button" onClick={() => { setFiltro("todos"); setFiltroAberto(false); }} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50 active:bg-stone-100 md:hidden">
+                  className={`inline-flex ${financeiro ? "h-10 md:h-9" : "h-8 md:h-9"} shrink-0 ${filtro === "todos" && !financeiro ? "max-md:hidden" : ""} items-center gap-1.5 px-3 text-xs font-semibold whitespace-nowrap transition ${financeiro ? "hover:bg-white/10" : `rounded-full ring-1 ${filtro !== "todos" ? "bg-mata-700 text-white ring-mata-700" : "bg-white text-stone-600 ring-stone-200 hover:bg-stone-50"}`}`}
+                >
+                  <SlidersHorizontal size={13} aria-hidden />
+                  {financeiro ? "Filtrar" : filtro !== "todos" ? FILTROS_PG.find((f) => f.id === filtro)!.rotulo : "Filtrar"}
+                  {filtro !== "todos" && !financeiro && <span className="rounded-full bg-white/20 px-1.5 tabular-nums">{contagem[filtro]}</span>}
+                </button>
+                {filtro !== "todos" && financeiro && (
+                  <button type="button" onClick={() => { setFiltro("todos"); setFiltroAberto(false); }} aria-label="Limpar filtros" className="grid h-10 w-11 shrink-0 place-items-center border-l border-white/20 transition hover:bg-white/15 active:bg-white/25 md:h-9 md:w-9">
+                    <X size={15} aria-hidden />
+                  </button>
+                )}
+              </div>
+              {filtro !== "todos" && !financeiro && (
+                <button type="button" onClick={() => { setFiltro("todos"); setFiltroAberto(false); }} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-semibold text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50 active:bg-stone-100 md:hidden">
                   <X size={13} aria-hidden /> Limpar
                 </button>
               )}
               {filtroAberto && (
-                <div role="dialog" aria-label="Filtrar por contribuição" className="menu-pop origem-esq absolute top-full left-0 z-20 mt-2 w-60 rounded-2xl border border-black/[0.06] bg-white p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)]">
+                <div role="dialog" aria-label="Filtrar por contribuição" className={`menu-pop origem-esq absolute top-full z-20 mt-2 w-60 rounded-2xl border border-black/[0.06] bg-white p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)] ${financeiro ? "right-0" : "left-0"}`}>
                   <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">Contribuição</p>
                   {FILTROS_PG.filter((f) => f.id !== "todos").map((f) => {
                     const ativo = filtro === f.id;
@@ -423,7 +433,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
                       </button>
                     );
                   })}
-                  {filtro !== "todos" && (
+                  {filtro !== "todos" && !financeiro && (
                     <button type="button" onClick={() => { setFiltro("todos"); setFiltroAberto(false); }} className="mt-1 w-full rounded-lg border-t border-stone-100 px-2.5 py-2 text-left text-xs font-semibold text-mata-700 hover:bg-stone-50">Limpar filtro</button>
                   )}
                 </div>
@@ -441,7 +451,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
       )}
 
       <div className={`${financeiro ? "" : "lista-presenca-evento"} ${embutido ? "" : "sm:rounded-xl sm:border sm:border-stone-200/80 sm:p-3"}`}>
-        <p className={`flex items-center justify-between px-0.5 pt-1 pb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase ${embutido ? "" : "sm:px-1.5"}`}>
+        <p className={`flex items-center justify-between px-0.5 pt-1 pb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase ${financeiro ? "hidden" : ""} ${embutido ? "" : "sm:px-1.5"}`}>
           <span>{equipe.length ? (equipeOrdenada.length ? "Soldados da Luz" : "Participantes") : "Confirmados"} <span className="tabular-nums">({equipeOrdenada.length || confirmados.length})</span></span>
           {filtrando && <span className="normal-case tracking-normal font-medium">{confirmados.length} de {ocupadas}</span>}
         </p>
@@ -623,7 +633,7 @@ function ValorContribuicao({ p, esperado }: { p: ItemParticipanteInscrito; esper
   if (p.pagamento === "credito") {
     return (
       <span className="min-w-[4.5rem] shrink-0 text-right leading-tight">
-        <span className="flex items-center justify-end gap-1 truncate text-sm font-semibold tabular-nums text-violet-800"><Ticket size={13} className="shrink-0" aria-hidden />{p.creditoRotulo ?? "Crédito"}</span>
+        <span className="flex items-center justify-end gap-1 truncate text-sm font-semibold tabular-nums text-emerald-800"><Ticket size={13} className="shrink-0" aria-hidden />{p.creditoRotulo ?? "Crédito"}</span>
         <span className="block truncate text-[11px] text-stone-400">debitado</span>
       </span>
     );
@@ -636,14 +646,14 @@ function ValorContribuicao({ p, esperado }: { p: ItemParticipanteInscrito; esper
       </span>
     );
   }
-  if (p.pagamento === "pago") { valor = formatoReal(p.valor ?? 0); detalhe = p.pagoEm ? `pago ${dataCurta(p.pagoEm)}` : "pago"; cor = "text-emerald-800"; }
+  if (p.pagamento === "pago") { valor = formatoReal(p.valor ?? 0); detalhe = p.pagoEm ? `contribuído ${dataCurta(p.pagoEm)}` : "contribuído"; cor = "text-emerald-800"; }
   else if (p.pagamento === "informado") { valor = p.valor != null ? formatoReal(p.valor) : "—"; detalhe = p.informadoEm ? `informou ${haQuanto(p.informadoEm)}` : "informado"; cor = "text-amber-800"; }
   else if (p.pagamento === "isento") { valor = "—"; detalhe = "não paga"; cor = "text-stone-400"; }
   else { valor = esperado != null ? formatoReal(esperado) : "—"; detalhe = p.pagamento === "na_hora" ? "paga na hora" : "a receber"; cor = "text-stone-500"; }
   return (
-    <span className="w-[4.5rem] shrink-0 text-right leading-tight">
+    <span className={`${p.pagamento === "pago" ? "w-max min-w-[4.5rem]" : "w-[4.5rem]"} shrink-0 text-right leading-tight`}>
       <span className={`block truncate text-sm font-semibold tabular-nums ${cor}`}>{valor}</span>
-      <span className="block truncate text-[11px] text-stone-400">{detalhe}</span>
+      <span className={`block text-[11px] text-stone-400 ${p.pagamento === "pago" ? "whitespace-nowrap" : "truncate"}`}>{detalhe}</span>
     </span>
   );
 }
@@ -672,7 +682,7 @@ function Linha({
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className="truncate text-sm font-medium text-stone-800">{p.nome}</span>
           {/* Primeira vez em um ritual: tag logo à direita do nome */}
-          {gerenciar && p.primeiraVez && (
+          {gerenciar && !financeiro && p.primeiraVez && (
             <span className="chip tag-primeira-vez shrink-0 gap-1 bg-sky-50 px-2 py-px text-[11px] font-bold tracking-wide whitespace-nowrap text-sky-800 uppercase" title="Primeira vez em um ritual">
               <Sprout size={13} strokeWidth={2.4} className="text-sky-500" aria-hidden /> 1° VEZ
             </span>
@@ -689,8 +699,8 @@ function Linha({
         </span>
         {/* Financeiro: a tag da situação embaixo do nome, um pouco menor */}
         {financeiro && temContribuicao && (
-          <span className={`chip ${pagamentoOk ? "tag-pagamento-ok" : "tag-pagamento-pendente"} mt-0.5 gap-0.5 px-2 py-px text-[11px] ${pg.cor}`} title={p.pagamento === "pago" && p.usouPacote ? "Pago com pacote" : pg.rotulo}>
-            {p.pagamento === "pago" && <Check size={11} className="shrink-0" />}{p.pagamento === "credito" ? <Ticket size={11} className="shrink-0" aria-hidden /> : p.pagamento === "aniversario" ? <Gift size={11} className="shrink-0" aria-hidden /> : null}{conferir && <Receipt size={11} className="shrink-0" />}{p.pagamento === "credito" ? "Crédito de pacote" : pg.rotulo}
+          <span className={`chip ${pagamentoOk ? "tag-pagamento-ok" : "tag-pagamento-pendente"} ${p.pagamento === "isento" ? "tag-isento" : ""} mt-0.5 gap-0.5 px-2 py-px text-[11px] ${pg.cor}`} title={p.pagamento === "pago" && p.usouPacote ? "Pago com pacote" : pg.rotulo}>
+            <IconeStatusContribuicao situacao={p.pagamento} />{p.pagamento === "pago" && <Check size={11} className="shrink-0" />}{p.pagamento === "credito" ? <Ticket size={11} className="shrink-0" aria-hidden /> : p.pagamento === "aniversario" ? <Gift size={11} className="shrink-0" aria-hidden /> : null}{conferir && <Receipt size={11} className="shrink-0" />}{p.pagamento === "credito" ? "Crédito de pacote" : pg.rotulo}
           </span>
         )}
         {conferir && !financeiro && p.informadoEm && (
@@ -702,12 +712,12 @@ function Linha({
           {/* Situação da contribuição na lista de presença; após duas doses, os copos ocupam esse espaço. */}
           {mostrarTagPresenca && p.pagamento === "pendente" && (
             <span className={`chip tag-pagamento-pendente shrink-0 gap-1 px-2 py-px text-[11px] whitespace-nowrap ${pg.cor}`} title={pg.rotulo}>
-              <Clock size={11} strokeWidth={2.4} aria-hidden />{pg.rotulo}
+              <IconeStatusContribuicao situacao={p.pagamento} />{pg.rotulo}
             </span>
           )}
           {mostrarTagPresenca && !temDose && (confirmadoComPacote || p.pagamento === "pago") && (
-            <span className="chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 px-2 py-px text-[11px] whitespace-nowrap text-emerald-800" title={confirmadoComPacote ? "Confirmado com pacote" : "Contribuição confirmada"} aria-label="Contribuição confirmada">
-              {confirmadoComPacote ? <Ticket size={11} strokeWidth={2.3} aria-hidden /> : <Check size={11} aria-hidden />}Confirmado
+            <span className="chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 px-2 py-px text-[11px] whitespace-nowrap text-emerald-800" title={confirmadoComPacote ? "Confirmado com pacote" : "Contribuído"} aria-label={confirmadoComPacote ? "Confirmado com pacote" : "Contribuído"}>
+              {confirmadoComPacote ? <Ticket size={11} strokeWidth={2.3} aria-hidden /> : <Check size={11} aria-hidden />}{confirmadoComPacote ? "Confirmado" : "Contribuído"}
             </span>
           )}
           {mostrarTagPresenca && p.pagamento === "aniversario" && (

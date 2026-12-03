@@ -9,6 +9,8 @@ import { Aviso } from "@/components/ui";
 import { ModalInscricao } from "@/app/admin/eventos/ModalInscricao";
 import type { PessoaParticipante } from "@/app/admin/eventos/Participantes";
 import type { ChavePix } from "@/lib/types";
+import type { HistoricoContribuicao } from "@/lib/historico-inscricoes";
+import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
 
 const SITUACAO: Record<ItemInscricao["situacao"], { rotulo: string; cor: string }> = {
   confirmada: { rotulo: "Participante", cor: "bg-mata-100 text-mata-800" },
@@ -20,7 +22,7 @@ const PAGAMENTO: Record<ItemInscricao["pagamento"], { rotulo: string; cor: strin
   pendente: { rotulo: "Em aberto", cor: "bg-stone-100 text-stone-600" },
   informado: { rotulo: "Informado", cor: "bg-amber-50 text-amber-700" },
   pago: { rotulo: "Contribuído", cor: "bg-emerald-50 text-emerald-700" },
-  isento: { rotulo: "Isento", cor: "bg-sky-50 text-sky-700" },
+  isento: { rotulo: "Isento", cor: "bg-violet-100 text-violet-800" },
   na_hora: { rotulo: "Na hora", cor: "bg-ouro-100 text-ouro-700" },
   credito: { rotulo: "Crédito", cor: "bg-violet-50 text-violet-700" },
   aniversario: { rotulo: "Bônus de aniversário", cor: "bg-fuchsia-50 text-fuchsia-800" },
@@ -28,10 +30,10 @@ const PAGAMENTO: Record<ItemInscricao["pagamento"], { rotulo: string; cor: strin
 
 /** Inscrições da ficha do participante: card com a miniatura do evento; ao tocar, abre o modal da participação. */
 export function InscricoesDoParticipante({
-  itens, pessoa, valorContribuicao, podeIsentar = false, saldoCredito = null, chavePix = null,
+  itens, pessoa, historicoContribuicoes, valorContribuicao, podeIsentar = false, saldoCredito = null, chavePix = null,
 }: {
   /** Chave Pix padrão, para o QR Code ao confirmar um Pix. */ chavePix?: ChavePix | null;
-  itens: ItemInscricao[]; pessoa: PessoaParticipante; valorContribuicao: number | null;
+  itens: ItemInscricao[]; pessoa: PessoaParticipante; historicoContribuicoes: Record<string, HistoricoContribuicao[]>; valorContribuicao: number | null;
   /** Admin: pode isentar a contribuição. */ podeIsentar?: boolean;
   /** Saldo de créditos da pessoa: habilita a forma "Pacote" ao confirmar. */ saldoCredito?: { disponiveis: number; debitos: number; saldo: number } | null;
 }) {
@@ -69,7 +71,7 @@ export function InscricoesDoParticipante({
                 </span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span>
-                  {i.temContribuicao && <span className={`chip ${PAGAMENTO[i.pagamento].cor}`}>{PAGAMENTO[i.pagamento].rotulo}</span>}
+                  {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </span>
               </span>
               <ChevronRight size={18} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600" />
@@ -84,6 +86,7 @@ export function InscricoesDoParticipante({
             ...pessoa,
             pagamento: atual.pagamento, inscricaoId: atual.inscricaoId, comprovante: atual.comprovante,
             inscritoEm: atual.inscritoEm, valor: atual.valor, informadoEm: atual.informadoEm, pagoEm: atual.pagoEm,
+            historicoContribuicao: historicoContribuicoes[atual.inscricaoId] ?? [],
             forma: atual.forma, saldoCredito: atual.temContribuicao ? saldoCredito : null,
             contato: null,
           }}

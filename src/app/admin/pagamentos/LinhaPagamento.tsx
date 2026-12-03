@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, ExternalLink, FileImage, UserRound, Wallet, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
+import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
+import type { SituacaoPagamento } from "@/lib/types";
 
 /** Tudo que o modal mostra, já formatado no servidor (datas e valores), para não haver diferença de fuso ou hidratação. */
 export type DadosPagamento = {
@@ -17,6 +19,7 @@ export type DadosPagamento = {
   tipoNome: string;
   situacaoInscricao: string;
   pagamentoRotulo: string;
+  pagamento: SituacaoPagamento;
   pagamentoCor: string;
   valor: string | null;
   informadoEm: string | null;
@@ -67,7 +70,7 @@ export function LinhaPagamento({ as: Tag, className, children, dados }: { as: "t
               <UserRound size={12} aria-hidden /> Ver perfil
             </Link>
           </div>
-          <span className={`chip shrink-0 ${dados.pagamentoCor}`}>{dados.pagamentoRotulo}</span>
+          <span className={`chip shrink-0 gap-1 ${dados.pagamento === "isento" ? "tag-isento" : ""} ${dados.pagamentoCor}`}><IconeStatusContribuicao situacao={dados.pagamento} />{dados.pagamentoRotulo}</span>
         </div>
 
         <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-xl bg-stone-50 p-3 text-sm">

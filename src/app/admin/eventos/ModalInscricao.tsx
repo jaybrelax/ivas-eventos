@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Camera, CalendarClock, CalendarX2, Check, CheckCircle2, ChevronDown, ExternalLink, IdCard, Pencil, FileImage, Hourglass, Lock, Mail, MapPin,
-  Eye, Banknote, Gift, ImagePlus, GlassWater, MessageCircle, QrCode, Receipt, ShieldCheck, Ticket, Trash2, Undo2, UserRound, X, ZoomIn,
+  Eye, Banknote, Gift, Heart, ImagePlus, GlassWater, MessageCircle, QrCode, Receipt, ShieldCheck, Ticket, Trash2, Undo2, UserRound, X, ZoomIn,
 } from "lucide-react";
 import type { SituacaoInscricao, SituacaoPagamento } from "@/lib/types";
 import { urlImagem } from "@/lib/links";
@@ -43,7 +43,7 @@ const SITUACAO_CONTRIBUICAO: Record<SituacaoPagamento, { rotulo: string; detalhe
   informado: { rotulo: "Informada", detalhe: "O participante avisou que contribuiu. Confira o comprovante e confirme.", cor: "bg-sky-50 text-sky-800 ring-sky-200", bloco: "bg-sky-50/80 border-sky-500 text-sky-900 [&_svg]:text-sky-600", Icone: Receipt },
   na_hora: { rotulo: "Na hora", detalhe: "O participante vai contribuir no dia do ritual.", cor: "bg-sky-100 text-sky-800 ring-sky-200", bloco: "bg-ouro-100/60 border-ouro-500 text-ouro-700 [&_svg]:text-ouro-600", Icone: CalendarClock },
   pago: { rotulo: "Confirmada", detalhe: "Contribuição confirmada pela coordenação.", cor: "bg-emerald-50 text-emerald-800 ring-emerald-200", bloco: "bg-emerald-50 border-emerald-500 text-emerald-900 [&_svg]:text-emerald-600", Icone: CheckCircle2 },
-  isento: { rotulo: "Isento", detalhe: "Participação isenta de contribuição.", cor: "bg-sky-50 text-sky-800 ring-sky-200", bloco: "bg-sky-50 border-sky-400 text-sky-900 [&_svg]:text-sky-600", Icone: ShieldCheck },
+  isento: { rotulo: "Isento", detalhe: "Participação isenta de contribuição.", cor: "bg-violet-100 text-violet-800 ring-violet-200", bloco: "bg-violet-50 border-violet-400 text-violet-900 [&_svg]:text-violet-600", Icone: Heart },
   credito: { rotulo: "Crédito", detalhe: "Participação paga com crédito de pacote.", cor: "bg-violet-50 text-violet-800 ring-violet-200", bloco: "bg-violet-50 border-violet-400 text-violet-900 [&_svg]:text-violet-600", Icone: Ticket },
   aniversario: { rotulo: "Bônus de aniversário", detalhe: "Participação confirmada com o benefício anual de aniversário, sem lançamento financeiro.", cor: "bg-fuchsia-50 text-fuchsia-800 ring-fuchsia-200", bloco: "bg-fuchsia-50 border-fuchsia-400 text-fuchsia-900 [&_svg]:text-fuchsia-600", Icone: Gift },
 };
@@ -54,14 +54,14 @@ const TEXTO_SITUACAO: Record<SituacaoPagamento, string> = {
   informado: "[&_svg]:text-sky-600",
   na_hora: "[&_svg]:text-sky-600",
   pago: "[&_svg]:text-emerald-600",
-  isento: "[&_svg]:text-sky-600",
+  isento: "[&_svg]:text-violet-600",
   credito: "[&_svg]:text-violet-600",
   aniversario: "[&_svg]:text-fuchsia-600",
 };
 
 /**
- * Tema do card Contribuição: azul claro enquanto não foi pago (pendente, informada, na hora, isenta), verde quando
- * confirmada em Pix ou dinheiro e lilás quando paga com pacote. Classes por extenso para o Tailwind gerar todas.
+ * Tema do card Contribuição: azul para pendente/informada/na hora, verde para Pix/dinheiro
+ * confirmado e violeta para isenção, pacote ou bônus. Classes por extenso para o Tailwind.
  */
 const TEMA = {
   sky: {
@@ -194,8 +194,9 @@ export function ModalInscricao({
   const situacao = SITUACAO_CONTRIBUICAO[p.pagamento];
   const pago = p.pagamento === "pago";
   // Isenção não exige comprovante, mesmo se houver um anexo antigo.
-  // Tema do card: lilás (pacote), verde (pago em Pix/dinheiro) ou azul (ainda não pago)
-  const t = TEMA[p.pagamento === "credito" || p.pagamento === "aniversario" ? "violet" : p.pagamento === "pago" ? "emerald" : "sky"];
+  // Isenção compartilha o tom violeta da tag; os demais estados mantêm sua cor semântica.
+  const tomContribuicao = p.pagamento === "credito" || p.pagamento === "aniversario" || p.pagamento === "isento" ? "violet" : p.pagamento === "pago" ? "emerald" : "sky";
+  const t = TEMA[tomContribuicao];
   const mostrarComprovante = p.pagamento !== "isento" && (
     !(p.pagamento === "pendente" || p.pagamento === "credito" || p.pagamento === "aniversario" || (p.pagamento === "pago" && p.forma === "dinheiro"))
     || !!p.comprovante
@@ -209,13 +210,22 @@ export function ModalInscricao({
     { chave: "cpf", ordem: 2, Icone: IdCard, rotulo: "CPF", valor: c.cpf, href: null, externo: false, vazio: "Não informado" },
     { chave: "cidade", ordem: 3, Icone: MapPin, rotulo: "Cidade", valor: local || null, href: null, externo: false, vazio: "Não informada" },
   ] : [];
+  const acoesContribuicao = p.historicoContribuicao ?? [];
   // Linha do tempo: doses, contribuição, inscrição e cadastro, do mais recente ao mais antigo
   const linhaDoTempo = ([
     ...dosesTela.filter((d) => d.ml > 0 && d.em).map((d) => ({
       chave: `dose-${d.n}`, em: d.em!, Icone: GlassWater, cor: "text-white", fundo: "linear-gradient(180deg, #8a4b26 0%, #2a1308 100%)",
       titulo: `${d.n}ª dose`, detalhe: `${d.ml} ml`,
     })),
-    ...(pago && p.pagoEm ? [{ chave: "pago", em: p.pagoEm, Icone: CheckCircle2, cor: "bg-emerald-100 text-emerald-700", fundo: undefined, titulo: "Contribuição confirmada", detalhe: p.valor != null ? formatoReal(p.valor) : undefined }] : []),
+    ...acoesContribuicao.map((acao) => ({
+      chave: `contribuicao-${acao.id}`, em: acao.em,
+      Icone: acao.acao === "pagamento_isento" ? Heart : acao.acao === "pagamento_reaberto" ? Undo2 : CheckCircle2,
+      cor: acao.acao === "pagamento_isento" ? "bg-violet-100 text-violet-700" : acao.acao === "pagamento_reaberto" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700",
+      fundo: undefined,
+      titulo: acao.acao === "pagamento_isento" ? "Contribuição isentada" : acao.acao === "pagamento_reaberto" ? "Contribuição reaberta" : acao.pagamentoDe === "pago" ? "Contribuição atualizada" : "Contribuição confirmada",
+      detalhe: [acao.acao === "pagamento_confirmado" && acao.valor ? formatoReal(acao.valor) : null, `Por ${acao.por}`].filter(Boolean).join(" · "),
+    })),
+    ...(pago && p.pagoEm && !acoesContribuicao.some((acao) => acao.acao === "pagamento_confirmado") ? [{ chave: "pago-legado", em: p.pagoEm, Icone: CheckCircle2, cor: "bg-emerald-100 text-emerald-700", fundo: undefined, titulo: "Contribuição confirmada", detalhe: [p.valor != null ? formatoReal(p.valor) : null, "Responsável não registrado"].filter(Boolean).join(" · ") }] : []),
     ...(p.informadoEm ? [{ chave: "informado", em: p.informadoEm, Icone: Receipt, cor: "bg-amber-100 text-amber-700", fundo: undefined, titulo: "Contribuição informada", detalhe: undefined }] : []),
     { chave: "inscricao", em: p.inscritoEm, Icone: CalendarClock, cor: "bg-mata-100 text-mata-700", fundo: undefined, titulo: "Inscrição", detalhe: undefined },
     ...(c ? [{ chave: "cadastro", em: c.desde, Icone: UserRound, cor: "bg-stone-100 text-stone-600", fundo: undefined, titulo: "Cadastro", detalhe: undefined }] : []),
@@ -431,7 +441,7 @@ export function ModalInscricao({
 
           {/* Contribuição: situação, comprovante e o que a coordenação pode marcar */}
           {dados.temContribuicao && (
-            <section data-contribuicao={p.pagamento === "credito" || p.pagamento === "aniversario" ? "violet" : p.pagamento === "pago" ? "emerald" : "sky"} className={`modal-card-contribuicao overflow-hidden rounded-2xl border ${t.secao} shadow-sm`}>
+            <section data-contribuicao={tomContribuicao} className={`modal-card-contribuicao overflow-hidden rounded-2xl border ${t.secao} shadow-sm`}>
               {/* Cabeçalho inteiro clicável: exibe ou oculta */}
               <button
                 type="button"
@@ -444,7 +454,7 @@ export function ModalInscricao({
                   <h4 className="text-sm font-semibold text-stone-900">Contribuição</h4>
                   {!contribAberta && (
                     <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
-                    <span className={`modal-status-tag modal-status-${p.pagamento} inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${situacao.cor}`}><situacao.Icone size={11} aria-hidden /> {situacao.rotulo}{pago && formaRotulo ? ` · ${formaRotulo}` : ""}</span>
+                    <span className={`modal-status-tag modal-status-${p.pagamento} ${p.pagamento === "isento" ? "tag-isento" : ""} inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${situacao.cor}`}><situacao.Icone size={11} aria-hidden /> {situacao.rotulo}{pago && formaRotulo ? ` · ${formaRotulo}` : ""}</span>
                     {p.pagamento === "aniversario" ? <span className="modal-bonus-detalhe inline-flex items-center rounded-full px-2 py-0.5 font-semibold">Participação bonificada</span> : p.pagamento === "credito" ? <span className="font-semibold text-stone-800">1 crédito{p.creditoRotulo ? ` · ${p.creditoRotulo}` : ""}</span> : p.usouPacote ? <span className="font-semibold text-stone-800">Pacote{p.pacoteObs ? ` ${p.pacoteObs}` : ""}</span> : (p.valor ?? dados.valorContribuicao) != null && <span className="font-semibold tabular-nums text-stone-800">{formatoReal((p.valor ?? dados.valorContribuicao) as number)}</span>}
                   </p>
                   )}
@@ -543,15 +553,15 @@ export function ModalInscricao({
                         <Gift size={16} aria-hidden /> Aplicar bônus de aniversário
                       </button>
                     )}
-                    <div className="flex flex-col items-center gap-2">
+                    <div className={p.pagamento === "pago" ? "mx-auto grid w-full max-w-[25rem] grid-cols-2 gap-2" : p.pagamento === "credito" || p.pagamento === "isento" ? "mx-auto w-full max-w-[12rem]" : "flex justify-center"}>
                       {p.pagamento === "aniversario" ? null : p.pagamento === "pago" || p.pagamento === "credito" || p.pagamento === "isento" ? (
                         <>
                           {p.pagamento === "pago" && (
-                            <button type="button" className="modal-contribuicao-acao btn-secundario h-10" disabled={pendente} onClick={() => { setMsg(undefined); setEscolhendoForma(true); }}>
+                            <button type="button" className="modal-contribuicao-acao btn-secundario min-h-11 min-w-0 w-full px-2 text-center text-xs leading-tight sm:text-sm" disabled={pendente} onClick={() => { setMsg(undefined); setEscolhendoForma(true); }}>
                               <Pencil size={15} aria-hidden /> Editar forma e valor
                             </button>
                           )}
-                          <button type="button" className="modal-contribuicao-acao btn-secundario h-10" disabled={pendente} onClick={() => rodar(() => reabrirPagamentoAction(dados.eventoId, p.inscricaoId))}>
+                          <button type="button" className="modal-contribuicao-acao btn-secundario min-h-11 min-w-0 w-full px-2 text-center text-xs leading-tight sm:text-sm" disabled={pendente} onClick={() => rodar(() => reabrirPagamentoAction(dados.eventoId, p.inscricaoId))}>
                             <Undo2 size={15} aria-hidden /> Voltar Em aberto
                           </button>
                         </>

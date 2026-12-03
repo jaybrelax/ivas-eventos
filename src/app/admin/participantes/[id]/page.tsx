@@ -20,6 +20,7 @@ import { LancarPacote, QuitarDebito } from "@/app/admin/creditos/Cliente";
 import { GerenciarCreditos } from "./GerenciarCreditos";
 import { MesclarContas } from "./MesclarContas";
 import { rotuloExperiencia } from "@/lib/perfil-extra";
+import { historicoContribuicoes } from "@/lib/historico-inscricoes";
 
 const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -39,7 +40,8 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
     : [];
   const mescladas = Array.isArray(bruto.contas_mescladas) ? (bruto.contas_mescladas as { nome?: string; em?: string }[]) : [];
 
-  const [itens, { instituto, pix }] = await Promise.all([inscricoesComEventos(id), getDadosInstituto()]);
+  const [itens, { instituto, pix }, usuarios] = await Promise.all([inscricoesComEventos(id), getDadosInstituto(), mapaUsuarios()]);
+  const trilhaContribuicoes = await historicoContribuicoes({ usuarioId: id }, usuarios);
   // Créditos: se o banco dos créditos ainda não existe, a ficha segue sem o cartão
   // creditosESaldo lê os créditos da pessoa uma vez só (antes: uma leitura para o saldo e outra para a lista)
   const credito = await Promise.all([creditosESaldo(id), pacotesComResumo(id), listarPlanos(true), listarTodasAsPessoas(), mapaUsuarios()])
@@ -276,7 +278,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                 <h2 className="cartao-titulo">Inscrições e pagamentos</h2>
                 <p className="cartao-sub">Toque numa participação para ver a contribuição, o comprovante e as ações.</p>
               </div>
-              <InscricoesDoParticipante itens={itens} pessoa={{ id, nome, foto: p.foto_file_id }} valorContribuicao={instituto.valor_contribuicao ?? null} podeIsentar={eu.perfil === "admin"} chavePix={pix.find((c) => c.padrao) ?? pix[0] ?? null} saldoCredito={credito ? { disponiveis: credito.saldo.disponiveis, debitos: credito.saldo.debitos, saldo: credito.saldo.saldo } : null} />
+              <InscricoesDoParticipante itens={itens} pessoa={{ id, nome, foto: p.foto_file_id }} historicoContribuicoes={trilhaContribuicoes} valorContribuicao={instituto.valor_contribuicao ?? null} podeIsentar={eu.perfil === "admin"} chavePix={pix.find((c) => c.padrao) ?? pix[0] ?? null} saldoCredito={credito ? { disponiveis: credito.saldo.disponiveis, debitos: credito.saldo.debitos, saldo: credito.saldo.saldo } : null} />
             </section>
           </div>
         </div>

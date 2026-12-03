@@ -1,5 +1,5 @@
 import "server-only";
-import { ID } from "node-appwrite";
+import { ID, Query } from "node-appwrite";
 import { createAdminClient } from "./appwrite";
 import { DB_ID, TABLES } from "./config";
 
@@ -20,6 +20,51 @@ export type RegistroHistorico = {
   valor?: number | null;
   por: string;
 };
+
+export type HistoricoContribuicao = {
+  id: string;
+  inscricaoId: string;
+  acao: "pagamento_confirmado" | "pagamento_isento" | "pagamento_reaberto";
+  em: string;
+  por: string;
+  valor: number | null;
+  pagamentoDe: string | null;
+};
+
+type LinhaHistorico = RegistroHistorico & { $id: string; $createdAt: string };
+const ACOES_CONTRIBUICAO = new Set<AcaoHistorico>(["pagamento_confirmado", "pagamento_isento", "pagamento_reaberto"]);
+
+/** Lê a trilha de contribuições de um evento ou participante, com o responsável por cada ação. */
+export async function historicoContribuicoes(
+  filtro: { eventoId: string } | { usuarioId: string },
+  usuarios: Map<string, { nome: string }>,
+): Promise<Record<string, HistoricoContribuicao[]>> {
+  const campo = "eventoId" in filtro ? "evento_id" : "usuario_id";
+  const id = "eventoId" in filtro ? filtro.eventoId : filtro.usuarioId;
+  const porInscricao: Record<string, HistoricoContribuicao[]> = {};
+  const { tablesDB } = createAdminClient();
+  let cursor: string | undefined;
+  try {
+    do {
+      const { rows } = await tablesDB.listRows({
+        databaseId: DB_ID, tableId: TABLES.historicoInscricoes,
+        queries: [Query.equal(campo, id), Query.orderDesc("$createdAt"), Query.limit(100), ...(cursor ? [Query.cursorAfter(cursor)] : [])],
+      });
+      for (const row of rows as unknown as LinhaHistorico[]) {
+        if (!ACOES_CONTRIBUICAO.has(row.acao)) continue;
+        (porInscricao[row.inscricao_id] ??= []).push({
+          id: row.$id, inscricaoId: row.inscricao_id, acao: row.acao as HistoricoContribuicao["acao"],
+          em: row.$createdAt, por: usuarios.get(row.por)?.nome ?? `Usuário ${row.por}`,
+          valor: row.valor ?? null, pagamentoDe: row.pagamento_de ?? null,
+        });
+      }
+      cursor = rows.length === 100 ? rows[rows.length - 1].$id : undefined;
+    } while (cursor);
+  } catch (e) {
+    console.warn("Histórico de contribuições indisponível:", e instanceof Error ? e.message : e);
+  }
+  return porInscricao;
+}
 
 let avisado = false;
 

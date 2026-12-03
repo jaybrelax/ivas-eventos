@@ -1063,6 +1063,14 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-tag {
   --tw-ring-color: transparent !important;
   box-shadow: none !important;
 }
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-isento {
+  background-color: rgb(115 70 161 / 0.28) !important;
+  color: #ebd5ff !important;
+  border: 1px solid rgb(205 169 242 / 0.2);
+}
+html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-isento svg {
+  color: #e4c3ff !important;
+}
 html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-pendente {
   background-color: rgb(198 138 49 / 0.18) !important;
   color: #f2c97c !important;
@@ -1938,6 +1946,17 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez {
 }
 html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente svg,
 html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #f4c579 !important; }
+/* Isenção mantém a mesma identidade em todas as tags, inclusive no Financeiro. */
+html[data-tema-ivas="escuro"] .tag-isento,
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-isento {
+  background-color: rgb(115 70 161 / 0.28) !important;
+  color: #ebd5ff !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html[data-tema-ivas="escuro"] .tag-isento svg,
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-isento svg { color: #e4c3ff !important; }
 html[data-tema-ivas="escuro"] .lista-presenca-evento img.avatar-presenca {
   transform: scale(1.08);
   border-color: transparent !important;
@@ -2061,21 +2080,22 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez { backgro
 html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #95dbff !important; }
 
 /* Superfícies claras e ações acompanham o status da contribuição. */
-.modal-card-contribuicao[data-contribuicao="sky"] { --contribuicao-claro: #fcfeff; --contribuicao-acao: #e0f0fa; --contribuicao-acao-hover: #cce6f7; --contribuicao-acao-texto: #175578; }
-.modal-card-contribuicao[data-contribuicao="emerald"] { --contribuicao-claro: #fcfffd; --contribuicao-acao: #ddf3e9; --contribuicao-acao-hover: #c6e9da; --contribuicao-acao-texto: #176149; }
-.modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-claro: #fefcff; --contribuicao-acao: #eee5fa; --contribuicao-acao-hover: #e1d2f4; --contribuicao-acao-texto: #643c88; }
+.modal-card-contribuicao[data-contribuicao="sky"] { --contribuicao-claro: #fcfeff; --contribuicao-acao-texto: #175578; }
+.modal-card-contribuicao[data-contribuicao="emerald"] { --contribuicao-claro: #fcfffd; --contribuicao-acao-texto: #176149; }
+.modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-claro: #fefcff; --contribuicao-acao-texto: #643c88; }
 html:not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
 html:not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante { background: var(--contribuicao-claro) !important; }
 .modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao {
-  background: var(--contribuicao-acao) !important;
+  background: transparent !important;
   color: var(--contribuicao-acao-texto) !important;
-  border-color: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--contribuicao-acao-texto) 38%, transparent) !important;
   box-shadow: none !important;
+  height: auto;
+  min-height: 2.75rem;
+  white-space: normal;
 }
-.modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao:hover:not(:disabled) { background: var(--contribuicao-acao-hover) !important; }
+.modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao:hover:not(:disabled) { background: color-mix(in srgb, var(--contribuicao-acao-texto) 8%, transparent) !important; }
 html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao] {
-  --contribuicao-acao: var(--contribuicao-interno);
-  --contribuicao-acao-hover: color-mix(in srgb, var(--contribuicao-interno), white 8%);
   --contribuicao-acao-texto: var(--contribuicao-texto);
 }
 .modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao svg { color: inherit !important; }

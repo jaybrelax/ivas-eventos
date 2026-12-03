@@ -20,6 +20,7 @@ import { CancelarParticipacao } from "@/components/publico/CancelarParticipacao"
 import { BotaoComprovante } from "./BotaoComprovante";
 import { CederCreditos, ComprarPacote, type PacoteCedivel } from "./CreditosCliente";
 import { AbasMinhaConta, type AbaMinhaConta } from "./AbasMinhaConta";
+import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
 
 export const metadata: Metadata = { title: "Minha conta" };
 
@@ -27,7 +28,7 @@ const PAGAMENTO: Record<ItemInscricao["pagamento"], { rotulo: string; cor: strin
   pendente: { rotulo: "Pagamento pendente", cor: "bg-amber-50 text-amber-700" },
   informado: { rotulo: "Pagamento informado", cor: "bg-amber-50 text-amber-700" },
   pago: { rotulo: "Contribuiu", cor: "bg-emerald-50 text-emerald-700" },
-  isento: { rotulo: "Isento", cor: "bg-sky-50 text-sky-700" },
+  isento: { rotulo: "Isento", cor: "bg-violet-100 text-violet-800" },
   na_hora: { rotulo: "Na hora", cor: "bg-ouro-100 text-ouro-700" },
   credito: { rotulo: "Crédito", cor: "bg-violet-50 text-violet-700" },
   aniversario: { rotulo: "Bônus de aniversário", cor: "bg-fuchsia-50 text-fuchsia-800" },
@@ -172,13 +173,13 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
                   <span>{dataCurta(i.data).slice(-4)}</span><span aria-hidden>·</span><span>{i.hora}</span>
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden">
-                  {mostrarPagamento && i.temContribuicao && <span className={`chip ${PAGAMENTO[i.pagamento].cor}`}>{PAGAMENTO[i.pagamento].rotulo}</span>}
+                  {mostrarPagamento && i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </div>
               </div>
             </div>
             <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
               {mostrarPagamento && i.temContribuicao && (
-                <span className={`chip ${PAGAMENTO[i.pagamento].cor}`}>{PAGAMENTO[i.pagamento].rotulo}</span>
+                <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>
               )}
             </div>
           </div>

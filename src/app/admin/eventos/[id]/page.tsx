@@ -22,7 +22,7 @@ import { lerDosesEquipe } from "@/lib/doses";
 import { MenuEventoMobile } from "./MenuEventoMobile";
 import { ehReuniao, guardioesDaReuniao, temGuarnicao } from "@/lib/guarnicao";
 import { dadosReuniao } from "@/lib/reuniao";
-import { Aviso } from "@/components/ui";
+import { AvisoEventoSalvo } from "../AvisoEventoSalvo";
 import { Avatar } from "@/components/Avatar";
 import { BadgeDestaque, BadgeTipo } from "@/components/Titulo";
 import { IconeGenero } from "@/components/genero";
@@ -237,7 +237,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
           {editor && <Link href={`/admin/eventos/${evento.$id}/editar`} className="btn-primario rounded-full!"><Pencil size={15} /> Editar evento</Link>}
         </div>
       </div>
-      {um(sp.ok) === "salvo" && <div className="mb-5"><Aviso tipo="ok">Evento salvo com sucesso.</Aviso></div>}
+      {um(sp.ok) === "salvo" && <AvisoEventoSalvo />}
 
       {/* Faixa do evento: capa (sem nada por cima) e, ao lado, tudo na altura dela: quando/onde, números e equipe */}
       <section className="mb-3 grid grid-cols-2 gap-3 md:mb-4 md:gap-4 md:grid-cols-[15rem_minmax(0,1fr)]">

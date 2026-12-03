@@ -14,6 +14,7 @@ import { dataPorExtenso, formatarIdRitual, hoje, limitesMes, nomeMes, partesData
 import { CapaDiaCalendario } from "./CapaDiaCalendario";
 import { Vazio } from "@/components/Titulo";
 import { Aviso } from "@/components/ui";
+import { AvisoEventoSalvo } from "./AvisoEventoSalvo";
 import type { Evento, TipoEvento } from "@/lib/types";
 import { Filtros } from "./Filtros";
 import { AgendaNavegacao, NavegacaoMes } from "./AgendaNavegacao";
@@ -107,7 +108,7 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
         subtitulo={<span className="hidden sm:inline">Acompanhe o mês, filtre por tipo e abra um evento para editar.</span>}
         acoes={podeEditar && <Link href="/admin/eventos/novo" className="btn-primario hidden sm:inline-flex"><Plus size={17} /> Novo evento</Link>}
         avisos={<>
-          {um(sp.ok) === "salvo" && <div className="mb-5"><Aviso tipo="ok">Evento salvo com sucesso.</Aviso></div>}
+          {um(sp.ok) === "salvo" && <AvisoEventoSalvo />}
           {um(sp.ok) === "excluido" && <div className="mb-5"><Aviso tipo="ok">Evento excluído.</Aviso></div>}
           {um(sp.erro) === "sem-permissao" && <div className="mb-5"><Aviso tipo="info">Seu perfil não tem acesso a essa página.</Aviso></div>}
         </>}
