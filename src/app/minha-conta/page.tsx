@@ -183,7 +183,7 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
               )}
             </div>
           </div>
-          {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mt-3 ml-auto flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(110deg,#4c1d95,#7c3aed,#a855f7,#4c1d95)] bg-[length:260%_100%] px-4 text-sm font-semibold text-white shadow-md animate-gradiente-suave transition-transform hover:-translate-y-0.5 sm:w-fit"><Star size={17} strokeWidth={2.4} /> Deixe sua avaliação</Link>}
+          {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mt-3 ml-auto flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold btn-avaliacao sm:w-fit"><Star size={17} strokeWidth={2.4} /> Deixe sua avaliação</Link>}
           {((mostrarPagamento && i.temContribuicao) || (cancelar && i.podeCancelar)) && (
             <div className="mt-3 flex flex-col items-stretch gap-2 text-sm text-stone-500">
               {mostrarPagamento && i.temContribuicao && i.pagamento === "credito" && <span>Participação paga com 1 crédito</span>}

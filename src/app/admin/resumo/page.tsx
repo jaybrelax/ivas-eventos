@@ -3,6 +3,7 @@ import { CalendarRange, ChevronLeft, ChevronRight, Flame, Hash, Star } from "luc
 import { exigir } from "@/lib/auth";
 import { listarEventos, listarTipos } from "@/lib/data";
 import { hoje, nomeMes } from "@/lib/format";
+import { ehReuniao } from "@/lib/guarnicao";
 import { Titulo } from "@/components/Titulo";
 
 const MESES_CURTOS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -19,6 +20,15 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
     eventos.filter((e) => (mes === null || Number(e.data.slice(5, 7)) === mes) && (tipoId === null || e.tipo_id === tipoId)).length;
   const rituais = eventos.filter((e) => e.ritual_numero_geral);
   const nums = rituais.map((e) => e.ritual_numero_geral!).sort((a, b) => a - b);
+  // Cada barra do gráfico empilha três grupos: rituais, reuniões e demais eventos
+  const tipoPorId = new Map(tipos.map((t) => [t.$id, t]));
+  const grupoDe = (e: (typeof eventos)[number]): "ritual" | "reuniao" | "evento" => {
+    const t = tipoPorId.get(e.tipo_id);
+    if (ehReuniao(t)) return "reuniao";
+    return t?.conta_como_ritual ? "ritual" : "evento";
+  };
+  const porMesGrupo = Array.from({ length: 12 }, () => ({ ritual: 0, reuniao: 0, evento: 0 }));
+  for (const e of eventos) porMesGrupo[Number(e.data.slice(5, 7)) - 1][grupoDe(e)]++;
   const porMes = Array.from({ length: 12 }, (_, i) => conta(i + 1, null));
   const maximo = Math.max(1, ...porMes);
   const mesAtual = ano === anoAtual ? Number(hj.slice(5, 7)) : null;
@@ -26,6 +36,12 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
   const passo = maximo <= 4 ? 1 : maximo <= 10 ? 2 : Math.ceil(maximo / 5);
   const topo = Math.ceil(maximo / passo) * passo;
   const grade = Array.from({ length: topo / passo + 1 }, (_, i) => i * passo);
+
+  const SERIES = [
+    { id: "ritual", rotulo: "Rituais", cor: "var(--color-mata-600)" },
+    { id: "reuniao", rotulo: "Reuniões", cor: "var(--color-ouro-500)" },
+    { id: "evento", rotulo: "Eventos", cor: "var(--color-purple-400)" },
+  ] as const;
 
   const kpis = [
     { rotulo: "Rituais no ano", valor: rituais.length, Icone: Flame, cor: "bg-orange-50 text-orange-600" },
@@ -51,25 +67,29 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {kpis.map(({ rotulo, valor, Icone, cor }) => (
-          <div key={rotulo} className="cartao flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${cor}`}><Icone size={20} /></span>
-            <div className="min-w-0">
-              <p className="truncate text-[13px] text-stone-500">{rotulo}</p>
-              <p className="text-2xl font-semibold tracking-tight text-stone-900 tabular-nums">{valor}</p>
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
+        <div className="flex min-w-0 flex-col gap-4">
+        <div className="grid grid-cols-2 gap-4">
+          {kpis.map(({ rotulo, valor, Icone, cor }) => (
+            <div key={rotulo} className="cartao flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${cor}`}><Icone size={20} /></span>
+              <div className="min-w-0">
+                <p className="text-[13px] leading-tight text-stone-500">{rotulo}</p>
+                <p className="text-2xl font-semibold tracking-tight whitespace-nowrap text-stone-900 tabular-nums">{valor}</p>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Gráfico: eventos por mês (uma série, uma cor) */}
-      <section className="cartao mb-6">
+          ))}
+        </div>
+      {/* Gráfico: eventos por mês, cada barra empilha rituais, reuniões e demais eventos */}
+      <section className="cartao flex flex-1 flex-col">
         <div className="mb-6">
           <h2 className="cartao-titulo">Eventos por mês</h2>
           <p className="cartao-sub">Passe o mouse em uma barra para ver os tipos.</p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600" aria-label="Legenda do gráfico">
+            {SERIES.map((g) => <li key={g.id} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: g.cor }} aria-hidden />{g.rotulo}</li>)}
+          </ul>
         </div>
-        <div className="relative h-56 pl-7">
+        <div className="relative min-h-56 flex-1 pl-7">
           {grade.map((v) => (
             <div key={v} className="absolute right-0 left-7 flex items-center" style={{ bottom: `${(v / topo) * 100}%` }}>
               <span className="absolute -left-7 w-5 -translate-y-px text-right text-[11px] text-stone-400 tabular-nums">{v}</span>
@@ -85,12 +105,20 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
                   {/* área de hover maior que a barra */}
                   <div className="absolute inset-0 rounded-lg transition group-hover:bg-stone-100/70 group-focus:bg-stone-100/70" />
                   <div
-                    className={`relative w-full max-w-9 rounded-t-[4px] transition-[height,filter] duration-500 group-hover:brightness-110 ${mes === mesAtual ? "bg-ouro-500" : "bg-mata-600"}`}
+                    className="relative flex w-full max-w-9 flex-col-reverse overflow-hidden rounded-t-[4px] transition-[height,filter] duration-500 group-hover:brightness-110"
                     style={{ height: `${(n / topo) * 100}%`, minHeight: n ? 3 : 0 }}
-                  />
+                  >
+                    {SERIES.map((g) => porMesGrupo[i][g.id] > 0 && <span key={g.id} className="block w-full" style={{ background: g.cor, height: `${(porMesGrupo[i][g.id] / n) * 100}%`, minHeight: 2 }} />)}
+                  </div>
                   {n > 0 && (
                     <span className={`pointer-events-none absolute z-10 w-max rounded-xl bg-stone-900 px-3 py-2 text-xs text-white opacity-0 shadow-elevado transition group-hover:opacity-100 group-focus:opacity-100 ${i >= 9 ? "right-0" : i <= 1 ? "left-0" : ""}`} style={{ bottom: `calc(${(n / topo) * 100}% + 8px)` }}>
                       <span className="block font-semibold capitalize">{nomeMes(mes)} · {n}</span>
+                      {SERIES.map((g) => porMesGrupo[i][g.id] > 0 && (
+                        <span key={g.id} className="mt-1 flex items-center gap-1.5 text-stone-200">
+                          <span className="h-2 w-2 rounded-sm" style={{ background: g.cor }} />{g.rotulo}<span className="ml-auto pl-3 text-white tabular-nums">{porMesGrupo[i][g.id]}</span>
+                        </span>
+                      ))}
+                      <span className="mt-1.5 block border-t border-white/15 pt-1 text-[11px] text-stone-400">Por tipo</span>
                       {tiposNoMes.map(({ t, n: q }) => (
                         <span key={t.$id} className="mt-1 flex items-center gap-1.5 text-stone-300">
                           <span className="h-2 w-2 rounded-full" style={{ background: t.cor }} />{t.nome}<span className="ml-auto pl-3 text-white tabular-nums">{q}</span>
@@ -107,8 +135,9 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
           {MESES_CURTOS.map((m, i) => <span key={m} className={i + 1 === mesAtual ? "font-semibold text-ouro-700" : ""}>{m}</span>)}
         </div>
       </section>
+        </div>
 
-      <section className="cartao overflow-hidden p-0 sm:p-0">
+      <section className="cartao min-w-0 overflow-hidden p-0 sm:p-0">
         <div className="border-b border-stone-100 px-5 py-4 sm:px-6">
           <h2 className="cartao-titulo">Detalhe por tipo</h2>
         </div>
@@ -142,6 +171,7 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
           </table>
         </div>
       </section>
+      </div>
     </>
   );
 }

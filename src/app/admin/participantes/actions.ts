@@ -9,7 +9,25 @@ import { registrosDeCredito } from "@/lib/creditos";
 import { getEvento, listar } from "@/lib/data";
 import { reorganizarInscricoes } from "@/lib/inscricoes";
 import type { Inscricao } from "@/lib/types";
-import { apagarFotoDe, ehParticipante, salvarContato } from "@/lib/usuarios";
+import { apagarFotoDe, ehParticipante, perfilDosLabels, salvarContato } from "@/lib/usuarios";
+
+/** Nota interna da pessoa, separada das anotações de cada participação. */
+export async function salvarAnotacaoPessoaAction(userId: string, texto: unknown): Promise<{ ok?: string; erro?: string }> {
+  await exigir(PODE.editarEventos);
+  if (typeof texto !== "string" || texto.length > 2000) return { erro: "A anotação deve ter até 2.000 caracteres." };
+  const { users } = createAdminClient();
+  try {
+    const conta = await users.get({ userId });
+    if (!ehParticipante(conta.labels) && !perfilDosLabels(conta.labels)) return { erro: "Ficha não encontrada." };
+    const prefs = await users.getPrefs({ userId });
+    await users.updatePrefs({ userId, prefs: { ...prefs, anotacao_interna: texto.trim() || null } });
+  } catch (erro) {
+    console.error("Salvar anotação da pessoa:", erro);
+    return { erro: "Não foi possível salvar a anotação. Tente novamente." };
+  }
+  revalidatePath(`/admin/participantes/${userId}`);
+  return { ok: "Anotação salva." };
+}
 
 /**
  * Exclui o participante da plataforma: a conta, a foto, as inscrições e os comprovantes.

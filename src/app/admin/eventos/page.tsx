@@ -176,12 +176,12 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
     >
       {/* A capa ocupa a primeira coluna; a data fica separada à direita. */}
       <div
-        className={`capa-evento-admin relative isolate w-[5.5rem] shrink-0 overflow-hidden min-[420px]:w-[7.5rem] sm:w-36 ${passado ? "capa-evento-admin-passado" : ""}`}
-        style={{ background: `linear-gradient(135deg, ${cor}, color-mix(in oklab, ${cor} 55%, #000))` }}
+        className={`capa-evento-admin relative isolate w-[5.5rem] shrink-0 overflow-hidden min-[420px]:w-[7.5rem] sm:w-36 ${passado ? "capa-evento-admin-passado" : ""} ${e.capa_file_id ? "" : "capa-evento-admin-sem-imagem"}`}
+        style={{ "--capa-cor": cor, background: `linear-gradient(135deg, ${cor}, color-mix(in oklab, ${cor} 55%, #000))` } as React.CSSProperties}
       >
         {e.capa_file_id && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={urlImagem(e.capa_file_id, 320)} loading="lazy" decoding="async" alt="" aria-hidden className={`absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${passado ? "capa-evento-passado" : ""}`} style={passado ? { filter: "saturate(0.5)" } : undefined} />
+          <img src={urlImagem(e.capa_file_id, 320)} loading="lazy" decoding="async" alt="" aria-hidden className={`absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-105`} />
         )}
         {passado && <div aria-hidden className="capa-evento-admin-sombra absolute inset-0 pointer-events-none" />}
         {t && <div className="tag-evento-admin-area absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-stone-950/70 to-transparent px-1 pb-2 pt-6">

@@ -41,6 +41,10 @@ export type Instituto = {
   fonte_publica_titulo: string | null;
   /** Fonte dos textos na página pública. */
   fonte_publica_texto: string | null;
+  /** Tema da interface do painel administrativo (id de lib/temas.ts). */
+  tema_admin?: string | null;
+  /** Tema da interface da área pública. */
+  tema_publico?: string | null;
   /** Textos e cores do topo da agenda pública, em JSON. */
   config_hero_agenda?: string | null;
   /** Preferências de cessão dos créditos de pacotes, em JSON. */
@@ -130,6 +134,8 @@ export type Inscricao = {
   pago_em: string | null;
   comprovante_file_id: string | null;
   observacao: string | null;
+  /** Anotação interna desta participação, independente da observação do pagamento. */
+  anotacao?: string | null;
   /** Doses consumidas (JSON, ver src/lib/doses.ts). */
   doses?: string | null;
   /** Contribuição confirmada com pacote (valor em R$ = 0) e o número do pacote. */

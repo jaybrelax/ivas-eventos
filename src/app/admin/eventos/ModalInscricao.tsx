@@ -24,6 +24,7 @@ import { gerarPayloadPix } from "@/lib/pix";
 import { lerValor } from "@/lib/pagamento-regras";
 import { mascararCpf } from "@/lib/cpf";
 import type { DadosParticipantes, ItemParticipanteInscrito } from "./Participantes";
+import { AnotacaoInscricao } from "./AnotacaoInscricao";
 
 type Resultado = { ok?: string; erro?: string };
 
@@ -708,6 +709,10 @@ export function ModalInscricao({
                 </div>
               </div>
             </section>
+          )}
+
+          {dados.gerenciar && situacaoInscricao !== "cancelada" && (
+            <AnotacaoInscricao key={p.inscricaoId} eventoId={dados.eventoId} inscricaoId={p.inscricaoId} inicial={p.anotacao ?? null} />
           )}
 
           {!evento && linhaDoTempo.length > 0 && (

@@ -53,6 +53,8 @@ const TABELAS = {
       t("info_rituais"), t("info_contribuicao"),
       // Tipografia da página pública
       v("fonte_publica_titulo", 60), v("fonte_publica_texto", 60),
+      // Tema da interface (id de lib/temas.ts), um por área
+      v("tema_admin", 40), v("tema_publico", 40),
       t("config_hero_agenda"), t("config_creditos"), t("config_webhooks"), t("config_webhook_logs"),
       // Capas com IA (linha própria "ia" da tabela; nunca vai para o navegador)
       v("openai_api_key", 255), t("prompt_imagem"), t("config_imagem"),
@@ -166,7 +168,7 @@ const TABELAS = {
       i("ordem", { min: 0 }),
       en("pagamento", [...INSCRICOES_PAGAMENTO, INSCRICOES_PAGAMENTO_BONUS], "pendente"),
       f("valor", { min: 0 }), dt("informado_em"), dt("pago_em"),
-      v("comprovante_file_id", 36), t("observacao"), v("alterado_por", 36),
+      v("comprovante_file_id", 36), t("observacao"), v("anotacao", 2000), v("alterado_por", 36),
       // Doses consumidas na participação, em JSON: [{"n":1,"ml":40},{"n":2,"ml":20}]
       v("doses", 512),
       // Contribuição paga com pacote: marca e número do pacote (o valor em R$ fica 0)

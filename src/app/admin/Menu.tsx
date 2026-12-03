@@ -55,7 +55,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
     href === "/admin/eventos" ? path.startsWith("/admin/eventos") : path.startsWith(href);
 
   const montar = (fino: boolean) => (
-    <div className="relative flex h-full flex-col overflow-hidden bg-mata-950 text-mata-100">
+    <div className="menu-admin relative flex h-full flex-col overflow-hidden bg-mata-950 text-mata-100">
       {/* brilho decorativo */}
       <div aria-hidden className="pointer-events-none absolute -top-24 -left-16 h-64 w-64 rounded-full bg-ouro-500/15 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute bottom-0 -right-24 h-72 w-72 rounded-full bg-mata-500/20 blur-3xl" />
@@ -172,10 +172,10 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
   return (
     <>
       {/* Desktop */}
-      <aside className={`fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 md:block ${fino ? "w-[4.5rem]" : "w-64 xl:w-72"}`}>{montar(fino)}</aside>
+      <aside className={`menu-admin-lateral fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 md:block ${fino ? "w-[4.5rem]" : "w-64 xl:w-72"}`}>{montar(fino)}</aside>
 
       {/* Mobile: barra no topo + gaveta */}
-      <div className={`sticky top-0 z-30 items-center justify-between gap-2 border-b border-white/10 bg-mata-950 px-3 py-1.5 md:hidden ${semBarra ? "hidden" : "flex"}`}>
+      <div className={`menu-admin sticky top-0 z-30 items-center justify-between gap-2 border-b border-white/10 bg-mata-950 px-3 py-1.5 md:hidden ${semBarra ? "hidden" : "flex"}`}>
         <div className="flex min-w-0 items-center gap-2">
           <button onClick={() => setAberto(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-mata-100 hover:bg-white/10" aria-label="Abrir menu">
             <MenuIcone size={22} />
@@ -196,7 +196,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
           {contaAberta && (
             <>
               <button type="button" aria-label="Fechar" className="fixed inset-0 z-40 cursor-default" onClick={() => setContaAberta(false)} />
-              <div role="menu" className="absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-white/10 bg-mata-950 p-1.5 shadow-2xl">
+              <div role="menu" className="menu-admin absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-white/10 bg-mata-950 p-1.5 shadow-2xl">
                 <div className="px-3 pt-2 pb-2.5">
                   <p className="truncate text-sm font-semibold text-white">{usuario.nome}</p>
                   <p className="text-xs text-mata-300">{usuario.perfil}</p>

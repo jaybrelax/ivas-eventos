@@ -6,7 +6,7 @@ import { dataCurta } from "@/lib/format";
 import type { ItemPagamento } from "@/lib/pagamentos";
 
 const PAGAMENTO_ROTULO: Record<ItemPagamento["pagamento"], string> = {
-  pendente: "Pendente", informado: "Informado", pago: "Pago", isento: "Isento", na_hora: "Na hora", credito: "Crédito", aniversario: "Bônus de aniversário",
+  pendente: "Pendente", informado: "Informado", pago: "Contribuído", isento: "Isento", na_hora: "Na hora", credito: "Crédito", aniversario: "Bônus de aniversário",
 };
 
 
@@ -15,7 +15,7 @@ export function ExportarCsv({ itens, nomeArquivo }: { itens: ItemPagamento[]; no
     const cabecalho = ["Pessoa", "Evento", "Data", "Valor (R$)", "Situação do pagamento", "Pago em"];
     const linhas = itens.map((i) => [
       i.nome,
-      i.titulo,
+      i.ritualNumero ? `Ritual N° ${i.ritualNumero} | ${i.titulo}` : i.titulo,
       dataCurta(i.data),
       i.valor != null ? i.valor.toFixed(2).replace(".", ",") : "",
       PAGAMENTO_ROTULO[i.pagamento],

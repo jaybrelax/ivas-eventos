@@ -74,6 +74,7 @@ export async function dadosParticipantes(
       ...pessoa(i.usuario_id),
       pagamento: verFinanceiro ? i.pagamento : "pendente", inscricaoId: i.$id, comprovante: verFinanceiro ? i.comprovante_file_id : null,
       inscritoEm: i.$createdAt, valor: verFinanceiro ? i.valor : null, informadoEm: verFinanceiro ? i.informado_em : null, pagoEm: verFinanceiro ? i.pago_em : null,
+      anotacao: gerenciar ? (i.anotacao ?? null) : null,
       historicoContribuicao: historicoPorInscricao[i.$id] ?? [],
       primeiraVez: gerenciar ? !!i.primeira_vez : false,
       jaParticipou: gerenciar ? jaParticiparam.has(i.usuario_id) : false,

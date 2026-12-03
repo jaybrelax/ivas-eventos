@@ -1,0 +1,25 @@
+/*
+ * MODELO DE TEMA — copie para src/app/temas/<id>.css, troque "novo" pelo id e importe em layout.tsx.
+ * Registre também o tema em src/lib/temas.ts (TEMAS e o tipo TemaId).
+ *
+ * Duas camadas, sempre com o escopo html[data-tema="novo"]:
+ *  1. Tokens: redefinem as variáveis do @theme de globals.css (paleta mata/ouro, stone, fundo, fontes, sombras).
+ *  2. Componentes: ajustes pontuais (.cartao, .btn-*, .campo, menus) que só tokens não resolvem.
+ * Modo escuro do tema: html[data-tema="novo"][data-tema-ivas="escuro"] (o seletor "Aparência" continua valendo).
+ * O tema Ametista não afeta este: suas regras escuras só valem sem data-tema ou com "ametista".
+ */
+
+/* 1. Tokens — claro */
+html[data-tema="novo"] {
+  /* --color-mata-50 … --color-mata-950, --color-ouro-50 … --color-ouro-700 */
+  /* --color-fundo, --font-sans, --font-display, --shadow-cartao, --shadow-elevado */
+  /* --cor-foco, --interface-superficie, --interface-texto, --interface-borda, --interface-barra */
+}
+
+/* 1. Tokens — escuro (inclua também a escala --color-stone-50 … 950 invertida) */
+html[data-tema="novo"][data-tema-ivas="escuro"] {
+  color-scheme: dark;
+}
+
+/* 2. Componentes */
+html[data-tema="novo"] .cartao { }

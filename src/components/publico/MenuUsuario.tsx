@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Calendar, CalendarCheck, ChevronDown, Download, LayoutDashboard, LogOut, Settings, Share, Shield, Ticket } from "lucide-react";
+import { Calendar, CalendarCheck, ChevronDown, Cog, Download, LogOut, Settings, Share, Shield, Ticket } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { useInstalar } from "@/components/useInstalar";
 import { SeletorTema } from "@/components/SeletorTema";
@@ -88,7 +88,7 @@ export function MenuUsuario({
           >
             <Calendar size={16} className="text-stone-400" /> Agenda de Rituais
           </Link>
-          {(guarnicaoUrl || admin) && <div className="my-1 h-px bg-stone-100" />}
+          {(guarnicaoUrl || admin) && <div className="menu-usuario-divisor mx-2 my-1.5 h-px" aria-hidden />}
           {guarnicaoUrl && (
             // Outro domínio: link comum, sem o roteamento do Next
             <a
@@ -107,9 +107,9 @@ export function MenuUsuario({
               href="/admin"
               role="menuitem"
               onClick={() => setAberto(false)}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50"
+              className="menu-usuario-admin flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              <LayoutDashboard size={16} className="text-stone-400" /> Administração
+              <Cog size={17} aria-hidden /> Administração
             </Link>
           )}
           {inst.disponivel && (
@@ -134,11 +134,11 @@ export function MenuUsuario({
               )}
             </>
           )}
-          <div className="my-1 h-px bg-stone-100" />
+          <div className="menu-usuario-divisor mx-2 my-1.5 h-px" aria-hidden />
           <div className="menu-usuario-tema">
             <SeletorTema inline />
           </div>
-          <div className="my-1 h-px bg-stone-100" />
+          <div className="menu-usuario-divisor mx-2 my-1.5 h-px" aria-hidden />
           <form action={sair}>
             <button
               type="submit"

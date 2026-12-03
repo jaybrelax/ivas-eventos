@@ -1,0 +1,1599 @@
+/* ARQUIVO GERADO por scripts/gerar-tema.mjs floresta — não edite à mão; ajustes vão em floresta.css. */
+html:where([data-tema="floresta"]) {
+  --cor-foco: #42716b;
+  --interface-barra: #273048;
+}
+html:where([data-tema="floresta"]) .vidro {
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.24) 0%, rgb(255 255 255 / 0.06) 42%, rgb(255 255 255 / 0) 60%),
+    rgb(22 27 40 / 0.52);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    inset 0 -10px 20px -12px rgb(255 255 255 / 0.18),
+    0 10px 28px -10px rgb(8 10 16 / 0.45);
+}
+html:where([data-tema="floresta"]) .dock-app { background-image: linear-gradient(135deg, rgb(39 48 73 / 0.78) 0%, rgb(21 25 38 / 0.82) 100%); box-shadow: 0 14px 32px -10px rgb(21 25 38 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+html:where([data-tema="floresta"]) .coluna-data { background-color: #479087;
+}
+html:where([data-tema="floresta"]) .btn-avaliacao {
+  --avaliacao-1: #377b73;
+  --avaliacao-2: #6bbcb3;
+  --avaliacao-3: #84c8c0;
+  --avaliacao-sombra: rgb(55 123 115 / 0.45);
+}
+html:where([data-tema="floresta"]) .borda-animada::before {
+  background: conic-gradient(from var(--borda-angulo), transparent 0deg, #e0b04a 50deg, #f8566b 110deg, #aadbd1 170deg, transparent 230deg, transparent 360deg);
+}
+html:where([data-tema="floresta"]) .comprovante-gradiente::before {
+  background: conic-gradient(from var(--borda-angulo), #77819d, #d4c6a1, #74a8b1, #d4b47c, #77819d);
+}
+html:where([data-tema="floresta"]) .btn-chama {
+  background-image: linear-gradient(110deg, #fde68a, #fdba74, #fda4af, #cae8e2, #fde68a);
+  color: #1c2234;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] {
+  color-scheme: dark;
+  /* Cores do modo escuro em variáveis: outros temas reaproveitam estas regras trocando só a paleta */
+  --esc-superficie: #1c1f29;
+  --esc-superficie-2: #232732;
+  --esc-fundo-2: #171a22;
+  --esc-borda: #2d313c;
+  --esc-texto: #f8f6f0;
+  --esc-lilas: #e2f2ef;
+  --esc-lilas-claro: #f9f6f0;
+  --esc-violeta-600: rgb(107 188 179);
+  --esc-violeta-500: rgb(136 202 194);
+  --esc-violeta-400: rgb(170 219 209);
+  --esc-violeta-300: rgb(202 232 226);
+  --color-fundo: #12141b;
+  --color-stone-50: #14171e;
+  --color-stone-100: #1a1d26;
+  --color-stone-200: #2a2e39;
+  --color-stone-300: #3d4250;
+  --color-stone-400: #8c92a2;
+  --color-stone-500: #c2b9a2;
+  --color-stone-600: #d3ccba;
+  --color-stone-700: #e2ddcf;
+  --color-stone-800: #f0ece3;
+  --color-stone-900: var(--esc-texto);
+  --color-stone-950: #fdfcf9;
+  --shadow-cartao: 0 1px 2px rgb(0 0 0 / 0.28), 0 6px 20px -10px rgb(0 0 0 / 0.52);
+  --shadow-elevado: 0 4px 12px -5px rgb(0 0 0 / 0.4), 0 20px 48px -18px rgb(0 0 0 / 0.72);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] body {
+  background-color: var(--color-fundo);
+  color: var(--color-stone-900);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .bg-white,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/100"] { background-color: var(--esc-superficie) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/95"] { background-color: color-mix(in srgb, var(--esc-superficie) 95.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/90"] { background-color: color-mix(in srgb, var(--esc-superficie) 90.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/85"] { background-color: color-mix(in srgb, var(--esc-superficie) 85.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/80"] { background-color: color-mix(in srgb, var(--esc-superficie) 80.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/70"] { background-color: color-mix(in srgb, var(--esc-superficie) 70.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/60"] { background-color: color-mix(in srgb, var(--esc-superficie) 60.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/50"] { background-color: color-mix(in srgb, var(--esc-superficie) 50.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/40"] { background-color: color-mix(in srgb, var(--esc-superficie) 40.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/30"] { background-color: color-mix(in srgb, var(--esc-superficie) 30.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/20"] { background-color: color-mix(in srgb, var(--esc-superficie) 20.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="bg-white/10"] { background-color: color-mix(in srgb, var(--esc-superficie) 10.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .btn-secundario,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .btn-perigo,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .chip-app:not(.chip-app-on),
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .segmentado > [data-ativo="true"] { background-color: var(--esc-superficie) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="from-white"] { --tw-gradient-from: var(--esc-superficie) var(--tw-gradient-from-position); --tw-gradient-to: color-mix(in srgb, var(--esc-superficie) 0.0%, transparent) var(--tw-gradient-to-position); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="via-white"] { --tw-gradient-via: var(--esc-superficie) var(--tw-gradient-via-position); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class~="to-white"] { --tw-gradient-to: var(--esc-superficie) var(--tw-gradient-to-position); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-emerald-50"] { background-color: rgb(16 185 129 / 0.12) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-emerald-100"] { background-color: rgb(16 185 129 / 0.2) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-amber-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-yellow-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-orange-50"] { background-color: rgb(217 144 44 / 0.13) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-amber-100"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-yellow-100"] { background-color: rgb(217 144 44 / 0.2) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-emerald-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-sky-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-violet-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-fuchsia-200"] { background-color: color-mix(in srgb, var(--esc-violeta-500) 20.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-ouro-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-ouro-300"] { background-color: color-mix(in srgb, var(--color-ouro-500) 20.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-red-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-red-100"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-rose-50"] { background-color: rgb(239 68 68 / 0.13) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-sky-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-sky-100"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-blue-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-indigo-50"] { background-color: rgb(96 165 250 / 0.13) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-violet-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-violet-100"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-purple-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-fuchsia-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-fuchsia-100"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-mata-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-mata-100"] { background-color: color-mix(in srgb, var(--esc-violeta-500) 14.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-ouro-50"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="bg-ouro-100"] { background-color: color-mix(in srgb, var(--color-ouro-500) 14.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-participar-cabecalho-icone {
+  background-color: rgb(34 139 91 / 0.2) !important;
+  color: #91dfb2 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-participar-cabecalho-label { color: #91dfb2 !important; }
+html:where([data-tema="floresta"]) .publico-aviso-credito {
+  --credito-borda-a: #80afa9;
+  --credito-borda-b: #c7e4df;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-aviso-credito {
+  --credito-borda-a: #cebc8e;
+  --credito-borda-b: #d8eeea;
+  --credito-borda-c: #9eb8e8;
+  background: #222838 !important;
+  color: #ebf5f3 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-aviso-credito strong,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-aviso-credito-titulo { color: var(--esc-lilas-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-aviso-credito-icone-wrap { background-color: #4f978f !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-aviso-credito-icone { color: #fff !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-aviso-credito-detalhe { color: #d0e7e2 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-opcao-recomendado { background-color: rgb(34 139 91 / 0.22) !important; color: #9be3b8 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .publico-pagamento-escolha {
+  background: linear-gradient(135deg, #212632, #1c202b 68%, #1f2430) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix {
+  border-color: #41495f !important;
+  background: linear-gradient(145deg, #262c3c 0%, #1e2330 52%, #232938 100%) !important;
+  color: var(--esc-lilas-claro) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.055), 0 10px 24px -20px rgb(0 0 0 / 0.85) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-icone {
+  background: #2d3449 !important;
+  color: #d0e9e4 !important;
+  box-shadow: none !important;
+  --tw-ring-color: rgb(208 233 228 / 0.13) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-titulo,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-valor { color: var(--esc-lilas-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-tipo,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-rotulo { color: #cec3a7 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-titular { color: #ece5d3 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-fechar { color: #d7ccb0 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-fechar:hover {
+  background: rgb(255 255 255 / 0.08) !important;
+  color: #fff !important;
+}
+html:where([data-tema="floresta"]) .cadastro-form {
+  --cadastro-campo-texto: #232733;
+  --cadastro-campo-secundario: #5b6170;
+  --cadastro-campo-borda: #c5bca7;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cadastro-form {
+  --cadastro-campo-fundo: #242731;
+  --cadastro-campo-texto: var(--esc-texto);
+  --cadastro-campo-secundario: #d7cfbb;
+  --cadastro-campo-borda: #626878;
+  color-scheme: only dark;
+}
+@media (forced-colors: active) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cadastro-form {
+    --cadastro-campo-fundo: Canvas;
+    --cadastro-campo-texto: CanvasText;
+    --cadastro-campo-secundario: CanvasText;
+    --cadastro-campo-borda: CanvasText;
+  }
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-label { color: #efeade !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-check-label { color: #d3ccba !important; }
+html:where([data-tema="floresta"]) .webhooks-copy,
+html:where([data-tema="floresta"]) .webhooks-entry-copy,
+html:where([data-tema="floresta"]) .webhooks-empty { color: #555a69;
+}
+html:where([data-tema="floresta"]) .webhooks-form,
+html:where([data-tema="floresta"]) .webhooks-entry,
+html:where([data-tema="floresta"]) .webhooks-attempt { background: #f9f7f3;
+}
+html:where([data-tema="floresta"]) .webhooks-feedback { background: #eff8f6; color: #43948b;
+}
+html:where([data-tema="floresta"]) .webhooks-icon { background: #eff8f6; color: #50b1a5;
+}
+html:where([data-tema="floresta"]) .webhooks-entry-title { color: #232733;
+}
+html:where([data-tema="floresta"]) .webhooks-endpoint { color: #5b6170;
+}
+html:where([data-tema="floresta"]) .webhooks-switch[aria-checked="true"] { background: #6bbcb3;
+}
+html:where([data-tema="floresta"]) .webhooks-switch:focus-visible { outline: 2px solid #88cac2;
+}
+html:where([data-tema="floresta"]) .webhooks-log { border-color: #eeeae0;
+}
+html:where([data-tema="floresta"]) .webhooks-attempt-copy { color: #424753;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-heading { color: #f8f5ee !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-copy,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-entry-copy,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-empty { color: #d7cfbb !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-form,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-entry,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-attempt { background: #242731 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-feedback { background: #2b344d !important; color: #e2f2ef !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-icon { background: #2d354b !important; color: #d3ece7 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-entry-title { color: #f6f3ea !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-switch { background: #5b5f69 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-switch[aria-checked="true"] { background: #88cac2 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-log { border-color: rgb(255 255 255 / 0.13) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-ok { color: #6ee7b7 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-fail { color: #fda4af !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhooks-attempt-copy { color: #e2dccb !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhook-confirm-body { color: #e3ddcd !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhook-confirm-body .text-stone-500 { color: #cbc2aa !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhook-confirm-evento { background: #242833 !important; color: #eff6f5 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhook-confirm-evento > p:first-child { color: #d8c9a3 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhook-confirm-ok { background: rgb(16 185 129 / 0.14) !important; color: #8cf0c4 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhook-confirm-erro { background: rgb(244 63 94 / 0.14) !important; color: #fecdd3 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhook-menuitem { color: #f2ede0 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .webhook-menuitem:hover { background: color-mix(in srgb, var(--esc-violeta-400) 14.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-qr {
+  background: #fff !important;
+  --tw-ring-color: rgb(235 228 209 / 0.55) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-copiar:not(:hover) {
+  background: #4a5267 !important;
+  color: #f5fbf9 !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-pix-copiar:hover {
+  background: #576078 !important;
+  color: #fff !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .compra-pacote-form .pacote-compra-resumo,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-chave,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .compra-pacote-form .pacote-compra-instrucoes {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"]) .compra-pacote-form .cartao-pix-copiar,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-copiar:not(:hover) {
+  background: #059669 !important;
+  color: #fff !important;
+}
+html:where([data-tema="floresta"]) .compra-pacote-form .cartao-pix-copiar:hover,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-copiar:hover {
+  background: #047857 !important;
+  color: #fff !important;
+}
+
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-mata-600,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-mata-700,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-mata-800,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-mata-900 { color: #c6e3de !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-ouro-600,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-ouro-700 { color: #e5c77f !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-emerald-700,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-emerald-800,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-emerald-900 { color: #73d6ac !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-amber-700,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-amber-800,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-amber-900,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-orange-700 { color: #f3c477 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-red-700,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-rose-700 { color: #f3a4a4 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-sky-700,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-blue-700,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-indigo-700 { color: #a8c7fa !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-violet-700,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-purple-700,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-fuchsia-700 { color: #cae8e2 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .text-violet-800 { color: #d6eee9 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .hero-agenda-descricao { color: #f9f6f0 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .fundo-card-destaque {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-ouro-500) 10.0%, transparent) 0%, color-mix(in srgb, var(--esc-superficie) 98.0%, transparent) 72%) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cancelar-participacao {
+  color: #c48d9a !important;
+  background-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cancelar-participacao:hover {
+  color: #e0aab4 !important;
+  background-color: rgb(239 68 68 / 0.09) !important;
+}
+
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .border-white,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .border-stone-100,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .border-stone-200,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .border-stone-200\/80,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-emerald-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-emerald-300"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-sky-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-sky-300"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-amber-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-ouro-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-red-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-rose-300"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [class*="border-violet-200"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .divide-stone-100 > :not(:last-child),
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .divide-stone-200 > :not(:last-child) { border-color: #323641 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .placeholder\:text-stone-400::placeholder { color: #8c92a2 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .campo,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] input:not([type="checkbox"]):not([type="radio"]),
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] textarea,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] select { color-scheme: dark; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .campo {
+  background-color: var(--esc-superficie) !important;
+  border-color: #3d4250 !important;
+  color: var(--esc-texto) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .campo::placeholder,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] input::placeholder,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] textarea::placeholder { color: #8c92a2 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] input[type="checkbox"],
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] input[type="radio"] { accent-color: #aadbd1; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .hover\:bg-stone-50:hover { background-color: #222631 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .hover\:bg-stone-100:hover { background-color: var(--esc-borda) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .hover\:border-stone-300:hover { border-color: #484e5e !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .ring-fundo-card { --tw-ring-color: color-mix(in srgb, var(--esc-superficie) 56.0%, transparent) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .login-card {
+  background: linear-gradient(155deg, rgb(34 40 56 / 0.96), rgb(24 28 39 / 0.97)) !important;
+  --tw-ring-color: color-mix(in srgb, var(--esc-violeta-300) 10.0%, transparent) !important;
+  box-shadow: 0 20px 55px -24px rgb(5 6 10 / 0.72), inset 0 1px 0 rgb(255 255 255 / 0.05) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+@media (min-width: 64rem) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .login-card {
+    background: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pagina-login { background-color: #11141b !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .login-lado-form {
+  background: radial-gradient(ellipse at 48% 42%, #1b2132 0%, var(--esc-fundo-2) 58%, #11131a 100%) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > button,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > div,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li.ring-1 {
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > button:hover {
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .avatar-presenca {
+  --tw-ring-color: rgb(198 227 222 / 0.18) !important;
+  --tw-ring-offset-color: var(--esc-superficie) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .selo-guardiao {
+  background-color: rgb(59 130 246 / 0.24) !important;
+  color: #c6e0ff !important;
+}
+html:where([data-tema="floresta"]) .modal-anotacao-card { background: #fcfbf9; border-color: #f1ede3; color: #23262f;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pagamentos-filtros-modal .text-stone-500 { color: #c3b9a0;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pagamentos-filtros-modal .campo { background: #11141b; border-color: #393e4b;
+}
+html:where([data-tema="floresta"]) .modal-anotacao-icone { background: #f5f1e7; color: #575f77;
+}
+html:where([data-tema="floresta"]) .modal-anotacao-ajuda,
+html:where([data-tema="floresta"]) .modal-anotacao-rodape { color: #6d727e;
+}
+html:where([data-tema="floresta"]) .modal-anotacao-campo { border-color: #ebe6da; color: #23262f;
+}
+html:where([data-tema="floresta"]) .modal-anotacao-campo::placeholder { color: #8d929e;
+}
+html:where([data-tema="floresta"]) .modal-anotacao-campo:focus { border-color: #989fb4; box-shadow: 0 0 0 3px rgb(120 130 157 / .13);
+}
+html:where([data-tema="floresta"]) .modal-anotacao-tentar { color: #5a837e;
+}
+html:where([data-tema="floresta"]) .modal-anotacao-tentar:hover { background: rgb(120 130 157 / .1);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-card { background: var(--esc-superficie); border-color: var(--esc-borda); color: #f7f3eb; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-icone { background: #272e42; color: #c5dfda; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-ajuda,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-rodape { color: #c0b69d; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-campo { background: #13161d; border-color: #363b47; color: #f7f3eb; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-campo::placeholder { color: #8d93a4; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-campo:focus { border-color: #717c99; box-shadow: 0 0 0 3px rgb(132 177 171 / .15); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-tentar { color: #c4dfd9; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-anotacao-tentar:hover { background: rgb(132 177 171 / .12); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel {
+  background: var(--esc-fundo-2) !important;
+  border-color: transparent !important;
+  box-shadow: 0 28px 80px -24px rgb(0 0 0 / 0.78), inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
+  color: var(--esc-texto);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel > header {
+  background: linear-gradient(155deg, var(--esc-superficie-2) 0%, var(--esc-superficie) 82%) !important;
+  border-color: var(--esc-borda) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel > footer {
+  background: var(--esc-superficie) !important;
+  border-color: var(--esc-borda) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel > .overflow-y-auto {
+  background-color: var(--esc-fundo-2);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel ul.rounded-2xl.border {
+  background-color: var(--esc-superficie);
+  border-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-icone {
+  border-color: transparent !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-bonus-detalhe {
+  background: rgb(191 132 65 / 0.16) !important;
+  color: #ddd4c8 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-comprovante {
+  background-color: #20232d !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-card {
+  background-color: #242731 !important;
+  --tw-ring-color: transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-tag {
+  --tw-ring-color: transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-isento {
+  background-color: rgb(87 144 137 / 0.28) !important;
+  color: #e2f2ef !important;
+  border: 1px solid rgb(187 224 216 / 0.2);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-isento svg {
+  color: #d5ede8 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-pendente {
+  background-color: rgb(198 138 49 / 0.18) !important;
+  color: #f2c97c !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-informado {
+  background-color: rgb(198 138 49 / 0.18) !important;
+  color: #f2c97c !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-avatar,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .avatar-presenca-sem-aro {
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
+  background-color: rgb(198 138 49 / 0.18) !important;
+  color: #f2c97c !important;
+  --tw-ring-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html:where([data-tema="floresta"]):not([data-tema-ivas="escuro"]) .marca-logo-escura,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .marca-logo-clara { display: none; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page .bg-white { background-color: var(--esc-superficie) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="bg-[#f5f6f7]"] { background-color: #222631 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#1c1e21]"] { color: var(--esc-texto) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#65676b]"] { color: #d0c7af !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#8a8d91]"] { color: #9da3b4 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="border-[#dadde1]"] { border-color: #333845 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="divide-[#dadde1]"] > :not(:last-child) { border-color: var(--esc-borda) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page .rounded-lg.border {
+  border-color: transparent !important;
+  box-shadow: 0 8px 22px -18px rgb(0 0 0 / 0.72), inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page section.overflow-hidden.rounded-lg.border {
+  border-color: transparent !important;
+  box-shadow: 0 12px 30px -22px rgb(0 0 0 / 0.78), inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="active:bg-[#f5f6f7]"]:active,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="hover:bg-[#f5f6f7]"]:hover,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="focus-visible:bg-[#f5f6f7]"]:focus-visible {
+  background-color: #2a2f3b !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page .creditos-avatar {
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark {
+  background-color: var(--esc-superficie-2) !important;
+  border-color: transparent !important;
+  color: #d4e9e4 !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark[aria-pressed="true"] {
+  background-color: #2b344b !important;
+  color: #f0f8f7 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark:hover {
+  background-color: #2a3143 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista .participante-avatar,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .ficha-participante .participante-avatar {
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista .participante-tag,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .ficha-participante .chip {
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa {
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  background-color: color-mix(in srgb, var(--esc-violeta-500) 14.0%, transparent) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:hover {
+  background-color: color-mix(in srgb, var(--esc-violeta-500) 22.0%, transparent) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:focus-visible {
+  outline: 2px solid #c6e3de !important;
+  outline-offset: 3px;
+}
+@media (max-width: 1023px) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .config-mobile-categoria {
+    background-color: #161921 !important;
+    border-color: transparent !important;
+    box-shadow: 0 10px 24px -20px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
+  }
+}
+@media (max-width: 1023px) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao {
+    background-color: #161921 !important;
+  }
+}
+@media (max-width: 1023px) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao > span:first-child {
+    background-color: #202430 !important;
+    color: #d6c69e !important;
+  }
+}
+@media (max-width: 1023px) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao:hover,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao:active {
+    background-color: #1b1f2b !important;
+  }
+}
+@media (max-width: 1023px) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .config-mobile-categoria.divide-y > :not(:last-child) {
+    border-color: #232630 !important;
+  }
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista tbody > tr {
+  background-color: var(--esc-superficie) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista tbody > tr > td {
+  background-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista tbody > tr:hover {
+  background-color: var(--esc-superficie-2) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-conferir {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista .participante-nome:hover {
+  color: #cbe9e3 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista .participante-telefone {
+  color: #d4ccb8 !important;
+  text-decoration: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista .participante-telefone:hover {
+  color: #6ee7b7 !important;
+  text-decoration: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-conferir {
+  background-color: #3a2b1b !important;
+  color: #f4c46e !important;
+}
+
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin {
+  background-color: #1e2436 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .admin-header-avatar {
+  --tw-ring-color: #1a2030 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin:hover {
+  background-color: #222a40 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin:hover h3 {
+  color: #f4faf9 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-admin {
+  background-color: #1a2030 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin .avatar-equipe-evento {
+  --tw-ring-color: #1e2436 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin .avatar-img-equipe-evento {
+  --tw-ring-color: #1e2436 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin:hover .avatar-equipe-evento {
+  --tw-ring-color: #222a40 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin:hover .avatar-img-equipe-evento {
+  --tw-ring-color: #222a40 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin .capa-evento-admin-passado {
+  background-color: #131721 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin .capa-evento-admin-sombra {
+  background:
+    linear-gradient(90deg, rgb(11 13 20 / 0.52) 0%, transparent 24%, transparent 76%, rgb(11 13 20 / 0.52) 100%),
+    linear-gradient(180deg, rgb(11 13 20 / 0.28) 0%, transparent 22%, transparent 72%, rgb(11 13 20 / 0.66) 100%);
+  z-index: 0;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin-area {
+  background: linear-gradient(to top, rgb(9 11 16 / 0.9) 0%, rgb(9 11 16 / 0.42) 52%, transparent 100%) !important;
+  z-index: 1;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin {
+  background: linear-gradient(135deg, rgb(51 63 96 / 0.7), rgb(14 18 27 / 0.82)) !important;
+  color: #fff9ef !important;
+  --tw-ring-color: rgb(232 245 242 / 0.3) !important;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.18) !important;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(10px) saturate(135%);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin svg { color: #ffd37a !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca {
+  background-color: rgb(77 85 107 / 0.1) !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca:hover {
+  background-color: rgb(77 85 107 / 0.2) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-presenca-ativa {
+  background-image: linear-gradient(100deg, rgb(27 112 82 / 0.24), rgb(27 112 82 / 0.08) 48%, #171b25) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-presenca-informada {
+  background-image: linear-gradient(100deg, rgb(153 105 36 / 0.18), transparent 56%) !important;
+  border-left-color: #bd8d4d !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .copo-dose-consumo {
+  background: #2b3247 !important;
+  border-color: #4d556b !important;
+  box-shadow: inset 0 0 0 1px rgb(234 246 244 / 0.06) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-liquido {
+  background: linear-gradient(180deg, #8b6030, #68451f) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote {
+  background-color: color-mix(in srgb, var(--esc-violeta-500) 25.0%, transparent) !important;
+  color: var(--esc-lilas) !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote svg { color: #d3ece7 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario {
+  background-color: rgb(109 189 180 / 0.23) !important;
+  color: #d8eeea !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario svg { color: #c2e5de !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez {
+  background-color: rgb(188 128 47 / 0.24) !important;
+  color: #ffdc98 !important;
+  --tw-ring-color: rgb(235 184 99 / 0.3) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #ffd17b !important; }
+html:where([data-tema="floresta"]) .dose-botao-passo { background-color: #eef7f5; color: #50b1a5;
+}
+html:where([data-tema="floresta"]) .dose-botao-passo:hover:not(:disabled) { background-color: #e0f1ee;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .dose-botao-passo { background-color: color-mix(in srgb, var(--esc-violeta-600) 20.0%, transparent); color: #d6eee9; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .dose-botao-passo:hover:not(:disabled) { background-color: color-mix(in srgb, var(--esc-violeta-600) 30.0%, transparent); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [role="dialog"][aria-modal="true"] > .fixed.inset-0,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [role="dialog"][aria-modal="true"] > .absolute.inset-0,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] [role="alertdialog"] > .fixed.inset-0,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] dialog[open]::backdrop {
+  background-color: rgb(6 8 12 / 0.86) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  backdrop-filter: blur(5px) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-fundo {
+  background: rgb(23 26 34 / 0.9) !important;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-valor-destaque { color: #f4faf9 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-titulo {
+  color: #e4f3f0 !important;
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-webkit-slider-runnable-track {
+  width: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(to top, #b57946 0 var(--dose-fill), #484d5a var(--dose-fill) 100%);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-moz-range-track {
+  width: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(to top, #b57946 0 var(--dose-fill), #484d5a var(--dose-fill) 100%);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e3ad70;
+  box-shadow: none;
+  transform: translateX(-5px);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: #e3ad70;
+  box-shadow: none;
+  transform: translateX(-5px);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho {
+  background: var(--esc-fundo-2) !important;
+  border-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item {
+  background: var(--esc-superficie-2) !important;
+  border-color: #303544 !important;
+  color: #f8f5ed !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-stone-500 { color: #d5cbb3 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-stone-300 { color: #82899b !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-amber-950 { color: var(--esc-lilas) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-valor { color: var(--esc-lilas) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-horario { color: #d1c4a4 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor {
+  background: linear-gradient(180deg, var(--esc-borda), #20232d) !important;
+  border-color: #404552 !important;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-liquido {
+  background: #b57946 !important;
+  opacity: 1 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-reflexo {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.52) 0%, rgb(255 255 255 / 0.26) 50%, transparent 100%) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez {
+  background: linear-gradient(110deg, #212530, var(--esc-superficie)) !important;
+  border-color: #303544 !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez[aria-checked="true"] {
+  background: linear-gradient(110deg, #382e32 0%, #252830 58%, var(--esc-superficie) 100%) !important;
+  border-color: #886c47 !important;
+  box-shadow: inset 3px 0 0 #d9ad60, 0 0 0 1px rgb(217 173 96 / 0.12), 0 8px 24px rgb(0 0 0 / 0.16) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle {
+  background-color: rgb(17 20 30 / 0.28) !important;
+  color: #e6dfce !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle:hover {
+  background-color: rgb(17 20 30 / 0.42) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-card {
+  background-color: var(--esc-superficie-2) !important;
+  color: #f4faf9 !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-credito-card {
+  background-color: #2b3245 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-credito-origem {
+  border-color: rgb(223 238 235 / 0.12) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-pendente-card {
+  background-color: #20232d !important;
+  border-color: transparent !important;
+  --tw-ring-color: transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista {
+  background: #22242b !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-item {
+  background: var(--esc-superficie) !important;
+  border: 0 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-900 { color: #f4dddf !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-700 { color: #c3bba7 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-800 { color: #f0c6cb !important; }
+html:where([data-tema="floresta"]) .debito-participante-lista .btn-secundario {
+  background: #eaf3f1;
+  border-color: #e8e0ca;
+  color: #3c4a6f;
+}
+html:where([data-tema="floresta"]) .debito-participante-lista .btn-secundario:hover:not(:disabled) { background: #ddedea;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .btn-secundario {
+  background: #2f3851 !important;
+  border-color: transparent !important;
+  color: #d7ebe7 !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .btn-secundario:hover:not(:disabled) { background: #39435f !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao {
+  border-color: transparent !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho {
+  background: #20242f !important;
+  color: #e3d8bd !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho:hover {
+  background: #2a3042 !important;
+  color: #edf6f4 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao {
+  background: #282d3b !important;
+  color: var(--esc-lilas) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao:hover { background: #303648 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-informacoes-toggle {
+  background: #282d3b !important;
+  color: var(--esc-lilas) !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-informacoes-toggle:hover { background: #303648 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-equipe-info-toggle {
+  background: #282d3b !important;
+  color: #ede6d4 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel button:hover .modal-equipe-info-toggle { background: #303648 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-historico-icone {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-cancelar-inscricao {
+  border-color: transparent !important;
+  outline: 0 !important;
+  background-color: rgb(150 68 84 / 0.16) !important;
+  color: #e3a2ad !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-cancelar-inscricao:hover {
+  background-color: rgb(165 75 91 / 0.25) !important;
+  color: #f0bbc3 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho > section {
+  background: #14171e !important;
+  border-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho > section > div:nth-child(2) { border-color: var(--esc-borda) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-amber-950 { color: var(--esc-lilas) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-amber-900 { color: #e6dcc4 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-stone-900 { color: #eff6f5 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez { color: #f5f1e8 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez * { border-color: transparent !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-resumo { background-image: linear-gradient(180deg, #1a2031 0%, var(--esc-fundo-2) 100%) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .copo-dose-consumo .dose-copo-liquido { background: linear-gradient(180deg, #cebc8d, #58847f) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .selo-mestre { background-color: rgb(201 125 57 / 0.17) !important; color: #e5b982 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca > img.avatar-presenca {
+  transform: scale(1.08);
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario {
+  background-color: rgb(100 186 176 / 0.3) !important;
+  color: #e4f3f0 !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
+  background-color: rgb(190 133 49 / 0.28) !important;
+  color: #ffdc98 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] nav[aria-label="Seções do evento"].fixed {
+  background: linear-gradient(180deg, #12151f 0%, #0d0f16 100%) !important;
+  border-top-color: color-mix(in srgb, var(--esc-violeta-300) 12.0%, transparent) !important;
+  box-shadow: 0 -10px 28px -16px rgb(0 0 0 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.35) !important;
+  backdrop-filter: blur(22px) saturate(1.35) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .central-registro {
+  background: #151820 !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .central-registro .ring-1,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .central-registro [class*="ring-"] { --tw-ring-color: transparent !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .central-autor-avatar { transform: scale(1.1); --tw-ring-shadow: 0 0 transparent !important; --tw-ring-offset-shadow: 0 0 transparent !important; box-shadow: none !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .central-novo-registro {
+  background: linear-gradient(110deg, #173d38, #15332f) !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .central-novo-registro:hover { background: #1c4941 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .central-registro .rounded-full.ring-1 { --tw-ring-color: transparent !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
+  border-color: transparent !important;
+  --tw-ring-color: transparent !important;
+  box-shadow: 0 14px 32px rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cabecalho-resumo-evento { background-color: #1a2030 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-ver-publico {
+  background: #252d42 !important;
+  border-color: transparent !important;
+  color: #ebf5f3 !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-ver-publico:hover { background: #2d3753 !important; color: #fff !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .coluna-data-resumo-evento {
+  background-color: #232b40 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:first-child { background-color: #374466 !important; color: var(--esc-lilas-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:nth-child(2) { color: #fff !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:nth-child(3) { color: #e5dcc3 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-icone {
+  background: linear-gradient(145deg, #b39850, #8d7135) !important;
+  color: #332710 !important;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.18) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-1,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-1 { background-color: #725a2f !important; background-image: linear-gradient(135deg, #8e7138, #725a2f) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-2,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-2 { background-color: #403116 !important; background-image: linear-gradient(135deg, #574222, #403116) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-3,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-3 { background-color: #251c10 !important; background-image: linear-gradient(135deg, #342816, #251c10) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-1 { background: linear-gradient(135deg, #8e7138, #725a2f) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-2 { background: linear-gradient(135deg, #574222, #403116) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-3 { background: linear-gradient(135deg, #342816, #251c10) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-dose-segment { border-color: rgb(42 31 13 / 0.5) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-indicador-valor,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-indicador-unidade,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-pessoa-total { color: #def1ed !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-avatar {
+  width: 42px !important;
+  height: 42px !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-avatar:not(img),
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .participantes-lista .participante-avatar:not(img) {
+  background-color: #333a4f !important;
+  background-image: linear-gradient(135deg, #4b5368, #333a4f) !important;
+  color: #eef8f6 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .consumo-indicador {
+  background-color: var(--esc-fundo-2) !important;
+  --tw-ring-color: transparent !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] { color: #ecf7f5 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] svg { color: #e5c77f !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] > span:last-child {
+  background-color: rgb(214 180 94 / 0.16) !important;
+  color: #f0d995 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .indicador-consumo-ativo { background-color: #d6b45e !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(145deg, rgb(29 35 53 / 0.9), rgb(22 28 42 / 0.88)) padding-box,
+    linear-gradient(135deg, rgb(178 212 205 / 0.5), rgb(93 143 137 / 0.18) 45%, rgb(143 186 181 / 0.38)) border-box !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.2) !important;
+  backdrop-filter: blur(18px) saturate(1.2) !important;
+  box-shadow: 0 16px 36px rgb(0 0 0 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.045) !important;
+}
+@media (max-width: 767px) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-ver-publico {
+  background: linear-gradient(135deg, #364264, #273048) !important;
+  border: 1px solid rgb(199 226 221 / 0.18) !important;
+  color: #f2faf8 !important;
+  box-shadow: 0 5px 14px rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.1) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-ver-publico:hover {
+  background: linear-gradient(135deg, #4e566c, #323d5c) !important;
+  border-color: rgb(210 234 229 / 0.3) !important;
+  box-shadow: 0 7px 18px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.13) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .equipe-no-cabecalho .ring-2 { --tw-ring-color: #252d42 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .equipe-no-cabecalho .md\:border-l { border-color: rgb(105 116 146 / 0.28) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .agenda-publica-pagina { background-color: #141721 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .agenda-evento-publico:hover {
+  background-color: #202739 !important;
+  border-color: rgb(203 229 224 / 0.34) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .agenda-evento-publico:hover .agenda-evento-publico-titulo { color: #f2d991 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .filtro-agenda-ativo {
+  background: linear-gradient(135deg, #272f46, #20273a) !important;
+  color: #f2faf8 !important;
+  border: 1px solid rgb(192 221 215 / 0.42) !important;
+  box-shadow: 0 0 0 1px rgb(139 187 181 / 0.12), 0 6px 20px -12px rgb(217 203 167 / 0.46) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .filtro-agenda-ativo > span {
+  background-color: #4d556b !important;
+  color: #fff8e6 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pagina-evento-publico,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .conteudo-evento-publico {
+  background-color: #0d0f15 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .dirigente-ritual-card {
+  background: linear-gradient(115deg, #232938 0%, #1e2330 58%, #1b202c 100%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .dirigente-ritual-card > div p:first-child { color: #f7f4ec !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .dirigente-ritual-card > div p:last-child { color: #d8bd83 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .dirigente-ritual-avatar {
+  --tw-ring-color: #2b3245 !important;
+  --tw-ring-offset-color: #232938 !important;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pacote-compra-card {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(145deg, #1d2230 0%, #1a1f2b 55%, #171a24 100%) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--esc-violeta-300) 24.0%, transparent), rgb(115 126 154 / 0.1) 52%, rgb(214 180 94 / 0.16)) border-box !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 8px 22px -18px rgb(0 0 0 / 0.82) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pacote-compra-card:hover {
+  background:
+    linear-gradient(145deg, #222839 0%, #1d2231 58%, #1a1f2b 100%) padding-box,
+    linear-gradient(135deg, rgb(206 232 227 / 0.38), rgb(129 171 166 / 0.18) 52%, rgb(224 194 116 / 0.26)) border-box !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 26px -18px rgb(0 0 0 / 0.9) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pacote-compra-titulo { color: #c8e7e1 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pacote-compra-numero {
+  color: transparent !important;
+  background-image: linear-gradient(160deg, rgb(201 228 222 / 0.24), rgb(145 185 180 / 0.08) 75%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pacote-compra-card:hover .pacote-compra-numero {
+  background-image: linear-gradient(160deg, rgb(212 236 231 / 0.3), rgb(209 191 147 / 0.12) 75%) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pacote-compra-detalhe,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pacote-compra-descricao { color: #cec4a9 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .pacote-compra-preco { color: #d2ece6 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-trigger {
+  border-color: transparent !important;
+  background-color: #1b1f2a !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-trigger:hover {
+  border-color: transparent !important;
+  background-color: #222735 !important;
+}
+html:where([data-tema="floresta"]) .menu-usuario-divisor { background-color: #e1dbcb;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-divisor { background-color: #4a5164; }
+html:where([data-tema="floresta"]) .menu-usuario-admin {
+  color: #477d76;
+  outline-color: #719f9a;
+}
+html:where([data-tema="floresta"]) .menu-usuario-admin:hover { color: #333f5f;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-admin {
+  color: #c0e2db;
+  outline-color: #bbdbd5;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-admin:hover { color: #e7f5f2; }
+html:where([data-tema="floresta"]) .menu-usuario-tema .seletor-tema-inline-menu {
+  background: #f9f7f1 !important;
+}
+html:where([data-tema="floresta"]) .menu-usuario-tema .seletor-tema-inline-menu button[aria-pressed="true"] {
+  background: #f2ede0 !important;
+  color: #364365 !important;
+}
+html:where([data-tema="floresta"]) .menu-usuario-tema .seletor-tema-inline-menu button:hover {
+  background-color: #f4f1e8 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-sair,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-sair:hover {
+  background: transparent !important;
+  color: #dfd8c6 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-sair:hover { color: var(--esc-lilas-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu {
+  border-color: transparent !important;
+  background: linear-gradient(145deg, #1b1f2a, #181b25) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button {
+  color: #dfd8c6 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button:hover {
+  background: #222735 !important;
+  color: var(--esc-lilas-claro) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button[aria-pressed="true"] {
+  background: linear-gradient(100deg, #2a334b, #242b3f) !important;
+  color: var(--esc-lilas-claro) !important;
+  box-shadow: inset 2px 0 0 #d7c7a1 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button[aria-pressed="true"] svg {
+  color: #cbe6e1 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-liquido {
+  background: linear-gradient(180deg, #e2c77f 0%, #d6b45e 55%, #b99546 100%) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-valor {
+  color: #332710 !important;
+  text-shadow: 0 1px 0 rgb(255 239 190 / 0.28);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .proximo-ritual-data {
+  background-color: #1b1f2a !important;
+  --tw-ring-color: transparent !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .proximo-ritual-data-mes {
+  background: linear-gradient(135deg, #4d556b, #2c3652) !important;
+  color: #f2faf8 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .proximo-ritual-data-dia { color: var(--esc-lilas-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .proximo-ritual-data-ano { color: #cec4a9 !important; }
+html:where([data-tema="floresta"]) .calendario-imagem-skeleton {
+  background: linear-gradient(105deg, #eeeae0 25%, #f9f7f2 40%, #eeeae0 62%);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .calendario-imagem-skeleton {
+  background: linear-gradient(105deg, #17181d 25%, #23242c 42%, #17181d 64%);
+  background-size: 220% 100%;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-ok {
+  background-color: rgb(35 147 99 / 0.2) !important;
+  color: #8de0b3 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote svg,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario svg,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-ok svg { color: #8de0b3 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez {
+  background-color: rgb(194 126 39 / 0.2) !important;
+  color: #f4c579 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente svg,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #f4c579 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .tag-isento,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-isento {
+  background-color: rgb(87 144 137 / 0.28) !important;
+  color: #e2f2ef !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .tag-isento svg,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-isento svg { color: #d5ede8 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento img.avatar-presenca {
+  transform: scale(1.08);
+  border-color: transparent !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .avatar-sem-foto {
+  background: linear-gradient(145deg, #5c657e, #36415f) !important;
+  color: var(--esc-lilas-claro) !important;
+  box-shadow: inset 0 0 0 1px rgb(213 236 232 / 0.16) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-backdrop { background: rgb(6 8 12 / 0.82) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor {
+  background: var(--esc-fundo-2) !important;
+  border-color: var(--esc-borda) !important;
+  color: var(--esc-texto) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-fechar { color: #cfc4a8 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-fechar:hover { background: var(--esc-borda) !important; color: var(--esc-lilas-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor .bg-stone-50,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor dl { background-color: var(--esc-superficie) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-900,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-800 { color: var(--esc-lilas-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-700 { color: #ebe5d6 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-600 { color: #d6ceb9 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-500,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-editor .ajuda { color: #9fa5b7 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-perfil {
+  background: var(--esc-superficie) !important;
+  border-color: #303544 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-perfil:hover {
+  background: var(--esc-superficie-2) !important;
+  border-color: #4c5469 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:first-child,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-perfil > svg { color: #cfc4a8 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:nth-child(2) { color: var(--esc-lilas-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:nth-child(3) { color: #c9e6e0 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-guardiao-presenca {
+  background-color: rgb(59 130 246 / 0.1) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-guardiao-presenca:hover {
+  background-color: rgb(59 130 246 / 0.16) !important;
+}
+html:where([data-tema="floresta"]) .credito-bolinha.disponivel { background-color: #60b8ae;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-resumo-card { background-color: #171a24; border-color: #2c3243; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.utilizado { background-color: #206f58; color: #dcfff0; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.cedido { background-color: #2c638d; color: #e0f2ff; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.disponivel { background-color: #5baba2; color: #f0f9f7; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.bloqueado { background-color: #65502b; color: #ffe5a8; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.cancelado { background-color: #34373f; color: #ccc5b2; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .editor-descricao {
+  background-color: var(--esc-superficie) !important;
+  border-color: #373d4c !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .editor-descricao textarea {
+  background-color: var(--esc-superficie) !important;
+  color: var(--esc-texto) !important;
+  caret-color: #c9e8e2;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .editor-descricao [role="toolbar"] {
+  background-color: #202532;
+  border-color: #373d4c !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .numeracao-atual { box-shadow: none !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .bloco-mestres {
+  background: linear-gradient(145deg, #242731 0%, #1d212c 60%, var(--esc-superficie) 100%) !important;
+  border-color: color-mix(in srgb, var(--color-ouro-500) 25.0%, transparent) !important;
+  box-shadow: 0 10px 30px -20px rgb(0 0 0 / 0.55) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .bloco-mestres-icone {
+  background: linear-gradient(145deg, #765b33, #4d391f) !important;
+  color: #f6dfaa !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .selo-guardiao-reuniao {
+  background-color: rgb(59 130 246 / 0.24) !important;
+  color: #c6e0ff !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .avatar-sem-resposta-reuniao {
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="sky"] { --contribuicao-interno: #101925; --contribuicao-texto: #bcd6f3; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="emerald"] { --contribuicao-interno: #0c1c1a; --contribuicao-texto: #a2dfce; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-interno: #131723; --contribuicao-texto: #c8e0db; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante {
+  background: var(--contribuicao-interno) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-voltar {
+  background: rgb(255 255 255 / .075) !important;
+  color: var(--contribuicao-texto) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar svg,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-editar-valor { color: var(--contribuicao-texto) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar:hover,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-voltar:hover { background: rgb(255 255 255 / .12) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez { background: #173b50 !important; color: #95dbff !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #95dbff !important; }
+html:where([data-tema="floresta"]) .modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-claro: #fdfefe; --contribuicao-acao-texto: #4a7a74;
+}
+html:where([data-tema="floresta"]):not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
+html:where([data-tema="floresta"]):not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante { background: var(--contribuicao-claro) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao] {
+  --contribuicao-acao-texto: var(--contribuicao-texto);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] body:has(#pagina-evento) {
+  --color-fundo: #08090c;
+  background-color: #08090c !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .evento-fundo-capa { opacity: .38; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento {
+  --evento-superficie: #101115;
+  --evento-elevado: #17181e;
+  --evento-borda: #272830;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .cartao {
+  background-color: var(--evento-superficie) !important;
+  border-color: #202127 !important;
+  box-shadow: 0 8px 28px -20px rgb(0 0 0 / .75) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .cabecalho-resumo-evento {
+  background: linear-gradient(145deg, rgb(25 27 34 / .44), rgb(13 15 20 / .28)) !important;
+  border-color: rgb(223 238 235 / .12) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(120%);
+  backdrop-filter: blur(22px) saturate(120%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .035), 0 12px 30px -20px rgb(0 0 0 / .65) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .linha-participante-presenca {
+  background-color: rgb(202 188 152 / .025) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .linha-participante-presenca:hover {
+  background-color: rgb(202 188 152 / .07) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .linha-guardiao-presenca {
+  background-color: rgb(72 133 220 / .035) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .linha-guardiao-presenca:hover {
+  background-color: rgb(72 133 220 / .09) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .linha-presenca-informada { background-color: rgb(194 145 55 / .045) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .linha-presenca-ativa { background-color: rgb(48 174 127 / .065) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .campo {
+  background-color: #0c0d11 !important;
+  border-color: #30333a !important;
+  color: #f4f2ec !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .menu-pop {
+  background: #15171c !important;
+  border-color: #292b32 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] { border-color: #272930 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .evento-nav-mobile {
+  background: rgb(10 11 14 / .96) !important;
+  border-color: #24262d !important;
+  box-shadow: 0 -8px 28px rgb(0 0 0 / .25) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel {
+  background-color: #0e0f13 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel > header,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel > footer {
+  background: #17191e !important;
+  border-color: #272930 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico { color: #eae2cd !important; border-color: rgb(234 226 205 / .45) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico:hover { background: transparent !important; border-color: #e3f0ed !important; color: #f4faf9 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] body:has(.esqueleto-ritual) { --color-fundo: #08090c; background-color: #08090c !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .esqueleto-ritual section,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .esqueleto-ritual [class~="bg-white/80"] { background: #101115 !important; border-color: #202127 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .esqueleto-ritual [class~="border-stone-100"] { border-color: #1d1e25 !important; }
+@media (hover: none) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento button.linha-participante-presenca:hover { background-color: rgb(202 188 152 / .025) !important; }
+}
+@media (hover: none) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento button.linha-guardiao-presenca:hover { background-color: rgb(72 133 220 / .035) !important; }
+}
+@media (hover: none) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento button.linha-participante-presenca:active { background-color: rgb(222 210 179 / .1) !important; }
+}
+@media (hover: none) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento button.linha-guardiao-presenca:active { background-color: rgb(100 157 237 / .12) !important; }
+}
+@media (hover: none) {
+  html:where([data-tema="floresta"]):not([data-tema-ivas="escuro"]) #pagina-evento button.linha-participante-presenca:active { background-color: #f7f3eb !important; }
+}
+html:where([data-tema="floresta"]) #pagina-evento [role="tablist"] .indicador-aba-evento { background-color: #60b7ad !important;
+}
+html:where([data-tema="floresta"]) #pagina-evento [role="tablist"] [aria-selected="true"] .evento-aba-contador { background-color: #499c92 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] .indicador-aba-evento { background-color: #89cac2 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="true"] { color: #eef7f5 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="true"] svg { color: #b6e0d7 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"] { color: #898e9b !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"] .evento-aba-contador { background-color: #191c23 !important; color: #9ba2b4 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"]:hover { color: #dbd0b5 !important; }
+
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento {
+  background: transparent !important;
+  border: 1px solid #ffffff !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:first-child {
+  background: #ffffff !important;
+  color: #3c4a6f !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(2) { color: #f8fcfb !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(3) { color: #eee7d6 !important; }
+@media (hover: hover) {
+  html:where([data-tema="floresta"]) #pagina-evento .menu-pop .webhook-menuitem:hover { background: rgb(170 219 209 / .07) !important;
+  }
+}
+html:where([data-tema="floresta"]) #pagina-evento .menu-pop .webhook-menuitem:active { background: rgb(170 219 209 / .09) !important;
+}
+html:where([data-tema="floresta"]) .agenda-navegacao-toggle[aria-expanded="true"] {
+  background: #55ada3 !important;
+  box-shadow: 0 0 0 3px rgb(136 201 194 / .23), inset 0 0 0 1px rgb(226 242 239 / .28) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .agenda-navegacao-toggle[aria-expanded="true"] {
+  background: #72bfb6 !important;
+  box-shadow: 0 0 0 3px rgb(136 201 194 / .22), inset 0 0 0 1px rgb(226 242 239 / .3) !important;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html:where([data-tema="floresta"]) :is(.vidro, .menu-pop, .cabecalho-resumo-evento, .superficie-navegacao),
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .superficie-navegacao,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento :is(.cabecalho-resumo-evento, .menu-pop) {
+    background: var(--interface-superficie) !important;
+    color: var(--interface-texto) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html:where([data-tema="floresta"]) .vidro { background: #1c2233 !important;
+  }
+}
+@media (prefers-contrast: more) {
+  html:where([data-tema="floresta"]) :is(.cartao, .campo, .menu-pop, .modal-inscricao-painel, .cabecalho-resumo-evento),
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] :is(.cartao, .campo, .menu-pop, .modal-inscricao-painel, .cabecalho-resumo-evento),
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento :is(.cartao, .campo, .menu-pop, .cabecalho-resumo-evento),
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel {
+    border-color: var(--interface-borda) !important;
+  }
+}
+@media (max-width: 47.999rem) {
+  html:where([data-tema="floresta"]) #pagina-evento .cabecalho-resumo-evento,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #pagina-evento .cabecalho-resumo-evento {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .evento-nav-mobile .evento-nav-indicador {
+  background: #ffffff !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .evento-nav-mobile [role="tab"][aria-selected="true"] svg {
+  color: #323d5d !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe {
+  --color-stone-50: #101115;
+  --color-stone-100: #17181e;
+  --color-stone-200: #30333a;
+  --color-stone-300: #454650;
+  background: #0e0f13 !important;
+  border-color: #272830 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe > header,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe > footer {
+  background: #17191e !important;
+  border-color: #272830 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-grupo {
+  background: #101115 !important;
+  border-color: #272830 !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe .guarnicao-linha {
+  background: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe .guarnicao-aviso {
+  background: #0c0d11 !important;
+  --tw-ring-color: #30333a;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe :is(.campo, .btn-secundario, .bg-white) {
+  background: #101115 !important;
+  border-color: #30333a !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-avatar {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html:where([data-tema="floresta"]) .modal-gestao-equipe .campo:focus-visible {
+  outline: 1px solid rgb(85 139 133 / 0.58);
+  box-shadow: 0 0 0 3px rgb(85 139 133 / 0.1);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe .campo:focus-visible {
+  outline-color: rgb(181 214 207 / 0.62);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--esc-violeta-600) 12.0%, transparent);
+}
+html:where([data-tema="floresta"]) .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"] { background: rgb(85 139 133 / 0.09);
+}
+html:where([data-tema="floresta"]) .modal-gestao-equipe .equipe-mestre-linha:hover { color: #42716b; background: rgb(85 139 133 / 0.06);
+}
+html:where([data-tema="floresta"]) .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"]:hover { background: rgb(85 139 133 / 0.13);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"] { background: color-mix(in srgb, var(--esc-violeta-600) 13.0%, transparent); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha:hover { color: #b5d6cf; background: color-mix(in srgb, var(--esc-violeta-600) 7.0%, transparent); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--esc-violeta-600) 18.0%, transparent); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .guarnicao-remover {
+  background: rgb(251 113 133 / 0.06);
+  color: #fda4af;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .guarnicao-remover:hover { background: rgb(251 113 133 / 0.14); color: #fecdd3; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .guarnicao-remover:active { background: rgb(251 113 133 / 0.22); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .guarnicao-avatar { border: 0 !important; box-shadow: none !important; }
+html:where([data-tema="floresta"]) .guarnicao-adicionar { background: #558b85;
+}
+html:where([data-tema="floresta"]) .guarnicao-adicionar:hover:not(:disabled) { background: #42716b;
+}
+html:where([data-tema="floresta"]) .guarnicao-adicionar:disabled { background: #f5f1e7; color: #76809b;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .guarnicao-adicionar { background: #6bbcb3; color: #ffffff; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .guarnicao-adicionar:hover:not(:disabled) { background: #50b1a5; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .guarnicao-adicionar:disabled { background: #222a3f; color: #b5d6cf; }
+html:where([data-tema="floresta"]) #participantes .busca-presenca .campo:focus {
+  border-color: #88b7b1;
+  box-shadow: 0 0 0 1px rgb(85 139 133 / 0.72), 0 0 0 4px rgb(85 139 133 / 0.15);
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] #participantes .busca-presenca .campo:focus {
+  border-color: #d1bf93;
+  box-shadow: 0 0 0 1px rgb(209 191 147 / 0.85), 0 0 0 4px color-mix(in srgb, var(--esc-violeta-600) 18.0%, transparent);
+  animation-name: busca-presenca-foco-escuro;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .menu-admin-lateral::after {
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--divisor-menu, #cae8e2) 12%, transparent),
+    color-mix(in srgb, var(--divisor-menu, #cae8e2) 34%, transparent) 30%,
+    color-mix(in srgb, var(--divisor-menu, #cae8e2) 34%, transparent) 70%,
+    color-mix(in srgb, var(--divisor-menu, #cae8e2) 12%, transparent));
+}

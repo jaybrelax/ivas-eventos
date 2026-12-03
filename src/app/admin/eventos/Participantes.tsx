@@ -20,6 +20,8 @@ export type ContatoParticipante = { email: string; telefone: string | null; cida
 export type ItemParticipanteInscrito = PessoaParticipante & {
   pagamento: SituacaoPagamento; inscricaoId: string; comprovante: string | null;
   inscritoEm: string; valor: number | null; informadoEm: string | null; pagoEm: string | null;
+  /** Anotação interna da inscrição; disponível apenas para quem gerencia o evento. */
+  anotacao?: string | null;
   /** Ações auditadas da contribuição, com data e responsável. */
   historicoContribuicao?: HistoricoContribuicao[];
   /** Contribuição paga com pacote (valor em R$ = 0). */

@@ -34,6 +34,8 @@ export const INSTITUTO_PADRAO: Instituto = {
   info_contribuicao: null,
   fonte_publica_titulo: null,
   fonte_publica_texto: null,
+  tema_admin: null,
+  tema_publico: null,
   config_hero_agenda: null,
 };
 

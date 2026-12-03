@@ -7,17 +7,18 @@ import { pagamentosDoAno, type ItemPagamento } from "@/lib/pagamentos";
 import type { SituacaoPagamento } from "@/lib/types";
 import { Titulo } from "@/components/Titulo";
 import { Avatar } from "@/components/Avatar";
-import { FiltrosPagamentos } from "./FiltrosPagamentos";
+import { FiltrosPagamentos, MesPagamentos } from "./FiltrosPagamentos";
 import { ExportarCsv } from "./ExportarCsv";
 import { LinhaPagamento, type DadosPagamento } from "./LinhaPagamento";
 import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
 
 const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const tituloRitual = (i: Pick<ItemPagamento, "titulo" | "ritualNumero">) => i.ritualNumero ? `Ritual N° ${i.ritualNumero} | ${i.titulo}` : i.titulo;
 
 const PAGAMENTO: Record<SituacaoPagamento, { rotulo: string; cor: string }> = {
   pendente: { rotulo: "Pendente", cor: "bg-stone-100 text-stone-600" },
   informado: { rotulo: "Informado", cor: "bg-amber-50 text-amber-700" },
-  pago: { rotulo: "Pago", cor: "bg-emerald-50 text-emerald-700" },
+  pago: { rotulo: "Contribuído", cor: "bg-emerald-50 text-emerald-700" },
   isento: { rotulo: "Isento", cor: "bg-violet-100 text-violet-800" },
   na_hora: { rotulo: "Na hora", cor: "bg-ouro-100 text-ouro-700" },
   credito: { rotulo: "Crédito de pacote", cor: "bg-violet-50 text-violet-700" },
@@ -33,7 +34,7 @@ const SITUACAO_INSCRICAO: Record<ItemPagamento["situacao"], string> = { confirma
 /** O que o modal do pagamento mostra, já formatado. */
 function dadosModal(i: ItemPagamento): DadosPagamento {
   return {
-    usuarioId: i.usuarioId, nome: i.nome, foto: i.foto, eventoId: i.eventoId, evento: i.titulo, dataEvento: dataCurta(i.data), tipoNome: i.tipoNome,
+    usuarioId: i.usuarioId, nome: i.nome, foto: i.foto, eventoId: i.eventoId, evento: tituloRitual(i), dataEvento: dataCurta(i.data), tipoNome: i.tipoNome,
     situacaoInscricao: SITUACAO_INSCRICAO[i.situacao] ?? i.situacao,
     pagamento: i.pagamento, pagamentoRotulo: PAGAMENTO[i.pagamento].rotulo, pagamentoCor: PAGAMENTO[i.pagamento].cor,
     valor: i.valor != null ? formatoReal(i.valor) : null,
@@ -51,6 +52,12 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
   const mes = sp.mes ? Number(sp.mes) : null;
   const eventoFiltro = typeof sp.evento === "string" ? sp.evento : "";
   const pagamentoFiltro = typeof sp.pagamento === "string" ? sp.pagamento : "";
+  const linkAno = (proximoAno: number) => {
+    const p = new URLSearchParams({ ano: String(proximoAno) });
+    if (mes) p.set("mes", String(mes));
+    if (pagamentoFiltro) p.set("pagamento", pagamentoFiltro);
+    return `/admin/pagamentos?${p}`;
+  };
 
   const todos = await pagamentosDoAno(ano);
   const itens = todos.filter(
@@ -60,7 +67,7 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
       (!pagamentoFiltro || i.pagamento === pagamentoFiltro),
   );
 
-  const eventosUnicos = [...new Map(todos.map((i) => [i.eventoId, i.titulo])).entries()]
+  const eventosUnicos = [...new Map(todos.map((i) => [i.eventoId, tituloRitual(i)])).entries()]
     .map(([id, titulo]) => ({ id, titulo }))
     .sort((a, b) => a.titulo.localeCompare(b.titulo));
 
@@ -83,12 +90,15 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
         titulo={`Pagamentos de ${ano}`}
         subtitulo="Contribuições dos participantes nos rituais, por evento e situação."
         acoes={
-          <div className="flex items-center gap-1 rounded-xl border border-stone-200 bg-white p-1 shadow-sm">
-            <Link href={`/admin/pagamentos?ano=${ano - 1}`} className="btn-fantasma h-8 px-2.5" aria-label={`Ano ${ano - 1}`}><ChevronLeft size={16} />{ano - 1}</Link>
-            <span className="px-2 text-sm font-semibold tabular-nums">{ano}</span>
-            {ano < anoAtual + 1 ? (
-              <Link href={`/admin/pagamentos?ano=${ano + 1}`} className="btn-fantasma h-8 px-2.5" aria-label={`Ano ${ano + 1}`}>{ano + 1}<ChevronRight size={16} /></Link>
-            ) : <span className="w-16" />}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl border border-stone-200 bg-white p-1 shadow-sm">
+              <Link href={linkAno(ano - 1)} className="btn-fantasma h-8 px-2.5" aria-label={`Ano ${ano - 1}`}><ChevronLeft size={16} />{ano - 1}</Link>
+              <span className="px-2 text-sm font-semibold tabular-nums">{ano}</span>
+              {ano < anoAtual + 1 ? (
+                <Link href={linkAno(ano + 1)} className="btn-fantasma h-8 px-2.5" aria-label={`Ano ${ano + 1}`}>{ano + 1}<ChevronRight size={16} /></Link>
+              ) : <span className="w-16" />}
+            </div>
+            <MesPagamentos />
           </div>
         }
       />
@@ -120,20 +130,22 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
                   <Avatar nome={i.nome} foto={i.foto} tamanho={32} className="ring-0" />
                   <span className="min-w-0 truncate text-sm font-medium text-stone-800">{i.nome}</span>
                 </Link>
-                <span className="shrink-0 text-sm font-semibold text-stone-900 tabular-nums">{i.valor != null ? formatoReal(i.valor) : <span className="text-stone-300">—</span>}</span>
+                <span className="flex shrink-0 flex-col items-end gap-1.5 text-right">
+                  <span className={`chip gap-1 whitespace-nowrap ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>
+                  <span className="text-base font-semibold leading-none text-stone-900 tabular-nums">{i.valor != null ? formatoReal(i.valor) : <span className="text-stone-300">—</span>}</span>
+                </span>
               </div>
               <p className="text-sm text-stone-600">
-                <Link href={`/admin/eventos/${i.eventoId}`} className="hover:text-mata-700 hover:underline">{i.titulo}</Link>
+                <Link href={`/admin/eventos/${i.eventoId}`} className="hover:text-mata-700 hover:underline">{tituloRitual(i)}</Link>
                 <span className="text-stone-400"> · {dataCurta(i.data)}</span>
               </p>
-              <div className="flex items-center justify-between gap-3">
-                <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>
-                {i.comprovante && (
+              {i.comprovante && (
+                <div className="flex justify-end">
                   <a href={`/api/comprovante/${i.comprovante}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir o comprovante de ${i.nome}`} className="inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-mata-700 hover:bg-mata-50">
                     <FileImage size={15} aria-hidden /> Comprovante
                   </a>
-                )}
-              </div>
+                </div>
+              )}
             </LinhaPagamento>
           )) : (
             <li className="px-4 py-10 text-center text-sm text-stone-400">Nenhum pagamento encontrado para este filtro.</li>
@@ -169,7 +181,7 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
                     </Link>
                   </td>
                   <td className="px-3 py-3 text-stone-600">
-                    <Link href={`/admin/eventos/${i.eventoId}`} title={i.titulo} className="line-clamp-2 leading-snug hover:text-mata-700 hover:underline">{i.titulo}</Link>
+                    <Link href={`/admin/eventos/${i.eventoId}`} title={tituloRitual(i)} className="line-clamp-2 leading-snug hover:text-mata-700 hover:underline">{tituloRitual(i)}</Link>
                   </td>
                   <td className="px-3 py-3 whitespace-nowrap text-stone-500 tabular-nums">{dataCurta(i.data)}</td>
                   <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums">{i.valor != null ? formatoReal(i.valor) : <span className="text-stone-300">—</span>}</td>

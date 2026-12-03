@@ -30,10 +30,10 @@ const PAGAMENTO: Record<ItemInscricao["pagamento"], { rotulo: string; cor: strin
 
 /** Inscrições da ficha do participante: card com a miniatura do evento; ao tocar, abre o modal da participação. */
 export function InscricoesDoParticipante({
-  itens, pessoa, historicoContribuicoes, valorContribuicao, podeIsentar = false, saldoCredito = null, chavePix = null,
+  itens, pessoa, anotacoesPorInscricao, historicoContribuicoes, valorContribuicao, podeIsentar = false, saldoCredito = null, chavePix = null,
 }: {
   /** Chave Pix padrão, para o QR Code ao confirmar um Pix. */ chavePix?: ChavePix | null;
-  itens: ItemInscricao[]; pessoa: PessoaParticipante; historicoContribuicoes: Record<string, HistoricoContribuicao[]>; valorContribuicao: number | null;
+  itens: ItemInscricao[]; pessoa: PessoaParticipante; anotacoesPorInscricao: Record<string, string | null>; historicoContribuicoes: Record<string, HistoricoContribuicao[]>; valorContribuicao: number | null;
   /** Admin: pode isentar a contribuição. */ podeIsentar?: boolean;
   /** Saldo de créditos da pessoa: habilita a forma "Pacote" ao confirmar. */ saldoCredito?: { disponiveis: number; debitos: number; saldo: number } | null;
 }) {
@@ -86,6 +86,7 @@ export function InscricoesDoParticipante({
             ...pessoa,
             pagamento: atual.pagamento, inscricaoId: atual.inscricaoId, comprovante: atual.comprovante,
             inscritoEm: atual.inscritoEm, valor: atual.valor, informadoEm: atual.informadoEm, pagoEm: atual.pagoEm,
+            anotacao: anotacoesPorInscricao[atual.inscricaoId] ?? null,
             historicoContribuicao: historicoContribuicoes[atual.inscricaoId] ?? [],
             forma: atual.forma, saldoCredito: atual.temContribuicao ? saldoCredito : null,
             contato: null,

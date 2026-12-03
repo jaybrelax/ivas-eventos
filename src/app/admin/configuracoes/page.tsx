@@ -2,7 +2,7 @@ import Link from "next/link";
 import { exigir } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { getDadosInstituto, listarEventos } from "@/lib/data";
-import { ArrowLeft, Building2, ChevronRight, CreditCard, Globe, Info, KeyRound, MapPin, Phone, Share2, ShieldCheck, Tags, Ticket, Webhook } from "lucide-react";
+import { ArrowLeft, Building2, ChevronRight, CreditCard, Globe, Info, Palette, KeyRound, MapPin, Phone, Share2, ShieldCheck, Tags, Ticket, Webhook } from "lucide-react";
 import { listarPlanos } from "@/lib/creditos";
 import { Titulo } from "@/components/Titulo";
 import { InstitutoForm } from "./InstitutoForm";
@@ -10,6 +10,7 @@ import { InformacoesForm } from "./InformacoesForm";
 import { GestaoGuardiaoForm } from "./GestaoGuardiaoForm";
 import { ChavesApiForm } from "./ChavesApiForm";
 import { TipografiaForm } from "./TipografiaForm";
+import { TemasForm } from "./TemasForm";
 import { HeroAgendaForm } from "./HeroAgendaForm";
 import { CreditosPreferenciasForm } from "./CreditosPreferenciasForm";
 import { PacotesEditaveis } from "./PacotesEditaveis";
@@ -26,7 +27,7 @@ import { listarTentativasWebhook, listarWebhooksPublicos } from "@/lib/webhooks"
 type Item = Record<string, unknown> & { $id: string };
 const limpo = (rows: object[]) => JSON.parse(JSON.stringify(rows)) as Item[];
 
-const SECOES = ["instituto", "informacoes", "publica", "enderecos", "telefones", "redes", "pix", "pacotes", "gestao", "tipos", "chaves", "webhooks"] as const;
+const SECOES = ["instituto", "informacoes", "publica", "temas", "enderecos", "telefones", "redes", "pix", "pacotes", "gestao", "tipos", "chaves", "webhooks"] as const;
 type Secao = (typeof SECOES)[number];
 
 /** Cada seção aparece sozinha: o menu troca a seção (?secao=...) em vez de rolar a página. */
@@ -55,6 +56,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
     { id: "instituto", rotulo: "Instituto", descricao: "Identidade, logos e dados gerais", grupo: "Instituto e conteúdo", Icone: Building2 },
     { id: "informacoes", rotulo: "Informações", descricao: "Orientações e contribuição", grupo: "Instituto e conteúdo", Icone: Info },
     { id: "publica", rotulo: "Página pública", descricao: "Hero, imagens e tipografia", grupo: "Instituto e conteúdo", Icone: Globe },
+    { id: "temas", rotulo: "Tema da interface", descricao: "Aparência do painel e do público", grupo: "Instituto e conteúdo", Icone: Palette },
     { id: "enderecos", rotulo: "Endereços", descricao: "Locais dos eventos", grupo: "Contatos e pagamentos", Icone: MapPin, n: d.enderecos.length },
     { id: "telefones", rotulo: "Telefones", descricao: "Números de contato", grupo: "Contatos e pagamentos", Icone: Phone, n: d.telefones.length },
     { id: "redes", rotulo: "Redes sociais", descricao: "Perfis e links", grupo: "Contatos e pagamentos", Icone: Share2, n: d.redes.length },
@@ -128,6 +130,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
               <TipografiaForm titulo={d.instituto.fonte_publica_titulo} texto={d.instituto.fonte_publica_texto} />
             </div>
           )}
+          {atual === "temas" && <TemasForm admin={d.instituto.tema_admin ?? null} publico={d.instituto.tema_publico ?? null} />}
           {atual === "enderecos" && <ListaEditavel tabela="enderecos" itens={limpo(d.enderecos)} />}
           {atual === "telefones" && <ListaEditavel tabela="telefones" itens={limpo(d.telefones)} />}
           {atual === "redes" && <ListaEditavel tabela="redes" itens={limpo(d.redes)} />}

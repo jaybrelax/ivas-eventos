@@ -1,0 +1,273 @@
+/*
+ * Tema Floresta Sagrada — noite índigo, teal ritual, ouro solar e creme sagrado.
+ * Paleta extraída da arte do evento de Ayahuasca (versões clara e escura).
+ *
+ * Camadas:
+ *  1. floresta.gerado.css (scripts/gerar-tema.mjs): regras do Ametista copiadas e recoloridas.
+ *  2. Este arquivo: tokens exatos da paleta e acabamentos. Vem depois, então prevalece.
+ *
+ * Seletores com [data-tema="floresta"] (e não :where) para vencer os tokens do @theme em :root.
+ */
+
+/* ───────── Tokens — claro: marfim sagrado, tinta índigo, teal como ação, ouro como destaque ───────── */
+html[data-tema="floresta"] {
+  /* Ação principal: Ritual Teal. 600 com texto branco = 6,1:1 */
+  --color-mata-50: #eef6f4;
+  --color-mata-100: #d7ebe7;
+  --color-mata-200: #b0d6cf;
+  --color-mata-300: #84bcb3;
+  --color-mata-400: #5c9f96;
+  --color-mata-500: #3f8078;
+  --color-mata-600: #336b64;
+  --color-mata-700: #2a5853;
+  --color-mata-800: #224543;
+  --color-mata-900: #1a3238;
+  --color-mata-950: #111523;
+  /* Destaque: Solar Gold → Warm Glow. 700 sobre marfim = 4,6:1 */
+  --color-ouro-50: #fcf8ec;
+  --color-ouro-100: #f8eed0;
+  --color-ouro-200: #f2d98b;
+  --color-ouro-300: #e9c873;
+  --color-ouro-400: #dfbc66;
+  --color-ouro-500: #d6b15e;
+  --color-ouro-600: #b18d3d;
+  --color-ouro-700: #85692b;
+  /* Neutros quentes com tinta índigo (Sacred Ivory → Midnight Indigo). 500 sobre marfim = 4,8:1 */
+  --color-stone-50: #f7f2e8;
+  --color-stone-100: #efe8d8;
+  --color-stone-200: #e4ddcf;
+  --color-stone-300: #cdc5b4;
+  --color-stone-400: #9e998d;
+  --color-stone-500: #6a6876;
+  --color-stone-600: #545565;
+  --color-stone-700: #3c3f50;
+  --color-stone-800: #2a2e3f;
+  --color-stone-900: #1c2233;
+  --color-stone-950: #111523;
+  /* Violeta vira teal; roxo e fúcsia viram Mauve Mist; índigo vira Mist Blue */
+  --color-violet-50: #eef6f4;
+  --color-violet-100: #d7ebe7;
+  --color-violet-200: #b0d6cf;
+  --color-violet-300: #84bcb3;
+  --color-violet-400: #5c9f96;
+  --color-violet-500: #3f8078;
+  --color-violet-600: #336b64;
+  --color-violet-700: #2a5853;
+  --color-violet-800: #224543;
+  --color-violet-900: #1a3238;
+  --color-violet-950: #10221f;
+  --color-purple-50: #f7f2f6;
+  --color-purple-100: #efe4ec;
+  --color-purple-200: #dfcadb;
+  --color-purple-300: #c8a9c1;
+  --color-purple-400: #b08ba8;
+  --color-purple-500: #8a6e86;
+  --color-purple-600: #735a70;
+  --color-purple-700: #5d485a;
+  --color-purple-800: #493946;
+  --color-purple-900: #362a34;
+  --color-purple-950: #221a21;
+  --color-fuchsia-50: #f7f2f6;
+  --color-fuchsia-100: #efe4ec;
+  --color-fuchsia-200: #dfcadb;
+  --color-fuchsia-300: #c8a9c1;
+  --color-fuchsia-400: #b08ba8;
+  --color-fuchsia-500: #8a6e86;
+  --color-fuchsia-600: #735a70;
+  --color-fuchsia-700: #5d485a;
+  --color-fuchsia-800: #493946;
+  --color-fuchsia-900: #362a34;
+  --color-indigo-50: #f3f6f9;
+  --color-indigo-100: #e4eaf1;
+  --color-indigo-200: #cbd6e2;
+  --color-indigo-300: #b8c6d6;
+  --color-indigo-400: #8fa2ba;
+  --color-indigo-500: #6b819c;
+  --color-indigo-600: #546781;
+  --color-indigo-700: #435267;
+  --color-indigo-800: #343f50;
+  --color-indigo-900: #262e3b;
+  --color-indigo-950: #171c25;
+
+  --color-white: #fffdf8;
+  --color-fundo: #f5f0e6;
+  --font-display: "Lora", ui-serif, Georgia, serif;
+  --shadow-cartao: 0 1px 2px rgb(28 34 51 / 0.05), 0 6px 18px -10px rgb(28 34 51 / 0.16);
+  --shadow-elevado: 0 2px 4px rgb(28 34 51 / 0.05), 0 18px 42px -18px rgb(28 34 51 / 0.32);
+
+  --cor-foco: #3f8078;
+  --interface-superficie: #fffdf8;
+  --interface-texto: #1c2233;
+  --interface-borda: #6a6876;
+  --interface-barra: #1c2233;
+}
+html[data-tema="floresta"] body { color: #1c2233; }
+html[data-tema="floresta"] ::selection { background: #f2d98b; color: #111523; }
+html[data-tema="floresta"] * { scrollbar-color: rgb(28 34 51 / 0.2) transparent; }
+
+/* ───────── Tokens — escuro: Midnight Indigo, superfícies em camadas, texto creme ───────── */
+html[data-tema="floresta"][data-tema-ivas="escuro"] {
+  --esc-superficie: #1c2233;
+  --esc-superficie-2: #232a3e;
+  --esc-fundo-2: #161b2a;
+  --esc-borda: #2c3549;
+  --esc-texto: #f1ead8;
+  --esc-lilas: #cfe7e2;
+  --esc-lilas-claro: #f3efe2;
+  --esc-violeta-600: #3f8078;
+  --esc-violeta-500: #5a9e95;
+  --esc-violeta-400: #84bcb3;
+  --esc-violeta-300: #b0d6cf;
+
+  --color-fundo: #111523;
+  /* stone invertida: 400 sobre a superfície = 5,1:1; 500 = 7,1:1 */
+  --color-stone-50: #161b2a;
+  --color-stone-100: #1c2233;
+  --color-stone-200: #2c3549;
+  --color-stone-300: #3a4560;
+  --color-stone-400: #8e93a6;
+  --color-stone-500: #b3ad9f;
+  --color-stone-600: #c9c2b0;
+  --color-stone-700: #dad3c0;
+  --color-stone-800: #e8dfc7;
+  --color-stone-900: #f1ead8;
+  --color-stone-950: #f7f2e8;
+  --color-white: #ffffff;
+
+  --shadow-cartao: 0 1px 2px rgb(5 7 14 / 0.35), 0 8px 22px -12px rgb(5 7 14 / 0.6);
+  --shadow-elevado: 0 4px 12px -5px rgb(5 7 14 / 0.45), 0 22px 50px -18px rgb(5 7 14 / 0.8);
+
+  --cor-foco: #f2d98b;
+  --interface-superficie: #1c2233;
+  --interface-texto: #f1ead8;
+  --interface-borda: #8e93a6;
+  --interface-barra: #111523;
+}
+html[data-tema="floresta"][data-tema-ivas="escuro"] body { color: var(--color-stone-900); }
+html[data-tema="floresta"][data-tema-ivas="escuro"] ::selection { background: rgb(214 177 94 / 0.38); color: #f7f2e8; }
+html[data-tema="floresta"][data-tema-ivas="escuro"] * { scrollbar-color: rgb(232 223 199 / 0.18) transparent; }
+/* Textos de destaque (antes lilás) em teal claro, legíveis sobre a noite índigo */
+html[data-tema="floresta"][data-tema-ivas="escuro"] :is(.text-mata-600, .text-mata-700, .text-mata-800, .text-mata-900) { color: #9fd0c7 !important; }
+/* Tinta índigo (mata-950) sobre superfície que escureceu: vira creme */
+html[data-tema="floresta"][data-tema-ivas="escuro"] .text-mata-950:not([class*="bg-ouro-4"], [class*="bg-ouro-5"], [class*="from-ouro"]) { color: var(--color-stone-900) !important; }
+
+/* ───────── Menu lateral do painel: opções em creme quase branco sobre a noite índigo ───────── */
+html[data-tema="floresta"] .menu-admin { color: #f4f1ea; }
+html[data-tema="floresta"] .menu-admin :is(.text-mata-100, .text-mata-200, [class~="text-mata-200/90"], [class~="text-mata-200/80"]) { color: rgb(246 243 236 / 0.94); }
+html[data-tema="floresta"] .menu-admin :is(.text-mata-300, [class~="text-mata-300/80"]) { color: rgb(246 243 236 / 0.8); }
+html[data-tema="floresta"] .menu-admin [class~="text-mata-300/70"] { color: rgb(246 243 236 / 0.56); }
+html[data-tema="floresta"] .menu-admin :is(a, button):hover :is([class~="text-mata-300/80"], .text-mata-300) { color: #ffffff; }
+
+/* Botão "Deixe sua avaliação": ouro solar com tinta índigo (a ação dourada da referência) */
+html[data-tema="floresta"] .btn-avaliacao {
+  --avaliacao-1: #c79a3e;
+  --avaliacao-2: #d6b15e;
+  --avaliacao-3: #f2d98b;
+  --avaliacao-texto: #111523;
+  --avaliacao-sombra: rgb(169 125 45 / 0.5);
+}
+html[data-tema="floresta"][data-tema-ivas="escuro"] .btn-avaliacao { --avaliacao-sombra: rgb(214 177 94 / 0.3); }
+
+/* Créditos consumidos no ouro do menu (mesmo tom do item ativo); o verde fica só para o que ainda está disponível */
+html[data-tema="floresta"] .credito-usado { background-color: var(--color-ouro-400); }
+
+/* Capa de evento sem imagem: teal e noite da paleta, com um toque da cor do tipo para ainda distinguir */
+html[data-tema="floresta"] .capa-evento-admin-sem-imagem {
+  background: linear-gradient(135deg,
+    color-mix(in oklab, var(--capa-cor) 28%, #3f8078),
+    color-mix(in oklab, var(--capa-cor) 14%, #1a3238)) !important;
+}
+html[data-tema="floresta"][data-tema-ivas="escuro"] .capa-evento-admin-sem-imagem {
+  background: linear-gradient(135deg,
+    color-mix(in oklab, var(--capa-cor) 22%, #2f6660),
+    color-mix(in oklab, var(--capa-cor) 10%, #151d2c)) !important;
+}
+
+/* ───────── Edição de eventos: tokens do formulário na paleta ───────── */
+html[data-tema="floresta"] :is(.evento-edicao, .evento-form) {
+  --form-superficie: #fffdf8;
+  --form-campo: #f7f2e8;
+  --form-texto: #1c2233;
+  --form-apoio: #6a6876;
+  --form-borda: #e4ddcf;
+  --form-acento: #336b64;
+  --form-acento-suave: #e3f0ed;
+}
+html[data-tema="floresta"][data-tema-ivas="escuro"] :is(.evento-edicao, .evento-form) {
+  --form-superficie: #1c2233;
+  --form-campo: #232a3e;
+  --form-texto: #f1ead8;
+  --form-apoio: #b3ad9f;
+  --form-borda: #2c3549;
+  --form-acento: #9fd0c7;
+  --form-acento-suave: #1f3a3d;
+}
+@media (prefers-contrast: more) {
+  html[data-tema="floresta"] :is(.evento-edicao, .evento-form) { --form-borda: #6a6876; }
+  html[data-tema="floresta"][data-tema-ivas="escuro"] :is(.evento-edicao, .evento-form) { --form-borda: #b3ad9f; }
+}
+
+/* Divisor do menu lateral (escuro): fio teal claro */
+html[data-tema="floresta"][data-tema-ivas="escuro"] .menu-admin-lateral { --divisor-menu: #9fd0c7; }
+
+/* "Editar evento" na página do evento: mostarda solar da paleta, tinta índigo */
+html[data-tema="floresta"] .btn-editar-evento {
+  background-image: linear-gradient(to bottom, var(--color-ouro-300), var(--color-ouro-500));
+  color: #111523;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 4px 12px -4px rgb(169 125 45 / 0.55);
+}
+html[data-tema="floresta"] .btn-editar-evento:hover {
+  background-image: linear-gradient(to bottom, var(--color-ouro-200), var(--color-ouro-400));
+}
+
+/* Card de data do evento (página do evento): faixa ouro, número grande, teal no mês */
+html[data-tema="floresta"] #pagina-evento .coluna-data-resumo-evento {
+  border-radius: 0.875rem !important;
+  background: linear-gradient(180deg, #fffdf8, #f5efe0) !important;
+  border: 1px solid #e4ddcf !important;
+  box-shadow: 0 1px 2px rgb(28 34 51 / 0.06), 0 10px 20px -12px rgb(28 34 51 / 0.35) !important;
+  --tw-ring-color: transparent !important;
+}
+html[data-tema="floresta"] #pagina-evento .coluna-data-resumo-evento p:first-child {
+  background: linear-gradient(180deg, #e9c873, #d6b15e) !important;
+  color: #111523 !important;
+  padding-block: 0.3rem !important;
+  letter-spacing: 0.16em !important;
+  font-weight: 700 !important;
+}
+html[data-tema="floresta"] #pagina-evento .coluna-data-resumo-evento p:nth-child(2) { color: #1c2233 !important; font-family: var(--font-display); font-weight: 700 !important; }
+html[data-tema="floresta"] #pagina-evento .coluna-data-resumo-evento p:nth-child(3) { color: #336b64 !important; font-weight: 700 !important; }
+html[data-tema="floresta"][data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento {
+  background: linear-gradient(180deg, rgb(31 58 61 / 0.85), rgb(28 34 51 / 0.85)) !important;
+  border: 1px solid rgb(159 208 199 / 0.32) !important;
+  box-shadow: 0 10px 24px -12px rgb(5 7 14 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.06) !important;
+}
+html[data-tema="floresta"][data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:first-child { background: linear-gradient(180deg, #e9c873, #d6b15e) !important; color: #111523 !important; }
+html[data-tema="floresta"][data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(2) { color: #f7f2e8 !important; }
+html[data-tema="floresta"][data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(3) { color: #9fd0c7 !important; }
+
+/* "Ver público": vidro fosco legível sobre a capa desfocada, secundário ao "Editar evento" dourado */
+html[data-tema="floresta"] #pagina-evento .botao-ver-publico {
+  background: rgb(255 253 248 / 0.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.65) !important;
+  color: #1c2233 !important;
+  box-shadow: 0 1px 2px rgb(28 34 51 / 0.12), 0 6px 16px -8px rgb(28 34 51 / 0.35) !important;
+}
+html[data-tema="floresta"] #pagina-evento .botao-ver-publico:hover {
+  background: rgb(255 253 248 / 0.92) !important;
+  border-color: #ffffff !important;
+  color: #111523 !important;
+}
+html[data-tema="floresta"][data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico {
+  background: rgb(17 21 35 / 0.55) !important;
+  border: 1px solid rgb(241 234 216 / 0.28) !important;
+  color: #f1ead8 !important;
+  box-shadow: 0 6px 16px -8px rgb(5 7 14 / 0.6) !important;
+}
+html[data-tema="floresta"][data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico:hover {
+  background: rgb(28 34 51 / 0.8) !important;
+  border-color: rgb(241 234 216 / 0.5) !important;
+  color: #ffffff !important;
+}

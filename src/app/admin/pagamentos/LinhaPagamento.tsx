@@ -50,7 +50,7 @@ export function LinhaPagamento({ as: Tag, className, children, dados }: { as: "t
     ["Inscrição", dados.situacaoInscricao],
     ["Valor", dados.valor ?? "—"],
     ...(dados.informadoEm ? [["Informado em", dados.informadoEm] as [string, ReactNode]] : []),
-    ...(dados.pagoEm ? [["Pago em", dados.pagoEm] as [string, ReactNode]] : []),
+    ...(dados.pagoEm ? [["Contribuído em", dados.pagoEm] as [string, ReactNode]] : []),
   ];
 
   const modal = aberto && (

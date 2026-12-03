@@ -214,7 +214,7 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
 
   if (!aberto) {
     return (
-      <button type="button" className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-mata-600 px-3 text-sm font-semibold text-white transition hover:bg-mata-800 active:scale-[0.98] max-lg:h-11" onClick={() => setAberto(true)}>
+      <button type="button" className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-mata-600 px-5 text-sm font-semibold text-white transition hover:bg-mata-800 active:scale-[0.98]" onClick={() => setAberto(true)}>
         <Plus size={15} aria-hidden /> Lançar pacote
       </button>
     );

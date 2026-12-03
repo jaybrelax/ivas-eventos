@@ -11,6 +11,7 @@ export type ItemPagamento = {
   foto: string | null;
   eventoId: string;
   titulo: string;
+  ritualNumero: number | null;
   data: string;
   tipoId: string;
   tipoNome: string;
@@ -52,6 +53,7 @@ export async function pagamentosDoAno(ano: number): Promise<ItemPagamento[]> {
         foto: u?.foto ?? null,
         eventoId: e.$id,
         titulo: e.titulo,
+        ritualNumero: e.ritual_numero_geral ?? null,
         data: e.data,
         tipoId: e.tipo_id,
         tipoNome: tipo?.nome ?? "",

@@ -118,6 +118,22 @@ html {
   overflow-x: clip;
 }
 
+html {
+  --esqueleto-base: color-mix(in srgb, var(--color-mata-100) 65%, var(--color-stone-200));
+  --esqueleto-brilho: rgb(255 255 255 / 0.7);
+}
+html[data-tema-ivas="escuro"] {
+  --esqueleto-base: color-mix(in srgb, var(--color-stone-900) 11%, var(--color-mata-500) 13%);
+  --esqueleto-brilho: color-mix(in srgb, var(--color-stone-900) 9%, transparent);
+}
+@keyframes esqueleto-brilho {
+  from { background-position: 125% 0; }
+  to { background-position: -125% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto { animation: none !important; background-image: none !important; }
+}
+
 body {
   overflow-x: clip;
   background: var(--color-fundo);
@@ -351,8 +367,15 @@ select.campo {
   @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
 }
 
+/* Esqueleto de carregamento: cor tirada da superfície e da ação do tema (vale para todos os temas e modos)
+ * e um brilho que atravessa devagar. Sem movimento, fica só a forma. */
 @utility esqueleto {
-  @apply animate-pulse rounded-lg bg-stone-200/70;
+  border-radius: var(--radius-lg);
+  background-color: var(--esqueleto-base);
+  background-image: linear-gradient(100deg, transparent 20%, var(--esqueleto-brilho) 50%, transparent 80%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: esqueleto-brilho 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* ───────── App da Guarnição: cores do escudo ─────────
@@ -508,6 +531,27 @@ html.tema-escuro, html.tema-escuro body { background-color: #151022; }
   50% { background-position: 100% 50%; }
 }
 .animate-gradiente-suave { animation: gradiente-suave 4s ease-in-out infinite; }
+/* Chamada para avaliar um ritual: degradê do tema em movimento lento. Cada tema define as quatro cores. */
+.btn-avaliacao {
+  --avaliacao-1: #4c1d95;
+  --avaliacao-2: #7c3aed;
+  --avaliacao-3: #a855f7;
+  --avaliacao-texto: #ffffff;
+  --avaliacao-sombra: rgb(76 29 149 / 0.45);
+  color: var(--avaliacao-texto);
+  background-image: linear-gradient(110deg, var(--avaliacao-1), var(--avaliacao-2), var(--avaliacao-3), var(--avaliacao-1));
+  background-size: 260% 100%;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 6px 16px -6px var(--avaliacao-sombra);
+  animation: gradiente-suave 4s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s ease-out;
+}
+.btn-avaliacao:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 10px 22px -8px var(--avaliacao-sombra); }
+.btn-avaliacao:active { transform: translateY(0) scale(0.98); }
+.btn-avaliacao:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-avaliacao { animation: none; background-position: 30% 50%; }
+  .btn-avaliacao:hover { transform: none; }
+}
 @property --borda-angulo {
   syntax: "<angle>";
   initial-value: 0deg;
@@ -597,11 +641,25 @@ html.tema-escuro, html.tema-escuro body { background-color: #151022; }
 }
 
 /* ───────── Tema escuro compartilhado do app Eventos ─────────
+ * Tema Ametista (padrão): todas as regras abaixo valem só quando html não tem data-tema ou tem "ametista"
+ * (:where() não altera a especificidade). Outros temas ficam em src/app/temas/.
  * Escopo intencional: o tema geral público/admin usa data-tema-ivas;
  * .tema-escuro/.tema-auto continuam exclusivos do app da Guarnição.
  */
-html[data-tema-ivas="escuro"] {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] {
   color-scheme: dark;
+  /* Cores do modo escuro em variáveis: outros temas reaproveitam estas regras trocando só a paleta */
+  --esc-superficie: #211c29;
+  --esc-superficie-2: #292332;
+  --esc-fundo-2: #1b1722;
+  --esc-borda: #342d3c;
+  --esc-texto: #f4f1f7;
+  --esc-lilas: #e5d5ff;
+  --esc-lilas-claro: #f4effa;
+  --esc-violeta-600: rgb(124 58 237);
+  --esc-violeta-500: rgb(139 92 246);
+  --esc-violeta-400: rgb(167 139 250);
+  --esc-violeta-300: rgb(196 181 253);
   --color-fundo: #15121b;
   --color-stone-50: #17141e;
   --color-stone-100: #1e1a26;
@@ -612,74 +670,74 @@ html[data-tema-ivas="escuro"] {
   --color-stone-600: #c6bfce;
   --color-stone-700: #d8d2df;
   --color-stone-800: #e9e5ee;
-  --color-stone-900: #f4f1f7;
+  --color-stone-900: var(--esc-texto);
   --color-stone-950: #fbf9fd;
   --shadow-cartao: 0 1px 2px rgb(0 0 0 / 0.28), 0 6px 20px -10px rgb(0 0 0 / 0.52);
   --shadow-elevado: 0 4px 12px -5px rgb(0 0 0 / 0.4), 0 20px 48px -18px rgb(0 0 0 / 0.72);
 }
-html[data-tema-ivas="escuro"] body {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] body {
   background-color: var(--color-fundo);
   color: var(--color-stone-900);
 }
 
 /* Superfícies claras tornam-se camadas de ameixa/grafite; as transparências do vidro são preservadas. */
-html[data-tema-ivas="escuro"] .bg-white,
-html[data-tema-ivas="escuro"] [class~="bg-white/100"] { background-color: #211c29 !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/95"] { background-color: rgb(33 28 41 / 0.95) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/90"] { background-color: rgb(33 28 41 / 0.9) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/85"] { background-color: rgb(33 28 41 / 0.85) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/80"] { background-color: rgb(33 28 41 / 0.8) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/70"] { background-color: rgb(33 28 41 / 0.7) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/60"] { background-color: rgb(33 28 41 / 0.6) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/50"] { background-color: rgb(33 28 41 / 0.5) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/40"] { background-color: rgb(33 28 41 / 0.4) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/30"] { background-color: rgb(33 28 41 / 0.3) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/20"] { background-color: rgb(33 28 41 / 0.2) !important; }
-html[data-tema-ivas="escuro"] [class~="bg-white/10"] { background-color: rgb(33 28 41 / 0.1) !important; }
-html[data-tema-ivas="escuro"] .cartao,
-html[data-tema-ivas="escuro"] .btn-secundario,
-html[data-tema-ivas="escuro"] .btn-perigo,
-html[data-tema-ivas="escuro"] .chip-app:not(.chip-app-on),
-html[data-tema-ivas="escuro"] .segmentado > [data-ativo="true"] { background-color: #211c29 !important; }
-html[data-tema-ivas="escuro"] [class~="from-white"] { --tw-gradient-from: #211c29 var(--tw-gradient-from-position); --tw-gradient-to: rgb(33 28 41 / 0) var(--tw-gradient-to-position); }
-html[data-tema-ivas="escuro"] [class~="via-white"] { --tw-gradient-via: #211c29 var(--tw-gradient-via-position); }
-html[data-tema-ivas="escuro"] [class~="to-white"] { --tw-gradient-to: #211c29 var(--tw-gradient-to-position); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .bg-white,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/100"] { background-color: var(--esc-superficie) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/95"] { background-color: color-mix(in srgb, var(--esc-superficie) 95.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/90"] { background-color: color-mix(in srgb, var(--esc-superficie) 90.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/85"] { background-color: color-mix(in srgb, var(--esc-superficie) 85.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/80"] { background-color: color-mix(in srgb, var(--esc-superficie) 80.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/70"] { background-color: color-mix(in srgb, var(--esc-superficie) 70.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/60"] { background-color: color-mix(in srgb, var(--esc-superficie) 60.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/50"] { background-color: color-mix(in srgb, var(--esc-superficie) 50.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/40"] { background-color: color-mix(in srgb, var(--esc-superficie) 40.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/30"] { background-color: color-mix(in srgb, var(--esc-superficie) 30.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/20"] { background-color: color-mix(in srgb, var(--esc-superficie) 20.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="bg-white/10"] { background-color: color-mix(in srgb, var(--esc-superficie) 10.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .btn-secundario,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .btn-perigo,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .chip-app:not(.chip-app-on),
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .segmentado > [data-ativo="true"] { background-color: var(--esc-superficie) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="from-white"] { --tw-gradient-from: var(--esc-superficie) var(--tw-gradient-from-position); --tw-gradient-to: color-mix(in srgb, var(--esc-superficie) 0.0%, transparent) var(--tw-gradient-to-position); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="via-white"] { --tw-gradient-via: var(--esc-superficie) var(--tw-gradient-via-position); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class~="to-white"] { --tw-gradient-to: var(--esc-superficie) var(--tw-gradient-to-position); }
 
 /* Escalas suaves de estado continuam distinguíveis sem voltar a superfícies claras. */
-html[data-tema-ivas="escuro"] [class*="bg-emerald-50"] { background-color: rgb(16 185 129 / 0.12) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-emerald-100"] { background-color: rgb(16 185 129 / 0.2) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-amber-50"],
-html[data-tema-ivas="escuro"] [class*="bg-yellow-50"],
-html[data-tema-ivas="escuro"] [class*="bg-orange-50"] { background-color: rgb(217 144 44 / 0.13) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-amber-100"],
-html[data-tema-ivas="escuro"] [class*="bg-yellow-100"] { background-color: rgb(217 144 44 / 0.2) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-emerald-200"],
-html[data-tema-ivas="escuro"] [class*="bg-sky-200"],
-html[data-tema-ivas="escuro"] [class*="bg-violet-200"],
-html[data-tema-ivas="escuro"] [class*="bg-fuchsia-200"] { background-color: rgb(139 92 246 / 0.2) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-ouro-200"],
-html[data-tema-ivas="escuro"] [class*="bg-ouro-300"] { background-color: rgb(201 162 74 / 0.2) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-red-50"],
-html[data-tema-ivas="escuro"] [class*="bg-red-100"],
-html[data-tema-ivas="escuro"] [class*="bg-rose-50"] { background-color: rgb(239 68 68 / 0.13) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-sky-50"],
-html[data-tema-ivas="escuro"] [class*="bg-sky-100"],
-html[data-tema-ivas="escuro"] [class*="bg-blue-50"],
-html[data-tema-ivas="escuro"] [class*="bg-indigo-50"] { background-color: rgb(96 165 250 / 0.13) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-violet-50"],
-html[data-tema-ivas="escuro"] [class*="bg-violet-100"],
-html[data-tema-ivas="escuro"] [class*="bg-purple-50"],
-html[data-tema-ivas="escuro"] [class*="bg-fuchsia-50"],
-html[data-tema-ivas="escuro"] [class*="bg-fuchsia-100"],
-html[data-tema-ivas="escuro"] [class*="bg-mata-50"],
-html[data-tema-ivas="escuro"] [class*="bg-mata-100"] { background-color: rgb(139 92 246 / 0.14) !important; }
-html[data-tema-ivas="escuro"] [class*="bg-ouro-50"],
-html[data-tema-ivas="escuro"] [class*="bg-ouro-100"] { background-color: rgb(201 162 74 / 0.14) !important; }
-html[data-tema-ivas="escuro"] .publico-participar-cabecalho-icone {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-emerald-50"] { background-color: rgb(16 185 129 / 0.12) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-emerald-100"] { background-color: rgb(16 185 129 / 0.2) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-amber-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-yellow-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-orange-50"] { background-color: rgb(217 144 44 / 0.13) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-amber-100"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-yellow-100"] { background-color: rgb(217 144 44 / 0.2) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-emerald-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-sky-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-violet-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-fuchsia-200"] { background-color: color-mix(in srgb, var(--esc-violeta-500) 20.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-ouro-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-ouro-300"] { background-color: color-mix(in srgb, var(--color-ouro-500) 20.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-red-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-red-100"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-rose-50"] { background-color: rgb(239 68 68 / 0.13) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-sky-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-sky-100"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-blue-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-indigo-50"] { background-color: rgb(96 165 250 / 0.13) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-violet-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-violet-100"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-purple-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-fuchsia-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-fuchsia-100"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-mata-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-mata-100"] { background-color: color-mix(in srgb, var(--esc-violeta-500) 14.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-ouro-50"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="bg-ouro-100"] { background-color: color-mix(in srgb, var(--color-ouro-500) 14.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-participar-cabecalho-icone {
   background-color: rgb(34 139 91 / 0.2) !important;
   color: #91dfb2 !important;
 }
-html[data-tema-ivas="escuro"] .publico-participar-cabecalho-label { color: #91dfb2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-participar-cabecalho-label { color: #91dfb2 !important; }
 @property --credito-borda-angulo {
   syntax: "<angle>";
   inherits: false;
@@ -711,7 +769,7 @@ html[data-tema-ivas="escuro"] .publico-participar-cabecalho-label { color: #91df
   pointer-events: none;
   animation: credito-borda-orbital 12s linear infinite;
 }
-html[data-tema-ivas="escuro"] .publico-aviso-credito {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-aviso-credito {
   --credito-borda-a: #a98bd1;
   --credito-borda-b: #dfccfa;
   --credito-borda-c: #9eb8e8;
@@ -723,35 +781,35 @@ html[data-tema-ivas="escuro"] .publico-aviso-credito {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .publico-aviso-credito strong,
-html[data-tema-ivas="escuro"] .publico-aviso-credito-titulo { color: #f4ecff !important; }
-html[data-tema-ivas="escuro"] .publico-aviso-credito-icone-wrap { background-color: #7139ad !important; }
-html[data-tema-ivas="escuro"] .publico-aviso-credito-icone { color: #fff !important; }
-html[data-tema-ivas="escuro"] .publico-aviso-credito-detalhe { color: #d6c4f2 !important; }
-html[data-tema-ivas="escuro"] .publico-opcao-recomendado { background-color: rgb(34 139 91 / 0.22) !important; color: #9be3b8 !important; }
-html[data-tema-ivas="escuro"] .publico-pagamento-escolha {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-aviso-credito strong,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-aviso-credito-titulo { color: var(--esc-lilas-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-aviso-credito-icone-wrap { background-color: #7139ad !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-aviso-credito-icone { color: #fff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-aviso-credito-detalhe { color: #d6c4f2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-opcao-recomendado { background-color: rgb(34 139 91 / 0.22) !important; color: #9be3b8 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .publico-pagamento-escolha {
   background: linear-gradient(135deg, #272132, #211c2b 68%, #241f30) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
 }
-html[data-tema-ivas="escuro"] .cartao-pix {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix {
   border-color: #51415f !important;
   background: linear-gradient(145deg, #30263c 0%, #241e30 52%, #2b2338 100%) !important;
-  color: #f4effa !important;
+  color: var(--esc-lilas-claro) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.055), 0 10px 24px -20px rgb(0 0 0 / 0.85) !important;
 }
-html[data-tema-ivas="escuro"] .cartao-pix-icone {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-icone {
   background: #392d49 !important;
   color: #d8c4f5 !important;
   box-shadow: none !important;
   --tw-ring-color: rgb(216 196 245 / 0.13) !important;
 }
-html[data-tema-ivas="escuro"] .cartao-pix-titulo,
-html[data-tema-ivas="escuro"] .cartao-pix-valor { color: #f4effa !important; }
-html[data-tema-ivas="escuro"] .cartao-pix-tipo,
-html[data-tema-ivas="escuro"] .cartao-pix-rotulo { color: #b9acc9 !important; }
-html[data-tema-ivas="escuro"] .cartao-pix-titular { color: #ded1ee !important; }
-html[data-tema-ivas="escuro"] .cartao-pix-fechar { color: #c3b5d2 !important; }
-html[data-tema-ivas="escuro"] .cartao-pix-fechar:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-titulo,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-valor { color: var(--esc-lilas-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-tipo,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-rotulo { color: #b9acc9 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-titular { color: #ded1ee !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-fechar { color: #c3b5d2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-fechar:hover {
   background: rgb(255 255 255 / 0.08) !important;
   color: #fff !important;
 }
@@ -764,9 +822,9 @@ html[data-tema-ivas="escuro"] .cartao-pix-fechar:hover {
   --cadastro-campo-borda: #b5adbf;
   color-scheme: only light;
 }
-html[data-tema-ivas="escuro"] .cadastro-form {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cadastro-form {
   --cadastro-campo-fundo: #292431;
-  --cadastro-campo-texto: #f4f1f7;
+  --cadastro-campo-texto: var(--esc-texto);
   --cadastro-campo-secundario: #c8bfd3;
   --cadastro-campo-borda: #6c6278;
   color-scheme: only dark;
@@ -810,7 +868,7 @@ html[data-tema-ivas="escuro"] .cadastro-form {
     --cadastro-campo-secundario: CanvasText;
     --cadastro-campo-borda: CanvasText;
   }
-  html[data-tema-ivas="escuro"] .cadastro-form {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cadastro-form {
     --cadastro-campo-fundo: Canvas;
     --cadastro-campo-texto: CanvasText;
     --cadastro-campo-secundario: CanvasText;
@@ -823,8 +881,8 @@ html[data-tema-ivas="escuro"] .cadastro-form {
 
 .webhooks-label { color: #57534e; }
 .webhooks-check-label { color: #78716c; }
-html[data-tema-ivas="escuro"] .webhooks-label { color: #e7e0ed !important; }
-html[data-tema-ivas="escuro"] .webhooks-check-label { color: #c6bfce !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-label { color: #e7e0ed !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-check-label { color: #c6bfce !important; }
 .webhooks-painel { min-width: 0; }
 .webhooks-heading { color: #1c1917; }
 .webhooks-copy,
@@ -847,60 +905,60 @@ html[data-tema-ivas="escuro"] .webhooks-check-label { color: #c6bfce !important;
 .webhooks-ok { color: #047857; }
 .webhooks-fail { color: #be123c; }
 .webhooks-attempt-copy { color: #494253; }
-html[data-tema-ivas="escuro"] .webhooks-heading { color: #f3edf9 !important; }
-html[data-tema-ivas="escuro"] .webhooks-copy,
-html[data-tema-ivas="escuro"] .webhooks-entry-copy,
-html[data-tema-ivas="escuro"] .webhooks-empty { color: #c8bfd3 !important; }
-html[data-tema-ivas="escuro"] .webhooks-form,
-html[data-tema-ivas="escuro"] .webhooks-entry,
-html[data-tema-ivas="escuro"] .webhooks-attempt { background: #292431 !important; }
-html[data-tema-ivas="escuro"] .webhooks-feedback { background: #382b4d !important; color: #e6d5ff !important; }
-html[data-tema-ivas="escuro"] .webhooks-icon { background: #3a2d4b !important; color: #d9c4fb !important; }
-html[data-tema-ivas="escuro"] .webhooks-entry-title { color: #f0eaf6 !important; }
-html[data-tema-ivas="escuro"] .webhooks-switch { background: #625b69 !important; }
-html[data-tema-ivas="escuro"] .webhooks-switch[aria-checked="true"] { background: #8b5cf6 !important; }
-html[data-tema-ivas="escuro"] .webhooks-log { border-color: rgb(255 255 255 / 0.13) !important; }
-html[data-tema-ivas="escuro"] .webhooks-ok { color: #6ee7b7 !important; }
-html[data-tema-ivas="escuro"] .webhooks-fail { color: #fda4af !important; }
-html[data-tema-ivas="escuro"] .webhooks-attempt-copy { color: #d7cedf !important; }
-html[data-tema-ivas="escuro"] .webhook-confirm-body { color: #d8d0e0 !important; }
-html[data-tema-ivas="escuro"] .webhook-confirm-body .text-stone-500 { color: #b9afc6 !important; }
-html[data-tema-ivas="escuro"] .webhook-confirm-evento { background: #2a2433 !important; color: #f2ebfa !important; }
-html[data-tema-ivas="escuro"] .webhook-confirm-evento > p:first-child { color: #bba8d3 !important; }
-html[data-tema-ivas="escuro"] .webhook-confirm-ok { background: rgb(16 185 129 / 0.14) !important; color: #8cf0c4 !important; }
-html[data-tema-ivas="escuro"] .webhook-confirm-erro { background: rgb(244 63 94 / 0.14) !important; color: #fecdd3 !important; }
-html[data-tema-ivas="escuro"] .webhook-menuitem { color: #e9e1f1 !important; }
-html[data-tema-ivas="escuro"] .webhook-menuitem:hover { background: rgb(167 139 250 / 0.14) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-heading { color: #f3edf9 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-copy,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-entry-copy,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-empty { color: #c8bfd3 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-form,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-entry,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-attempt { background: #292431 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-feedback { background: #382b4d !important; color: #e6d5ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-icon { background: #3a2d4b !important; color: #d9c4fb !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-entry-title { color: #f0eaf6 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-switch { background: #625b69 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-switch[aria-checked="true"] { background: #8b5cf6 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-log { border-color: rgb(255 255 255 / 0.13) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-ok { color: #6ee7b7 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-fail { color: #fda4af !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhooks-attempt-copy { color: #d7cedf !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhook-confirm-body { color: #d8d0e0 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhook-confirm-body .text-stone-500 { color: #b9afc6 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhook-confirm-evento { background: #2a2433 !important; color: #f2ebfa !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhook-confirm-evento > p:first-child { color: #bba8d3 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhook-confirm-ok { background: rgb(16 185 129 / 0.14) !important; color: #8cf0c4 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhook-confirm-erro { background: rgb(244 63 94 / 0.14) !important; color: #fecdd3 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhook-menuitem { color: #e9e1f1 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .webhook-menuitem:hover { background: color-mix(in srgb, var(--esc-violeta-400) 14.0%, transparent) !important; }
 @media (max-width: 639px) {
   .webhooks-painel { padding: 1rem !important; }
 }
-html[data-tema-ivas="escuro"] .cartao-pix-qr {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-qr {
   background: #fff !important;
   --tw-ring-color: rgb(220 207 237 / 0.55) !important;
 }
-html[data-tema-ivas="escuro"] .cartao-pix-copiar:not(:hover) {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-copiar:not(:hover) {
   background: #514071 !important;
   color: #f6f0ff !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08) !important;
 }
-html[data-tema-ivas="escuro"] .cartao-pix-copiar:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-pix-copiar:hover {
   background: #604d82 !important;
   color: #fff !important;
 }
-html[data-tema-ivas="escuro"] .compra-pacote-form .pacote-compra-resumo,
-html[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-chave,
-html[data-tema-ivas="escuro"] .compra-pacote-form .pacote-compra-instrucoes {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .compra-pacote-form .pacote-compra-resumo,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-chave,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .compra-pacote-form .pacote-compra-instrucoes {
   border-color: transparent !important;
   box-shadow: none !important;
   --tw-ring-color: transparent !important;
 }
 .compra-pacote-form .cartao-pix-copiar,
-html[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-copiar:not(:hover) {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-copiar:not(:hover) {
   background: #059669 !important;
   color: #fff !important;
 }
 .compra-pacote-form .cartao-pix-copiar:hover,
-html[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-copiar:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-copiar:hover {
   background: #047857 !important;
   color: #fff !important;
 }
@@ -914,130 +972,161 @@ html[data-tema-ivas="escuro"] .compra-pacote-form .cartao-pix-copiar:hover {
   }
 }
 
-html[data-tema-ivas="escuro"] .text-mata-600,
-html[data-tema-ivas="escuro"] .text-mata-700,
-html[data-tema-ivas="escuro"] .text-mata-800,
-html[data-tema-ivas="escuro"] .text-mata-900 { color: #cbb8f2 !important; }
-html[data-tema-ivas="escuro"] .text-ouro-600,
-html[data-tema-ivas="escuro"] .text-ouro-700 { color: #e5c77f !important; }
-html[data-tema-ivas="escuro"] .text-emerald-700,
-html[data-tema-ivas="escuro"] .text-emerald-800,
-html[data-tema-ivas="escuro"] .text-emerald-900 { color: #73d6ac !important; }
-html[data-tema-ivas="escuro"] .text-amber-700,
-html[data-tema-ivas="escuro"] .text-amber-800,
-html[data-tema-ivas="escuro"] .text-amber-900,
-html[data-tema-ivas="escuro"] .text-orange-700 { color: #f3c477 !important; }
-html[data-tema-ivas="escuro"] .text-red-700,
-html[data-tema-ivas="escuro"] .text-rose-700 { color: #f3a4a4 !important; }
-html[data-tema-ivas="escuro"] .text-sky-700,
-html[data-tema-ivas="escuro"] .text-blue-700,
-html[data-tema-ivas="escuro"] .text-indigo-700 { color: #a8c7fa !important; }
-html[data-tema-ivas="escuro"] .text-violet-700,
-html[data-tema-ivas="escuro"] .text-purple-700,
-html[data-tema-ivas="escuro"] .text-fuchsia-700 { color: #d1b8fa !important; }
-html[data-tema-ivas="escuro"] .text-violet-800 { color: #d9c5ff !important; }
-html[data-tema-ivas="escuro"] .hero-agenda-descricao { color: #f3effa !important; }
-html[data-tema-ivas="escuro"] .fundo-card-destaque {
-  background-image: linear-gradient(180deg, rgb(201 162 74 / 0.1) 0%, rgb(33 28 41 / 0.98) 72%) !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-mata-600,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-mata-700,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-mata-800,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-mata-900 { color: #cbb8f2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-ouro-600,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-ouro-700 { color: #e5c77f !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-emerald-700,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-emerald-800,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-emerald-900 { color: #73d6ac !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-amber-700,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-amber-800,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-amber-900,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-orange-700 { color: #f3c477 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-red-700,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-rose-700 { color: #f3a4a4 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-sky-700,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-blue-700,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-indigo-700 { color: #a8c7fa !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-violet-700,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-purple-700,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-fuchsia-700 { color: #d1b8fa !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .text-violet-800 { color: #d9c5ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .hero-agenda-descricao { color: #f3effa !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .fundo-card-destaque {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-ouro-500) 10.0%, transparent) 0%, color-mix(in srgb, var(--esc-superficie) 98.0%, transparent) 72%) !important;
 }
-html[data-tema-ivas="escuro"] .cancelar-participacao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cancelar-participacao {
   color: #c48d9a !important;
   background-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .cancelar-participacao:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cancelar-participacao:hover {
   color: #e0aab4 !important;
   background-color: rgb(239 68 68 / 0.09) !important;
 }
 
-html[data-tema-ivas="escuro"] .border-white,
-html[data-tema-ivas="escuro"] .border-stone-100,
-html[data-tema-ivas="escuro"] .border-stone-200,
-html[data-tema-ivas="escuro"] .border-stone-200\/80,
-html[data-tema-ivas="escuro"] [class*="border-emerald-200"],
-html[data-tema-ivas="escuro"] [class*="border-emerald-300"],
-html[data-tema-ivas="escuro"] [class*="border-sky-200"],
-html[data-tema-ivas="escuro"] [class*="border-sky-300"],
-html[data-tema-ivas="escuro"] [class*="border-amber-200"],
-html[data-tema-ivas="escuro"] [class*="border-ouro-200"],
-html[data-tema-ivas="escuro"] [class*="border-red-200"],
-html[data-tema-ivas="escuro"] [class*="border-rose-300"],
-html[data-tema-ivas="escuro"] [class*="border-violet-200"],
-html[data-tema-ivas="escuro"] .divide-stone-100 > :not(:last-child),
-html[data-tema-ivas="escuro"] .divide-stone-200 > :not(:last-child) { border-color: #393241 !important; }
-html[data-tema-ivas="escuro"] .placeholder\:text-stone-400::placeholder { color: #958ca2 !important; }
-html[data-tema-ivas="escuro"] .campo,
-html[data-tema-ivas="escuro"] input:not([type="checkbox"]):not([type="radio"]),
-html[data-tema-ivas="escuro"] textarea,
-html[data-tema-ivas="escuro"] select { color-scheme: dark; }
-html[data-tema-ivas="escuro"] .campo {
-  background-color: #211c29 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .border-white,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .border-stone-100,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .border-stone-200,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .border-stone-200\/80,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-emerald-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-emerald-300"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-sky-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-sky-300"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-amber-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-ouro-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-red-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-rose-300"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [class*="border-violet-200"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .divide-stone-100 > :not(:last-child),
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .divide-stone-200 > :not(:last-child) { border-color: #393241 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .placeholder\:text-stone-400::placeholder { color: #958ca2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .campo,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] input:not([type="checkbox"]):not([type="radio"]),
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] textarea,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] select { color-scheme: dark; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .campo {
+  background-color: var(--esc-superficie) !important;
   border-color: #453d50 !important;
-  color: #f4f1f7 !important;
+  color: var(--esc-texto) !important;
 }
-html[data-tema-ivas="escuro"] .campo::placeholder,
-html[data-tema-ivas="escuro"] input::placeholder,
-html[data-tema-ivas="escuro"] textarea::placeholder { color: #958ca2 !important; }
-html[data-tema-ivas="escuro"] input[type="checkbox"],
-html[data-tema-ivas="escuro"] input[type="radio"] { accent-color: #a78bfa; }
-html[data-tema-ivas="escuro"] .hover\:bg-stone-50:hover { background-color: #282231 !important; }
-html[data-tema-ivas="escuro"] .hover\:bg-stone-100:hover { background-color: #302a39 !important; }
-html[data-tema-ivas="escuro"] .hover\:border-stone-300:hover { border-color: #51485e !important; }
-html[data-tema-ivas="escuro"] .ring-fundo-card { --tw-ring-color: rgb(33 28 41 / 0.56) !important; }
-html[data-tema-ivas="escuro"] .login-card {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .campo::placeholder,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] input::placeholder,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] textarea::placeholder { color: #958ca2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] input[type="checkbox"],
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] input[type="radio"] { accent-color: #a78bfa; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .hover\:bg-stone-50:hover { background-color: #282231 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .hover\:bg-stone-100:hover { background-color: var(--esc-borda) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .hover\:border-stone-300:hover { border-color: #51485e !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .ring-fundo-card { --tw-ring-color: color-mix(in srgb, var(--esc-superficie) 56.0%, transparent) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .login-card {
   background: linear-gradient(155deg, rgb(42 34 56 / 0.96), rgb(29 24 39 / 0.97)) !important;
-  border: 1px solid rgb(211 190 242 / 0.16);
-  --tw-ring-color: rgb(196 181 253 / 0.1) !important;
+  --tw-ring-color: color-mix(in srgb, var(--esc-violeta-300) 10.0%, transparent) !important;
   box-shadow: 0 20px 55px -24px rgb(5 3 12 / 0.72), inset 0 1px 0 rgb(255 255 255 / 0.05) !important;
   -webkit-backdrop-filter: blur(18px) saturate(125%);
   backdrop-filter: blur(18px) saturate(125%);
 }
-html[data-tema-ivas="escuro"] .pagina-login { background-color: #15111b !important; }
-html[data-tema-ivas="escuro"] .login-lado-form {
-  background: radial-gradient(ellipse at 48% 42%, #241b32 0%, #191521 58%, #14111a 100%) !important;
+/* Desktop: o formulário fica solto no painel, sem caixa (igual ao tema claro) */
+@media (min-width: 64rem) {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .login-card {
+    background: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > button,
-html[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > div,
-html[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li.ring-1 {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pagina-login { background-color: #15111b !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .login-lado-form {
+  background: radial-gradient(ellipse at 48% 42%, #241b32 0%, var(--esc-fundo-2) 58%, #14111a 100%) !important;
+}
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > button,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > div,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li.ring-1 {
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > button:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento > ul > li > button:hover {
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .avatar-presenca {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .avatar-presenca {
   --tw-ring-color: rgb(203 184 242 / 0.18) !important;
-  --tw-ring-offset-color: #211c29 !important;
+  --tw-ring-offset-color: var(--esc-superficie) !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .selo-guardiao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .selo-guardiao {
   background-color: rgb(59 130 246 / 0.24) !important;
   color: #c6e0ff !important;
 }
 /* Modal de inscrição: superfícies em camadas, sem contornos pesados no tema escuro. */
-html[data-tema-ivas="escuro"] .modal-inscricao-painel {
-  background: #1b1722 !important;
+.modal-anotacao-card { background: #faf9fc; border-color: #eae5ef; color: #29232f; }
+html[data-tema-ivas="escuro"] .pagamentos-filtros-modal { background: var(--esc-fundo-2); color: var(--esc-texto); }
+html[data-tema-ivas="escuro"] .pagamentos-filtros-modal :is(header, footer) { border-color: var(--esc-borda); }
+html[data-tema-ivas="escuro"] .pagamentos-filtros-modal :is(h2, .text-stone-700) { color: var(--esc-texto); }
+html[data-tema-ivas="escuro"] .pagamentos-filtros-modal .text-stone-500 { color: #b2a6bd; }
+html[data-tema-ivas="escuro"] .pagamentos-filtros-modal .campo { background: #15111b; border-color: #43394b; color: var(--esc-texto); }
+.modal-anotacao-icone { background: #eee8f4; color: #6d4c82; }
+.modal-anotacao-ajuda, .modal-anotacao-rodape { color: #756d7e; }
+.modal-anotacao-campo { background: #fff; border-color: #e2dce9; color: #29232f; }
+.modal-anotacao-campo::placeholder { color: #958d9e; }
+.modal-anotacao-campo:focus { border-color: #a88fbd; box-shadow: 0 0 0 3px rgb(141 109 168 / .13); }
+.modal-anotacao-campo:focus-visible { outline: none !important; }
+.modal-anotacao-tentar { color: #764d90; }
+.modal-anotacao-tentar:hover { background: rgb(141 109 168 / .1); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-card { background: var(--esc-superficie); border-color: var(--esc-borda); color: #f1ebf7; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-icone { background: #332742; color: #d3b8ec; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-ajuda,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-rodape { color: #afa3ba; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-campo { background: #17131d; border-color: #403647; color: #f1ebf7; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-campo::placeholder { color: #998da4; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-campo:focus { border-color: #856c9e; box-shadow: 0 0 0 3px rgb(156 119 190 / .15); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-tentar { color: #d5b7ec; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-anotacao-tentar:hover { background: rgb(156 119 190 / .12); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel {
+  background: var(--esc-fundo-2) !important;
   border-color: transparent !important;
   box-shadow: 0 28px 80px -24px rgb(0 0 0 / 0.78), inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
-  color: #f4f1f7;
+  color: var(--esc-texto);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel > header {
-  background: linear-gradient(155deg, #292332 0%, #211c29 82%) !important;
-  border-color: #342d3c !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel > header {
+  background: linear-gradient(155deg, var(--esc-superficie-2) 0%, var(--esc-superficie) 82%) !important;
+  border-color: var(--esc-borda) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel > footer {
-  background: #211c29 !important;
-  border-color: #342d3c !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel > footer {
+  background: var(--esc-superficie) !important;
+  border-color: var(--esc-borda) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel > .overflow-y-auto {
-  background-color: #1b1722;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel > .overflow-y-auto {
+  background-color: var(--esc-fundo-2);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel ul.rounded-2xl.border {
-  background-color: #211c29;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel ul.rounded-2xl.border {
+  background-color: var(--esc-superficie);
   border-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao {
   border-color: transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-icone {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-icone {
   border-color: transparent !important;
   outline: 0 !important;
   box-shadow: none !important;
@@ -1045,47 +1134,47 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-icone 
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-bonus-detalhe {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-bonus-detalhe {
   background: rgb(191 132 65 / 0.16) !important;
   color: #ddd4c8 !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-comprovante {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-comprovante {
   background-color: #25202d !important;
   border-color: transparent !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-card {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-card {
   background-color: #292431 !important;
   --tw-ring-color: transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-tag {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-tag {
   --tw-ring-color: transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-isento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-isento {
   background-color: rgb(115 70 161 / 0.28) !important;
   color: #ebd5ff !important;
   border: 1px solid rgb(205 169 242 / 0.2);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-isento svg {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-isento svg {
   color: #e4c3ff !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-pendente {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-pendente {
   background-color: rgb(198 138 49 / 0.18) !important;
   color: #f2c97c !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-informado {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-informado {
   background-color: rgb(198 138 49 / 0.18) !important;
   color: #f2c97c !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-avatar,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .avatar-presenca-sem-aro {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-avatar,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .avatar-presenca-sem-aro {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
   background-color: rgb(198 138 49 / 0.18) !important;
   color: #f2c97c !important;
   --tw-ring-color: transparent !important;
@@ -1121,71 +1210,71 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
   .tema-auto .consumo-pessoa-total { color: #451a03 !important; }
 }
 
-html:not([data-tema-ivas="escuro"]) .marca-logo-escura,
-html[data-tema-ivas="escuro"] .marca-logo-clara { display: none; }
+html:where(:not([data-tema]), [data-tema="ametista"]):not([data-tema-ivas="escuro"]) .marca-logo-escura,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .marca-logo-clara { display: none; }
 
 /* Créditos: superfícies mais limpas e contraste reforçado no tema escuro. */
-html[data-tema-ivas="escuro"] .admin-creditos-page .bg-white { background-color: #211c29 !important; }
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="bg-[#f5f6f7]"] { background-color: #282231 !important; }
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#1c1e21]"] { color: #f4f1f7 !important; }
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#65676b]"] { color: #bdb4cb !important; }
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#8a8d91]"] { color: #a79db4 !important; }
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="border-[#dadde1]"] { border-color: #3a3345 !important; }
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="divide-[#dadde1]"] > :not(:last-child) { border-color: #342d3c !important; }
-html[data-tema-ivas="escuro"] .admin-creditos-page .rounded-lg.border {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page .bg-white { background-color: var(--esc-superficie) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="bg-[#f5f6f7]"] { background-color: #282231 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#1c1e21]"] { color: var(--esc-texto) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#65676b]"] { color: #bdb4cb !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="text-[#8a8d91]"] { color: #a79db4 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="border-[#dadde1]"] { border-color: #3a3345 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="divide-[#dadde1]"] > :not(:last-child) { border-color: var(--esc-borda) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page .rounded-lg.border {
   border-color: transparent !important;
   box-shadow: 0 8px 22px -18px rgb(0 0 0 / 0.72), inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
 }
-html[data-tema-ivas="escuro"] .admin-creditos-page section.overflow-hidden.rounded-lg.border {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page section.overflow-hidden.rounded-lg.border {
   border-color: transparent !important;
   box-shadow: 0 12px 30px -22px rgb(0 0 0 / 0.78), inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
 }
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="active:bg-[#f5f6f7]"]:active,
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="hover:bg-[#f5f6f7]"]:hover,
-html[data-tema-ivas="escuro"] .admin-creditos-page [class~="focus-visible:bg-[#f5f6f7]"]:focus-visible {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="active:bg-[#f5f6f7]"]:active,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="hover:bg-[#f5f6f7]"]:hover,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page [class~="focus-visible:bg-[#f5f6f7]"]:focus-visible {
   background-color: #302a3b !important;
 }
-html[data-tema-ivas="escuro"] .admin-creditos-page .creditos-avatar {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page .creditos-avatar {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark {
-  background-color: #292333 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark {
+  background-color: var(--esc-superficie-2) !important;
   border-color: transparent !important;
   color: #d8c9f3 !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
 }
-html[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark[aria-pressed="true"] {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark[aria-pressed="true"] {
   background-color: #372b4b !important;
   color: #f0e9ff !important;
 }
-html[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-creditos-page .filtro-saldos-dark:hover {
   background-color: #332a43 !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista .participante-avatar,
-html[data-tema-ivas="escuro"] .ficha-participante .participante-avatar {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista .participante-avatar,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .ficha-participante .participante-avatar {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista .participante-tag,
-html[data-tema-ivas="escuro"] .ficha-participante .chip {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista .participante-tag,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .ficha-participante .chip {
   --tw-ring-color: transparent !important;
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa {
   --tw-ring-color: transparent !important;
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
-  background-color: rgb(139 92 246 / 0.14) !important;
+  background-color: color-mix(in srgb, var(--esc-violeta-500) 14.0%, transparent) !important;
 }
-html[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:hover {
-  background-color: rgb(139 92 246 / 0.22) !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:hover {
+  background-color: color-mix(in srgb, var(--esc-violeta-500) 22.0%, transparent) !important;
 }
-html[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:focus-visible {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:focus-visible {
   outline: 2px solid #cbb8f2 !important;
   outline-offset: 3px;
 }
@@ -1231,54 +1320,54 @@ html[data-tema-ivas="escuro"] .ficha-participante .botao-ficha-completa:focus-vi
 }
 
 @media (max-width: 1023px) {
-  html[data-tema-ivas="escuro"] .config-mobile-categoria {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .config-mobile-categoria {
     background-color: #1a1621 !important;
     border-color: transparent !important;
     box-shadow: 0 10px 24px -20px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
   }
-  html[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao {
     background-color: #1a1621 !important;
   }
-  html[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao > span:first-child {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao > span:first-child {
     background-color: #272030 !important;
     color: #b7a4d0 !important;
   }
-  html[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao:hover,
-  html[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao:active {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao:hover,
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .config-mobile-categoria .config-mobile-opcao:active {
     background-color: #211b2b !important;
   }
-  html[data-tema-ivas="escuro"] .config-mobile-categoria.divide-y > :not(:last-child) {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .config-mobile-categoria.divide-y > :not(:last-child) {
     border-color: #292330 !important;
   }
 }
 
 /* A tabela usa a mesma superfície dos cartões móveis de pessoas. */
-html[data-tema-ivas="escuro"] .participantes-lista tbody > tr {
-  background-color: #211c29 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista tbody > tr {
+  background-color: var(--esc-superficie) !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista tbody > tr > td {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista tbody > tr > td {
   background-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista tbody > tr:hover {
-  background-color: #292332 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista tbody > tr:hover {
+  background-color: var(--esc-superficie-2) !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-conferir {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-conferir {
   border-color: transparent !important;
   box-shadow: none !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista .participante-nome:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista .participante-nome:hover {
   color: #d2b5ff !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista .participante-telefone {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista .participante-telefone {
   color: #c5bdcf !important;
   text-decoration: none !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista .participante-telefone:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista .participante-telefone:hover {
   color: #6ee7b7 !important;
   text-decoration: none !important;
 }
-html[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-conferir {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-conferir {
   background-color: #3a2b1b !important;
   color: #f4c46e !important;
 }
@@ -1292,51 +1381,47 @@ html[data-tema-ivas="escuro"] .participantes-lista .participante-pagamento-confe
   .participantes-lista .participantes-exportar span { display: none; }
 }
 
-html[data-tema-ivas="escuro"] .cartao-evento-admin {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin {
   background-color: #251e36 !important;
 }
-html[data-tema-ivas="escuro"] .admin-header-avatar {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .admin-header-avatar {
   --tw-ring-color: #211a30 !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin:hover {
   background-color: #2b2240 !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin:hover h3 {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin:hover h3 {
   color: #f5efff !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-admin {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-admin {
   background-color: #211a30 !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin .avatar-equipe-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin .avatar-equipe-evento {
   --tw-ring-color: #251e36 !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin .avatar-img-equipe-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin .avatar-img-equipe-evento {
   --tw-ring-color: #251e36 !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin:hover .avatar-equipe-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin:hover .avatar-equipe-evento {
   --tw-ring-color: #2b2240 !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin:hover .avatar-img-equipe-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin:hover .avatar-img-equipe-evento {
   --tw-ring-color: #2b2240 !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin .capa-evento-passado {
-  filter: saturate(0.5) sepia(0.14) hue-rotate(245deg) !important;
-  opacity: 0.7;
-}
-html[data-tema-ivas="escuro"] .cartao-evento-admin .capa-evento-admin-passado {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin .capa-evento-admin-passado {
   background-color: #171321 !important;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin .capa-evento-admin-sombra {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin .capa-evento-admin-sombra {
   background:
     linear-gradient(90deg, rgb(12 8 22 / 0.52) 0%, transparent 24%, transparent 76%, rgb(12 8 22 / 0.52) 100%),
     linear-gradient(180deg, rgb(12 8 22 / 0.28) 0%, transparent 22%, transparent 72%, rgb(12 8 22 / 0.66) 100%);
   z-index: 0;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin-area {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin-area {
   background: linear-gradient(to top, rgb(10 7 18 / 0.9) 0%, rgb(10 7 18 / 0.42) 52%, transparent 100%) !important;
   z-index: 1;
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin {
   background: linear-gradient(135deg, rgb(73 51 96 / 0.7), rgb(18 12 29 / 0.82)) !important;
   color: #fff9ef !important;
   --tw-ring-color: rgb(239 222 255 / 0.3) !important;
@@ -1344,92 +1429,92 @@ html[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin {
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
   backdrop-filter: blur(10px) saturate(135%);
 }
-html[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin svg { color: #ffd37a !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cartao-evento-admin .tag-evento-admin svg { color: #ffd37a !important; }
 
 /* Presença no ritual: cartões e medidores em camadas noturnas, com os estados ainda nítidos. */
-html[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca {
   background-color: rgb(89 66 118 / 0.1) !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca:hover {
   background-color: rgb(89 66 118 / 0.2) !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .linha-presenca-ativa {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-presenca-ativa {
   background-image: linear-gradient(100deg, rgb(27 112 82 / 0.24), rgb(27 112 82 / 0.08) 48%, #1c1725) !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .linha-presenca-informada {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-presenca-informada {
   background-image: linear-gradient(100deg, rgb(153 105 36 / 0.18), transparent 56%) !important;
   border-left-color: #bd8d4d !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .copo-dose-consumo {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .copo-dose-consumo {
   background: #352b47 !important;
   border-color: #5b4b6d !important;
   box-shadow: inset 0 0 0 1px rgb(238 225 255 / 0.06) !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-liquido {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-liquido {
   background: linear-gradient(180deg, #8b6030, #68451f) !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote {
-  background-color: rgb(139 92 246 / 0.25) !important;
-  color: #e5d5ff !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote {
+  background-color: color-mix(in srgb, var(--esc-violeta-500) 25.0%, transparent) !important;
+  color: var(--esc-lilas) !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote svg { color: #d7c0ff !important; }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote svg { color: #d7c0ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario {
   background-color: rgb(192 78 220 / 0.23) !important;
   color: #f3c7ff !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario svg { color: #eda8ff !important; }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario svg { color: #eda8ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez {
   background-color: rgb(188 128 47 / 0.24) !important;
   color: #ffdc98 !important;
   --tw-ring-color: rgb(235 184 99 / 0.3) !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #ffd17b !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #ffd17b !important; }
 
 /* Acabamento dos modais de inscrição e dosagem no tema escuro. */
 .dose-botao-passo { background-color: #f0e9fc; color: #6d28d9; }
 .dose-botao-passo:hover:not(:disabled) { background-color: #e5d7fa; }
-html[data-tema-ivas="escuro"] .dose-botao-passo { background-color: rgb(124 58 237 / 0.2); color: #d9c5ff; }
-html[data-tema-ivas="escuro"] .dose-botao-passo:hover:not(:disabled) { background-color: rgb(124 58 237 / 0.3); }
-html[data-tema-ivas="escuro"] [role="dialog"][aria-modal="true"] > .fixed.inset-0,
-html[data-tema-ivas="escuro"] [role="dialog"][aria-modal="true"] > .absolute.inset-0,
-html[data-tema-ivas="escuro"] [role="alertdialog"] > .fixed.inset-0,
-html[data-tema-ivas="escuro"] dialog[open]::backdrop {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .dose-botao-passo { background-color: color-mix(in srgb, var(--esc-violeta-600) 20.0%, transparent); color: #d9c5ff; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .dose-botao-passo:hover:not(:disabled) { background-color: color-mix(in srgb, var(--esc-violeta-600) 30.0%, transparent); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [role="dialog"][aria-modal="true"] > .fixed.inset-0,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [role="dialog"][aria-modal="true"] > .absolute.inset-0,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] [role="alertdialog"] > .fixed.inset-0,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] dialog[open]::backdrop {
   background-color: rgb(8 6 12 / 0.86) !important;
   -webkit-backdrop-filter: blur(5px) !important;
   backdrop-filter: blur(5px) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-fundo {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-fundo {
   background: rgb(27 23 34 / 0.9) !important;
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-valor-destaque { color: #f5efff !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-titulo {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-valor-destaque { color: #f5efff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-titulo {
   color: #e9dcfb !important;
   font-size: 0.95rem !important;
   font-weight: 800 !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider {
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-webkit-slider-runnable-track {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-webkit-slider-runnable-track {
   width: 6px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(to top, #b57946 0 var(--dose-fill), #5a4850 var(--dose-fill) 100%);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-moz-range-track {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-moz-range-track {
   width: 6px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(to top, #b57946 0 var(--dose-fill), #5a4850 var(--dose-fill) 100%);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-webkit-slider-thumb {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 15px;
   height: 15px;
@@ -1440,7 +1525,7 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-webkit-slid
   box-shadow: none;
   transform: translateX(-5px);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-moz-range-thumb {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-moz-range-thumb {
   width: 15px;
   height: 15px;
   border: 0;
@@ -1449,26 +1534,26 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-slider::-moz-range-t
   box-shadow: none;
   transform: translateX(-5px);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho {
-  background: #1b1722 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho {
+  background: var(--esc-fundo-2) !important;
   border-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item {
-  background: #292332 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item {
+  background: var(--esc-superficie-2) !important;
   border-color: #393044 !important;
   color: #f3edf8 !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-stone-500 { color: #c4b8d0 !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-stone-300 { color: #8e829b !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-amber-950 { color: #e5d5ff !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-valor { color: #e5d5ff !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-horario { color: #b7a9cc !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor {
-  background: linear-gradient(180deg, #302a39, #25202d) !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-stone-500 { color: #c4b8d0 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-stone-300 { color: #8e829b !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-item .text-amber-950 { color: var(--esc-lilas) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-valor { color: var(--esc-lilas) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dose-horario { color: #b7a9cc !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor {
+  background: linear-gradient(180deg, var(--esc-borda), #25202d) !important;
   border-color: #494052 !important;
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-liquido {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-liquido {
   background: #b57946 !important;
   opacity: 1 !important;
 }
@@ -1480,20 +1565,20 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-liquido {
   border-color: #d9b769;
   box-shadow: inset 3px 0 0 #c79b3b, 0 8px 24px rgb(113 78 26 / 0.1);
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-reflexo {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .dose-medidor-reflexo {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.52) 0%, rgb(255 255 255 / 0.26) 50%, transparent 100%) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez {
-  background: linear-gradient(110deg, #262130, #211c29) !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez {
+  background: linear-gradient(110deg, #262130, var(--esc-superficie)) !important;
   border-color: #393044 !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez[aria-checked="true"] {
-  background: linear-gradient(110deg, #382e32 0%, #2c2530 58%, #211c29 100%) !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez[aria-checked="true"] {
+  background: linear-gradient(110deg, #382e32 0%, #2c2530 58%, var(--esc-superficie) 100%) !important;
   border-color: #886c47 !important;
   box-shadow: inset 3px 0 0 #d9ad60, 0 0 0 1px rgb(217 173 96 / 0.12), 0 8px 24px rgb(0 0 0 / 0.16) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle {
   background-color: rgb(18 17 30 / 0.28) !important;
   color: #d8d1e3 !important;
   border: 0 !important;
@@ -1503,39 +1588,39 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-toggle:hover {
   background-color: rgb(18 17 30 / 0.42) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-card {
-  background-color: #292332 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-card {
+  background-color: var(--esc-superficie-2) !important;
   color: #f4efff !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-credito-card {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-credito-card {
   background-color: #352b45 !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-credito-origem {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-credito-origem {
   border-color: rgb(230 215 245 / 0.12) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-pendente-card {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-pendente-card {
   background-color: #25202d !important;
   border-color: transparent !important;
   --tw-ring-color: transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .debito-participante-lista {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista {
   background: #29222b !important;
   border: 0 !important;
   box-shadow: none !important;
   --tw-ring-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .debito-participante-item {
-  background: #211c29 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-item {
+  background: var(--esc-superficie) !important;
   border: 0 !important;
 }
-html[data-tema-ivas="escuro"] .debito-participante-lista .text-red-900 { color: #f4dddf !important; }
-html[data-tema-ivas="escuro"] .debito-participante-lista .text-red-700 { color: #bdadb8 !important; }
-html[data-tema-ivas="escuro"] .debito-participante-lista .text-red-800 { color: #f0c6cb !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-900 { color: #f4dddf !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-700 { color: #bdadb8 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-800 { color: #f0c6cb !important; }
 .debito-participante-lista .btn-secundario {
   background: #eee5f8;
   border-color: #d9c5ed;
@@ -1543,15 +1628,15 @@ html[data-tema-ivas="escuro"] .debito-participante-lista .text-red-800 { color: 
 }
 .debito-participante-lista .btn-secundario:hover:not(:disabled) { background: #e5d5f5; }
 .debito-participante-lista .btn-secundario:disabled { opacity: 0.78; }
-html[data-tema-ivas="escuro"] .debito-participante-lista .btn-secundario {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .btn-secundario {
   background: #3c2f51 !important;
   border-color: transparent !important;
   color: #e1cdf5 !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .debito-participante-lista .btn-secundario:hover:not(:disabled) { background: #49395f !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho,
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .btn-secundario:hover:not(:disabled) { background: #49395f !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao {
   border-color: transparent !important;
   outline: 0 !important;
   box-shadow: none !important;
@@ -1559,22 +1644,22 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho {
   background: #26202f !important;
   color: #cdbfe0 !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-atalho:hover {
   background: #342a42 !important;
   color: #f0e9fa !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao {
   background: #30283b !important;
-  color: #e5d5ff !important;
+  color: var(--esc-lilas) !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao:hover { background: #3a3048 !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-informacoes-toggle {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dados-botao:hover { background: #3a3048 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-informacoes-toggle {
   background: #30283b !important;
-  color: #e5d5ff !important;
+  color: var(--esc-lilas) !important;
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
@@ -1582,16 +1667,16 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-informacoes-toggle 
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-informacoes-toggle:hover { background: #3a3048 !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-equipe-info-toggle {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-informacoes-toggle:hover { background: #3a3048 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-equipe-info-toggle {
   background: #30283b !important;
   color: #dfd0f1 !important;
   border: 0 !important;
   box-shadow: none !important;
   --tw-ring-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel button:hover .modal-equipe-info-toggle { background: #3a3048 !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-historico-icone {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel button:hover .modal-equipe-info-toggle { background: #3a3048 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-historico-icone {
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
@@ -1599,7 +1684,7 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-historico-icone {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-cancelar-inscricao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-cancelar-inscricao {
   border-color: transparent !important;
   outline: 0 !important;
   background-color: rgb(150 68 84 / 0.16) !important;
@@ -1609,107 +1694,105 @@ html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-cancelar-inscricao 
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-cancelar-inscricao:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-cancelar-inscricao:hover {
   background-color: rgb(165 75 91 / 0.25) !important;
   color: #f0bbc3 !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho > section {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho > section {
   background: #18141e !important;
   border-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho > section > div:nth-child(2) { border-color: #342d3c !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-amber-950 { color: #e5d5ff !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-amber-900 { color: #d2c2e8 !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-stone-900 { color: #f1ebfa !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez { color: #eee6f7 !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez * { border-color: transparent !important; }
-html[data-tema-ivas="escuro"] .consumo-resumo { background-image: linear-gradient(180deg, #211a31 0%, #191521 100%) !important; }
-html[data-tema-ivas="escuro"] .copo-dose-consumo .dose-copo-liquido { background: linear-gradient(180deg, #a88bd0, #674b91) !important; }
-html[data-tema-ivas="escuro"] .selo-mestre { background-color: rgb(201 125 57 / 0.17) !important; color: #e5b982 !important; }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca > img.avatar-presenca {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho > section > div:nth-child(2) { border-color: var(--esc-borda) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-amber-950 { color: var(--esc-lilas) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-amber-900 { color: #d2c2e8 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-dosagem-cabecalho .text-stone-900 { color: #f1ebfa !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez { color: #eee6f7 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-primeira-vez * { border-color: transparent !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-resumo { background-image: linear-gradient(180deg, #211a31 0%, var(--esc-fundo-2) 100%) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .copo-dose-consumo .dose-copo-liquido { background: linear-gradient(180deg, #a88bd0, #674b91) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .selo-mestre { background-color: rgb(201 125 57 / 0.17) !important; color: #e5b982 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-participante-presenca > img.avatar-presenca {
   transform: scale(1.08);
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario {
   background-color: rgb(190 72 214 / 0.3) !important;
   color: #f6d8ff !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
   background-color: rgb(190 133 49 / 0.28) !important;
   color: #ffdc98 !important;
 }
-html[data-tema-ivas="escuro"] nav[aria-label="Seções do evento"].fixed {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] nav[aria-label="Seções do evento"].fixed {
   background: linear-gradient(180deg, #17121f 0%, #100d16 100%) !important;
-  border-top-color: rgb(196 181 253 / 0.12) !important;
+  border-top-color: color-mix(in srgb, var(--esc-violeta-300) 12.0%, transparent) !important;
   box-shadow: 0 -10px 28px -16px rgb(0 0 0 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
   -webkit-backdrop-filter: blur(22px) saturate(1.35) !important;
   backdrop-filter: blur(22px) saturate(1.35) !important;
 }
-html[data-tema-ivas="escuro"] .central-registro {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .central-registro {
   background: #191520 !important;
   border-color: transparent !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
 }
-html[data-tema-ivas="escuro"] .central-registro .ring-1,
-html[data-tema-ivas="escuro"] .central-registro [class*="ring-"] { --tw-ring-color: transparent !important; }
-html[data-tema-ivas="escuro"] .central-autor-avatar { transform: scale(1.1); --tw-ring-shadow: 0 0 transparent !important; --tw-ring-offset-shadow: 0 0 transparent !important; box-shadow: none !important; }
-html[data-tema-ivas="escuro"] .central-novo-registro {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .central-registro .ring-1,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .central-registro [class*="ring-"] { --tw-ring-color: transparent !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .central-autor-avatar { transform: scale(1.1); --tw-ring-shadow: 0 0 transparent !important; --tw-ring-offset-shadow: 0 0 transparent !important; box-shadow: none !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .central-novo-registro {
   background: linear-gradient(110deg, #173d38, #15332f) !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .central-novo-registro:hover { background: #1c4941 !important; }
-html[data-tema-ivas="escuro"] .central-registro .rounded-full.ring-1 { --tw-ring-color: transparent !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .central-novo-registro:hover { background: #1c4941 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .central-registro .rounded-full.ring-1 { --tw-ring-color: transparent !important; }
 
 /* Cabeçalho de gestão do ritual: superfícies sem contorno e data legível no tema escuro. */
-html[data-tema-ivas="escuro"] .cabecalho-resumo-evento,
-html[data-tema-ivas="escuro"] .equipe-resumo-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
   border-color: transparent !important;
   --tw-ring-color: transparent !important;
   box-shadow: 0 14px 32px rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
 }
-html[data-tema-ivas="escuro"] .cabecalho-resumo-evento { background-color: #211a30 !important; }
-html[data-tema-ivas="escuro"] .equipe-resumo-evento { background-color: #1e182b !important; }
-html[data-tema-ivas="escuro"] .botao-ver-publico {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cabecalho-resumo-evento { background-color: #211a30 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-ver-publico {
   background: #302542 !important;
   border-color: transparent !important;
   color: #eee6fa !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06) !important;
 }
-html[data-tema-ivas="escuro"] .botao-ver-publico:hover { background: #3c2d53 !important; color: #fff !important; }
-html[data-tema-ivas="escuro"] .coluna-data-resumo-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-ver-publico:hover { background: #3c2d53 !important; color: #fff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .coluna-data-resumo-evento {
   background-color: #2b2340 !important;
   box-shadow: none !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:first-child { background-color: #49336a !important; color: #f4ecff !important; }
-html[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:nth-child(2) { color: #fff !important; }
-html[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:nth-child(3) { color: #d1c1e8 !important; }
-html[data-tema-ivas="escuro"] .consumo-icone {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:first-child { background-color: #49336a !important; color: var(--esc-lilas-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:nth-child(2) { color: #fff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .coluna-data-resumo-evento p:nth-child(3) { color: #d1c1e8 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-icone {
   background: linear-gradient(145deg, #b39850, #8d7135) !important;
   color: #332710 !important;
   box-shadow: 0 4px 10px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.18) !important;
 }
-html[data-tema-ivas="escuro"] .consumo-dose-segment.dose-1,
-html[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-1 { background-color: #725a2f !important; background-image: linear-gradient(135deg, #8e7138, #725a2f) !important; }
-html[data-tema-ivas="escuro"] .consumo-dose-segment.dose-2,
-html[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-2 { background-color: #403116 !important; background-image: linear-gradient(135deg, #574222, #403116) !important; }
-html[data-tema-ivas="escuro"] .consumo-dose-segment.dose-3,
-html[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-3 { background-color: #251c10 !important; background-image: linear-gradient(135deg, #342816, #251c10) !important; }
-html[data-tema-ivas="escuro"] .consumo-dose-segment.dose-1 { background: linear-gradient(135deg, #8e7138, #725a2f) !important; }
-html[data-tema-ivas="escuro"] .consumo-dose-segment.dose-2 { background: linear-gradient(135deg, #574222, #403116) !important; }
-html[data-tema-ivas="escuro"] .consumo-dose-segment.dose-3 { background: linear-gradient(135deg, #342816, #251c10) !important; }
-html[data-tema-ivas="escuro"] .consumo-dose-segment { border-color: rgb(42 31 13 / 0.5) !important; }
-html[data-tema-ivas="escuro"] .consumo-indicador-valor,
-html[data-tema-ivas="escuro"] .consumo-indicador-unidade,
-html[data-tema-ivas="escuro"] .consumo-pessoa-total { color: #e1d0ff !important; }
-html[data-tema-ivas="escuro"] .consumo-avatar {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-1,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-1 { background-color: #725a2f !important; background-image: linear-gradient(135deg, #8e7138, #725a2f) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-2,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-2 { background-color: #403116 !important; background-image: linear-gradient(135deg, #574222, #403116) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-3,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-legenda-cor.dose-3 { background-color: #251c10 !important; background-image: linear-gradient(135deg, #342816, #251c10) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-1 { background: linear-gradient(135deg, #8e7138, #725a2f) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-2 { background: linear-gradient(135deg, #574222, #403116) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-dose-segment.dose-3 { background: linear-gradient(135deg, #342816, #251c10) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-dose-segment { border-color: rgb(42 31 13 / 0.5) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-indicador-valor,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-indicador-unidade,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-pessoa-total { color: #e1d0ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-avatar {
   width: 42px !important;
   height: 42px !important;
   --tw-ring-shadow: 0 0 transparent !important;
@@ -1717,25 +1800,25 @@ html[data-tema-ivas="escuro"] .consumo-avatar {
   border: 0 !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .consumo-avatar:not(img),
-html[data-tema-ivas="escuro"] .participantes-lista .participante-avatar:not(img) {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-avatar:not(img),
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .participantes-lista .participante-avatar:not(img) {
   background-color: #40334f !important;
   background-image: linear-gradient(135deg, #59456e, #40334f) !important;
   color: #f0e7ff !important;
 }
-html[data-tema-ivas="escuro"] .consumo-indicador {
-  background-color: #191521 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .consumo-indicador {
+  background-color: var(--esc-fundo-2) !important;
   --tw-ring-color: transparent !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.025) !important;
 }
-html[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] { color: #eee4ff !important; }
-html[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] svg { color: #e5c77f !important; }
-html[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] > span:last-child {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] { color: #eee4ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] svg { color: #e5c77f !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .aba-consumo-evento[aria-selected="true"] > span:last-child {
   background-color: rgb(214 180 94 / 0.16) !important;
   color: #f0d995 !important;
 }
-html[data-tema-ivas="escuro"] .indicador-consumo-ativo { background-color: #d6b45e !important; }
-html[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .indicador-consumo-ativo { background-color: #d6b45e !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
   border: 1px solid transparent !important;
   background:
     linear-gradient(145deg, rgb(37 29 53 / 0.9), rgb(28 22 42 / 0.88)) padding-box,
@@ -1745,7 +1828,7 @@ html[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
   box-shadow: 0 16px 36px rgb(0 0 0 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.045) !important;
 }
 @media (max-width: 767px) {
-  html[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
     background: transparent !important;
     border-color: transparent !important;
     box-shadow: none !important;
@@ -1753,91 +1836,103 @@ html[data-tema-ivas="escuro"] .cabecalho-resumo-evento {
     backdrop-filter: none !important;
   }
 }
-html[data-tema-ivas="escuro"] .botao-ver-publico {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-ver-publico {
   background: linear-gradient(135deg, #493664, #352649) !important;
   border: 1px solid rgb(208 185 240 / 0.18) !important;
   color: #f5edff !important;
   box-shadow: 0 5px 14px rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.1) !important;
 }
-html[data-tema-ivas="escuro"] .botao-ver-publico:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-ver-publico:hover {
   background: linear-gradient(135deg, #5a4278, #44315d) !important;
   border-color: rgb(218 198 246 / 0.3) !important;
   box-shadow: 0 7px 18px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.13) !important;
 }
-html[data-tema-ivas="escuro"] .equipe-resumo-evento .ring-2 { --tw-ring-color: #302542 !important; }
-html[data-tema-ivas="escuro"] .equipe-resumo-evento .md\:border-l { border-color: rgb(122 98 153 / 0.28) !important; }
-html[data-tema-ivas="escuro"] .agenda-publica-pagina { background-color: #191421 !important; }
-html[data-tema-ivas="escuro"] .agenda-evento-publico:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .equipe-no-cabecalho .ring-2 { --tw-ring-color: #302542 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .equipe-no-cabecalho .md\:border-l { border-color: rgb(122 98 153 / 0.28) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .agenda-publica-pagina { background-color: #191421 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .agenda-evento-publico:hover {
   background-color: #292039 !important;
   border-color: rgb(211 190 242 / 0.34) !important;
 }
-html[data-tema-ivas="escuro"] .agenda-evento-publico:hover .agenda-evento-publico-titulo { color: #f2d991 !important; }
-html[data-tema-ivas="escuro"] .filtro-agenda-ativo {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .agenda-evento-publico:hover .agenda-evento-publico-titulo { color: #f2d991 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .filtro-agenda-ativo {
   background: linear-gradient(135deg, #352746, #2b203a) !important;
   color: #f5edff !important;
   border: 1px solid rgb(204 178 235 / 0.42) !important;
   box-shadow: 0 0 0 1px rgb(160 125 201 / 0.12), 0 6px 20px -12px rgb(190 158 226 / 0.46) !important;
 }
-html[data-tema-ivas="escuro"] .filtro-agenda-ativo > span {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .filtro-agenda-ativo > span {
   background-color: #594276 !important;
   color: #fff8e6 !important;
 }
 
 /* Página pública do ritual: fundo profundo e dirigentes integrados à paleta noturna. */
-html[data-tema-ivas="escuro"] .pagina-evento-publico,
-html[data-tema-ivas="escuro"] .conteudo-evento-publico {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pagina-evento-publico,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .conteudo-evento-publico {
   background-color: #100d15 !important;
 }
-html[data-tema-ivas="escuro"] .dirigente-ritual-card {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .dirigente-ritual-card {
   background: linear-gradient(115deg, #2b2338 0%, #241e30 58%, #211b2c 100%) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .dirigente-ritual-card > div p:first-child { color: #f1ebf8 !important; }
-html[data-tema-ivas="escuro"] .dirigente-ritual-card > div p:last-child { color: #d8bd83 !important; }
-html[data-tema-ivas="escuro"] .dirigente-ritual-avatar {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .dirigente-ritual-card > div p:first-child { color: #f1ebf8 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .dirigente-ritual-card > div p:last-child { color: #d8bd83 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .dirigente-ritual-avatar {
   --tw-ring-color: #352b45 !important;
   --tw-ring-offset-color: #2b2338 !important;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.2) !important;
 }
 
 /* Pacotes pessoais: superfície elegante, numeral de fundo discreto e título mais presente. */
-html[data-tema-ivas="escuro"] .pacote-compra-card {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pacote-compra-card {
   border: 1px solid transparent !important;
   background:
     linear-gradient(145deg, #241d30 0%, #201a2b 55%, #1b1724 100%) padding-box,
-    linear-gradient(135deg, rgb(196 181 253 / 0.24), rgb(130 104 165 / 0.1) 52%, rgb(214 180 94 / 0.16)) border-box !important;
+    linear-gradient(135deg, color-mix(in srgb, var(--esc-violeta-300) 24.0%, transparent), rgb(130 104 165 / 0.1) 52%, rgb(214 180 94 / 0.16)) border-box !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 8px 22px -18px rgb(0 0 0 / 0.82) !important;
 }
-html[data-tema-ivas="escuro"] .pacote-compra-card:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pacote-compra-card:hover {
   background:
     linear-gradient(145deg, #2b2239 0%, #241d31 58%, #201a2b 100%) padding-box,
     linear-gradient(135deg, rgb(210 193 245 / 0.38), rgb(145 116 184 / 0.18) 52%, rgb(224 194 116 / 0.26)) border-box !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 26px -18px rgb(0 0 0 / 0.9) !important;
 }
-html[data-tema-ivas="escuro"] .pacote-compra-titulo { color: #cbb0ff !important; }
-html[data-tema-ivas="escuro"] .pacote-compra-numero {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pacote-compra-titulo { color: #cbb0ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pacote-compra-numero {
   color: transparent !important;
   background-image: linear-gradient(160deg, rgb(207 188 241 / 0.24), rgb(157 133 197 / 0.08) 75%) !important;
   background-clip: text !important;
   -webkit-background-clip: text !important;
 }
-html[data-tema-ivas="escuro"] .pacote-compra-card:hover .pacote-compra-numero {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pacote-compra-card:hover .pacote-compra-numero {
   background-image: linear-gradient(160deg, rgb(218 199 249 / 0.3), rgb(169 145 210 / 0.12) 75%) !important;
 }
-html[data-tema-ivas="escuro"] .pacote-compra-detalhe,
-html[data-tema-ivas="escuro"] .pacote-compra-descricao { color: #b9aec9 !important; }
-html[data-tema-ivas="escuro"] .pacote-compra-preco { color: #d7c3fa !important; }
-html[data-tema-ivas="escuro"] .menu-usuario-trigger {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pacote-compra-detalhe,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pacote-compra-descricao { color: #b9aec9 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .pacote-compra-preco { color: #d7c3fa !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-trigger {
   border-color: transparent !important;
   background-color: #211b2a !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .menu-usuario-trigger:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-trigger:hover {
   border-color: transparent !important;
   background-color: #2a2235 !important;
 }
 /* Menu público: seletor integrado e ação de saída discreta nos dois temas. */
+.menu-usuario-divisor { background-color: #d8cede; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-divisor { background-color: #574a64; }
+.menu-usuario-admin {
+  color: #67378d;
+  outline-color: #8b63ad;
+}
+.menu-usuario-admin:hover { color: #4d236f; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-admin {
+  color: #d2aff3;
+  outline-color: #c9abeb;
+}
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-admin:hover { color: #f0dcff; }
 .menu-usuario-sair,
 .menu-usuario-sair:hover {
   background: transparent !important;
@@ -1855,50 +1950,50 @@ html[data-tema-ivas="escuro"] .menu-usuario-trigger:hover {
 .menu-usuario-tema .seletor-tema-inline-menu button:hover {
   background-color: #eee9f3 !important;
 }
-html[data-tema-ivas="escuro"] .menu-usuario-sair,
-html[data-tema-ivas="escuro"] .menu-usuario-sair:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-sair,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-sair:hover {
   background: transparent !important;
   color: #d2cadb !important;
 }
-html[data-tema-ivas="escuro"] .menu-usuario-sair:hover { color: #f4effa !important; }
-html[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-sair:hover { color: var(--esc-lilas-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu {
   border-color: transparent !important;
   background: linear-gradient(145deg, #211b2a, #1d1825) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035) !important;
 }
-html[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button {
   color: #d2cadb !important;
 }
-html[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button:hover {
   background: #2a2235 !important;
-  color: #f4effa !important;
+  color: var(--esc-lilas-claro) !important;
 }
-html[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button[aria-pressed="true"] {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button[aria-pressed="true"] {
   background: linear-gradient(100deg, #382a4b, #30243f) !important;
-  color: #f4effa !important;
+  color: var(--esc-lilas-claro) !important;
   box-shadow: inset 2px 0 0 #b99add !important;
 }
-html[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button[aria-pressed="true"] svg {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .menu-usuario-tema .seletor-tema-inline-menu button[aria-pressed="true"] svg {
   color: #d6bdf4 !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-liquido {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-liquido {
   background: linear-gradient(180deg, #e2c77f 0%, #d6b45e 55%, #b99546 100%) !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-valor {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .dose-copo-valor {
   color: #332710 !important;
   text-shadow: 0 1px 0 rgb(255 239 190 / 0.28);
 }
-html[data-tema-ivas="escuro"] .proximo-ritual-data {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .proximo-ritual-data {
   background-color: #211b2a !important;
   --tw-ring-color: transparent !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05) !important;
 }
-html[data-tema-ivas="escuro"] .proximo-ritual-data-mes {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .proximo-ritual-data-mes {
   background: linear-gradient(135deg, #594276, #3c2c52) !important;
   color: #f4edff !important;
 }
-html[data-tema-ivas="escuro"] .proximo-ritual-data-dia { color: #f4effa !important; }
-html[data-tema-ivas="escuro"] .proximo-ritual-data-ano { color: #b9aec9 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .proximo-ritual-data-dia { color: var(--esc-lilas-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .proximo-ritual-data-ano { color: #b9aec9 !important; }
 .calendario-imagem-skeleton {
   background: linear-gradient(105deg, #e7e2ec 25%, #f6f3f8 40%, #e7e2ec 62%);
   background-size: 220% 100%;
@@ -1907,7 +2002,7 @@ html[data-tema-ivas="escuro"] .proximo-ritual-data-ano { color: #b9aec9 !importa
 @keyframes calendario-skeleton-brilho {
   to { background-position-x: -220%; }
 }
-html[data-tema-ivas="escuro"] .calendario-imagem-skeleton {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .calendario-imagem-skeleton {
   background: linear-gradient(105deg, #17181d 25%, #23242c 42%, #17181d 64%);
   background-size: 220% 100%;
 }
@@ -1918,9 +2013,9 @@ html[data-tema-ivas="escuro"] .calendario-imagem-skeleton {
 .evento-passado-atenuado > time { opacity: 0.6; }
 
 /* Etiquetas financeiras da lista de presença: cores semânticas, compactas e sem aro. */
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-ok {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-ok {
   background-color: rgb(35 147 99 / 0.2) !important;
   color: #8de0b3 !important;
   border: 0 !important;
@@ -1930,11 +2025,11 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-ok {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote svg,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario svg,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-ok svg { color: #8de0b3 !important; }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-confirmado-pacote svg,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario svg,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-ok svg { color: #8de0b3 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez {
   background-color: rgb(194 126 39 / 0.2) !important;
   color: #f4c579 !important;
   border: 0 !important;
@@ -1944,20 +2039,20 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente svg,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #f4c579 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente svg,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #f4c579 !important; }
 /* Isenção mantém a mesma identidade em todas as tags, inclusive no Financeiro. */
-html[data-tema-ivas="escuro"] .tag-isento,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-isento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .tag-isento,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-isento {
   background-color: rgb(115 70 161 / 0.28) !important;
   color: #ebd5ff !important;
   border-color: transparent !important;
   box-shadow: none !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .tag-isento svg,
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-isento svg { color: #e4c3ff !important; }
-html[data-tema-ivas="escuro"] .lista-presenca-evento img.avatar-presenca {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .tag-isento svg,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-isento svg { color: #e4c3ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento img.avatar-presenca {
   transform: scale(1.08);
   border-color: transparent !important;
   outline: 0 !important;
@@ -1966,45 +2061,45 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento img.avatar-presenca {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
 }
-html[data-tema-ivas="escuro"] .avatar-sem-foto {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .avatar-sem-foto {
   background: linear-gradient(145deg, #695486, #49365f) !important;
-  color: #f4ecff !important;
+  color: var(--esc-lilas-claro) !important;
   box-shadow: inset 0 0 0 1px rgb(220 201 248 / 0.16) !important;
 }
 
 /* Modal de edição de pacote e atalho para a ficha do participante. */
-html[data-tema-ivas="escuro"] .modal-pacote-backdrop { background: rgb(8 6 12 / 0.82) !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-editor {
-  background: #1b1722 !important;
-  border-color: #342d3c !important;
-  color: #f4f1f7 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-backdrop { background: rgb(8 6 12 / 0.82) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor {
+  background: var(--esc-fundo-2) !important;
+  border-color: var(--esc-borda) !important;
+  color: var(--esc-texto) !important;
 }
-html[data-tema-ivas="escuro"] .modal-pacote-fechar { color: #b8adca !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-fechar:hover { background: #302a39 !important; color: #f4effa !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-editor .bg-stone-50,
-html[data-tema-ivas="escuro"] .modal-pacote-editor dl { background-color: #211c29 !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-900,
-html[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-800 { color: #f4effa !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-700 { color: #e0d8e9 !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-600 { color: #c7bdd2 !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-500,
-html[data-tema-ivas="escuro"] .modal-pacote-editor .ajuda { color: #aa9fb7 !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-perfil {
-  background: #211c29 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-fechar { color: #b8adca !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-fechar:hover { background: var(--esc-borda) !important; color: var(--esc-lilas-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor .bg-stone-50,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor dl { background-color: var(--esc-superficie) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-900,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-800 { color: var(--esc-lilas-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-700 { color: #e0d8e9 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-600 { color: #c7bdd2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor .text-stone-500,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-editor .ajuda { color: #aa9fb7 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-perfil {
+  background: var(--esc-superficie) !important;
   border-color: #393044 !important;
 }
-html[data-tema-ivas="escuro"] .modal-pacote-perfil:hover {
-  background: #292332 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-perfil:hover {
+  background: var(--esc-superficie-2) !important;
   border-color: #59466f !important;
 }
-html[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:first-child,
-html[data-tema-ivas="escuro"] .modal-pacote-perfil > svg { color: #b8adca !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:nth-child(2) { color: #f4effa !important; }
-html[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:nth-child(3) { color: #d2baf4 !important; }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .linha-guardiao-presenca {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:first-child,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-perfil > svg { color: #b8adca !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:nth-child(2) { color: var(--esc-lilas-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-perfil > span > span:nth-child(3) { color: #d2baf4 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-guardiao-presenca {
   background-color: rgb(59 130 246 / 0.1) !important;
 }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .linha-guardiao-presenca:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-guardiao-presenca:hover {
   background-color: rgb(59 130 246 / 0.16) !important;
 }
 /* Créditos: a mesma legenda na ficha e no modal, com superfícies calmas no tema escuro. */
@@ -2013,78 +2108,78 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .linha-guardiao-presenca:ho
 .credito-bolinha.disponivel { background-color: #7442d6; color: #fff; }
 .credito-bolinha.bloqueado { background-color: #f7e5b2; color: #8a5815; }
 .credito-bolinha.cancelado { background-color: #d6d3d1; color: #57534e; }
-html[data-tema-ivas="escuro"] .credito-resumo-card { background-color: #1b1724; border-color: #342c43; }
-html[data-tema-ivas="escuro"] .credito-bolinha.utilizado { background-color: #206f58; color: #dcfff0; }
-html[data-tema-ivas="escuro"] .credito-bolinha.cedido { background-color: #2c638d; color: #e0f2ff; }
-html[data-tema-ivas="escuro"] .credito-bolinha.disponivel { background-color: #7242c4; color: #f4eaff; }
-html[data-tema-ivas="escuro"] .credito-bolinha.bloqueado { background-color: #65502b; color: #ffe5a8; }
-html[data-tema-ivas="escuro"] .credito-bolinha.cancelado { background-color: #39343f; color: #beb7c7; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-resumo-card { background-color: #1b1724; border-color: #342c43; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.utilizado { background-color: #206f58; color: #dcfff0; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.cedido { background-color: #2c638d; color: #e0f2ff; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.disponivel { background-color: #7242c4; color: #f4eaff; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.bloqueado { background-color: #65502b; color: #ffe5a8; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.cancelado { background-color: #39343f; color: #beb7c7; }
 
 /* Edição do evento: o tema usa data-tema-ivas, não a variante dark do sistema. */
-html[data-tema-ivas="escuro"] .editor-descricao {
-  background-color: #211c29 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .editor-descricao {
+  background-color: var(--esc-superficie) !important;
   border-color: #40374c !important;
 }
-html[data-tema-ivas="escuro"] .editor-descricao textarea {
-  background-color: #211c29 !important;
-  color: #f4f1f7 !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .editor-descricao textarea {
+  background-color: var(--esc-superficie) !important;
+  color: var(--esc-texto) !important;
   caret-color: #d5baf7;
 }
-html[data-tema-ivas="escuro"] .editor-descricao [role="toolbar"] {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .editor-descricao [role="toolbar"] {
   background-color: #272032;
   border-color: #40374c !important;
 }
-html[data-tema-ivas="escuro"] .numeracao-atual { box-shadow: none !important; }
-html[data-tema-ivas="escuro"] .bloco-mestres {
-  background: linear-gradient(145deg, #2b2431 0%, #231d2c 60%, #211c29 100%) !important;
-  border-color: rgb(201 162 74 / 0.25) !important;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .numeracao-atual { box-shadow: none !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .bloco-mestres {
+  background: linear-gradient(145deg, #2b2431 0%, #231d2c 60%, var(--esc-superficie) 100%) !important;
+  border-color: color-mix(in srgb, var(--color-ouro-500) 25.0%, transparent) !important;
   box-shadow: 0 10px 30px -20px rgb(0 0 0 / 0.55) !important;
 }
-html[data-tema-ivas="escuro"] .bloco-mestres-icone {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .bloco-mestres-icone {
   background: linear-gradient(145deg, #765b33, #4d391f) !important;
   color: #f6dfaa !important;
 }
-html[data-tema-ivas="escuro"] .selo-guardiao-reuniao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .selo-guardiao-reuniao {
   background-color: rgb(59 130 246 / 0.24) !important;
   color: #c6e0ff !important;
 }
-html[data-tema-ivas="escuro"] .avatar-sem-resposta-reuniao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .avatar-sem-resposta-reuniao {
   --tw-ring-shadow: 0 0 transparent !important;
   --tw-ring-offset-shadow: 0 0 transparent !important;
   box-shadow: none !important;
 }
 
 /* Cards internos acompanham a tonalidade da contribuição no tema escuro. */
-html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="sky"] { --contribuicao-interno: #101925; --contribuicao-texto: #bcd6f3; }
-html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="emerald"] { --contribuicao-interno: #0c1c1a; --contribuicao-texto: #a2dfce; }
-html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-interno: #191323; --contribuicao-texto: #d3bcec; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="sky"] { --contribuicao-interno: #101925; --contribuicao-texto: #bcd6f3; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="emerald"] { --contribuicao-interno: #0c1c1a; --contribuicao-texto: #a2dfce; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-interno: #191323; --contribuicao-texto: #d3bcec; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante {
   background: var(--contribuicao-interno) !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar,
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-voltar {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-voltar {
   background: rgb(255 255 255 / .075) !important;
   color: var(--contribuicao-texto) !important;
   border: 0 !important;
   box-shadow: none !important;
   --tw-ring-color: transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar svg,
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-editar-valor { color: var(--contribuicao-texto) !important; }
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar:hover,
-html[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-voltar:hover { background: rgb(255 255 255 / .12) !important; }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez { background: #173b50 !important; color: #95dbff !important; }
-html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #95dbff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar svg,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-editar-valor { color: var(--contribuicao-texto) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-comprovante-visualizar:hover,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-contribuicao-voltar:hover { background: rgb(255 255 255 / .12) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez { background: #173b50 !important; color: #95dbff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .tag-primeira-vez svg { color: #95dbff !important; }
 
 /* Superfícies claras e ações acompanham o status da contribuição. */
 .modal-card-contribuicao[data-contribuicao="sky"] { --contribuicao-claro: #fcfeff; --contribuicao-acao-texto: #175578; }
 .modal-card-contribuicao[data-contribuicao="emerald"] { --contribuicao-claro: #fcfffd; --contribuicao-acao-texto: #176149; }
 .modal-card-contribuicao[data-contribuicao="violet"] { --contribuicao-claro: #fefcff; --contribuicao-acao-texto: #643c88; }
-html:not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
-html:not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante { background: var(--contribuicao-claro) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"]):not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-status-card,
+html:where(:not([data-tema]), [data-tema="ametista"]):not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribuicao .modal-card-comprovante { background: var(--contribuicao-claro) !important; }
 .modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao {
   background: transparent !important;
   color: var(--contribuicao-acao-texto) !important;
@@ -2095,69 +2190,69 @@ html:not([data-tema-ivas="escuro"]) .modal-inscricao-painel .modal-card-contribu
   white-space: normal;
 }
 .modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao:hover:not(:disabled) { background: color-mix(in srgb, var(--contribuicao-acao-texto) 8%, transparent) !important; }
-html[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao] {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-card-contribuicao[data-contribuicao] {
   --contribuicao-acao-texto: var(--contribuicao-texto);
 }
 .modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao svg { color: inherit !important; }
 .modal-inscricao-painel .modal-card-contribuicao .modal-contribuicao-acao:focus-visible { outline: 2px solid var(--contribuicao-acao-texto); outline-offset: 3px; }
 
 /* Gestão do evento: base quase preta, com níveis sutis de superfície. */
-html[data-tema-ivas="escuro"] body:has(#pagina-evento) {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] body:has(#pagina-evento) {
   --color-fundo: #08090c;
   background-color: #08090c !important;
 }
-html[data-tema-ivas="escuro"] body:has(#pagina-evento) .evento-fundo-capa { opacity: .38; }
-html[data-tema-ivas="escuro"] #pagina-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .evento-fundo-capa { opacity: .38; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento {
   --evento-superficie: #101115;
   --evento-elevado: #17181e;
   --evento-borda: #272830;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .cartao {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .cartao {
   background-color: var(--evento-superficie) !important;
   border-color: #202127 !important;
   box-shadow: 0 8px 28px -20px rgb(0 0 0 / .75) !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .cabecalho-resumo-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .cabecalho-resumo-evento {
   background: linear-gradient(145deg, rgb(27 25 34 / .44), rgb(13 15 20 / .28)) !important;
   border-color: rgb(224 216 245 / .12) !important;
   -webkit-backdrop-filter: blur(22px) saturate(120%);
   backdrop-filter: blur(22px) saturate(120%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .035), 0 12px 30px -20px rgb(0 0 0 / .65) !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .linha-participante-presenca {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .linha-participante-presenca {
   background-color: rgb(170 158 196 / .025) !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .linha-participante-presenca:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .linha-participante-presenca:hover {
   background-color: rgb(170 158 196 / .07) !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .linha-guardiao-presenca {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .linha-guardiao-presenca {
   background-color: rgb(72 133 220 / .035) !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .linha-guardiao-presenca:hover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .linha-guardiao-presenca:hover {
   background-color: rgb(72 133 220 / .09) !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .linha-presenca-informada { background-color: rgb(194 145 55 / .045) !important; }
-html[data-tema-ivas="escuro"] #pagina-evento .linha-presenca-ativa { background-color: rgb(48 174 127 / .065) !important; }
-html[data-tema-ivas="escuro"] #pagina-evento .campo {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .linha-presenca-informada { background-color: rgb(194 145 55 / .045) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .linha-presenca-ativa { background-color: rgb(48 174 127 / .065) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .campo {
   background-color: #0c0d11 !important;
   border-color: #30303a !important;
   color: #eeedf3 !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .menu-pop {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .menu-pop {
   background: #15151c !important;
   border-color: #2a2932 !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] { border-color: #282730 !important; }
-html[data-tema-ivas="escuro"] .evento-nav-mobile {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] { border-color: #282730 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .evento-nav-mobile {
   background: rgb(10 10 14 / .96) !important;
   border-color: #25242d !important;
   box-shadow: 0 -8px 28px rgb(0 0 0 / .25) !important;
 }
-html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel {
   background-color: #0e0f13 !important;
 }
-html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel > header,
-html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel > footer {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel > header,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel > footer {
   background: #17171e !important;
   border-color: #282730 !important;
 }
@@ -2167,44 +2262,42 @@ html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel >
   border: 1px solid currentColor !important;
   box-shadow: none !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico { color: #d9cee9 !important; border-color: rgb(217 206 233 / .45) !important; }
-html[data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico:hover { background: transparent !important; border-color: #e8ddf6 !important; color: #f4efff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico { color: #d9cee9 !important; border-color: rgb(217 206 233 / .45) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .botao-ver-publico:hover { background: transparent !important; border-color: #e8ddf6 !important; color: #f4efff !important; }
 
 /* Carregamento escuro, sem flashes claros entre a navegação e os dados. */
-html[data-tema-ivas="escuro"] .esqueleto { background-color: #23242c !important; }
-html[data-tema-ivas="escuro"] body:has(.esqueleto-ritual) { --color-fundo: #08090c; background-color: #08090c !important; }
-html[data-tema-ivas="escuro"] .esqueleto-ritual .esqueleto { background-color: #1d1e26 !important; }
-html[data-tema-ivas="escuro"] .esqueleto-ritual section,
-html[data-tema-ivas="escuro"] .esqueleto-ritual [class~="bg-white/80"] { background: #101115 !important; border-color: #202127 !important; }
-html[data-tema-ivas="escuro"] .esqueleto-ritual [class~="border-stone-100"] { border-color: #1d1e25 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] body:has(.esqueleto-ritual) { --color-fundo: #08090c; background-color: #08090c !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .esqueleto-ritual section,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .esqueleto-ritual [class~="bg-white/80"] { background: #101115 !important; border-color: #202127 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .esqueleto-ritual [class~="border-stone-100"] { border-color: #1d1e25 !important; }
 
 /* Feedback de pressão em telas de toque, sem manter o hover após soltar. */
 @media (hover: none) {
-  html[data-tema-ivas="escuro"] #pagina-evento button.linha-participante-presenca:hover { background-color: rgb(170 158 196 / .025) !important; }
-  html[data-tema-ivas="escuro"] #pagina-evento button.linha-guardiao-presenca:hover { background-color: rgb(72 133 220 / .035) !important; }
-  html[data-tema-ivas="escuro"] #pagina-evento button.linha-participante-presenca:active { background-color: rgb(193 179 222 / .1) !important; }
-  html[data-tema-ivas="escuro"] #pagina-evento button.linha-guardiao-presenca:active { background-color: rgb(100 157 237 / .12) !important; }
-  html:not([data-tema-ivas="escuro"]) #pagina-evento button.linha-participante-presenca:active { background-color: #f0eaf8 !important; }
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento button.linha-participante-presenca:hover { background-color: rgb(170 158 196 / .025) !important; }
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento button.linha-guardiao-presenca:hover { background-color: rgb(72 133 220 / .035) !important; }
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento button.linha-participante-presenca:active { background-color: rgb(193 179 222 / .1) !important; }
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento button.linha-guardiao-presenca:active { background-color: rgb(100 157 237 / .12) !important; }
+  html:where(:not([data-tema]), [data-tema="ametista"]):not([data-tema-ivas="escuro"]) #pagina-evento button.linha-participante-presenca:active { background-color: #f0eaf8 !important; }
 }
 #pagina-evento [role="tablist"] .indicador-aba-evento { background-color: #8739de !important; }
 #pagina-evento [role="tablist"] [aria-selected="true"] .evento-aba-contador { background-color: #7030b5 !important; color: #fff !important; }
-html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] .indicador-aba-evento { background-color: #a563f0 !important; }
-html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="true"] { color: #f3eafb !important; }
-html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="true"] svg { color: #c89cf9 !important; }
-html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"] { color: #8f899b !important; }
-html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"] .evento-aba-contador { background-color: #1c1923 !important; color: #a59bb4 !important; }
-html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"]:hover { color: #c6b9d7 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] .indicador-aba-evento { background-color: #a563f0 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="true"] { color: #f3eafb !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="true"] svg { color: #c89cf9 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"] { color: #8f899b !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"] .evento-aba-contador { background-color: #1c1923 !important; color: #a59bb4 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"]:hover { color: #c6b9d7 !important; }
 
-html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento {
   background: transparent !important;
   border: 1px solid #ffffff !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:first-child {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:first-child {
   background: #ffffff !important;
   color: #593477 !important;
 }
-html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(2) { color: #faf5ff !important; }
-html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(3) { color: #e2d5ef !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(2) { color: #faf5ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(3) { color: #e2d5ef !important; }
 
 #pagina-evento .menu-pop .webhook-menuitem { background: transparent !important; }
 @media (hover: hover) {
@@ -2217,14 +2310,14 @@ html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-ch
   color: #ffffff !important;
   box-shadow: 0 0 0 3px rgb(168 102 235 / .23), inset 0 0 0 1px rgb(235 213 255 / .28) !important;
 }
-html[data-tema-ivas="escuro"] .agenda-navegacao-toggle[aria-expanded="true"] {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .agenda-navegacao-toggle[aria-expanded="true"] {
   background: #954ce5 !important;
   box-shadow: 0 0 0 3px rgb(168 102 235 / .22), inset 0 0 0 1px rgb(235 213 255 / .3) !important;
 }
 
 /* Preferências da pessoa: os mesmos controles, com materiais e contraste adaptados. */
-html[data-tema-ivas="escuro"], .tema-escuro {
-  --cor-foco: #e2c57a;
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"], .tema-escuro {
+  --cor-foco: var(--color-ouro-300);
   --interface-superficie: #1a1428;
   --interface-texto: #f4f1f9;
   --interface-borda: #a79dc0;
@@ -2265,15 +2358,15 @@ html[data-tema-ivas="escuro"], .tema-escuro {
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :is(.vidro, .menu-pop, .cabecalho-resumo-evento, .superficie-navegacao),
-  html[data-tema-ivas="escuro"] .superficie-navegacao,
-  html[data-tema-ivas="escuro"] #pagina-evento :is(.cabecalho-resumo-evento, .menu-pop) {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .superficie-navegacao,
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento :is(.cabecalho-resumo-evento, .menu-pop) {
     background: var(--interface-superficie) !important;
     color: var(--interface-texto) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
   :is(.evento-nav-mobile, .dock-app, .barra-participar),
-  html[data-tema-ivas="escuro"] .evento-nav-mobile,
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .evento-nav-mobile,
   .tema-escuro .dock-app, .tema-auto .dock-app {
     background: var(--interface-barra) !important;
     -webkit-backdrop-filter: none !important;
@@ -2288,9 +2381,9 @@ html[data-tema-ivas="escuro"], .tema-escuro {
 }
 @media (prefers-contrast: more) {
   :is(.cartao, .campo, .menu-pop, .modal-inscricao-painel, .cabecalho-resumo-evento),
-  html[data-tema-ivas="escuro"] :is(.cartao, .campo, .menu-pop, .modal-inscricao-painel, .cabecalho-resumo-evento),
-  html[data-tema-ivas="escuro"] #pagina-evento :is(.cartao, .campo, .menu-pop, .cabecalho-resumo-evento),
-  html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] :is(.cartao, .campo, .menu-pop, .modal-inscricao-painel, .cabecalho-resumo-evento),
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento :is(.cartao, .campo, .menu-pop, .cabecalho-resumo-evento),
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel {
     border-color: var(--interface-borda) !important;
   }
   :is(.evento-nav-mobile, .dock-app) { border: 1px solid #e2c57a !important; }
@@ -2300,7 +2393,7 @@ html[data-tema-ivas="escuro"], .tema-escuro {
 /* No celular, o título do evento fica diretamente sobre o fundo da página. */
 @media (max-width: 47.999rem) {
   #pagina-evento .cabecalho-resumo-evento,
-  html[data-tema-ivas="escuro"] #pagina-evento .cabecalho-resumo-evento {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #pagina-evento .cabecalho-resumo-evento {
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -2310,15 +2403,15 @@ html[data-tema-ivas="escuro"], .tema-escuro {
 }
 
 /* O indicador ativo mantém a inversão de contraste, sem herdar o branco noturno dos cartões. */
-html[data-tema-ivas="escuro"] .evento-nav-mobile .evento-nav-indicador {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .evento-nav-mobile .evento-nav-indicador {
   background: #ffffff !important;
 }
-html[data-tema-ivas="escuro"] .evento-nav-mobile [role="tab"][aria-selected="true"] svg {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .evento-nav-mobile [role="tab"][aria-selected="true"] svg {
   color: #432966 !important;
 }
 
 /* Edição da equipe: a mesma base preta da gestão do evento, com elevação por tons neutros. */
-html[data-tema-ivas="escuro"] .modal-gestao-equipe {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe {
   --color-stone-50: #101115;
   --color-stone-100: #17181e;
   --color-stone-200: #30303a;
@@ -2326,27 +2419,27 @@ html[data-tema-ivas="escuro"] .modal-gestao-equipe {
   background: #0e0f13 !important;
   border-color: #272830 !important;
 }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe > header,
-html[data-tema-ivas="escuro"] .modal-gestao-equipe > footer {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe > header,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe > footer {
   background: #17171e !important;
   border-color: #272830 !important;
 }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-grupo {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-grupo {
   background: #101115 !important;
   border-color: #272830 !important;
 }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe .guarnicao-linha {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe .guarnicao-linha {
   background: transparent !important;
 }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe .guarnicao-aviso {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe .guarnicao-aviso {
   background: #0c0d11 !important;
   --tw-ring-color: #30303a;
 }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe :is(.campo, .btn-secundario, .bg-white) {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe :is(.campo, .btn-secundario, .bg-white) {
   background: #101115 !important;
   border-color: #30303a !important;
 }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-avatar {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-avatar {
   border: 0 !important;
   box-shadow: none !important;
 }
@@ -2357,16 +2450,16 @@ html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-avatar {
   box-shadow: 0 0 0 3px rgb(106 68 156 / 0.1);
   transition: box-shadow 150ms ease, outline-color 150ms ease;
 }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe .campo:focus-visible {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe .campo:focus-visible {
   outline-color: rgb(196 165 230 / 0.62);
-  box-shadow: 0 0 0 3px rgb(124 58 237 / 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--esc-violeta-600) 12.0%, transparent);
 }
 .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"] { background: rgb(106 68 156 / 0.09); }
 .modal-gestao-equipe .equipe-mestre-linha:hover { color: #55347f; background: rgb(106 68 156 / 0.06); }
 .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"]:hover { background: rgb(106 68 156 / 0.13); }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"] { background: rgb(124 58 237 / 0.13); }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha:hover { color: #c4a5e6; background: rgb(124 58 237 / 0.07); }
-html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"]:hover { background: rgb(124 58 237 / 0.18); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"] { background: color-mix(in srgb, var(--esc-violeta-600) 13.0%, transparent); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha:hover { color: #c4a5e6; background: color-mix(in srgb, var(--esc-violeta-600) 7.0%, transparent); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--esc-violeta-600) 18.0%, transparent); }
 
 /* Contador e ações compartilham uma coluna de 44px, sem recuo nas linhas da equipe. */
 .guarnicao-grupo-cabecalho { grid-template-columns: minmax(0, 1fr) 2.75rem; }
@@ -2386,19 +2479,19 @@ html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pre
 .guarnicao-remover { border: 0; background: #fff1f2; color: #be123c; }
 .guarnicao-remover:hover { background: #ffe4e6; color: #9f1239; }
 .guarnicao-remover:active { background: #fecdd3; }
-html[data-tema-ivas="escuro"] .guarnicao-remover {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .guarnicao-remover {
   background: rgb(251 113 133 / 0.06);
   color: #fda4af;
 }
-html[data-tema-ivas="escuro"] .guarnicao-remover:hover { background: rgb(251 113 133 / 0.14); color: #fecdd3; }
-html[data-tema-ivas="escuro"] .guarnicao-remover:active { background: rgb(251 113 133 / 0.22); }
-html[data-tema-ivas="escuro"] .guarnicao-avatar { border: 0 !important; box-shadow: none !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .guarnicao-remover:hover { background: rgb(251 113 133 / 0.14); color: #fecdd3; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .guarnicao-remover:active { background: rgb(251 113 133 / 0.22); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .guarnicao-avatar { border: 0 !important; box-shadow: none !important; }
 .guarnicao-adicionar { border: 0; background: #6a449c; color: #ffffff; }
 .guarnicao-adicionar:hover:not(:disabled) { background: #55347f; }
 .guarnicao-adicionar:disabled { opacity: 1; background: #ede7f4; color: #8a729f; box-shadow: none; }
-html[data-tema-ivas="escuro"] .guarnicao-adicionar { background: #7c3aed; color: #ffffff; }
-html[data-tema-ivas="escuro"] .guarnicao-adicionar:hover:not(:disabled) { background: #6d28d9; }
-html[data-tema-ivas="escuro"] .guarnicao-adicionar:disabled { background: #332041; color: #c4a5e6; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .guarnicao-adicionar { background: #7c3aed; color: #ffffff; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .guarnicao-adicionar:hover:not(:disabled) { background: #6d28d9; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .guarnicao-adicionar:disabled { background: #332041; color: #c4a5e6; }
 
 /* Busca da lista: foco violeta com respiração leve. */
 #participantes .busca-presenca .campo:focus {
@@ -2407,9 +2500,9 @@ html[data-tema-ivas="escuro"] .guarnicao-adicionar:disabled { background: #33204
   box-shadow: 0 0 0 1px rgb(106 68 156 / 0.72), 0 0 0 4px rgb(106 68 156 / 0.15);
   animation: busca-presenca-foco 3.2s ease-in-out infinite;
 }
-html[data-tema-ivas="escuro"] #participantes .busca-presenca .campo:focus {
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] #participantes .busca-presenca .campo:focus {
   border-color: #a987dc;
-  box-shadow: 0 0 0 1px rgb(169 135 220 / 0.85), 0 0 0 4px rgb(124 58 237 / 0.18);
+  box-shadow: 0 0 0 1px rgb(169 135 220 / 0.85), 0 0 0 4px color-mix(in srgb, var(--esc-violeta-600) 18.0%, transparent);
   animation-name: busca-presenca-foco-escuro;
 }
 @keyframes busca-presenca-foco {
@@ -2420,4 +2513,19 @@ html[data-tema-ivas="escuro"] #participantes .busca-presenca .campo:focus {
 }
 @media (prefers-reduced-motion: reduce) {
   #participantes .busca-presenca .campo:focus { animation: none; }
+}
+
+/* Divisor do menu lateral no modo escuro: linha de 1px que esmaece nas pontas */
+html[data-tema-ivas="escuro"] .menu-admin-lateral::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--divisor-menu, #c4b5fd) 12%, transparent),
+    color-mix(in srgb, var(--divisor-menu, #c4b5fd) 34%, transparent) 30%,
+    color-mix(in srgb, var(--divisor-menu, #c4b5fd) 34%, transparent) 70%,
+    color-mix(in srgb, var(--divisor-menu, #c4b5fd) 12%, transparent));
 }

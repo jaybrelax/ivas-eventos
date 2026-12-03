@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { exigirGestaoOperacionalDoEvento, guardiaoEmGestao, podeIsentarContribuicao } from "@/lib/gestao-evento";
+import { exigirGestaoOperacionalDoEvento, guardiaoEmGestao, podeGerenciarOuGuardiao, podeIsentarContribuicao } from "@/lib/gestao-evento";
+import { getUsuario } from "@/lib/auth";
+import { getEvento } from "@/lib/data";
 import { ID, Query } from "node-appwrite";
 import { createAdminClient } from "@/lib/appwrite";
 import { COMPROVANTES_BUCKET_ID, DB_ID, LABEL_PARTICIPANTE, TABLES } from "@/lib/config";
@@ -26,6 +28,28 @@ function revalidar(eventoId: string) {
   revalidatePath(`/eventos/${eventoId}`);
   revalidatePath("/minha-conta");
   revalidatePath("/admin/participantes", "layout");
+}
+
+/** Anotação interna da inscrição, sem interferir nos dados da contribuição. */
+export async function salvarAnotacaoAction(eventoId: string, inscricaoId: string, texto: unknown): Promise<Resultado> {
+  const u = await getUsuario();
+  const evento = await getEvento(eventoId);
+  if (!u || !evento || !(await podeGerenciarOuGuardiao(u, evento))) return { erro: "Sem permissão para anotar esta participação." };
+  if (typeof texto !== "string" || texto.length > 2000) return { erro: "A anotação deve ter até 2.000 caracteres." };
+  const { tablesDB } = createAdminClient();
+  let usuarioId: string;
+  try {
+    const inscricao = await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId }) as unknown as Inscricao;
+    if (inscricao.evento_id !== eventoId || inscricao.situacao === "cancelada") return { erro: "Inscrição inválida para este evento." };
+    usuarioId = inscricao.usuario_id;
+    await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId, data: { anotacao: texto.trim() || null } });
+  } catch (erro) {
+    console.error("Salvar anotação da inscrição:", erro);
+    return { erro: "Não foi possível salvar a anotação. Tente novamente." };
+  }
+  revalidatePath(`/admin/eventos/${eventoId}`);
+  revalidatePath(`/admin/participantes/${usuarioId}`);
+  return { ok: "Anotação salva." };
 }
 
 /** Coordenação (ou o mestre do evento) inclui um participante manualmente. */

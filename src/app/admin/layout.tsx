@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { exigir, getUsuario, pode } from "@/lib/auth";
 import { PERFIS, PODE } from "@/lib/config";
 import { getEvento, getInstituto } from "@/lib/data";
+import { resolverTema } from "@/lib/temas";
 import { MarcaInstituto } from "@/components/Marca";
 import { Menu, type GrupoMenu } from "./Menu";
 import { sair } from "../login/actions";
@@ -17,7 +18,10 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "IVAS Painel", statusBarStyle: "black-translucent" },
   icons: { apple: "/icons/admin-192.png" },
 };
-export const viewport: Viewport = { themeColor: "#1a0b2e" };
+export async function generateViewport(): Promise<Viewport> {
+  const instituto = await getInstituto();
+  return { themeColor: resolverTema(instituto.tema_admin).themeColor.admin };
+}
 
 export default async function PainelLayout({ children }: LayoutProps<"/">) {
   // Exceção restrita ao detalhe de um ritual: guardiões só entram nele durante a janela de gestão

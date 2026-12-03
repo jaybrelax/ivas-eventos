@@ -11,6 +11,7 @@ import { lerQuantidade } from "@/lib/creditos-regras";
 import { listarPlanos } from "@/lib/creditos";
 import { lerValor } from "@/lib/pagamento-regras";
 import { getConfigIA } from "@/lib/ia";
+import { temaValido } from "@/lib/temas";
 import { FONTES_TEXTO, FONTES_TITULO, fonteValida } from "@/lib/tipografia";
 import { getInstituto, listarTags, listarTipos } from "@/lib/data";
 import { lerHeroAgenda } from "@/lib/hero-agenda";
@@ -175,6 +176,26 @@ export async function salvarTipografia(_: Resultado, form: FormData): Promise<Re
   }
   revalidatePath("/", "layout");
   return { ok: "Tipografia salva. A página pública já usa as novas fontes." };
+}
+
+/** Tema da interface: um para o painel administrativo e outro para a área pública. */
+export async function salvarTemas(_: Resultado, form: FormData): Promise<Resultado> {
+  await exigir(["admin"]);
+  const admin = temaValido(form.get("tema_admin"));
+  const publico = temaValido(form.get("tema_publico"));
+  if (!admin || !publico) return { erro: "Escolha um tema da lista." };
+  const { tablesDB } = createAdminClient();
+  try {
+    await tablesDB.upsertRow({
+      databaseId: DB_ID, tableId: TABLES.instituto, rowId: INSTITUTO_ROW_ID,
+      data: { tema_admin: admin, tema_publico: publico },
+    });
+  } catch (e) {
+    console.error("Temas:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível salvar. Tente de novo." };
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Temas salvos. A interface já usa a nova aparência." };
 }
 
 /** Conteúdo, gradiente e imagens responsivas do topo da agenda pública. */

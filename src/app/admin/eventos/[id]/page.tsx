@@ -234,7 +234,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
         <MenuEventoMobile url={`${SITE_URL}${caminhoPublico}`} caminho={caminhoPublico} titulo={evento.titulo} resumo={{ capaFileId: evento.capa_file_id ?? null, data: `${dataPorExtenso(evento.data)} · ${evento.hora_inicio}`, numeros: formatarIdRitual(evento.ritual_numero_geral, evento.ritual_ano, evento.ritual_numero_ano), gestaoUrl: `${SITE_URL}/admin/eventos/${evento.$id}` }} claro={!!evento.capa_file_id} editarHref={editor ? `/admin/eventos/${evento.$id}/editar` : undefined} />
         <div className="hidden flex-wrap items-center gap-2 md:flex">
           <Link href={caminhoPublico} target="_blank" rel="noopener noreferrer" className="botao-ver-publico btn-secundario rounded-full!"><ExternalLink size={15} /> Ver público</Link>
-          {editor && <Link href={`/admin/eventos/${evento.$id}/editar`} className="btn-primario rounded-full!"><Pencil size={15} /> Editar evento</Link>}
+          {editor && <Link href={`/admin/eventos/${evento.$id}/editar`} className="btn-primario btn-editar-evento rounded-full!"><Pencil size={15} /> Editar evento</Link>}
         </div>
       </div>
       {um(sp.ok) === "salvo" && <AvisoEventoSalvo />}
@@ -284,9 +284,9 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
         </div>
         </div>
 
-        <div className={`cartao cabecalho-resumo-evento col-span-2 flex min-w-0 flex-col overflow-hidden p-0 sm:p-0 max-md:border-0! max-md:bg-transparent! max-md:shadow-none! max-md:backdrop-blur-none! md:col-span-1 md:justify-between md:divide-y-0 ${SUPERFICIE}`}>
+        <div className={`cartao cabecalho-resumo-evento col-span-2 flex min-w-0 flex-col overflow-hidden p-0 md:relative md:z-30 md:overflow-visible sm:p-0 max-md:border-0! max-md:bg-transparent! max-md:shadow-none! max-md:backdrop-blur-none! md:col-span-1 md:justify-between md:divide-y-0 ${SUPERFICIE}`}>
           {/* Título; a partir do tablet, a data fica à esquerda dele e horário e local logo abaixo */}
-          <div className="flex items-center gap-3 px-4 pt-3.5 pb-3 max-md:px-1! max-md:pt-1! max-md:pb-1! in-data-[aba=consumo]:py-2.5 in-data-[aba=justificados]:py-2.5 in-data-[aba=semResposta]:py-2.5 in-data-[aba=central]:py-2.5 in-data-[aba=financeiro]:py-2.5 in-data-[aba=consumo]:pl-2.5 in-data-[aba=justificados]:pl-2.5 in-data-[aba=semResposta]:pl-2.5 in-data-[aba=central]:pl-2.5 in-data-[aba=financeiro]:pl-2.5 md:flex-wrap md:items-start md:gap-x-4 md:gap-y-3.5 md:px-6! md:pt-5! md:pb-0!">
+          <div className="flex items-center gap-3 px-4 pt-3.5 pb-3 max-md:px-1! max-md:pt-1! max-md:pb-1! in-data-[aba=consumo]:py-2.5 in-data-[aba=justificados]:py-2.5 in-data-[aba=semResposta]:py-2.5 in-data-[aba=central]:py-2.5 in-data-[aba=financeiro]:py-2.5 in-data-[aba=consumo]:pl-2.5 in-data-[aba=justificados]:pl-2.5 in-data-[aba=semResposta]:pl-2.5 in-data-[aba=central]:pl-2.5 in-data-[aba=financeiro]:pl-2.5 md:items-start md:gap-x-5 md:px-6! md:pt-4! md:pb-3!">
             {/* Celular, fora de Participantes: a capa vira uma miniatura ao lado do título */}
             <span aria-hidden className="block h-12 w-0 -mr-3 shrink-0 scale-50 overflow-hidden rounded-xl bg-mata-900 opacity-0 ring-1 ring-black/[0.06] transition-all delay-100 duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none in-data-[aba=consumo]:mr-0 in-data-[aba=consumo]:w-12 in-data-[aba=consumo]:scale-100 in-data-[aba=consumo]:opacity-100 in-data-[aba=justificados]:mr-0 in-data-[aba=justificados]:w-12 in-data-[aba=justificados]:scale-100 in-data-[aba=justificados]:opacity-100 in-data-[aba=semResposta]:mr-0 in-data-[aba=semResposta]:w-12 in-data-[aba=semResposta]:scale-100 in-data-[aba=semResposta]:opacity-100 in-data-[aba=central]:mr-0 in-data-[aba=central]:w-12 in-data-[aba=central]:scale-100 in-data-[aba=central]:opacity-100 in-data-[aba=financeiro]:mr-0 in-data-[aba=financeiro]:w-12 in-data-[aba=financeiro]:scale-100 in-data-[aba=financeiro]:opacity-100 md:hidden!">
               {evento.capa_file_id && (
@@ -294,17 +294,10 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
                 <img src={urlImagem(evento.capa_file_id, 128)} alt="" className="h-full w-full object-cover" />
               )}
             </span>
-            {/* Data como ícone de calendário */}
-            <div className="coluna-data-resumo-evento hidden w-[68px] shrink-0 overflow-hidden rounded-lg bg-white text-center shadow-[0_1px_2px_rgb(0_0_0/0.06)] ring-1 ring-black/[0.06] md:block">
-              <p className="bg-mata-600 py-1 text-[10px] font-semibold tracking-[0.14em] text-white uppercase">{data.diaSemana.split("-")[0].slice(0, 3)}</p>
-              <p className="pt-1 text-[32px] leading-none font-extrabold tracking-tight text-stone-900 tabular-nums">{data.dia}</p>
-              <p className="pt-0.5 pb-1.5 text-[10px] font-medium tracking-[0.12em] text-stone-400 uppercase">{data.mesCurto}</p>
-            </div>
             <div className="min-w-0 flex-1">
               <h1 className="min-w-0 line-clamp-3 font-display text-[22px] leading-[1.15] font-semibold text-stone-900 transition-[font-size,color] duration-500 motion-reduce:transition-none max-md:in-data-[aba=consumo]:text-white max-md:in-data-[aba=consumo]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=justificados]:text-white max-md:in-data-[aba=justificados]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=semResposta]:text-white max-md:in-data-[aba=semResposta]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=central]:text-white max-md:in-data-[aba=central]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] max-md:in-data-[aba=financeiro]:text-white max-md:in-data-[aba=financeiro]:[text-shadow:0_1px_4px_rgb(0_0_0/0.45)] in-data-[aba=consumo]:text-lg in-data-[aba=justificados]:text-lg in-data-[aba=semResposta]:text-lg in-data-[aba=central]:text-lg in-data-[aba=financeiro]:text-lg md:text-[26px]! md:leading-[1.1] md:tracking-[-0.015em]" title={evento.titulo}>{evento.titulo}</h1>
-            </div>
-            {/* Horário e local: na linha de baixo, abaixo do card da data */}
-            <p className="hidden basis-full flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-stone-700 md:flex">
+            {/* Horário e local: abaixo do título, alinhados à esquerda */}
+            <p className="mt-2 hidden flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-stone-700 md:flex">
               <span className="inline-flex items-center gap-2">
                 <Clock size={16} className="shrink-0 text-mata-600" aria-hidden />
                 <span className="capitalize">{data.diaSemana}</span>
@@ -322,13 +315,39 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
                 )}
               </span>
             </p>
+            </div>
+            {/* Data como ícone de calendário, à direita do título */}
+            <div className="coluna-data-resumo-evento hidden w-[72px] shrink-0 overflow-hidden rounded-lg bg-white text-center shadow-[0_1px_2px_rgb(0_0_0/0.06)] ring-1 ring-black/[0.06] md:block">
+              <p className="bg-mata-600 py-1 text-[10px] font-semibold tracking-[0.14em] text-white uppercase">{data.diaSemana.split("-")[0].slice(0, 3)}</p>
+              <p className="pt-1 text-[32px] leading-none font-extrabold tracking-tight text-stone-900 tabular-nums">{data.dia}</p>
+              <p className="pt-0.5 pb-1.5 text-[10px] font-medium tracking-[0.12em] text-stone-400 uppercase">{data.mesCurto}</p>
+            </div>
           </div>
+
+          {/* Equipe do ritual dentro do card do título: uma linha só, avatares sobrepostos, engrenagem no canto */}
+          {temEquipe && (
+            <div className="equipe-no-cabecalho hidden md:block">
+              <div aria-hidden className="mx-6 h-px bg-gradient-to-r from-transparent via-stone-900/15 to-transparent" />
+              <div className="px-6 py-2.5">
+                <div className="flex min-w-0 flex-1 items-center gap-x-6">
+                  <GrupoLinha titulo="Mestres" Icone={Crown} cor="text-mata-700" pessoas={mestres} />
+                  {(guarnicao || reuniaoTipo || guardioes.length > 0) && (
+                    <GrupoLinha
+                      titulo="Guardiões" Icone={Shield} cor="text-sky-700" pessoas={guardioes}
+                      vagas={guarnicao ? guarnicao.vagas.masculino + guarnicao.vagas.feminino : undefined}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Numeração do ritual: dois cards iguais, o geral em destaque e o do ano ao lado */}
           <div className="hidden md:block">
             <div aria-hidden className="mx-6 h-px bg-gradient-to-r from-transparent via-stone-900/15 to-transparent" />
+            <div className="flex items-center">
             {(evento.ritual_numero_geral || evento.ritual_numero_ano) && (
-              <dl className="grid grid-cols-2 divide-x divide-stone-900/10 px-6 pt-4 pb-5">
+              <dl className="grid min-w-0 flex-1 grid-cols-2 divide-x divide-stone-900/10 pr-2 pl-6 pt-2 pb-3">
                 <div className="flex items-center justify-center gap-2 px-4 py-2">
                   <dt className="sr-only">Número geral do ritual</dt>
                   <dd className="inline-flex items-center gap-2 text-[15px] font-semibold text-mata-800 tabular-nums"><Hash size={16} className="text-mata-500" aria-hidden /> Ritual N° {evento.ritual_numero_geral ?? "–"}</dd>
@@ -339,29 +358,13 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
                 </div>
               </dl>
             )}
+            {editor && <div className="ml-auto pr-6">
+              {editor && <MenuEquipeCard mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }} guarnicao={guarnicao} reuniao={reuniao ? { eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: guardioesDaReuniao(evento) } : undefined} webhookLista={temWebhookLista ? { eventoId: evento.$id, eventoNome: evento.titulo } : undefined} />}
+            </div>}
+            </div>
           </div>
         </div>
       </section>
-
-      {/* Equipe do ritual: mestres e guardiões numa linha só, em card próprio (a partir do tablet) */}
-      {temEquipe && (
-        <div className={`cartao equipe-resumo-evento mb-3 hidden p-0 md:mb-4 md:block ${SUPERFICIE}`}>
-          {/* Título e engrenagem de gerenciar (fora da área rolável, para o menu não ser cortado) */}
-          <div className="flex items-center justify-between gap-3 px-6 pt-4">
-            <h2 className="text-sm font-semibold text-stone-900">Equipe do Ritual</h2>
-            {editor && <MenuEquipeCard mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }} guarnicao={guarnicao} reuniao={reuniao ? { eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: guardioesDaReuniao(evento) } : undefined} webhookLista={temWebhookLista ? { eventoId: evento.$id, eventoNome: evento.titulo } : undefined} />}
-          </div>
-          <div className="flex items-start overflow-x-auto px-6 pt-3 pb-4">
-            <GrupoCompacto titulo="Mestres" Icone={Crown} cor="text-mata-700" anel="ring-mata-300" pessoas={mestres} />
-            {(guarnicao || reuniaoTipo || guardioes.length > 0) && (
-              <GrupoCompacto
-                titulo="Guardiões" Icone={Shield} cor="text-sky-700" anel="ring-sky-300" pessoas={guardioes}
-                vagas={guarnicao ? guarnicao.vagas.masculino + guarnicao.vagas.feminino : undefined}
-              />
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Com abas, os números ficam na aba Financeiro */}
       {numeros && !comAbas && <div className="mb-3 md:mb-4">{numeros}</div>}
@@ -491,6 +494,32 @@ function Numero({ rotulo, valor, detalhe, cor = "text-stone-900", barra, alerta 
 }
 
 /** Grupo da equipe na faixa: cabeçalho com contagem e "Gerenciar", fotos pequenas com o primeiro nome. */
+/** Equipe numa linha só: rótulo, contagem e avatares sobrepostos (nomes no title), sem texto extra. */
+function GrupoLinha({ titulo, Icone, cor, pessoas, vagas }: {
+  titulo: string; Icone: typeof Crown; cor: string; pessoas: MembroEquipe[]; vagas?: number;
+}) {
+  return (
+    <div className="flex shrink-0 items-center gap-2.5">
+      <div className={`flex flex-col leading-tight ${cor}`}>
+        <p className="flex items-center gap-1 text-xs font-semibold tabular-nums">
+          <Icone size={14} aria-hidden />
+          <span>{pessoas.length}{vagas !== undefined ? `/${vagas}` : ""}</span>
+        </p>
+        <p className="mt-0.5 text-[11px] font-medium">{titulo}</p>
+      </div>
+      {pessoas.length > 0 && (
+        <ul className="flex gap-1.5">
+          {pessoas.map((p) => (
+            <li key={p.id} className="relative" title={p.nome}>
+              <Avatar nome={p.nome} foto={p.foto} tamanho={28} className="ring-2 ring-white" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function GrupoCompacto({ titulo, Icone, cor, anel, pessoas, vagas, acao }: {
   titulo: string; Icone: typeof Crown; cor: string; anel: string; pessoas: MembroEquipe[]; vagas?: number; acao?: React.ReactNode;
 }) {
