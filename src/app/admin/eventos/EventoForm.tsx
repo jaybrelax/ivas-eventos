@@ -1,9 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Flame, Hash, Maximize2, Sparkles, SquarePen, X, ImagePlus, Megaphone, Shield, Star, Trash2, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, FileText, Flame, Hash, Maximize2, Sparkles, SquarePen, Tags, X, ImagePlus, Megaphone, Shield, Star, Trash2, Users, type LucideIcon } from "lucide-react";
+import "./evento-form.css";
 import { IconeGenero } from "@/components/genero";
 import { IconeTipo } from "@/components/IconeTipo";
 import { InfoRitual } from "@/components/InfoRitual";
@@ -38,33 +39,32 @@ type Props = {
 };
 
 function Bloco({
+  id,
   titulo,
   sub,
   icone: Icone,
-  destaque = false,
   children,
 }: {
+  id?: string;
   titulo: string;
   sub?: string;
   icone?: LucideIcon;
-  /** Moldura dourada para o grupo ganhar destaque na página. */
-  destaque?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section className={`cartao space-y-5 ${destaque ? "bloco-mestres border-ouro-300 bg-gradient-to-br from-ouro-50 via-white to-white ring-1 ring-ouro-200/70" : ""}`}>
-      <div className={Icone ? "flex items-start gap-3" : ""}>
+    <section id={id} className="cartao evento-form-secao">
+      <header className="evento-form-secao-cabecalho">
         {Icone && (
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${destaque ? "bloco-mestres-icone bg-gradient-to-br from-ouro-300 to-ouro-600 text-white shadow-sm" : "bg-mata-50 text-mata-600"}`}>
-            <Icone size={19} />
+          <span className="evento-form-secao-icone">
+            <Icone size={19} aria-hidden />
           </span>
         )}
         <div>
-          <h2 className={`cartao-titulo ${destaque ? "text-lg" : ""}`}>{titulo}</h2>
+          <h2 className="cartao-titulo">{titulo}</h2>
           {sub && <p className="cartao-sub">{sub}</p>}
         </div>
-      </div>
-      {children}
+      </header>
+      <div className="evento-form-secao-conteudo">{children}</div>
     </section>
   );
 }
@@ -75,12 +75,14 @@ function Bloco({
  * `visivel` fica fora da parte recolhida, para campos que precisam estar sempre à mostra.
  */
 function BlocoRecolhivel({
+  id,
   titulo,
   sub,
   icone: Icone,
   visivel,
   children,
 }: {
+  id?: string;
   titulo: string;
   sub?: string;
   icone: LucideIcon;
@@ -88,15 +90,17 @@ function BlocoRecolhivel({
   children: React.ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
+  const conteudoId = useId();
   return (
-    <section className="cartao">
+    <section id={id} className="cartao evento-form-secao evento-form-recolhivel">
       <button
         type="button"
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
-        className="flex w-full cursor-pointer items-start gap-3 text-left select-none"
+        aria-controls={conteudoId}
+        className="evento-form-secao-cabecalho w-full cursor-pointer text-left select-none"
       >
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mata-50 text-mata-600"><Icone size={19} /></span>
+        <span className="evento-form-secao-icone"><Icone size={19} aria-hidden /></span>
         <span className="min-w-0 flex-1">
           <span className="cartao-titulo block">{titulo}</span>
           {sub && <span className="cartao-sub block">{sub}</span>}
@@ -104,15 +108,22 @@ function BlocoRecolhivel({
         <ChevronDown size={18} className={`mt-2.5 shrink-0 text-stone-400 transition ${aberto ? "rotate-180" : ""}`} />
       </button>
       {/* Sempre à vista, mesmo com o grupo fechado */}
-      {visivel && <div className="mt-5">{visivel}</div>}
+      {visivel && <div className="evento-form-secao-conteudo">{visivel}</div>}
       {/* Fechado só esconde: os campos continuam no formulário e são enviados */}
-      <div className={`mt-5 space-y-5 ${aberto ? "" : "hidden"}`}>{children}</div>
+      <div id={conteudoId} className="evento-form-secao-conteudo" hidden={!aberto}>{children}</div>
     </section>
   );
 }
 
 export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar, guarnicao, participantes, informacoes, podeConfigurar = false, iaPronta = false, renumerar }: Props) {
   const [estado, acao, pendente] = useActionState(salvarEvento, undefined);
+  const [secaoAtiva, setSecaoAtiva] = useState("evento-dados");
+  useEffect(() => {
+    const sincronizar = () => setSecaoAtiva(window.location.hash.slice(1) || "evento-dados");
+    sincronizar();
+    window.addEventListener("hashchange", sincronizar);
+    return () => window.removeEventListener("hashchange", sincronizar);
+  }, []);
   const padrao = enderecos.find((e) => e.padrao) ?? enderecos[0];
   const [endSel, setEndSel] = useState<string>(
     evento?.endereco_livre ? "__livre" : (evento?.endereco_id ?? padrao?.$id ?? "__livre"),
@@ -164,7 +175,7 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
 
   return (
     <form
-      className="pb-6"
+      className="evento-form pb-6"
       onSubmit={(e) => {
         // Envia sem limpar o formulário: se der erro, nada do que foi digitado se perde
         e.preventDefault();
@@ -175,14 +186,189 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
       {evento?.$id && <input type="hidden" name="id" value={evento.$id} />}
       {estado?.erro && <div className="mb-5"><Aviso>{estado.erro}</Aviso></div>}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <nav aria-label="Seções da edição" className="evento-form-nav">
+        <a href="#evento-dados" aria-current={secaoAtiva === "evento-dados" ? "location" : undefined}><CalendarDays size={15} aria-hidden /> Dados do evento</a>
+        <a href="#evento-conteudo" aria-current={secaoAtiva === "evento-conteudo" ? "location" : undefined}><FileText size={15} aria-hidden /> Conteúdo</a>
+        <a href="#evento-equipe" aria-current={secaoAtiva === "evento-equipe" ? "location" : undefined}><Users size={15} aria-hidden /> Equipe</a>
+        {tipo && (tipo.conta_como_ritual || (tipo.aberto_publico && !tipo.fechado_guardioes)) && <a href={tipo.conta_como_ritual ? "#evento-guarnicao" : "#evento-participantes"} aria-current={secaoAtiva === "evento-guarnicao" || secaoAtiva === "evento-participantes" ? "location" : undefined}><Shield size={15} aria-hidden /> Inscrições</a>}
+        <a href="#evento-capa" aria-current={secaoAtiva === "evento-capa" ? "location" : undefined}><ImagePlus size={15} aria-hidden /> Capa e divulgação</a>
+      </nav>
+      <div className="evento-form-corpo">
+      <div className="evento-form-grid">
         {/* Coluna principal */}
-        <div className="space-y-6">
-          <Bloco titulo="Informações" sub="O essencial que aparece na agenda e nos banners.">
-            <div className="grid gap-5 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
-              {/* Capa à esquerda de título, data e endereço */}
+        <div className="evento-form-principal">
+          <Bloco id="evento-dados" titulo="Dados do evento" sub="Título, data e local que aparecem na agenda." icone={CalendarDays}>
+            <div className="evento-form-dados">
+              <div className="evento-form-campos">
+                <div className="evento-form-titulo-campo">
+                  <label className="rotulo" htmlFor="titulo">Título do evento</label>
+                  <input id="titulo" name="titulo" required maxLength={80} defaultValue={evento?.titulo} className="campo h-11 text-base" placeholder="Ex.: Ritual de Lua Cheia" />
+                </div>
+                <div className="evento-form-data-hora grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="rotulo" htmlFor="data">Data</label>
+                    <input id="data" name="data" type="date" required defaultValue={evento?.data} className="campo" />
+                  </div>
+                  <div>
+                    <label className="rotulo" htmlFor="hora_inicio">Horário de início</label>
+                    <input id="hora_inicio" name="hora_inicio" type="time" required defaultValue={evento?.hora_inicio ?? "19:00"} className="campo" />
+                  </div>
+                </div>
+                <div>
+                  <label className="rotulo" htmlFor="endereco_id">Local do encontro</label>
+                  <select id="endereco_id" name="endereco_id" value={endSel} onChange={(e) => setEndSel(e.target.value)} className="campo">
+                    {enderecos.map((e) => (
+                      <option key={e.$id} value={e.$id}>{e.apelido} — {e.endereco}</option>
+                    ))}
+                    <option value="__livre">Outro endereço…</option>
+                  </select>
+                  {endSel === "__livre" && (
+                    <input aria-label="Endereço completo do encontro" name="endereco_livre" defaultValue={evento?.endereco_livre ?? ""} className="campo mt-2" placeholder="Rua, número, bairro, cidade" autoFocus />
+                  )}
+                  {!enderecos.length && <p className="ajuda">Dica: cadastre endereços fixos em Configurações.</p>}
+                </div>
+              </div>
+            </div>
+          </Bloco>
+
+          <Bloco id="evento-conteudo" titulo="Descrição do encontro" sub="Informações e orientações específicas para a página deste evento." icone={FileText}>
+            <div>
+              <label className="sr-only" htmlFor="descricao">Descrição e observações</label>
+              <EditorDescricao inicial={evento?.descricao ?? ""} />
+            </div>
+          </Bloco>
+
+          <Bloco id="evento-tipo" titulo="Tipo e temática" sub="Escolha a categoria e os temas que acompanham este encontro." icone={Tags}>
+            <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Tipo do evento">
+              {tipos.filter((t) => t.ativo || t.$id === tipoId).map((t) => {
+                const on = tipoId === t.$id;
+                return (
+                  <label
+                    key={t.$id}
+                    className={`evento-form-tipo-opcao relative flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${on ? "shadow-sm" : "border-stone-200 hover:border-stone-300 hover:bg-stone-50"}`}
+                    style={on ? { borderColor: t.cor, background: `${t.cor}0d`, boxShadow: `0 0 0 3px ${t.cor}1f` } : undefined}
+                  >
+                    <input type="radio" name="tipo_id" value={t.$id} checked={on} onChange={() => setTipoId(t.$id)} className="sr-only" />
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg" style={{ background: `${t.cor}1a`, color: t.cor }}>
+                      <IconeTipo nome={t.icone} size={18} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-stone-900">{t.nome}</span>
+                      <span className="block text-xs text-stone-500">{t.conta_como_ritual ? "Conta como ritual" : "Evento"}</span>
+                    </span>
+                    {on && <span className="grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: t.cor }}><Check size={12} strokeWidth={3} /></span>}
+                  </label>
+                );
+              })}
+            </div>
+            {tipo?.descricao && (
+              <details className="evento-form-texto-padrao">
+                <summary>Texto incluído pelo tipo {tipo.nome}<ChevronDown size={15} aria-hidden /></summary>
+                <p className="text-sm leading-relaxed whitespace-pre-line">{tipo.descricao}</p>
+              </details>
+            )}
+          {(tags?.length ?? 0) > 0 && (
+            <div className="evento-form-tags">
+              <h3>Temas do encontro</h3>
+              <p className="cartao-sub">Os temas selecionados complementam a descrição pública.</p>
+              <div className="flex flex-wrap gap-2">
+                {tags!.filter((t) => t.ativo || tagsSel.includes(t.$id)).map((t) => {
+                  const on = tagsSel.includes(t.$id);
+                  const cor = t.cor || "#57534e";
+                  return (
+                    <label
+                      key={t.$id}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${on ? "" : "border-stone-200 text-stone-600 hover:border-stone-300 hover:bg-stone-50"}`}
+                      style={on ? { borderColor: cor, background: `${cor}14`, color: cor } : undefined}
+                    >
+                      <input
+                        type="checkbox"
+                        name="tags"
+                        value={t.$id}
+                        checked={on}
+                        onChange={(e) => setTagsSel((atual) => (e.target.checked ? [...atual, t.$id] : atual.filter((x) => x !== t.$id)))}
+                        className="sr-only"
+                      />
+                      <IconeTipo nome={t.icone || "hash"} size={14} strokeWidth={on ? 2.6 : 2} />
+                      {t.nome}
+                      {!t.ativo && <span className="text-xs opacity-70">(inativa)</span>}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          </Bloco>
+
+          <Bloco id="evento-equipe" titulo="Mestres" sub="Quem conduz o ritual. Toque nos nomes para escolher." icone={Flame}>
+            <EscolhaEquipe funcao="mestre" equipe={equipe} inicial={evento?.mestres ?? []} />
+          </Bloco>
+
+          {tipo?.fechado_guardioes && (
+            <Bloco titulo="Guardiões da reunião" sub="Equipe escalada para esta reunião. Os escolhidos entram como confirmados automaticamente." icone={Shield}>
+              <EscolhaEquipe funcao="guardiao" equipe={equipe} inicial={[...new Set([...(evento?.guardioes_escalados_reuniao ?? []), ...(evento?.guardioes ?? [])])]} campo="guardioes_escalados_reuniao" todaEquipe />
+            </Bloco>
+          )}
+
+          {tipo?.conta_como_ritual && (
+            <BlocoRecolhivel id="evento-guarnicao" titulo="Guarnição" icone={Shield} sub="Vagas e abertura de candidaturas para a equipe de apoio.">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="rotulo flex items-center gap-1.5" htmlFor="vagas_guardioes"><IconeGenero genero="masculino" size={14} /> Vagas de guardiões</label>
+                  <input id="vagas_guardioes" name="vagas_guardioes" type="number" min={0} max={50} defaultValue={evento?.vagas_guardioes ?? 2} className="campo" />
+                </div>
+                <div>
+                  <label className="rotulo flex items-center gap-1.5" htmlFor="vagas_guardias"><IconeGenero genero="feminino" size={14} /> Vagas de guardiãs</label>
+                  <input id="vagas_guardias" name="vagas_guardias" type="number" min={0} max={50} defaultValue={evento?.vagas_guardias ?? 2} className="campo" />
+                </div>
+              </div>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 p-3.5 transition hover:border-stone-300">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mata-50 text-mata-600"><Shield size={18} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-stone-900">Aceitar candidaturas</span>
+                  <span className="block text-xs text-stone-500">Desligue para fechar as inscrições deste evento. Quem já está inscrito continua.</span>
+                </span>
+                <input type="checkbox" name="candidaturas_abertas" defaultChecked={evento?.candidaturas_abertas ?? true} className="interruptor mt-1.5" />
+              </label>
+              {guarnicao && <div className="border-t border-stone-100 pt-5">{guarnicao}</div>}
+            </BlocoRecolhivel>
+          )}
+
+          {tipo && tipo.aberto_publico && !tipo.fechado_guardioes && (
+            <BlocoRecolhivel
+              id="evento-participantes"
+              titulo="Participantes"
+              icone={Users}
+              sub="Capacidade do evento e inscrições pela página pública."
+              visivel={
+                <div className="max-w-xs">
+                  <label className="rotulo" htmlFor="vagas_participantes">Vagas de participantes</label>
+                  <input id="vagas_participantes" name="vagas_participantes" type="number" min={0} max={1000} defaultValue={evento?.vagas_participantes ?? 30} className="campo" />
+                </div>
+              }
+            >
+              {tipo.conta_como_ritual ? (
+                <p className="text-xs text-stone-500">Segue a mesma configuração de candidaturas do grupo Guarnição acima.</p>
+              ) : (
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 p-3.5 transition hover:border-stone-300">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mata-50 text-mata-600"><Users size={18} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-stone-900">Aceitar inscrições</span>
+                    <span className="block text-xs text-stone-500">Desligue para fechar as inscrições deste evento. Quem já está inscrito continua.</span>
+                  </span>
+                  <input type="checkbox" name="candidaturas_abertas" defaultChecked={evento?.candidaturas_abertas ?? true} className="interruptor mt-1.5" />
+                </label>
+              )}
+              {participantes && <div className="border-t border-stone-100 pt-5">{participantes}</div>}
+            </BlocoRecolhivel>
+          )}
+        </div>
+
+        {/* Coluna lateral */}
+        <aside className="evento-form-lateral" aria-label="Capa e divulgação">
+          <Bloco id="evento-capa" titulo="Capa do evento" sub="A imagem que apresenta o encontro." icone={ImagePlus}>
               <div className="flex flex-col gap-2">
-                <span className="rotulo mb-0">Imagem de capa</span>
+                <span className="sr-only">Imagem de capa</span>
                 <label
                   className={`group relative flex aspect-square w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition ${
                     arrastando ? "border-mata-400 bg-mata-50" : capaPreview ? "border-transparent" : "border-stone-200 bg-stone-50 hover:border-mata-300 hover:bg-mata-50/40"
@@ -270,191 +456,9 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
                 {removerCapa && <input type="hidden" name="remover_capa" value="on" />}
                 {removerCapa && <p className="text-xs text-red-700">A capa atual será removida ao salvar.</p>}
               </div>
-              <div className="space-y-4">
-                <div>
-                  <label className="rotulo" htmlFor="titulo">Título do evento</label>
-                  <input id="titulo" name="titulo" required maxLength={80} defaultValue={evento?.titulo} className="campo h-11 text-base" placeholder="Ex.: Ritual de Lua Cheia" />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="rotulo" htmlFor="data">Data</label>
-                    <input id="data" name="data" type="date" required defaultValue={evento?.data} className="campo" />
-                  </div>
-                  <div>
-                    <label className="rotulo" htmlFor="hora_inicio">Horário de início</label>
-                    <input id="hora_inicio" name="hora_inicio" type="time" required defaultValue={evento?.hora_inicio ?? "19:00"} className="campo" />
-                  </div>
-                </div>
-                <div>
-                  <label className="rotulo" htmlFor="endereco_id">Endereço</label>
-                  <select id="endereco_id" name="endereco_id" value={endSel} onChange={(e) => setEndSel(e.target.value)} className="campo">
-                    {enderecos.map((e) => (
-                      <option key={e.$id} value={e.$id}>{e.apelido} — {e.endereco}</option>
-                    ))}
-                    <option value="__livre">Outro endereço…</option>
-                  </select>
-                  {endSel === "__livre" && (
-                    <input name="endereco_livre" defaultValue={evento?.endereco_livre ?? ""} className="campo mt-2" placeholder="Rua, número, bairro, cidade" autoFocus />
-                  )}
-                  {!enderecos.length && <p className="ajuda">Dica: cadastre endereços fixos em Configurações.</p>}
-                </div>
-              </div>
-            </div>
-            <div>
-              <label className="rotulo" htmlFor="descricao">Descrição e observações</label>
-              <EditorDescricao inicial={evento?.descricao ?? ""} />
-            </div>
+
           </Bloco>
-
-          <Bloco titulo="Tipo do evento" sub="Tipos marcados como ritual recebem numeração automática.">
-            <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
-              {tipos.filter((t) => t.ativo || t.$id === tipoId).map((t) => {
-                const on = tipoId === t.$id;
-                return (
-                  <label
-                    key={t.$id}
-                    className={`relative flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${on ? "shadow-sm" : "border-stone-200 hover:border-stone-300 hover:bg-stone-50"}`}
-                    style={on ? { borderColor: t.cor, background: `${t.cor}0d`, boxShadow: `0 0 0 3px ${t.cor}1f` } : undefined}
-                  >
-                    <input type="radio" name="tipo_id" value={t.$id} checked={on} onChange={() => setTipoId(t.$id)} className="sr-only" />
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg" style={{ background: `${t.cor}1a`, color: t.cor }}>
-                      <IconeTipo nome={t.icone} size={18} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-stone-900">{t.nome}</span>
-                      <span className="block text-xs text-stone-500">{t.conta_como_ritual ? "Conta como ritual" : "Evento"}</span>
-                    </span>
-                    {on && <span className="grid h-5 w-5 place-items-center rounded-full text-white" style={{ background: t.cor }}><Check size={12} strokeWidth={3} /></span>}
-                  </label>
-                );
-              })}
-            </div>
-            {tipo?.descricao && (
-              <p className="rounded-xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line text-stone-700 ring-1 ring-inset" style={{ background: `${tipo.cor}0d`, ["--tw-ring-color" as string]: `${tipo.cor}26` }}>
-                {tipo.descricao}
-              </p>
-            )}
-          </Bloco>
-
-          {(tags?.length ?? 0) > 0 && (
-            <Bloco titulo="Tags do evento" sub="O texto de cada tag marcada é somado à descrição na página do evento.">
-              <div className="flex flex-wrap gap-2">
-                {tags!.filter((t) => t.ativo || tagsSel.includes(t.$id)).map((t) => {
-                  const on = tagsSel.includes(t.$id);
-                  const cor = t.cor || "#57534e";
-                  return (
-                    <label
-                      key={t.$id}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${on ? "" : "border-stone-200 text-stone-600 hover:border-stone-300 hover:bg-stone-50"}`}
-                      style={on ? { borderColor: cor, background: `${cor}14`, color: cor } : undefined}
-                    >
-                      <input
-                        type="checkbox"
-                        name="tags"
-                        value={t.$id}
-                        checked={on}
-                        onChange={(e) => setTagsSel((atual) => (e.target.checked ? [...atual, t.$id] : atual.filter((x) => x !== t.$id)))}
-                        className="sr-only"
-                      />
-                      <IconeTipo nome={t.icone || "hash"} size={14} strokeWidth={on ? 2.6 : 2} />
-                      {t.nome}
-                      {!t.ativo && <span className="text-xs opacity-70">(inativa)</span>}
-                    </label>
-                  );
-                })}
-              </div>
-            </Bloco>
-          )}
-
-          {tipo?.conta_como_ritual && (
-            <Bloco titulo="Numeração" sub={podeNumerar ? "Automática ao salvar. Você pode ajustar se precisar." : "Gerada automaticamente ao salvar."}>
-              <div className="numeracao-atual flex items-center gap-2.5 rounded-xl bg-mata-50 px-3.5 py-2.5 text-sm text-mata-800 ring-1 ring-mata-100">
-                <Hash size={16} className="shrink-0" />
-                {idRitual ? <span>Numeração atual: <strong className="font-mono">{idRitual}</strong></span> : "O número geral e o do ano serão gerados ao salvar."}
-              </div>
-              {podeNumerar && evento?.ritual_numero_geral && (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  <div className="min-w-0">
-                    <label className="rotulo" htmlFor="rng">Nº geral</label>
-                    <input id="rng" name="ritual_numero_geral" type="number" min={1} defaultValue={evento.ritual_numero_geral ?? ""} className="campo" />
-                  </div>
-                  <div className="min-w-0">
-                    <label className="rotulo" htmlFor="rna">Nº no ano {evento.ritual_ano}</label>
-                    <input id="rna" name="ritual_numero_ano" type="number" min={1} defaultValue={evento.ritual_numero_ano ?? ""} className="campo" />
-                  </div>
-                </div>
-              )}
-              {renumerar}
-            </Bloco>
-          )}
-
-          <Bloco titulo="Mestres" sub="Quem conduz o ritual. Toque nos nomes para escolher." icone={Flame} destaque>
-            <EscolhaEquipe funcao="mestre" equipe={equipe} inicial={evento?.mestres ?? []} />
-          </Bloco>
-
-          {tipo?.fechado_guardioes && (
-            <Bloco titulo="Guardiões da reunião" sub="Equipe escalada para esta reunião. Os escolhidos entram como confirmados automaticamente." icone={Shield}>
-              <EscolhaEquipe funcao="guardiao" equipe={equipe} inicial={[...new Set([...(evento?.guardioes_escalados_reuniao ?? []), ...(evento?.guardioes ?? [])])]} campo="guardioes_escalados_reuniao" todaEquipe />
-            </Bloco>
-          )}
-
-          {tipo?.conta_como_ritual && (
-            <BlocoRecolhivel titulo="Guarnição" icone={Shield} sub="Os guardiões se candidatam na página do evento, por ordem de chegada. Defina quantas vagas há para cada gênero.">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="rotulo flex items-center gap-1.5" htmlFor="vagas_guardioes"><IconeGenero genero="masculino" size={14} /> Vagas de guardiões</label>
-                  <input id="vagas_guardioes" name="vagas_guardioes" type="number" min={0} max={50} defaultValue={evento?.vagas_guardioes ?? 2} className="campo" />
-                </div>
-                <div>
-                  <label className="rotulo flex items-center gap-1.5" htmlFor="vagas_guardias"><IconeGenero genero="feminino" size={14} /> Vagas de guardiãs</label>
-                  <input id="vagas_guardias" name="vagas_guardias" type="number" min={0} max={50} defaultValue={evento?.vagas_guardias ?? 2} className="campo" />
-                </div>
-              </div>
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 p-3.5 transition hover:border-stone-300">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mata-50 text-mata-600"><Shield size={18} /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-stone-900">Aceitar candidaturas</span>
-                  <span className="block text-xs text-stone-500">Desligue para fechar as inscrições deste evento. Quem já está inscrito continua.</span>
-                </span>
-                <input type="checkbox" name="candidaturas_abertas" defaultChecked={evento?.candidaturas_abertas ?? true} className="interruptor mt-1.5" />
-              </label>
-              {guarnicao && <div className="border-t border-stone-100 pt-5">{guarnicao}</div>}
-            </BlocoRecolhivel>
-          )}
-
-          {tipo && tipo.aberto_publico && !tipo.fechado_guardioes && (
-            <BlocoRecolhivel
-              titulo="Participantes"
-              icone={Users}
-              sub="Qualquer pessoa pode se inscrever pela página pública, por ordem de chegada."
-              visivel={
-                <div className="max-w-xs">
-                  <label className="rotulo" htmlFor="vagas_participantes">Vagas de participantes</label>
-                  <input id="vagas_participantes" name="vagas_participantes" type="number" min={0} max={1000} defaultValue={evento?.vagas_participantes ?? 30} className="campo" />
-                </div>
-              }
-            >
-              {tipo.conta_como_ritual ? (
-                <p className="text-xs text-stone-500">Segue a mesma configuração de candidaturas do grupo Guarnição acima.</p>
-              ) : (
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 p-3.5 transition hover:border-stone-300">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mata-50 text-mata-600"><Users size={18} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-stone-900">Aceitar inscrições</span>
-                    <span className="block text-xs text-stone-500">Desligue para fechar as inscrições deste evento. Quem já está inscrito continua.</span>
-                  </span>
-                  <input type="checkbox" name="candidaturas_abertas" defaultChecked={evento?.candidaturas_abertas ?? true} className="interruptor mt-1.5" />
-                </label>
-              )}
-              {participantes && <div className="border-t border-stone-100 pt-5">{participantes}</div>}
-            </BlocoRecolhivel>
-          )}
-        </div>
-
-        {/* Coluna lateral */}
-        <aside className="space-y-6 xl:sticky xl:top-8">
-          <section className="cartao space-y-3 p-4 sm:p-4">
-            <h2 className="cartao-titulo">Visibilidade</h2>
+          <Bloco titulo="Divulgação" sub="Onde este encontro aparece." icone={Megaphone}>
             <label
               className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                 destaque ? "border-ouro-300 bg-gradient-to-br from-ouro-50 to-white ring-2 ring-ouro-200/60" : "border-stone-200 hover:border-stone-300"
@@ -479,9 +483,31 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
               </span>
               <input type="checkbox" name="mostrar_banner" checked={banner} onChange={(e) => setBanner(e.target.checked)} className="interruptor mt-1.5" />
             </label>
-          </section>
+          </Bloco>
+          {tipo?.conta_como_ritual && (
+            <BlocoRecolhivel id="evento-numeracao" icone={Hash} titulo="Numeração" sub={idRitual || "Gerada automaticamente ao salvar."}>
+              <div className="numeracao-atual flex items-center gap-2.5 rounded-xl bg-mata-50 px-3.5 py-2.5 text-sm text-mata-800 ring-1 ring-mata-100">
+                <Hash size={16} className="shrink-0" />
+                {idRitual ? <span>Numeração atual: <strong className="font-mono">{idRitual}</strong></span> : "O número geral e o do ano serão gerados ao salvar."}
+              </div>
+              {podeNumerar && evento?.ritual_numero_geral && (
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div className="min-w-0">
+                    <label className="rotulo" htmlFor="rng">Nº geral</label>
+                    <input id="rng" name="ritual_numero_geral" type="number" min={1} defaultValue={evento.ritual_numero_geral ?? ""} className="campo" />
+                  </div>
+                  <div className="min-w-0">
+                    <label className="rotulo" htmlFor="rna">Nº no ano {evento.ritual_ano}</label>
+                    <input id="rna" name="ritual_numero_ano" type="number" min={1} defaultValue={evento.ritual_numero_ano ?? ""} className="campo" />
+                  </div>
+                </div>
+              )}
+              {renumerar}
+            </BlocoRecolhivel>
+          )}
+
           {tipo?.conta_como_ritual && informacoes && (
-            <section className="cartao space-y-4 p-4 sm:p-4">
+            <section className="cartao evento-form-secao evento-form-referencia">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="cartao-titulo">Na página do ritual</h2>
@@ -494,7 +520,10 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
                 )}
               </div>
               {informacoes.info_rituais?.trim() || informacoes.info_contribuicao?.trim() ? (
-                <div className="max-h-96 overflow-y-auto pr-1"><InfoRitual instituto={informacoes} compacto /></div>
+                <details className="evento-form-texto-padrao evento-form-referencia-conteudo">
+                  <summary>Consultar orientações e contribuição<ChevronDown size={15} aria-hidden /></summary>
+                  <div><InfoRitual instituto={informacoes} compacto /></div>
+                </details>
               ) : (
                 <p className="text-[13px] text-stone-500">Nenhum texto definido ainda{podeConfigurar ? " — preencha em Configurações › Informações." : "."}</p>
               )}
@@ -502,16 +531,17 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
           )}
         </aside>
       </div>
+      </div>
 
       {/* Barra de ações fixa */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/80 bg-white/85 backdrop-blur-md md:left-64 xl:left-72">
+      <div className="evento-form-acoes fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/80 bg-white/85 backdrop-blur-md md:left-64 xl:left-72 in-data-[menu=colapsado]:md:left-[4.5rem]!">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
-          <p className="hidden truncate text-sm text-stone-500 sm:block">
-            {evento?.$id ? "Editando evento" : "Novo evento"}{tipo && <> · <span className="font-medium" style={{ color: tipo.cor }}>{tipo.nome}</span></>}
+          <p className="evento-form-acoes-contexto hidden text-sm sm:block">
+            <span className="block font-semibold">{evento?.$id ? "Edição do evento" : "Novo evento"}</span><span className="block text-xs">As alterações são aplicadas ao salvar.</span>
           </p>
           <div className="flex w-full gap-2 sm:w-auto">
             <Link href={evento ? `/admin/eventos/${evento.$id}` : "/admin/eventos"} className="btn-secundario flex-1 sm:flex-none">Cancelar</Link>
-            <button type="submit" className="btn-primario flex-1 sm:flex-none sm:px-6" disabled={pendente}>
+            <button type="submit" className="btn-primario evento-form-salvar flex-1 sm:flex-none sm:px-6" disabled={pendente}>
               {pendente ? <><Carregando /> Salvando…</> : <><Check size={17} /> Salvar evento</>}
             </button>
           </div>

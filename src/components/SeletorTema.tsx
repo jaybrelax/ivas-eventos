@@ -69,7 +69,7 @@ export function SeletorTema({ compacto = false, painel = false, lateral = false,
   const Selecionado = OPCOES.find((opcao) => opcao.id === preferencia)?.Icone ?? Monitor;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="seletor-tema relative">
       <button
         type="button"
         onClick={() => setAberto((valor) => !valor)}

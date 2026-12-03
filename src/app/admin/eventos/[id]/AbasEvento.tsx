@@ -35,6 +35,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
   const [visitadas, setVisitadas] = useState<Set<string>>(() => new Set([abas.find((a) => a.id === inicial)?.id ?? abas[0].id]));
   const [montado, setMontado] = useState(false);
   const botoes = useRef<(HTMLButtonElement | null)[]>([]);
+  const botoesMobile = useRef<(HTMLButtonElement | null)[]>([]);
   const deTopo = abas.filter((a) => !a.soMobile);
   const comRodape = abas.length > 1;
 
@@ -83,14 +84,16 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
     window.history.replaceState(null, "", url);
     if (rolarAoTopo) window.scrollTo({ top: 0 });
   }
-  function teclas(e: KeyboardEvent, i: number) {
-    const n = deTopo.length;
+  function teclas(e: KeyboardEvent, i: number, mobile = false) {
+    const opcoes = mobile ? abas : deTopo;
+    const refs = mobile ? botoesMobile : botoes;
+    const n = opcoes.length;
     const ir = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
     if (ir === null) return;
     e.preventDefault();
     const alvo = (ir + n) % n;
-    escolher(deTopo[alvo].id);
-    botoes.current[alvo]?.focus();
+    escolher(opcoes[alvo].id, mobile);
+    refs.current[alvo]?.focus();
   }
 
   // Aba só do celular aberta no computador: mostra a primeira do topo no lugar
@@ -114,7 +117,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
         {/* Linha da aba ativa: um único traço que desliza até a aba clicada */}
         <span
           aria-hidden
-          className={`indicador-aba-evento pointer-events-none absolute bottom-0 left-0 h-[3px] rounded-full bg-mata-600 transition-[transform,width] duration-400 ease-[cubic-bezier(0.34,1.2,0.64,1)] motion-reduce:transition-none ${ativa === "consumo" ? "indicador-consumo-ativo" : ""}`}
+          className={`indicador-aba-evento pointer-events-none absolute bottom-0 left-0 h-[3px] rounded-full bg-mata-600 transition-[transform,width] duration-200 ease-out motion-reduce:transition-none ${ativa === "consumo" ? "indicador-consumo-ativo" : ""}`}
           style={{ width: linha.w, transform: `translateX(${linha.x}px)`, opacity: linha.w ? 1 : 0 }}
         />
         {deTopo.map((a, i) => {
@@ -153,7 +156,8 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
             key={a.id}
             role="tabpanel"
             id={`${base}-painel-${a.id}`}
-            aria-labelledby={`${base}-aba-${a.id}`}
+            aria-label={a.rotulo}
+            tabIndex={0}
             hidden={!visivel && !substituta}
             className={`${(visivel || substituta) && direcao ? (direcao > 0 ? "aba-da-direita" : "aba-da-esquerda") : ""} ${substituta ? "max-md:hidden" : ""} ${visivel && a.soMobile ? "md:hidden" : ""}`}
           >
@@ -168,38 +172,47 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
           aria-label="Seções do evento"
           className="evento-nav-mobile fixed inset-x-0 bottom-0 z-40 border-t border-white/20 bg-gradient-to-b from-mata-800/70 to-mata-900/80 pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_-8px_28px_-10px_rgb(20_42_29/0.45)] backdrop-blur-2xl backdrop-saturate-[1.8] md:hidden"
         >
-          <ul className="relative mx-auto grid h-[4.5rem] max-w-lg" style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }}>
+          <ul role="tablist" aria-label="Seções do evento" className="relative mx-auto grid min-h-[4.5rem] max-w-lg" style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }}>
             {/* Bolha de vidro que desliza (com mola) até a aba escolhida */}
             <li
               aria-hidden
-              className="pointer-events-none absolute top-2 left-0 flex justify-center transition-transform duration-500 ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none"
+              role="presentation"
+              className="pointer-events-none absolute top-2 left-0 flex justify-center transition-transform duration-200 ease-out motion-reduce:transition-none"
               style={{ width: `${100 / abas.length}%`, transform: `translateX(${Math.max(0, abas.findIndex((a) => a.id === ativa)) * 100}%)` }}
             >
-              <span className="h-9 w-14 rounded-full bg-white" />
+              <span className="evento-nav-indicador h-9 w-14 rounded-full bg-white" />
             </li>
-            {abas.map((a) => {
+            {abas.map((a, i) => {
               const Icone = ICONES[a.icone];
               const on = a.id === ativa;
               return (
-                <li key={a.id}>
+                <li key={a.id} role="presentation">
                   <button
+                    ref={(el) => { botoesMobile.current[i] = el; }}
                     type="button"
+                    role="tab"
+                    id={`${base}-aba-mobile-${a.id}`}
                     onClick={() => escolher(a.id, true)}
-                    aria-current={on ? "page" : undefined}
-                    className="group relative flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold"
+                    onKeyDown={(e) => teclas(e, i, true)}
+                    aria-selected={on}
+                    aria-controls={`${base}-painel-${a.id}`}
+                    tabIndex={on ? 0 : -1}
+                    className="group relative flex min-h-[4.5rem] h-full w-full flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-semibold focus-visible:outline-offset-[-4px]"
                   >
                     <span className="relative grid h-9 w-14 place-items-center">
                       <Icone
                         size={20}
                         strokeWidth={on ? 2.4 : 2}
                         aria-hidden
-                        className={`transition-all duration-500 ease-[cubic-bezier(0.34,1.7,0.64,1)] motion-reduce:transition-none group-active:scale-90 ${on ? "-translate-y-px scale-110 text-mata-700" : "scale-100 text-white/65"}`}
+                        className={`transition-[transform,color] duration-200 ease-out motion-reduce:transition-none group-active:scale-95 ${on ? "-translate-y-px scale-110 text-mata-700" : "scale-100 text-white/85"}`}
                       />
                       {a.detalhe && a.detalheSempre && (
                         <span className="absolute -top-1 right-1.5 grid h-4 min-w-4 animate-[surgir_0.35s_cubic-bezier(0.34,1.7,0.64,1)_both] place-items-center rounded-full bg-ouro-400 px-1 text-[10px] leading-none font-bold text-mata-950 tabular-nums">{a.detalhe}</span>
                       )}
                     </span>
-                    <span className={`max-[370px]:text-[10px] transition-all duration-300 ${on ? "translate-y-0 text-white" : "translate-y-px text-white/60"}`}>{a.rotulo}</span>
+                    <span className={`leading-tight transition-colors duration-150 ${on ? "text-white" : "text-white/85"}`}>
+                      {a.rotulo === "Participantes" ? <><span className="min-[370px]:hidden">Pessoas</span><span className="hidden min-[370px]:inline">Participantes</span></> : a.rotulo}
+                    </span>
                   </button>
                 </li>
               );

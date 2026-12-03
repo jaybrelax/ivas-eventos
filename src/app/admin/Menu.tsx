@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import type { Perfil } from "@/lib/config";
 import { House, UserRound, BarChart3, CalendarDays, Download, Image as ImageIcon, LogOut, Menu as MenuIcone, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Settings, Share, Shield, Ticket, Users, UsersRound, X } from "lucide-react";
 import { useInstalar } from "@/components/useInstalar";
 import { SeletorTema } from "@/components/SeletorTema";
+import { useDialogo } from "@/components/useDialogo";
 
 const ICONES = { calendar: CalendarDays, plus: Plus, chart: BarChart3, image: ImageIcon, settings: Settings, users: Users, shield: Shield, receipt: Receipt, participantes: UsersRound, ticket: Ticket };
 
@@ -41,12 +42,14 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
   const [dicaIos, setDicaIos] = useState(false);
   const inst = useInstalar();
   useEffect(() => setAberto(false), [path]);
+  const dialogo = useRef<HTMLDivElement>(null);
+  useDialogo(dialogo, () => setAberto(false), aberto);
   useEffect(() => {
-    if (!aberto) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [aberto]);
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const fecharNoDesktop = () => { if (desktop.matches) setAberto(false); };
+    desktop.addEventListener("change", fecharNoDesktop);
+    return () => desktop.removeEventListener("change", fecharNoDesktop);
+  }, []);
 
   const ativo = (href: string) =>
     href === "/admin/eventos" ? path.startsWith("/admin/eventos") : path.startsWith(href);
@@ -218,11 +221,11 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
         </div>
       </div>
       {aberto && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
-          <button className="absolute inset-0 bg-mata-950/60 backdrop-blur-sm" aria-label="Fechar menu" onClick={() => setAberto(false)} />
+        <div ref={dialogo} tabIndex={-1} className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
+          <div className="absolute inset-0 bg-mata-950/60 backdrop-blur-sm" aria-hidden onClick={() => setAberto(false)} />
           <div className="absolute inset-y-0 left-0 w-[min(20rem,85vw)] animate-gaveta shadow-2xl">
             {montar(false)}
-            <button onClick={() => setAberto(false)} className="absolute top-5 right-3 grid h-9 w-9 place-items-center rounded-lg text-mata-200 hover:bg-white/10" aria-label="Fechar menu">
+            <button data-foco-inicial onClick={() => setAberto(false)} className="absolute top-5 right-3 grid h-11 w-11 place-items-center rounded-lg text-mata-200 hover:bg-white/10" aria-label="Fechar menu">
               <X size={20} />
             </button>
           </div>

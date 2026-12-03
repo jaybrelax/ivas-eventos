@@ -82,17 +82,16 @@
   }
   /* Menu em pop-up: nasce do botão (canto superior direito) com mola e as opções entram em cascata */
   @keyframes menu-pop {
-    0% { opacity: 0; transform: translateY(-6px) scale(0.82); filter: blur(4px); }
-    60% { opacity: 1; filter: blur(0); }
-    100% { opacity: 1; transform: none; filter: blur(0); }
+    from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+    to { opacity: 1; transform: none; }
   }
   /* Troca de aba: o conteúdo desliza para o lado (da direita quando a aba nova está à direita) */
   @keyframes aba-da-direita {
-    from { opacity: 0; transform: translateX(36px); }
+    from { opacity: 0; transform: translateX(16px); }
     to { opacity: 1; transform: none; }
   }
   @keyframes aba-da-esquerda {
-    from { opacity: 0; transform: translateX(-36px); }
+    from { opacity: 0; transform: translateX(-16px); }
     to { opacity: 1; transform: none; }
   }
   @keyframes menu-item {
@@ -101,19 +100,18 @@
   }
 }
 @media not (prefers-reduced-motion: reduce) {
-  .aba-da-direita { animation: aba-da-direita 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .aba-da-esquerda { animation: aba-da-esquerda 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .menu-pop { transform-origin: top right; animation: menu-pop 0.34s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+  .aba-da-direita { animation: aba-da-direita 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .aba-da-esquerda { animation: aba-da-esquerda 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .menu-pop { transform-origin: top right; animation: menu-pop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .menu-pop.origem-esq { transform-origin: top left; }
-  .menu-pop > * { animation: menu-item 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .menu-pop > :nth-child(1) { animation-delay: 0.05s; }
-  .menu-pop > :nth-child(2) { animation-delay: 0.09s; }
-  .menu-pop > :nth-child(3) { animation-delay: 0.13s; }
-  .menu-pop > :nth-child(4) { animation-delay: 0.17s; }
-  .menu-pop > :nth-child(5) { animation-delay: 0.21s; }
 }
 
 html {
+  --cor-foco: #55347f;
+  --interface-superficie: #ffffff;
+  --interface-texto: #292524;
+  --interface-borda: #78716c;
+  --interface-barra: #35204f;
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
   /* Nada que passe da largura da tela pode alargar a página: no celular isso desloca o menu fixo do rodapé */
@@ -125,6 +123,7 @@ body {
   background: var(--color-fundo);
   color: #18201b;
   font-feature-settings: "cv11", "ss01";
+  font-optical-sizing: auto;
 }
 
 ::selection {
@@ -133,8 +132,8 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ouro-500);
-  outline-offset: 2px;
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 3px;
 }
 
 * {
@@ -147,7 +146,14 @@ body {
 .sem-barra::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Entrada do modal de inscrição: o painel sobe como uma folha, sem animar layout ou aplicar blur ao conteúdo. */
@@ -184,7 +190,7 @@ body {
 
 /* ---------- Formulários ---------- */
 @utility campo {
-  @apply h-10 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition placeholder:text-stone-400 hover:border-stone-300 focus:border-mata-400 focus:ring-4 focus:ring-mata-100 disabled:bg-stone-100 disabled:text-stone-500;
+  @apply h-10 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition placeholder:text-stone-500 hover:border-stone-300 focus:border-mata-400 focus:ring-4 focus:ring-mata-100 disabled:bg-stone-100 disabled:text-stone-500;
 }
 /*
  * Selo de confirmação (estilo Lottie, só SVG + CSS): o halo acende, a roseta entra girando com mola,
@@ -2170,11 +2176,228 @@ html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="fa
 html[data-tema-ivas="escuro"] #pagina-evento [role="tablist"] [aria-selected="false"]:hover { color: #c6b9d7 !important; }
 
 html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento {
-  background: #3a2e50 !important;
+  background: transparent !important;
+  border: 1px solid #ffffff !important;
 }
 html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:first-child {
-  background: #1b1526 !important;
-  color: #e1d3f2 !important;
+  background: #ffffff !important;
+  color: #593477 !important;
 }
 html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(2) { color: #faf5ff !important; }
 html[data-tema-ivas="escuro"] #pagina-evento .coluna-data-resumo-evento p:nth-child(3) { color: #e2d5ef !important; }
+
+#pagina-evento .menu-pop .webhook-menuitem { background: transparent !important; }
+@media (hover: hover) {
+  #pagina-evento .menu-pop .webhook-menuitem:hover { background: rgb(167 139 250 / .07) !important; }
+}
+#pagina-evento .menu-pop .webhook-menuitem:active { background: rgb(167 139 250 / .09) !important; }
+
+.agenda-navegacao-toggle[aria-expanded="true"] {
+  background: #7c3ac8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgb(168 102 235 / .23), inset 0 0 0 1px rgb(235 213 255 / .28) !important;
+}
+html[data-tema-ivas="escuro"] .agenda-navegacao-toggle[aria-expanded="true"] {
+  background: #954ce5 !important;
+  box-shadow: 0 0 0 3px rgb(168 102 235 / .22), inset 0 0 0 1px rgb(235 213 255 / .3) !important;
+}
+
+/* Preferências da pessoa: os mesmos controles, com materiais e contraste adaptados. */
+html[data-tema-ivas="escuro"], .tema-escuro {
+  --cor-foco: #e2c57a;
+  --interface-superficie: #1a1428;
+  --interface-texto: #f4f1f9;
+  --interface-borda: #a79dc0;
+  --interface-barra: #251639;
+}
+@media (prefers-color-scheme: dark) {
+  .tema-auto {
+    --cor-foco: #e2c57a;
+    --interface-superficie: #1a1428;
+    --interface-texto: #f4f1f9;
+    --interface-borda: #a79dc0;
+    --interface-barra: #251639;
+  }
+}
+.campo:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 3px;
+}
+.evento-nav-mobile [role="tab"]:focus-visible {
+  outline-color: #e2c57a;
+  border-radius: 0.75rem;
+}
+@media (max-width: 47.999rem), (pointer: coarse) {
+  :is(.btn, .btn-primario, .btn-secundario, .btn-fantasma, .btn-perigo, .btn-ouro, .btn-icone, .chip-app, .agenda-navegacao-toggle),
+  .segmentado > *, .menu-pop [role="menuitem"], .seletor-tema button,
+  [role="dialog"] button[aria-label^="Fechar"],
+  button[aria-label="Editar equipe do ritual"] {
+    min-height: 2.75rem;
+  }
+  :is(.btn-icone, .agenda-navegacao-toggle), .seletor-tema > button,
+  [role="dialog"] button[aria-label^="Fechar"],
+  button[aria-label="Editar equipe do ritual"] {
+    min-width: 2.75rem;
+  }
+  .campo { min-height: 2.75rem; }
+  :is(.campo, .campo-md) { font-size: 1rem; }
+  .modal-inscricao-painel > :last-child { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :is(.vidro, .menu-pop, .cabecalho-resumo-evento, .superficie-navegacao),
+  html[data-tema-ivas="escuro"] .superficie-navegacao,
+  html[data-tema-ivas="escuro"] #pagina-evento :is(.cabecalho-resumo-evento, .menu-pop) {
+    background: var(--interface-superficie) !important;
+    color: var(--interface-texto) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  :is(.evento-nav-mobile, .dock-app, .barra-participar),
+  html[data-tema-ivas="escuro"] .evento-nav-mobile,
+  .tema-escuro .dock-app, .tema-auto .dock-app {
+    background: var(--interface-barra) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* Sobre capas, o vidro precisa manter o texto e os ícones claros. */
+  .vidro { background: #251639 !important; color: #ffffff !important; }
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :is(.cartao, .campo, .menu-pop, .modal-inscricao-painel, .cabecalho-resumo-evento),
+  html[data-tema-ivas="escuro"] :is(.cartao, .campo, .menu-pop, .modal-inscricao-painel, .cabecalho-resumo-evento),
+  html[data-tema-ivas="escuro"] #pagina-evento :is(.cartao, .campo, .menu-pop, .cabecalho-resumo-evento),
+  html[data-tema-ivas="escuro"] body:has(#pagina-evento) .modal-inscricao-painel {
+    border-color: var(--interface-borda) !important;
+  }
+  :is(.evento-nav-mobile, .dock-app) { border: 1px solid #e2c57a !important; }
+  :focus-visible { outline-width: 3px !important; }
+}
+
+/* No celular, o título do evento fica diretamente sobre o fundo da página. */
+@media (max-width: 47.999rem) {
+  #pagina-evento .cabecalho-resumo-evento,
+  html[data-tema-ivas="escuro"] #pagina-evento .cabecalho-resumo-evento {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* O indicador ativo mantém a inversão de contraste, sem herdar o branco noturno dos cartões. */
+html[data-tema-ivas="escuro"] .evento-nav-mobile .evento-nav-indicador {
+  background: #ffffff !important;
+}
+html[data-tema-ivas="escuro"] .evento-nav-mobile [role="tab"][aria-selected="true"] svg {
+  color: #432966 !important;
+}
+
+/* Edição da equipe: a mesma base preta da gestão do evento, com elevação por tons neutros. */
+html[data-tema-ivas="escuro"] .modal-gestao-equipe {
+  --color-stone-50: #101115;
+  --color-stone-100: #17181e;
+  --color-stone-200: #30303a;
+  --color-stone-300: #454650;
+  background: #0e0f13 !important;
+  border-color: #272830 !important;
+}
+html[data-tema-ivas="escuro"] .modal-gestao-equipe > header,
+html[data-tema-ivas="escuro"] .modal-gestao-equipe > footer {
+  background: #17171e !important;
+  border-color: #272830 !important;
+}
+html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-grupo {
+  background: #101115 !important;
+  border-color: #272830 !important;
+}
+html[data-tema-ivas="escuro"] .modal-gestao-equipe .guarnicao-linha {
+  background: transparent !important;
+}
+html[data-tema-ivas="escuro"] .modal-gestao-equipe .guarnicao-aviso {
+  background: #0c0d11 !important;
+  --tw-ring-color: #30303a;
+}
+html[data-tema-ivas="escuro"] .modal-gestao-equipe :is(.campo, .btn-secundario, .bg-white) {
+  background: #101115 !important;
+  border-color: #30303a !important;
+}
+html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-avatar {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* Foco do campo de busca: halo curto e discreto, sem o contraste duro do anel global. */
+.modal-gestao-equipe .campo:focus-visible {
+  outline: 1px solid rgb(106 68 156 / 0.58);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgb(106 68 156 / 0.1);
+  transition: box-shadow 150ms ease, outline-color 150ms ease;
+}
+html[data-tema-ivas="escuro"] .modal-gestao-equipe .campo:focus-visible {
+  outline-color: rgb(196 165 230 / 0.62);
+  box-shadow: 0 0 0 3px rgb(124 58 237 / 0.12);
+}
+.modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"] { background: rgb(106 68 156 / 0.09); }
+.modal-gestao-equipe .equipe-mestre-linha:hover { color: #55347f; background: rgb(106 68 156 / 0.06); }
+.modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"]:hover { background: rgb(106 68 156 / 0.13); }
+html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"] { background: rgb(124 58 237 / 0.13); }
+html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha:hover { color: #c4a5e6; background: rgb(124 58 237 / 0.07); }
+html[data-tema-ivas="escuro"] .modal-gestao-equipe .equipe-mestre-linha[aria-pressed="true"]:hover { background: rgb(124 58 237 / 0.18); }
+
+/* Contador e ações compartilham uma coluna de 44px, sem recuo nas linhas da equipe. */
+.guarnicao-grupo-cabecalho { grid-template-columns: minmax(0, 1fr) 2.75rem; }
+.guarnicao-contador { justify-self: center; min-width: 2.75rem; justify-content: center; padding-inline: 0.375rem; }
+.guarnicao-acao {
+  display: inline-grid;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  place-items: center;
+  border-radius: 0.75rem;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.guarnicao-acao:disabled { pointer-events: none; opacity: 0.5; }
+.guarnicao-incluir > .campo { min-width: 0; height: 2.75rem; }
+.guarnicao-remover { border: 0; background: #fff1f2; color: #be123c; }
+.guarnicao-remover:hover { background: #ffe4e6; color: #9f1239; }
+.guarnicao-remover:active { background: #fecdd3; }
+html[data-tema-ivas="escuro"] .guarnicao-remover {
+  background: rgb(251 113 133 / 0.06);
+  color: #fda4af;
+}
+html[data-tema-ivas="escuro"] .guarnicao-remover:hover { background: rgb(251 113 133 / 0.14); color: #fecdd3; }
+html[data-tema-ivas="escuro"] .guarnicao-remover:active { background: rgb(251 113 133 / 0.22); }
+html[data-tema-ivas="escuro"] .guarnicao-avatar { border: 0 !important; box-shadow: none !important; }
+.guarnicao-adicionar { border: 0; background: #6a449c; color: #ffffff; }
+.guarnicao-adicionar:hover:not(:disabled) { background: #55347f; }
+.guarnicao-adicionar:disabled { opacity: 1; background: #ede7f4; color: #8a729f; box-shadow: none; }
+html[data-tema-ivas="escuro"] .guarnicao-adicionar { background: #7c3aed; color: #ffffff; }
+html[data-tema-ivas="escuro"] .guarnicao-adicionar:hover:not(:disabled) { background: #6d28d9; }
+html[data-tema-ivas="escuro"] .guarnicao-adicionar:disabled { background: #332041; color: #c4a5e6; }
+
+/* Busca da lista: foco violeta com respiração leve. */
+#participantes .busca-presenca .campo:focus {
+  outline: none;
+  border-color: #9d7ac5;
+  box-shadow: 0 0 0 1px rgb(106 68 156 / 0.72), 0 0 0 4px rgb(106 68 156 / 0.15);
+  animation: busca-presenca-foco 3.2s ease-in-out infinite;
+}
+html[data-tema-ivas="escuro"] #participantes .busca-presenca .campo:focus {
+  border-color: #a987dc;
+  box-shadow: 0 0 0 1px rgb(169 135 220 / 0.85), 0 0 0 4px rgb(124 58 237 / 0.18);
+  animation-name: busca-presenca-foco-escuro;
+}
+@keyframes busca-presenca-foco {
+  50% { box-shadow: 0 0 0 1px rgb(106 68 156 / 0.85), 0 0 0 5px rgb(106 68 156 / 0.22); }
+}
+@keyframes busca-presenca-foco-escuro {
+  50% { box-shadow: 0 0 0 1px rgb(196 165 230 / 0.95), 0 0 0 5px rgb(124 58 237 / 0.27); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #participantes .busca-presenca .campo:focus { animation: none; }
+}

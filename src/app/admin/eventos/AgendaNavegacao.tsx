@@ -103,7 +103,7 @@ export function AgendaNavegacao({
             aria-expanded={aberto}
             aria-controls="agenda-controles-mensais"
             onClick={() => setAberto((atual) => !atual)}
-            className="grid size-10 place-items-center rounded-full border-0 bg-mata-700 text-white shadow-sm transition-colors hover:bg-mata-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 sm:hidden"
+            className="agenda-navegacao-toggle grid size-10 place-items-center rounded-full border-0 bg-mata-700 text-white shadow-sm transition-colors hover:bg-mata-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 sm:hidden"
           >
             <CalendarDays size={20} aria-hidden />
           </button>

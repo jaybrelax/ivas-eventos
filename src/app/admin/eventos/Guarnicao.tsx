@@ -34,7 +34,7 @@ const GRUPO: Record<Sexo, { titulo: string; um: string }> = {
  * Guarnição do evento: vagas, candidatos, candidatura do guardião e ações do coordenador.
  * `embutido`: sem moldura nem cabeçalho, para ficar dentro do grupo "Guarnição" do formulário.
  */
-export function Guarnicao({ dados, embutido = false }: { dados: DadosGuarnicao; embutido?: boolean }) {
+export function Guarnicao({ dados, embutido = false, somenteEquipe = false }: { dados: DadosGuarnicao; embutido?: boolean; /** Modal de gestão: somente as listas e ações da equipe. */ somenteEquipe?: boolean }) {
   const [msg, setMsg] = useState<{ ok?: string; erro?: string }>();
   const [pendente, iniciar] = useTransition();
   const rodar = (fn: () => Promise<{ ok?: string; erro?: string }>) => iniciar(async () => setMsg(await fn()));
@@ -43,7 +43,7 @@ export function Guarnicao({ dados, embutido = false }: { dados: DadosGuarnicao; 
 
   return (
     <section id="guarnicao" className={`scroll-mt-6 space-y-5 ${embutido ? "" : "cartao"}`}>
-      {embutido ? (
+      {!somenteEquipe && (embutido ? (
         <p className="flex flex-wrap items-center gap-2 text-[13px] text-stone-500">
           <Shield size={14} className="text-stone-400" />
           Guardiões deste evento · cancelamento até 4 h antes do início ({dados.prazoTexto})
@@ -60,13 +60,13 @@ export function Guarnicao({ dados, embutido = false }: { dados: DadosGuarnicao; 
         </div>
         {!dados.abertas && <span className="chip bg-stone-100 text-stone-600">Candidaturas fechadas</span>}
       </div>
-      )}
+      ))}
 
       {msg && <Aviso tipo={msg.erro ? "erro" : "ok"}>{msg.erro ?? msg.ok}</Aviso>}
 
       {/* Situação do próprio guardião */}
-      {eu.guardiao && (
-        <div className="rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+      {!somenteEquipe && eu.guardiao && (
+        <div className="guarnicao-aviso rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
           {eu.situacao === "confirmada" ? (
             <Situacao icone={<CircleCheck size={18} className="text-emerald-600" />} texto="Você está confirmado(a) na guarnição deste evento.">
               <BotaoCancelar dados={dados} pendente={pendente} aoCancelar={() => rodar(() => cancelarAction(dados.eventoId))} />
@@ -105,12 +105,12 @@ export function Guarnicao({ dados, embutido = false }: { dados: DadosGuarnicao; 
           const livres = Math.max(0, vagas[sexo] - lista.length);
           const disponiveis = dados.disponiveis.filter((p) => p.sexo === sexo);
           return (
-            <div key={sexo} className="rounded-xl border border-stone-200/80 p-4">
-              <div className="mb-3 flex items-center justify-between">
+            <div key={sexo} className="equipe-grupo rounded-xl border border-stone-200/80 p-4">
+              <div className="guarnicao-grupo-cabecalho mb-3 grid items-center gap-2">
                 <p className="flex items-center gap-1.5 font-semibold text-stone-900">
                   <IconeGenero genero={sexo} size={16} /> {GRUPO[sexo].titulo}
                 </p>
-                <span className={`chip tabular-nums ${livres ? "bg-stone-100 text-stone-600" : "bg-mata-100 text-mata-800"}`}>
+                <span className={`guarnicao-contador chip tabular-nums ${livres ? "bg-stone-100 text-stone-600" : "bg-mata-100 text-mata-800"}`}>
                   {lista.length}/{vagas[sexo]}
                 </span>
               </div>
@@ -120,7 +120,7 @@ export function Guarnicao({ dados, embutido = false }: { dados: DadosGuarnicao; 
                   <Linha key={p.id} p={p} destaque={p.id === eu.id}>
                     {dados.gerenciar && (
                       <BotaoConfirmar
-                        className="btn-icone h-8 w-8 hover:bg-red-50 hover:text-red-700"
+                        className="guarnicao-acao guarnicao-remover"
                         title={`Retirar ${p.nome}`}
                         pergunta={`Retirar ${p.nome} da guarnição? O primeiro da lista de espera assume a vaga.`}
                         confirmar="Retirar"
@@ -160,7 +160,7 @@ export function Guarnicao({ dados, embutido = false }: { dados: DadosGuarnicao; 
                               <UserPlus size={15} />
                             </button>
                             <BotaoConfirmar
-                              className="btn-icone h-8 w-8 hover:bg-red-50 hover:text-red-700"
+                              className="guarnicao-acao guarnicao-remover"
                               title={`Retirar ${p.nome}`}
                               pergunta={`Retirar ${p.nome} da lista de espera?`}
                               confirmar="Retirar"
@@ -213,9 +213,9 @@ function BotaoCancelar({ dados, pendente, aoCancelar }: { dados: DadosGuarnicao;
 
 function Linha({ p, posicao, destaque, children }: { p: PessoaGuarnicao; posicao?: number; destaque?: boolean; children?: React.ReactNode }) {
   return (
-    <li className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${destaque ? "bg-mata-50 ring-1 ring-mata-200" : "bg-stone-50/70"}`}>
+    <li className="guarnicao-linha flex min-h-12 items-center gap-3 py-1.5">
       {posicao !== undefined && <span className="w-4 text-center text-xs font-semibold text-stone-400 tabular-nums">{posicao}</span>}
-      <Avatar nome={p.nome} foto={p.foto} tamanho={28} className="ring-0" />
+      <Avatar nome={p.nome} foto={p.foto} tamanho={36} className="guarnicao-avatar ring-0" />
       <span className="min-w-0 flex-1 truncate text-sm font-medium text-stone-800">{p.nome}{destaque && <span className="ml-1.5 text-xs font-normal text-mata-700">(você)</span>}</span>
       {children}
     </li>
@@ -227,14 +227,14 @@ function Incluir({ sexo, opcoes, pendente, aoIncluir }: { sexo: Sexo; opcoes: Pe
   if (!opcoes.length)
     return <p className="mt-3 text-xs text-stone-400">{sexo === "masculino" ? "Nenhum outro guardião disponível" : "Nenhuma outra guardiã disponível"} para incluir.</p>;
   return (
-    <div className="mt-3 flex gap-2">
+    <div className="guarnicao-incluir mt-3 flex gap-2">
       <select value={sel} onChange={(e) => setSel(e.target.value)} className="campo h-9 flex-1 text-sm" aria-label={`Incluir ${GRUPO[sexo].um}`}>
         <option value="">Incluir {GRUPO[sexo].um}…</option>
         {opcoes.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
       </select>
       <button
         type="button"
-        className="btn-secundario h-9 px-3"
+        className="btn-primario guarnicao-acao guarnicao-adicionar"
         disabled={!sel || pendente}
         onClick={() => {
           aoIncluir(sel);
@@ -243,7 +243,7 @@ function Incluir({ sexo, opcoes, pendente, aoIncluir }: { sexo: Sexo; opcoes: Pe
         aria-label="Escalar diretamente"
         title="Escalar diretamente, mesmo com as vagas preenchidas"
       >
-        <UserPlus size={15} />
+        <UserPlus size={22} aria-hidden />
       </button>
     </div>
   );

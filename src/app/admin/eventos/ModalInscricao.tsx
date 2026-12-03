@@ -11,6 +11,7 @@ import {
 import type { SituacaoInscricao, SituacaoPagamento } from "@/lib/types";
 import { urlImagem } from "@/lib/links";
 import { Avatar } from "@/components/Avatar";
+import { useDialogo } from "@/components/useDialogo";
 import { IconeGenero } from "@/components/genero";
 import { Carregando } from "@/components/ui";
 import { editarValorContribuicaoAction, anexarComprovanteAction, excluirComprovanteAction, salvarDosesAction, definirPrimeiraVezAction, confirmarPagamentoAction, informarDadosAction, isentarPagamentoAction, reabrirPagamentoAction, removerParticipanteAction, excluirInscricaoAction, usarCreditoAction, bonificarAniversarioAction } from "./participantes-actions";
@@ -183,17 +184,11 @@ export function ModalInscricao({
   const rodar = (fn: () => Promise<Resultado>) => iniciar(async () => { setPedirValor(false); setEscolhendoForma(false); setMsg(await fn()); });
   const valorSugerido = p.valor ?? dados.valorContribuicao ?? null;
 
-  useEffect(() => {
-    // Esc fecha primeiro o que estiver por cima: comprovante ampliado, confirmação e, por fim, o modal
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && (ampliado ? setAmpliado(false) : confirmando ? setConfirmando(false) : pedirValor ? setPedirValor(false) : escolhendoForma ? setEscolhendoForma(false) : editando ? setEditando(false) : fechar());
-    document.addEventListener("keydown", esc);
-    const rolagem = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", esc);
-      document.body.style.overflow = rolagem;
-    };
-  }, [fechar, ampliado, confirmando, pedirValor, escolhendoForma, editando]);
+  const dialogo = useRef<HTMLDivElement>(null);
+  const ampliacao = useRef<HTMLDivElement>(null);
+  useDialogo(ampliacao, () => setAmpliado(false), ampliado);
+  // Escape dispensa primeiro a tarefa atual, preservando o contexto da inscrição.
+  useDialogo(dialogo, () => ampliado ? setAmpliado(false) : excluindo ? setExcluindo(false) : confirmando ? setConfirmando(false) : pedirValor ? setPedirValor(false) : escolhendoForma ? setEscolhendoForma(false) : editando ? setEditando(false) : fechar());
 
   const c = p.contato;
   const situacao = SITUACAO_CONTRIBUICAO[p.pagamento];
@@ -244,7 +239,7 @@ export function ModalInscricao({
     && (p.pagamento === "pendente" || p.pagamento === "na_hora" || p.pagamento === "credito");
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`Inscrição de ${p.nome}`} className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Inscrição de ${p.nome}`} className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div className="modal-inscricao-fundo fixed inset-0 bg-stone-950/60" onClick={fechar} />
 
       <div className="modal-inscricao-painel relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-stone-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl">
@@ -823,7 +818,7 @@ export function ModalInscricao({
 
       {/* Comprovante ampliado */}
       {mostrarComprovante && ampliado && comprovante && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-950/90 p-4" onClick={() => setAmpliado(false)}>
+        <div ref={ampliacao} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Comprovante ampliado" className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-950/90 p-4" onClick={() => setAmpliado(false)}>
           <button type="button" className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Fechar comprovante">
             <X size={20} />
           </button>
@@ -898,12 +893,8 @@ function ModalComprovante({ eventoId, inscricaoId, comprovanteUrl, aoSalvar, fec
   const galeria = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
 
-  // Esc fecha só este modal (captura antes do listener do modal da inscrição)
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); fechar(); } };
-    window.addEventListener("keydown", esc, true);
-    return () => window.removeEventListener("keydown", esc, true);
-  }, [fechar]);
+  const dialogo = useRef<HTMLDivElement>(null);
+  useDialogo(dialogo, fechar);
 
   function descartar() {
     for (const i of [galeria.current, camera.current]) if (i) { i.value = ""; escolher(i, null); }
@@ -937,7 +928,7 @@ function ModalComprovante({ eventoId, inscricaoId, comprovanteUrl, aoSalvar, fec
   const opcao = "flex min-h-14 w-full items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 text-left text-sm font-semibold text-stone-800 transition hover:border-emerald-300 hover:bg-emerald-50/60 active:scale-[0.99]";
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Comprovante" className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+    <div ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Comprovante" className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-stone-950/60 backdrop-blur-sm" onClick={fechar} />
       <div className="relative z-10 w-full max-w-sm animate-surgir overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl">
         <header className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">

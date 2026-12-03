@@ -1,0 +1,159 @@
+/* Edição de eventos: superfícies de conteúdo sólidas; material só na barra de ações. */
+.evento-edicao, .evento-form {
+  --form-superficie: #ffffff;
+  --form-campo: #f7f7fa;
+  --form-texto: #25222c;
+  --form-apoio: #686272;
+  --form-borda: #e7e4ec;
+  --form-acento: #6a449c;
+  --form-acento-suave: #f1ebf8;
+}
+html[data-tema-ivas="escuro"] :is(.evento-edicao, .evento-form) {
+  --form-superficie: #1d1927;
+  --form-campo: #262030;
+  --form-texto: #f5f1fb;
+  --form-apoio: #bcb2cb;
+  --form-borda: #3d344c;
+  --form-acento: #d2b4fa;
+  --form-acento-suave: #332443;
+}
+.evento-edicao { max-width: 73rem; margin-inline: auto; }
+.evento-edicao-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.evento-edicao-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--form-apoio);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: color 150ms ease;
+}
+.evento-edicao-voltar:hover { color: var(--form-acento); }
+.evento-edicao-cabecalho { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 1.75rem; }
+.evento-edicao-sobre { margin-bottom: 0.5rem; color: var(--form-acento); font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; }
+.evento-edicao-cabecalho h1 { color: var(--form-texto); font-family: var(--font-display); font-size: clamp(1.875rem, 3vw, 2.5rem); font-weight: 650; line-height: 1.1; letter-spacing: -0.035em; }
+.evento-edicao-nome { margin-top: 0.625rem; color: var(--form-apoio); font-size: 0.9375rem; line-height: 1.5; }
+.evento-edicao-identidade { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-bottom: 0.125rem; }
+.evento-edicao-identidade .chip { min-height: 1.75rem; padding-inline: 0.75rem; font-size: 0.75rem; }
+html[data-tema-ivas="escuro"] .evento-edicao-identidade .chip { background: var(--form-acento-suave) !important; color: var(--form-acento) !important; }
+.evento-form-nav { display: flex; align-items: center; gap: 0.375rem; margin-bottom: 1.75rem; padding: 0.375rem; overflow-x: auto; border: 1px solid var(--form-borda); border-radius: 1rem; background: var(--form-superficie); }
+.evento-form-nav a { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.5rem 0.875rem; border-radius: 0.6875rem; color: var(--form-apoio); font-size: 0.8125rem; font-weight: 550; transition: background-color 150ms ease, color 150ms ease; }
+.evento-form-nav a[aria-current="location"] { background: var(--form-acento-suave); color: var(--form-acento); }
+.evento-form-nav a:hover { background: var(--form-acento-suave); color: var(--form-acento); }
+.evento-form-corpo { container: formulario-evento / inline-size; }
+.evento-form-grid { display: grid; align-items: start; gap: 1.5rem; }
+.evento-form-principal, .evento-form-lateral { display: grid; min-width: 0; align-content: start; gap: 1.5rem; }
+.evento-form .evento-form-secao,
+html[data-tema-ivas="escuro"] .evento-form .evento-form-secao {
+  padding: 0;
+  scroll-margin-top: 1.5rem;
+  border: 1px solid var(--form-borda) !important;
+  border-radius: 1.25rem;
+  background: var(--form-superficie) !important;
+  box-shadow: 0 2px 5px rgb(25 15 40 / 0.025), 0 12px 24px -22px rgb(25 15 40 / 0.18) !important;
+}
+.evento-form-secao-cabecalho { display: flex; align-items: center; gap: 0.875rem; padding: 1.5rem 1.75rem; }
+.evento-form-secao-cabecalho > div { min-width: 0; }
+.evento-form-secao-icone { display: grid; flex-shrink: 0; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid var(--form-borda); border-radius: 0.8125rem; background: var(--form-acento-suave); color: var(--form-acento); }
+.evento-form .evento-form-secao-cabecalho .cartao-titulo { color: var(--form-texto) !important; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 650; line-height: 1.3; letter-spacing: -0.02em; }
+.evento-form .cartao-sub { margin-top: 0.375rem; color: var(--form-apoio) !important; font-size: 0.8125rem; line-height: 1.55; }
+.evento-form-secao-conteudo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin: 0 1.75rem; padding: 1.5rem 0 1.75rem; border-top: 1px solid var(--form-borda); }
+.evento-form-secao-conteudo[hidden] { display: none; }
+.evento-form-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.evento-form-dados, .evento-form-campos > div, .evento-form-data-hora > div { min-width: 0; }
+.evento-form .rotulo { margin-bottom: 0.625rem; color: var(--form-texto) !important; font-size: 0.8125rem; font-weight: 550; line-height: 1.4; }
+.evento-form .campo,
+html[data-tema-ivas="escuro"] .evento-form .campo {
+  min-width: 0;
+  height: 3rem;
+  border: 1px solid var(--form-borda) !important;
+  border-radius: 0.8125rem;
+  background-color: var(--form-campo) !important;
+  color: var(--form-texto) !important;
+  font-size: 0.9375rem;
+  box-shadow: inset 0 1px 2px rgb(25 15 40 / 0.025);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.evento-form .campo:focus { border-color: var(--form-acento) !important; box-shadow: 0 0 0 3px var(--form-acento-suave); }
+.evento-form .campo::placeholder { color: var(--form-apoio); }
+.evento-form #titulo { height: 3.5rem; padding-inline: 1rem; font-family: var(--font-display); font-size: 1.125rem; font-weight: 550; letter-spacing: -0.015em; }
+.evento-form .editor-descricao,
+html[data-tema-ivas="escuro"] .evento-form .editor-descricao { border: 1px solid var(--form-borda) !important; border-radius: 0.875rem; background: var(--form-campo) !important; }
+.evento-form .editor-descricao:focus-within { outline: 2px solid var(--form-acento); outline-offset: 2px; }
+.evento-form .editor-descricao [role="toolbar"],
+html[data-tema-ivas="escuro"] .evento-form .editor-descricao [role="toolbar"] { gap: 0.125rem; padding: 0.5rem; border-color: var(--form-borda) !important; background: var(--form-superficie) !important; }
+.evento-form .editor-descricao [role="toolbar"] button { height: 2.25rem; min-width: 2.25rem; background: transparent; color: var(--form-apoio) !important; }
+.evento-form .editor-descricao [role="toolbar"] button:hover { background: var(--form-acento-suave); color: var(--form-acento) !important; }
+.evento-form .editor-descricao textarea,
+html[data-tema-ivas="escuro"] .evento-form .editor-descricao textarea { min-height: 12rem; padding: 1.125rem; background: var(--form-campo) !important; color: var(--form-texto) !important; font-size: 0.9375rem; line-height: 1.7; }
+.evento-form .editor-descricao textarea::placeholder { color: var(--form-apoio); }
+.evento-form .editor-descricao > p { border-color: var(--form-borda); color: var(--form-apoio) !important; font-size: 0.6875rem; line-height: 1.5; }
+.evento-form-tipo-opcao { min-height: 5rem; }
+html[data-tema-ivas="escuro"] .evento-form-tipo-opcao > span:first-of-type { color: var(--form-acento) !important; }
+html[data-tema-ivas="escuro"] .evento-form-tags label:has(input:checked) { border-color: var(--form-acento) !important; background: var(--form-acento-suave) !important; color: var(--form-acento) !important; }
+.evento-form-tipo-opcao:focus-within, .evento-form-tags label:focus-within { outline: 2px solid var(--form-acento); outline-offset: 3px; }
+.evento-form-texto-padrao { border: 1px solid var(--form-borda); border-radius: 0.75rem; background: var(--form-campo); color: var(--form-apoio); }
+.evento-form-texto-padrao summary { display: flex; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; cursor: pointer; list-style: none; font-size: 0.8125rem; font-weight: 550; }
+.evento-form-texto-padrao summary::-webkit-details-marker { display: none; }
+.evento-form-texto-padrao summary svg { flex-shrink: 0; transition: transform 180ms ease; }
+.evento-form-texto-padrao[open] summary svg { transform: rotate(180deg); }
+.evento-form-texto-padrao p { margin: 0 1rem; padding: 1rem 0; border-top: 1px solid var(--form-borda); }
+.evento-form-tags { padding-top: 1.5rem; border-top: 1px solid var(--form-borda); }
+.evento-form-tags h3 { color: var(--form-texto); font-size: 0.875rem; font-weight: 600; }
+.evento-form-tags > div { margin-top: 1rem; }
+.evento-form-tags label { min-height: 2.5rem; }
+.evento-form-recolhivel > button { border-radius: 1.25rem; transition: background-color 150ms ease; }
+.evento-form-recolhivel > button:hover { background: var(--form-campo); }
+.evento-form-recolhivel > button[aria-expanded="true"] { border-bottom-right-radius: 0; border-bottom-left-radius: 0; }
+.evento-form-lateral .evento-form-secao-cabecalho { padding: 1.25rem; }
+.evento-form-lateral .evento-form-secao-conteudo { gap: 1rem; margin-inline: 1.25rem; padding-block: 1.25rem; }
+.evento-form-lateral .evento-form-secao-cabecalho .cartao-titulo { font-size: 0.9375rem; }
+.evento-form-lateral .evento-form-secao-icone { width: 2.25rem; height: 2.25rem; }
+.evento-form-lateral label:has(.interruptor) { padding: 0.875rem 0; border: 0; border-radius: 0; }
+.evento-form-lateral label:has(.interruptor) + label { border-top: 1px solid var(--form-borda); }
+.evento-form-lateral label:has(.interruptor) > span:first-child { display: none; }
+.evento-form-referencia { padding: 1.25rem !important; }
+.evento-form-referencia-conteudo { margin-top: 1rem; }
+.evento-form-referencia-conteudo > div { max-height: 14rem; padding: 1rem; overflow-y: auto; border-top: 1px solid var(--form-borda); }
+.evento-form #evento-equipe button[aria-pressed] { min-height: 2.75rem; }
+.evento-form-acoes { padding-bottom: env(safe-area-inset-bottom); }
+.evento-form .evento-form-acoes-contexto { color: var(--form-apoio) !important; }
+.evento-form-acoes-contexto > span:first-child { margin-bottom: 0.25rem; color: var(--form-texto); font-size: 0.8125rem; }
+.evento-form-acoes .btn-secundario, .evento-form-acoes .btn-primario { min-height: 2.75rem; border-radius: 0.8125rem; }
+.evento-form-salvar { min-width: 10rem; }
+.evento-edicao-perigo { margin-top: 0.5rem; }
+.evento-edicao-perigo details { border-color: var(--form-borda); background: transparent; }
+@container formulario-evento (min-width: 51rem) {
+  .evento-form-grid { grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.75rem; }
+}
+@media (max-width: 47.999rem) {
+  .evento-edicao { padding-inline: 0.375rem; }
+  .evento-edicao-topo { margin-bottom: 1rem; }
+  .evento-edicao-cabecalho { align-items: flex-start; padding-inline: 0.25rem; padding-bottom: 1.25rem; }
+  .evento-edicao-identidade { width: 100%; }
+  .evento-form-nav { margin-bottom: 1.25rem; border-radius: 0.875rem; }
+  .evento-form-nav a { min-height: 2.75rem; padding-inline: 0.75rem; }
+  .evento-form-grid, .evento-form-principal, .evento-form-lateral { gap: 1.125rem; }
+  .evento-form-secao-cabecalho { gap: 0.75rem; padding: 1.25rem; }
+  .evento-form-secao-conteudo { gap: 1.25rem; margin-inline: 1.25rem; padding-block: 1.25rem; }
+  .evento-form .campo, .evento-form .editor-descricao textarea { font-size: 1rem; }
+  .evento-form #titulo { height: 3.25rem; font-size: 1.0625rem; }
+  .evento-form .editor-descricao [role="toolbar"] button { min-width: 2.75rem; height: 2.75rem; }
+  .evento-form .editor-descricao [role="toolbar"] > span { display: none; }
+  .evento-form .evento-form-secao-cabecalho .cartao-titulo { font-size: 1rem; }
+  .evento-form .evento-form-tipo-opcao { min-height: 4.5rem; }
+  .evento-form-acoes > div { padding: 0.875rem 1rem; }
+  .evento-form-acoes :is(.btn-primario, .btn-secundario) { min-width: 0; padding-inline: 0.75rem; font-size: 0.8125rem; line-height: 1.2; white-space: normal; }
+  .evento-form-acoes .btn-primario { flex: 1.5; gap: 0.375rem; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .evento-form .evento-form-acoes { background: var(--form-superficie) !important; backdrop-filter: none; }
+}
+@media (max-width: 23rem) {
+  .evento-form-data-hora { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-contrast: more) {
+  .evento-form, .evento-edicao { --form-borda: #686272; }
+  html[data-tema-ivas="escuro"] :is(.evento-form, .evento-edicao) { --form-borda: #bcb2cb; }
+}

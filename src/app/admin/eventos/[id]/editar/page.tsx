@@ -9,7 +9,7 @@ import { podeGerenciarEvento } from "@/lib/gestao-evento";
 import { listarEquipe } from "@/lib/usuarios";
 import { getConfigIA } from "@/lib/ia";
 import { dataPorExtenso, formatarIdRitual } from "@/lib/format";
-import { BadgeRitual, BadgeTipo, Titulo } from "@/components/Titulo";
+import { BadgeRitual, BadgeTipo } from "@/components/Titulo";
 import { SITE_URL } from "@/lib/site";
 import { MenuEventoMobile } from "../MenuEventoMobile";
 import { EventoForm } from "../../EventoForm";
@@ -34,35 +34,24 @@ export default async function EditarEvento({ params }: PageProps<"/admin/eventos
   const idRitual = formatarIdRitual(evento.ritual_numero_geral, evento.ritual_ano, evento.ritual_numero_ano);
 
   return (
-    <>
-      {/* Mobile: só o voltar e o menu de ações */}
-      <div className="mb-3 flex items-center justify-between gap-3 md:hidden">
-        <Link href={`/admin/eventos/${evento.$id}`} className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-ouro-600 uppercase">
-          <ArrowLeft size={13} /> Visualizar
+    <div className="evento-edicao">
+      <div className="evento-edicao-topo">
+        <Link href={`/admin/eventos/${evento.$id}`} className="evento-edicao-voltar">
+          <ArrowLeft size={16} aria-hidden /> Voltar ao evento
         </Link>
-        <MenuEventoMobile url={`${SITE_URL}${caminhoPublico}`} caminho={caminhoPublico} titulo={evento.titulo} resumo={{ capaFileId: evento.capa_file_id ?? null, data: `${dataPorExtenso(evento.data)} · ${evento.hora_inicio}`, numeros: idRitual, gestaoUrl: `${SITE_URL}/admin/eventos/${evento.$id}` }} visualizarHref={`/admin/eventos/${evento.$id}`} />
+        <div className="md:hidden"><MenuEventoMobile url={`${SITE_URL}${caminhoPublico}`} caminho={caminhoPublico} titulo={evento.titulo} resumo={{ capaFileId: evento.capa_file_id ?? null, data: `${dataPorExtenso(evento.data)} · ${evento.hora_inicio}`, numeros: idRitual, gestaoUrl: `${SITE_URL}/admin/eventos/${evento.$id}` }} visualizarHref={`/admin/eventos/${evento.$id}`} /></div>
       </div>
-      <div className="hidden md:block">
-      <Titulo
-        sobre={
-          <span className="inline-flex items-center gap-2">
-            <Link href={`/admin/eventos/${evento.$id}`} className="inline-flex items-center gap-1.5 hover:text-ouro-700">
-              <ArrowLeft size={13} /> Visualizar evento
-            </Link>
-            <span className="text-stone-300">/</span>Editar evento
-          </span>
-        }
-        titulo={evento.titulo}
-        subtitulo={
-          (tipo || idRitual) && (
-            <span className="inline-flex flex-wrap items-center gap-2">
-              {tipo && <BadgeTipo nome={tipo.nome} cor={tipo.cor} icone={tipo.icone} />}
-              {idRitual && <BadgeRitual id={idRitual} />}
-            </span>
-          )
-        }
-      />
-      </div>
+      <header className="evento-edicao-cabecalho">
+        <div>
+          <p className="evento-edicao-sobre">Organização do encontro</p>
+          <h1>Editar evento</h1>
+          <p className="evento-edicao-nome">{evento.titulo}</p>
+        </div>
+        <div className="evento-edicao-identidade">
+          {tipo && <BadgeTipo nome={tipo.nome} cor={tipo.cor} icone={tipo.icone} />}
+          {idRitual && <BadgeRitual id={idRitual} />}
+        </div>
+      </header>
       <EventoForm
         evento={evento}
         tipos={tipos}
@@ -76,7 +65,7 @@ export default async function EditarEvento({ params }: PageProps<"/admin/eventos
         renumerar={evento.ritual_numero_geral && pode(u, PODE.editarNumeracao) ? <RenumerarProximos eventoId={evento.$id} numero={evento.ritual_numero_geral} /> : undefined}
       />
       {u.perfil === "admin" && (
-        <form action={excluirEvento} className="xl:mr-[23.5rem]">
+        <form action={excluirEvento} className="evento-edicao-perigo">
           <input type="hidden" name="id" value={evento.$id} />
           <details className="group rounded-2xl border border-red-200/80 bg-red-50/40 px-5 py-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-red-800 select-none">
@@ -94,6 +83,6 @@ export default async function EditarEvento({ params }: PageProps<"/admin/eventos
       )}
       {/* espaço para a barra fixa de salvar */}
       <div className="h-20" />
-    </>
+    </div>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ChevronDown, IdCard, Mail, MapPin, MessageCircle, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
+import { useDialogo } from "@/components/useDialogo";
 import type { Dose } from "@/lib/doses";
 import { BotoesDosagem, Dosagem, type ControlesDosagem } from "./Dosagem";
 import { salvarDosesEquipeAction } from "./participantes-actions";
@@ -19,16 +20,11 @@ export function ModalDosagemEquipe({ eventoId, pessoa, rotulo, inicial, fechar, 
   const [infoAberta, setInfoAberta] = useState(false);
   const [doseAberta, setDoseAberta] = useState(false);
   const doseControles = useRef<ControlesDosagem>(null);
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && fechar();
-    document.addEventListener("keydown", esc);
-    const rolagem = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = rolagem; };
-  }, [fechar]);
+  const dialogo = useRef<HTMLDivElement>(null);
+  useDialogo(dialogo, fechar);
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`Dosagem de ${pessoa.nome}`} className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Dosagem de ${pessoa.nome}`} className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div className="modal-inscricao-fundo fixed inset-0 bg-stone-950/60" onClick={fechar} />
       <div className="modal-inscricao-painel relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-stone-200 bg-white shadow-2xl sm:rounded-3xl">
         <header className="relative flex shrink-0 items-center gap-3.5 border-b border-stone-100 bg-gradient-to-b from-mata-50/80 to-white px-5 pt-5 pb-4">

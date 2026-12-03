@@ -13,7 +13,7 @@ const GUARNICAO_URL = (process.env.GUARNICAO_URL ?? "https://guarnicao.virtudes.
 export async function CabecalhoPublico({ instituto, mostrarAgenda = true }: { instituto: Instituto; mostrarAgenda?: boolean }) {
   const u = await getUsuario();
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 shadow-2xs backdrop-blur-md transition-all">
+    <header className="superficie-navegacao sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 shadow-2xs backdrop-blur-md transition-colors">
       <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-4 sm:h-24 sm:px-6 lg:px-8">
         {/* Marca / Logo colorida sem legenda — 20% menor no mobile */}
         <Link href="/eventos" className="group flex items-center gap-3 transition-opacity hover:opacity-90">
@@ -22,7 +22,7 @@ export async function CabecalhoPublico({ instituto, mostrarAgenda = true }: { in
         </Link>
 
         {/* Logado: avatar com o menu da conta. Visitante: agenda, tema e acesso à conta. */}
-        <nav className="flex items-center gap-3">
+        <nav aria-label="Navegação principal" className="flex items-center gap-3 max-sm:[&_a]:min-h-11">
           {u ? (
             <MenuUsuario
               nome={u.nome}

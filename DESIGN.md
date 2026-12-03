@@ -51,6 +51,7 @@ spacing:
   card-padding: "20px"
   card-padding-sm: "24px"
   control-height: "40px"
+  control-height-touch: "44px"
 components:
   button-primary:
     backgroundColor: "{colors.mata-600}"
@@ -114,11 +115,11 @@ O app tem duas faces. A área pública e o painel admin usam a paleta `mata` + `
 Paleta de duas vozes: um roxo-mata frio e profundo e um ouro quente e contido, sobre neutros levemente quentes (`stone`) e um fundo `#f6f6f3`.
 
 ### Primary
-- **Mata Profundo** (`mata-600` #55347f → `mata-800` #35204f): ação primária (gradiente vertical em `btn-primario`), interruptores ligados, foco de campos (`mata-400` + halo `mata-100`).
+- **Mata Profundo** (`mata-600` #55347f → `mata-800` #35204f): ação primária (gradiente vertical em `btn-primario`), interruptores ligados, foco de campos (`mata-400` + halo `mata-100`). Foco por teclado em superfícies claras: `#55347f` (9,62:1 sobre branco).
 - **Mata Noite** (`mata-950` #170d26): texto sobre ouro e seleção de texto.
 
 ### Secondary
-- **Ouro Ritual** (`ouro-500` #c8a24a; `ouro-400`→`ouro-600` no gradiente): botão de destaque (`btn-ouro`), anel de foco (`:focus-visible`), seleção (`ouro-200`). Texto ouro em fundo claro usa `ouro-700` (#87692f).
+- **Ouro Ritual** (`ouro-500` #c8a24a; `ouro-400`→`ouro-600` no gradiente): botão de destaque (`btn-ouro`), seleção (`ouro-200`) e foco em superfícies escuras. O foco noturno usa `#e2c57a` (10,64:1 sobre `#1a1428`). Texto ouro em fundo claro usa `ouro-700` (#87692f).
 
 ### Tertiary (app da Guarnição)
 - **Violeta do Escudo** (`#6a3fd6`, escala `emerald-*` remapeada): ações e estados positivos dentro de `.app-guarnicao`.
@@ -155,6 +156,12 @@ Paleta de duas vozes: um roxo-mata frio e profundo e um ouro quente e contido, s
 ## Layout
 
 Container fluido, mobile-first, com cartões empilhados (padding 20px, 24px a partir de `sm`). Controles têm 40px de altura (chips 36px) para toque. O admin tem menu recolhível e layout adaptado a tablet. A Guarnição usa dock inferior flutuante e telas que entram deslizando da direita. Espaçamento segue a escala Tailwind (múltiplos de 4px).
+
+### Editor de eventos
+
+O editor prioriza dados do evento, descrição, tipo e temática, equipe e inscrições. Capa, divulgação, numeração e textos de referência ficam em uma coluna auxiliar quando o conteúdo disponível tem pelo menos 51rem; em espaços menores, seguem abaixo da coluna principal. Atalhos no topo levam às seções.
+
+As seções usam superfícies sólidas, cabeçalhos com ícones discretos e divisórias internas. Campos de 48px, título de 56px e intervalos de 24px distinguem o dado principal dos campos de apoio. No celular, o título tem 52px e o preenchimento interno das seções é de 20px. Data e horário se empilham abaixo de 23rem. Textos padrão e ajustes de numeração usam expansão progressiva. A barra de salvar acompanha a largura real do menu lateral e respeita a área segura inferior.
 
 ## Elevation & Depth
 
@@ -216,9 +223,11 @@ Brilho em degradê (ouro, coral, lilás) que percorre a borda do cartão. Só pa
 
 ### Do:
 - **Do** usar `mata-600→800` para a ação principal e reservar `btn-ouro` a um destaque por tela.
-- **Do** manter alvos de toque de pelo menos 40px (36px em chips) e contraste AA nos dois temas.
+- **Do** manter controles compartilhados com alvos de toque de pelo menos 44px no celular e em ponteiros de toque; no desktop, botões de 40px e chips de 36px.
 - **Do** mudar tema alterando tokens (`--color-stone-*`, `--color-emerald-*`), não a estrutura dos componentes.
 - **Do** respeitar `prefers-reduced-motion` em toda animação nova.
+- **Do** oferecer superfícies sólidas em `prefers-reduced-transparency`, bordas definidas em `prefers-contrast: more` e foco visível nos dois temas.
+- **Do** usar `useDialogo` nos diálogos para conter e restaurar o foco, coordenar Escape entre camadas e bloquear a rolagem enquanto houver um diálogo aberto.
 - **Do** escrever a interface em português do Brasil.
 
 ### Don't:

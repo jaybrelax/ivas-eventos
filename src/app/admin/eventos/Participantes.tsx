@@ -370,14 +370,14 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
 
       {/* Filtros e busca */}
       {(temFiltros || mostrarBusca) && (
-        <div className={`flex gap-2 sm:flex-row sm:items-center sm:justify-start ${acoesNaLinha || incluirNaBusca ? "max-sm:flex-wrap max-sm:items-center" : "flex-col"} ${!filtroNoMobile && !mostrarBusca ? "max-md:hidden" : ""}`}>
+        <div className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-start ${!filtroNoMobile && !mostrarBusca ? "max-md:hidden" : ""}`}>
           {dados.temContribuicao && dados.gerenciar ? (
             <div ref={filtroRef} className={`relative flex items-center gap-1.5 ${acoesNaLinha ? "max-sm:basis-full" : ""} ${filtroNoMobile ? "" : "max-md:hidden"}`} role="group" aria-label="Filtrar por contribuição">
               <button
                 type="button"
                 onClick={() => { setFiltro("todos"); setFiltroAberto(false); }}
                 aria-pressed={filtro === "todos"}
-                className={`inline-flex h-8 shrink-0 ${financeiro ? "" : "max-md:hidden"} items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap ring-1 transition ${
+                className={`inline-flex h-8 md:h-9 shrink-0 ${financeiro ? "" : "max-md:hidden"} items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap ring-1 transition ${
                   filtro === "todos" ? "bg-mata-700 text-white ring-mata-700" : "bg-white text-stone-600 ring-stone-200 hover:bg-stone-50"
                 }`}
               >
@@ -389,7 +389,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
                 onClick={() => setFiltroAberto((v) => !v)}
                 aria-haspopup="dialog"
                 aria-expanded={filtroAberto}
-                className={`inline-flex h-8 shrink-0 ${filtro === "todos" && !financeiro ? "max-md:hidden" : ""} items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap ring-1 transition ${
+                className={`inline-flex h-8 md:h-9 shrink-0 ${filtro === "todos" && !financeiro ? "max-md:hidden" : ""} items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap ring-1 transition ${
                   filtro !== "todos" ? "bg-mata-700 text-white ring-mata-700" : "bg-white text-stone-600 ring-stone-200 hover:bg-stone-50"
                 }`}
               >
@@ -431,17 +431,12 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
             </div>
           ) : <span />}
           {mostrarBusca && (
-            <div className={`relative sm:w-56 ${acoesNaLinha || incluirNaBusca ? "max-sm:min-w-0 max-sm:flex-1" : ""}`}>
-              <Search size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400" />
-              <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar nome" aria-label="Buscar participante" className="campo h-11 pl-8 text-sm md:h-9" />
+            <div className="busca-presenca relative min-w-0 sm:w-56 md:w-auto md:flex-1">
+              <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+              <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar nome ou adicionar pessoas" aria-label="Buscar participante" className="campo h-11 rounded-full pl-10 text-sm md:h-9" />
             </div>
           )}
           {acoesNaLinha && <div className="shrink-0 md:hidden">{acoes}</div>}
-          {incluirNaBusca && (
-            <div className="shrink-0">
-              <Incluir soIcone opcoes={dados.disponiveis} pendente={pendente} cheio={!livres} aoIncluir={(id) => incluir(() => incluirParticipanteAction(dados.eventoId, id))} aoIncluirAvulso={(nome) => incluir(() => incluirAvulsoAction(dados.eventoId, nome), true)} />
-            </div>
-          )}
         </div>
       )}
 
@@ -809,10 +804,10 @@ function Incluir({ opcoes, pendente, cheio, aoIncluir, aoIncluirAvulso, soIcone 
         disabled={pendente}
         title={cheio ? "Incluir na lista de espera" : "Incluir participante"}
         aria-label={cheio ? "Incluir na lista de espera" : "Incluir participante"}
-        className={`flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-mata-700 transition disabled:opacity-60 ${soIcone ? "w-11 shrink-0 border border-stone-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:border-stone-300 hover:bg-mata-50 active:bg-mata-100" : "w-full border border-dashed border-mata-300 hover:border-mata-400 hover:bg-mata-50 active:bg-mata-100"}`}
+        className={`flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-mata-700 transition disabled:opacity-60 ${soIcone ? "w-11 shrink-0 md:h-9 md:w-auto md:rounded-full md:px-3.5 md:text-xs border border-stone-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:border-stone-300 hover:bg-mata-50 active:bg-mata-100" : "w-full border border-dashed border-mata-300 hover:border-mata-400 hover:bg-mata-50 active:bg-mata-100"}`}
       >
         {pendente ? <Carregando tamanho={15} /> : <UserPlus size={soIcone ? 19 : 17} aria-hidden />}
-        {!soIcone && (cheio ? "Incluir na lista de espera" : "Incluir participante")}
+        {soIcone ? <span className="hidden whitespace-nowrap md:inline">{cheio ? "Incluir na lista de espera" : "Incluir participantes"}</span> : (cheio ? "Incluir na lista de espera" : "Incluir participante")}
       </button>
 
       {aberto && createPortal(

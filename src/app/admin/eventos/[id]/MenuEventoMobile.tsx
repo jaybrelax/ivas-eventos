@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Check, Copy, Eye, LayoutDashboard, Menu, Pencil, Settings, Share2, X } from "lucide-react";
 import { toast } from "@/components/Toaster";
 import { urlImagem } from "@/lib/links";
+import { useDialogo } from "@/components/useDialogo";
 
 /** Resumo do evento mostrado nos cards do modal "Compartilhar". */
 export type ResumoCompartilhar = {
@@ -48,25 +49,41 @@ export function MenuEventoMobile({ url, caminho, titulo, resumo, editarHref, vis
   const [aberto, setAberto] = useState(false);
   const [compartilhando, setCompartilhando] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const menuId = useId();
 
   useEffect(() => {
     if (!aberto) return;
     const fora = (e: Event) => { if (!raiz.current?.contains(e.target as Node)) setAberto(false); };
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") setAberto(false); };
+    menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setAberto(false); botao.current?.focus(); }
+    };
     document.addEventListener("pointerdown", fora);
     document.addEventListener("keydown", tecla);
     return () => { document.removeEventListener("pointerdown", fora); document.removeEventListener("keydown", tecla); };
   }, [aberto]);
+
+  function navegarMenu(e: ReactKeyboardEvent<HTMLDivElement>) {
+    const itens = Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const atual = itens.indexOf(document.activeElement as HTMLElement);
+    const proximo = e.key === "ArrowDown" ? (atual + 1) % itens.length : e.key === "ArrowUp" ? (atual - 1 + itens.length) % itens.length : e.key === "Home" ? 0 : e.key === "End" ? itens.length - 1 : null;
+    if (proximo !== null) { e.preventDefault(); itens[proximo]?.focus(); }
+  }
 
   const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100";
 
   return (
     <div ref={raiz} className="relative md:hidden">
       <button
+        ref={botao}
         type="button"
         onClick={() => setAberto((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={aberto}
+        aria-controls={aberto ? menuId : undefined}
+        onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setAberto(true); } }}
         aria-label="Ações do evento"
         className={`grid h-11 w-11 place-items-center rounded-full transition ${claro ? "bg-black/15 text-white backdrop-blur-md active:scale-95 active:bg-black/25" : "text-stone-600 hover:bg-stone-100 active:bg-stone-200"}`}
       >
@@ -74,12 +91,12 @@ export function MenuEventoMobile({ url, caminho, titulo, resumo, editarHref, vis
         <Menu size={22} aria-hidden className={`transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${aberto ? "rotate-90" : ""}`} />
       </button>
       {aberto && (
-        <div role="menu" className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white/95 p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)] backdrop-blur-xl">
+        <div ref={menu} id={menuId} role="menu" aria-label="Ações do evento" onKeyDown={navegarMenu} onBlur={(e) => { if (e.relatedTarget && !raiz.current?.contains(e.relatedTarget)) setAberto(false); }} className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white/95 p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)] backdrop-blur-xl">
           {editarHref && <Link role="menuitem" href={editarHref} className={item}><Pencil size={16} className="text-mata-600" aria-hidden /> Editar evento</Link>}
           {visualizarHref && <Link role="menuitem" href={visualizarHref} className={item}><Eye size={16} className="text-mata-600" aria-hidden /> Visualizar evento</Link>}
           <Link role="menuitem" href={caminho} target="_blank" rel="noopener noreferrer" className={item}><Eye size={16} className="text-mata-600" aria-hidden /> Ver página</Link>
           {resumo && (
-            <button role="menuitem" type="button" onClick={() => { setAberto(false); setCompartilhando(true); }} className={item}><Share2 size={16} className="text-mata-600" aria-hidden /> Compartilhar</button>
+            <button role="menuitem" type="button" onClick={() => { botao.current?.focus(); setAberto(false); setCompartilhando(true); }} className={item}><Share2 size={16} className="text-mata-600" aria-hidden /> Compartilhar</button>
           )}
           <Link role="menuitem" href="/admin" className={item}><LayoutDashboard size={16} className="text-mata-600" aria-hidden /> Dashboard</Link>
         </div>
@@ -91,17 +108,12 @@ export function MenuEventoMobile({ url, caminho, titulo, resumo, editarHref, vis
 
 /** Modal com os dois links do evento, cada um num card com botão de copiar. */
 function ModalCompartilhar({ titulo, urlPublica, resumo, fechar }: { titulo: string; urlPublica: string; resumo: ResumoCompartilhar; fechar: () => void }) {
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => e.key === "Escape" && fechar();
-    window.addEventListener("keydown", tecla);
-    const corpo = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", tecla); document.body.style.overflow = corpo; };
-  }, [fechar]);
+  const dialogo = useRef<HTMLDivElement>(null);
+  useDialogo(dialogo, fechar);
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-labelledby="compartilhar-titulo" className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
-      <button type="button" aria-label="Fechar" className="absolute inset-0 bg-mata-950/50 backdrop-blur-sm" onClick={fechar} />
+    <div ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="compartilhar-titulo" className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
+      <div aria-hidden className="absolute inset-0 bg-mata-950/50 backdrop-blur-sm" onClick={fechar} />
       <div className="relative max-h-[92vh] w-full max-w-md animate-surgir overflow-y-auto rounded-t-3xl bg-fundo p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-elevado sm:rounded-3xl sm:p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 id="compartilhar-titulo" className="flex items-center gap-2 text-base font-semibold text-stone-900">
