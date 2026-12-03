@@ -83,6 +83,12 @@ export default async function AgendaPublica({ searchParams }: Props) {
     return { e, i, mes: anterior?.data.slice(0, 7) !== e.data.slice(0, 7) ? `${p.mesNome} ${p.ano}` : null };
   });
 
+  // Fundo do topo: URL externa vence o arquivo enviado
+  const fundo = (url: string | null, fileId: string | null, larguras: number[], maior: number) =>
+    url ? { src: url, srcset: url } : fileId ? { src: urlImagem(fileId, maior), srcset: srcsetImagem(fileId, larguras) } : null;
+  const fundoDesktop = fundo(hero.fundoDesktopUrl, hero.fundoDesktopFileId, [960, 1600], 1600);
+  const fundoMobile = fundo(hero.fundoMobileUrl, hero.fundoMobileFileId, [640, 960], 960);
+
   return (
     <div className="agenda-publica-pagina min-h-screen bg-stone-100 text-stone-900 selection:bg-ouro-200 selection:text-mata-950">
       <TipografiaPublica instituto={instituto} />
@@ -90,12 +96,12 @@ export default async function AgendaPublica({ searchParams }: Props) {
 
       {/* Hero da Agenda */}
       <section className="relative overflow-hidden py-12 text-white sm:py-16" style={{ background: fundoHeroAgenda(hero) }}>
-        {(hero.fundoDesktopFileId || hero.fundoMobileFileId) && (
+        {(fundoDesktop || fundoMobile) && (
           <>
             <picture aria-hidden="true" className="absolute inset-0">
-              <source media="(max-width: 639px)" srcSet={srcsetImagem(hero.fundoMobileFileId ?? hero.fundoDesktopFileId!, [640, 960])} sizes="100vw" />
+              <source media="(max-width: 639px)" srcSet={(fundoMobile ?? fundoDesktop)!.srcset} sizes="100vw" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={urlImagem(hero.fundoDesktopFileId ?? hero.fundoMobileFileId!, 1600)} alt="" fetchPriority="high" className="h-full w-full object-cover" />
+              <img src={(fundoDesktop ?? fundoMobile)!.src} alt="" fetchPriority="high" className="h-full w-full object-cover" />
             </picture>
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: sobreposicaoHeroAgenda(hero) }} />
           </>

@@ -226,7 +226,7 @@ export function MenuEquipeMobile({ mestres, guarnicao, reuniao, webhookLista }: 
   return (
     <div ref={raiz} className="relative md:hidden">
       <button type="button" onClick={() => setMenu((v) => !v)} aria-haspopup="menu" aria-expanded={menu} aria-label="Editar equipe do ritual"
-        className={`grid h-10 w-10 place-items-center rounded-full text-white transition active:scale-95 ${menu ? "bg-[#7c3aed] shadow-[0_0_0_3px_rgb(167_139_250/0.22)]" : "bg-[#5b21b6] hover:bg-[#6d28d9]"}`}>
+        className={`grid h-10 w-10 place-items-center rounded-full text-white transition active:scale-95 ${menu ? "bg-mata-800 shadow-[0_0_0_3px_rgb(63_128_120/0.25)]" : "bg-mata-600 shadow-sm hover:bg-mata-700"}`}>
         <Settings size={19} aria-hidden />
       </button>
       {menu && (

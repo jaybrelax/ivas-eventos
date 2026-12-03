@@ -173,12 +173,12 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
                   <span>{dataCurta(i.data).slice(-4)}</span><span aria-hidden>·</span><span>{i.hora}</span>
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden">
-                  {mostrarPagamento && i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
+                  {mostrarPagamento && i.temContribuicao && i.pagamento !== "credito" && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </div>
               </div>
             </div>
             <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
-              {mostrarPagamento && i.temContribuicao && (
+              {mostrarPagamento && i.temContribuicao && i.pagamento !== "credito" && (
                 <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>
               )}
             </div>
@@ -186,7 +186,12 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
           {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mt-3 ml-auto flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold btn-avaliacao sm:w-fit"><Star size={17} strokeWidth={2.4} /> Deixe sua avaliação</Link>}
           {((mostrarPagamento && i.temContribuicao) || (cancelar && i.podeCancelar)) && (
             <div className="mt-3 flex flex-col items-stretch gap-2 text-sm text-stone-500">
-              {mostrarPagamento && i.temContribuicao && i.pagamento === "credito" && <span>Participação paga com 1 crédito</span>}
+              {mostrarPagamento && i.temContribuicao && i.pagamento === "credito" && (
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className={`chip gap-1 ${PAGAMENTO.credito.cor}`}><IconeStatusContribuicao situacao="credito" />{PAGAMENTO.credito.rotulo}</span>
+                  Participação paga com 1 crédito
+                </span>
+              )}
               {mostrarPagamento && i.temContribuicao && i.pagamento === "aniversario" && <span>Participação confirmada com bônus de aniversário</span>}
               {mostrarPagamento && i.temContribuicao && (i.valor != null || i.comprovante || i.situacao === "confirmada" && ["pendente", "na_hora", "informado"].includes(i.pagamento)) && (
                 <div className="flex w-full flex-col items-stretch gap-2.5 sm:ml-auto sm:w-fit sm:items-end sm:pr-1">

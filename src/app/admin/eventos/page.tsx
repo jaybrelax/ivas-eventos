@@ -170,8 +170,8 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
   return (
     <Link
       href={`/admin/eventos/${e.$id}`}
-      className={`cartao-evento-admin group relative flex min-h-36 items-stretch overflow-hidden rounded-2xl border bg-white shadow-cartao transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:shadow-elevado focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-700 ${atenuado ? "evento-passado-atenuado" : ""} ${
-        e.destaque ? "border-ouro-300" : "border-stone-200/90 hover:border-stone-300"
+      className={`cartao-evento-admin group relative flex min-h-36 items-stretch overflow-hidden rounded-2xl bg-white shadow-cartao transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:shadow-elevado focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-700 ${atenuado ? "evento-passado-atenuado" : ""} ${
+        e.destaque ? "border-2 border-ouro-400" : "border border-stone-200/90 hover:border-stone-300"
       } ${passado ? "bg-stone-50/70" : ""}`}
     >
       {/* A capa ocupa a primeira coluna; a data fica separada à direita. */}

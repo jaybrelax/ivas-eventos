@@ -14,7 +14,7 @@ export function CabecalhoAba({ Icone, titulo, resumo, fundo, className = "" }: {
 }) {
   return (
     <header className={`flex items-center gap-3 ${className}`}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-sm shadow-black/20" style={{ background: fundo }}>
+      <span className="cabecalho-aba-icone grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-sm shadow-black/20" style={{ background: fundo }}>
         <Icone size={17} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">

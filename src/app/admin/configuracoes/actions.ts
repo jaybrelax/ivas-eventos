@@ -14,7 +14,7 @@ import { getConfigIA } from "@/lib/ia";
 import { temaValido } from "@/lib/temas";
 import { FONTES_TEXTO, FONTES_TITULO, fonteValida } from "@/lib/tipografia";
 import { getInstituto, listarTags, listarTipos } from "@/lib/data";
-import { lerHeroAgenda } from "@/lib/hero-agenda";
+import { lerHeroAgenda, urlImagemExternaValida } from "@/lib/hero-agenda";
 import { slugify } from "@/lib/format";
 import { conferirImagem } from "@/lib/imagem";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
@@ -214,35 +214,50 @@ export async function salvarHeroAgenda(_: Resultado, form: FormData): Promise<Re
   if (![corTopo, corMeio, corBase].every((cor) => HEX.test(cor))) return { erro: "Escolha cores válidas para o fundo." };
   if (!/^\d{1,3}$/.test(texto("opacidadeGradiente")) || !Number.isInteger(opacidadeGradiente) || opacidadeGradiente < 0 || opacidadeGradiente > 100) return { erro: "Escolha uma opacidade entre 0% e 100%." };
   const fundos = [
-    { campo: "fundo_desktop", id: "fundoDesktopFileId", rotulo: "Fundo desktop" },
-    { campo: "fundo_mobile", id: "fundoMobileFileId", rotulo: "Fundo celular" },
+    { campo: "fundo_desktop", id: "fundoDesktopFileId", url: "fundoDesktopUrl", rotulo: "Fundo desktop" },
+    { campo: "fundo_mobile", id: "fundoMobileFileId", url: "fundoMobileUrl", rotulo: "Fundo celular" },
   ] as const;
+  const urls: Record<string, string | null> = {};
   for (const { campo, rotulo } of fundos) {
     const arquivo = form.get(campo);
     if (arquivo instanceof File && arquivo.size > 0) {
       const erro = conferirImagem(arquivo, "hero");
       if (erro) return { erro: `${rotulo}: ${erro}` };
     }
+    const digitada = texto(`url_${campo}`);
+    urls[campo] = digitada ? urlImagemExternaValida(digitada) : null;
+    if (digitada && !urls[campo]) return { erro: `${rotulo}: informe um endereço de imagem válido começando com https://.` };
   }
   const atual = lerHeroAgenda(await getInstituto());
   const dados = { selo, titulo, descricao, corTopo, corMeio, corBase, opacidadeGradiente,
-    fundoDesktopFileId: atual.fundoDesktopFileId, fundoMobileFileId: atual.fundoMobileFileId };
+    fundoDesktopFileId: atual.fundoDesktopFileId, fundoMobileFileId: atual.fundoMobileFileId,
+    fundoDesktopUrl: atual.fundoDesktopUrl, fundoMobileUrl: atual.fundoMobileUrl };
   const novos: string[] = [];
   const antigos: string[] = [];
   const { tablesDB, storage } = createAdminClient();
   try {
-    for (const { campo, id } of fundos) {
+    for (const { campo, id, url } of fundos) {
       const arquivo = form.get(campo);
       const antigo = atual[id];
       if (arquivo instanceof File && arquivo.size > 0) {
+        // Arquivo novo vence a URL
         const { input } = await arquivoOtimizado(arquivo, arquivo.name, "hero");
         const novo = await storage.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input });
         dados[id] = novo.$id;
+        dados[url] = null;
         novos.push(novo.$id);
         if (antigo) antigos.push(antigo);
       } else if (form.get(`remover_${campo}`) === "on") {
         dados[id] = null;
+        dados[url] = null;
         if (antigo) antigos.push(antigo);
+      } else if (urls[campo]) {
+        // URL externa no lugar do arquivo: o arquivo antigo sai do armazenamento
+        dados[url] = urls[campo];
+        dados[id] = null;
+        if (antigo) antigos.push(antigo);
+      } else {
+        dados[url] = null;
       }
     }
     await tablesDB.upsertRow({

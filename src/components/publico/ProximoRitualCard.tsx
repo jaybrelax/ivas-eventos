@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Clock, MapPin } from "lucide-react";
 import { getDadosInstituto, listarEventos } from "@/lib/data";
-import { dataPorExtenso, hoje, partesData } from "@/lib/format";
+import { hoje, partesData } from "@/lib/format";
 import { inicioDe } from "@/lib/guarnicao";
 import { srcsetImagem, urlImagem, urlPublicaEvento } from "@/lib/links";
 import { inscricoesComEventos } from "@/lib/inscricoes";
@@ -48,12 +48,11 @@ export async function ProximoRitualCard({ usuarioId }: { usuarioId: string }) {
             <div className="proximo-ritual-data flex w-12 shrink-0 flex-col items-center overflow-hidden rounded-xl bg-stone-50 text-center shadow-sm ring-1 ring-stone-200 sm:w-14">
               <span className="proximo-ritual-data-mes w-full bg-mata-700 py-1 text-[9px] font-bold tracking-widest text-white uppercase">{d.mesCurto}</span>
               <span className="proximo-ritual-data-dia pt-1 text-[22px] leading-none font-bold text-stone-900 tabular-nums sm:text-[24px]">{d.dia}</span>
-              <span className="proximo-ritual-data-ano pb-1 text-[9px] font-medium text-stone-500 tabular-nums">{d.ano}</span>
+              <span className="proximo-ritual-data-ano pb-1 text-[9px] font-semibold tracking-wider text-stone-500 uppercase">{d.diaSemana.split("-")[0].slice(0, 3)}</span>
             </div>
-            <h2 className="min-w-0 truncate font-display text-lg font-bold text-stone-900 sm:text-xl">{evento.titulo}</h2>
+            <h2 className="min-w-0 font-display text-lg leading-snug font-bold text-balance break-words text-stone-900 sm:text-xl">{evento.titulo}</h2>
           </div>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-stone-600">
-            <span className="first-letter:uppercase">{dataPorExtenso(evento.data)}</span>
             <span className="inline-flex items-center gap-1"><Clock size={13} className="text-mata-600" /> {evento.hora_inicio}</span>
             {local && <span className="inline-flex items-center gap-1"><MapPin size={13} className="text-mata-600" /> {local}</span>}
           </p>

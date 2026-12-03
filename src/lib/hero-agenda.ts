@@ -10,10 +10,26 @@ export type HeroAgenda = {
   opacidadeGradiente: number;
   fundoDesktopFileId: string | null;
   fundoMobileFileId: string | null;
+  /** Imagem externa (https). Usada no lugar do arquivo enviado. */
+  fundoDesktopUrl: string | null;
+  fundoMobileUrl: string | null;
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const FILE_ID = /^[A-Za-z0-9._-]{1,64}$/;
+
+/** Aceita só endereços https válidos, até 1000 caracteres. */
+export function urlImagemExternaValida(valor: unknown): string | null {
+  if (typeof valor !== "string") return null;
+  const v = valor.trim();
+  if (!v || v.length > 1000) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 export function heroAgendaPadrao(nomeCurto = "IVAS"): HeroAgenda {
   return {
@@ -26,6 +42,8 @@ export function heroAgendaPadrao(nomeCurto = "IVAS"): HeroAgenda {
     opacidadeGradiente: 100,
     fundoDesktopFileId: null,
     fundoMobileFileId: null,
+    fundoDesktopUrl: null,
+    fundoMobileUrl: null,
   };
 }
 
@@ -44,6 +62,8 @@ export function lerHeroAgenda(instituto: Instituto): HeroAgenda {
       opacidadeGradiente: typeof salvo.opacidadeGradiente === "number" && Number.isInteger(salvo.opacidadeGradiente) && salvo.opacidadeGradiente >= 0 && salvo.opacidadeGradiente <= 100 ? salvo.opacidadeGradiente : padrao.opacidadeGradiente,
       fundoDesktopFileId: typeof salvo.fundoDesktopFileId === "string" && FILE_ID.test(salvo.fundoDesktopFileId) ? salvo.fundoDesktopFileId : null,
       fundoMobileFileId: typeof salvo.fundoMobileFileId === "string" && FILE_ID.test(salvo.fundoMobileFileId) ? salvo.fundoMobileFileId : null,
+      fundoDesktopUrl: urlImagemExternaValida(salvo.fundoDesktopUrl),
+      fundoMobileUrl: urlImagemExternaValida(salvo.fundoMobileUrl),
     };
   } catch {
     return padrao;

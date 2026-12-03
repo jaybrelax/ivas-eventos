@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { Clock, ImagePlus, Monitor, Smartphone, Trash2 } from "lucide-react";
+import { Clock, ImagePlus, Link2, Monitor, Smartphone, Trash2 } from "lucide-react";
 import { salvarHeroAgenda } from "./actions";
 import { Aviso, BotaoEnviar } from "@/components/ui";
-import { fundoHeroAgenda, sobreposicaoHeroAgenda, type HeroAgenda } from "@/lib/hero-agenda";
+import { fundoHeroAgenda, sobreposicaoHeroAgenda, urlImagemExternaValida, type HeroAgenda } from "@/lib/hero-agenda";
 import { urlImagem } from "@/lib/links";
 import { useImagem } from "@/components/useImagem";
 
@@ -23,14 +23,17 @@ export function HeroAgendaForm({ inicial }: { inicial: HeroAgenda }) {
   const mobileInput = useRef<HTMLInputElement>(null);
   const [removerDesktop, setRemoverDesktop] = useState(false);
   const [removerMobile, setRemoverMobile] = useState(false);
+  const [urlDesktop, setUrlDesktop] = useState(inicial.fundoDesktopUrl ?? "");
+  const [urlMobile, setUrlMobile] = useState(inicial.fundoMobileUrl ?? "");
   const [previa, setPrevia] = useState<"desktop" | "mobile">("desktop");
   const atualizar = <K extends keyof HeroAgenda>(nome: K, valor: HeroAgenda[K]) => setHero((atual) => ({ ...atual, [nome]: valor }));
-  const imagemDesktop = desktop.local ?? (!removerDesktop && inicial.fundoDesktopFileId ? urlImagem(inicial.fundoDesktopFileId, 960) : null);
-  const imagemMobile = mobile.local ?? (!removerMobile && inicial.fundoMobileFileId ? urlImagem(inicial.fundoMobileFileId, 640) : null);
+  // Prévia: arquivo escolhido agora > URL externa > arquivo salvo
+  const imagemDesktop = desktop.local ?? (removerDesktop ? null : urlImagemExternaValida(urlDesktop) ?? (inicial.fundoDesktopFileId ? urlImagem(inicial.fundoDesktopFileId, 960) : null));
+  const imagemMobile = mobile.local ?? (removerMobile ? null : urlImagemExternaValida(urlMobile) ?? (inicial.fundoMobileFileId ? urlImagem(inicial.fundoMobileFileId, 640) : null));
   const imagemPrevia = previa === "desktop" ? imagemDesktop ?? imagemMobile : imagemMobile ?? imagemDesktop;
   const uploads = [
-    { nome: "fundo_desktop", rotulo: "Fundo desktop", dica: "Para telas largas. Prefira imagem horizontal.", imagem: imagemDesktop, fileId: inicial.fundoDesktopFileId, remover: removerDesktop, setRemover: setRemoverDesktop, controle: desktop, input: desktopInput, Icone: Monitor },
-    { nome: "fundo_mobile", rotulo: "Fundo celular", dica: "Para smartphones. Prefira imagem vertical.", imagem: imagemMobile, fileId: inicial.fundoMobileFileId, remover: removerMobile, setRemover: setRemoverMobile, controle: mobile, input: mobileInput, Icone: Smartphone },
+    { nome: "fundo_desktop", rotulo: "Fundo desktop", dica: "Para telas largas. Prefira imagem horizontal.", imagem: imagemDesktop, fileId: inicial.fundoDesktopFileId ?? inicial.fundoDesktopUrl, remover: removerDesktop, setRemover: setRemoverDesktop, controle: desktop, input: desktopInput, Icone: Monitor, url: urlDesktop, setUrl: setUrlDesktop, urlInicial: inicial.fundoDesktopUrl ?? "" },
+    { nome: "fundo_mobile", rotulo: "Fundo celular", dica: "Para smartphones. Prefira imagem vertical.", imagem: imagemMobile, fileId: inicial.fundoMobileFileId ?? inicial.fundoMobileUrl, remover: removerMobile, setRemover: setRemoverMobile, controle: mobile, input: mobileInput, Icone: Smartphone, url: urlMobile, setUrl: setUrlMobile, urlInicial: inicial.fundoMobileUrl ?? "" },
   ] as const;
 
   return (
@@ -79,14 +82,14 @@ export function HeroAgendaForm({ inicial }: { inicial: HeroAgenda }) {
         <p className="rotulo">Imagens de fundo</p>
         <p className="ajuda mt-0">Envie uma versão para desktop e outra para celular. Se uma ficar vazia, a outra será usada nos dois tamanhos. O gradiente escurece a imagem para manter os textos legíveis.</p>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          {uploads.map(({ nome, rotulo, dica, imagem, fileId, remover, setRemover, controle, input, Icone }) => (
+          {uploads.map(({ nome, rotulo, dica, imagem, fileId, remover, setRemover, controle, input, Icone, url, setUrl, urlInicial }) => (
             <div key={nome} className="rounded-xl border border-stone-200 p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800"><Icone size={15} />{rotulo}</span>
                 {(imagem || fileId) && (
                   <button type="button" onClick={() => {
                     if (controle.local) { controle.limpar(input.current); setRemover(false); }
-                    else setRemover(!remover);
+                    else { setRemover(!remover); setUrl(remover ? urlInicial : ""); }
                   }} className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-red-700">
                     <Trash2 size={13} />{remover ? "Desfazer" : "Remover"}
                   </button>
@@ -102,11 +105,21 @@ export function HeroAgendaForm({ inicial }: { inicial: HeroAgenda }) {
                 <input ref={input} type="file" name={nome} accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => {
                   const arquivo = e.target.files?.[0];
                   controle.escolher(e.currentTarget, arquivo);
-                  if (arquivo) setRemover(false);
+                  if (arquivo) { setRemover(false); setUrl(""); }
                 }} />
               </label>
               {remover && <input type="hidden" name={`remover_${nome}`} value="on" />}
-              <p className={`ajuda ${controle.erro ? "text-red-700" : ""}`}>{controle.erro || (controle.otimizando ? "Otimizando imagem…" : dica)}</p>
+              <label className="mt-2.5 block">
+                <span className="sr-only">{`URL externa do ${rotulo.toLowerCase()}`}</span>
+                <span className="relative block">
+                  <Link2 size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400" aria-hidden />
+                  <input type="url" inputMode="url" name={`url_${nome}`} value={url} placeholder="Ou cole o link de uma imagem (https://…)" maxLength={1000}
+                    onChange={(e) => { setUrl(e.target.value); if (e.target.value) { setRemover(false); controle.limpar(input.current); } }}
+                    className="campo h-10 pl-9 text-sm" />
+                </span>
+              </label>
+              {url && !urlImagemExternaValida(url) && <p className="ajuda text-red-700">Use um endereço que comece com https://.</p>}
+              <p className={`ajuda ${controle.erro ? "text-red-700" : ""}`}>{controle.erro || (controle.otimizando ? "Otimizando imagem…" : `${dica} O link, se preenchido, substitui o arquivo enviado.`)}</p>
             </div>
           ))}
         </div>

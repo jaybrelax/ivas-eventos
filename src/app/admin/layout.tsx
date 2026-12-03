@@ -65,7 +65,7 @@ export default async function PainelLayout({ children }: LayoutProps<"/">) {
   ];
   const admin = [
     ...(pode(u, PODE.configurar) ? [{ href: "/admin/configuracoes", rotulo: "Configurações", icone: "settings" as const }] : []),
-    ...(pode(u, PODE.gerenciarUsuarios) ? [{ href: "/admin/usuarios", rotulo: "Usuários", icone: "users" as const, aviso: (await listarPendentes()).length }] : []),
+    ...(pode(u, PODE.gerenciarUsuarios) ? [{ href: "/admin/usuarios", rotulo: "Equipe", icone: "equipe" as const, aviso: (await listarPendentes()).length }] : []),
   ];
   if (admin.length) grupos.push({ titulo: "Administração", itens: admin });
   const perfil = PERFIS.find((p) => p.id === u.perfil)?.nome ?? "";

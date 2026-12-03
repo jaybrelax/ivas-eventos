@@ -5,12 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import type { Perfil } from "@/lib/config";
-import { House, UserRound, BarChart3, CalendarDays, Download, Image as ImageIcon, LogOut, Menu as MenuIcone, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Settings, Share, Shield, Ticket, Users, UsersRound, X } from "lucide-react";
+import { House, UserRound, BarChart3, CalendarDays, Download, Image as ImageIcon, LogOut, Menu as MenuIcone, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Settings, Share, Shield, ShieldUser, Ticket, Users, UsersRound, X } from "lucide-react";
 import { useInstalar } from "@/components/useInstalar";
 import { SeletorTema } from "@/components/SeletorTema";
 import { useDialogo } from "@/components/useDialogo";
 
-const ICONES = { calendar: CalendarDays, plus: Plus, chart: BarChart3, image: ImageIcon, settings: Settings, users: Users, shield: Shield, receipt: Receipt, participantes: UsersRound, ticket: Ticket };
+const ICONES = { calendar: CalendarDays, plus: Plus, chart: BarChart3, image: ImageIcon, settings: Settings, users: Users, shield: Shield, receipt: Receipt, participantes: UsersRound, ticket: Ticket, equipe: ShieldUser };
 
 export type ItemMenu = { href: string; rotulo: string; icone: keyof typeof ICONES; /** contador ao lado (ex.: cadastros pendentes) */ aviso?: number; acaoCriar?: boolean };
 export type GrupoMenu = { titulo: string; itens: ItemMenu[] };
@@ -220,14 +220,77 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
           )}
         </div>
       </div>
+      {/* Mobile: menu em tela cheia, itens em grade de 3 colunas (ícone em cima, texto embaixo) */}
       {aberto && (
-        <div ref={dialogo} tabIndex={-1} className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
-          <div className="absolute inset-0 bg-mata-950/60 backdrop-blur-sm" aria-hidden onClick={() => setAberto(false)} />
-          <div className="absolute inset-y-0 left-0 w-[min(20rem,85vw)] animate-gaveta shadow-2xl">
-            {montar(false)}
-            <button data-foco-inicial onClick={() => setAberto(false)} className="absolute top-5 right-3 grid h-11 w-11 place-items-center rounded-lg text-mata-200 hover:bg-white/10" aria-label="Fechar menu">
+        <div ref={dialogo} tabIndex={-1} className="menu-admin menu-admin-tela fixed inset-0 z-50 flex animate-aparecer flex-col overflow-hidden bg-mata-950 text-mata-100 md:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
+          <div aria-hidden className="pointer-events-none absolute -top-28 -left-20 h-72 w-72 rounded-full bg-ouro-500/15 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-mata-500/20 blur-3xl" />
+
+          <div className="relative flex items-center justify-between gap-3 px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-4">
+            <div className="min-w-0 [&_img]:!h-9 [&_p.text-xs]:hidden">{marca}</div>
+            <button data-foco-inicial onClick={() => setAberto(false)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.06] text-mata-100 transition active:scale-95" aria-label="Fechar menu">
               <X size={20} />
             </button>
+          </div>
+          <div aria-hidden className="relative mx-5 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+
+          <nav className="relative flex-1 overflow-y-auto px-4 py-5" aria-label="Navegação do painel">
+            <ul className="grid grid-cols-3 gap-3">
+              {grupos.flatMap((g) => g.itens).map((i, n) => {
+                const Icone = ICONES[i.icone];
+                const on = ativo(i.href);
+                return (
+                  <li key={i.href} className="relative animate-surgir motion-reduce:animate-none" style={{ animationDelay: `${40 + n * 30}ms` }}>
+                    <Link
+                      href={i.href}
+                      aria-current={on ? "page" : undefined}
+                      className={`menu-admin-card flex aspect-square flex-col items-center justify-center gap-2.5 rounded-2xl border px-2 text-center transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400 ${
+                        on ? "border-ouro-400/45 bg-white/[0.1] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]" : "border-white/10 bg-white/[0.045]"
+                      }`}
+                    >
+                      <span className={`grid h-11 w-11 place-items-center rounded-xl ${on ? "bg-ouro-400/15 text-ouro-300" : "bg-white/[0.06] text-mata-200"}`}>
+                        <Icone size={21} aria-hidden />
+                      </span>
+                      <span className={`text-[13px] leading-tight font-medium ${on ? "text-white" : "text-mata-100"}`}>{i.rotulo}</span>
+                    </Link>
+                    {!!i.aviso && (
+                      <span className="pointer-events-none absolute top-2 right-2 grid h-5 min-w-5 place-items-center rounded-full bg-ouro-400 px-1.5 text-[11px] font-bold text-mata-950 tabular-nums" title="Cadastros aguardando aprovação">{i.aviso}</span>
+                    )}
+                    {i.acaoCriar && (
+                      <Link href="/admin/eventos/novo" aria-label="Criar ritual" title="Criar ritual" className="absolute top-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[0.08] text-mata-100 transition active:scale-95">
+                        <Plus size={16} aria-hidden />
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="relative space-y-2 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),1rem)]">
+            {inst.disponivel && (
+              <div>
+                <button type="button" onClick={() => (inst.nativo ? void inst.instalar() : setDicaIos((v) => !v))}
+                  className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-ouro-400/30 bg-ouro-400/10 py-3 text-sm font-medium text-ouro-200 transition active:scale-[0.98]">
+                  <Download size={18} className="text-ouro-400" /> Instalar app do painel
+                </button>
+                {dicaIos && !inst.nativo && (
+                  <p className="mt-1.5 px-1 text-xs leading-relaxed text-mata-200/80">
+                    Toque em <Share size={12} className="mx-0.5 inline -translate-y-px" aria-label="Compartilhar" /> no Safari e depois em <strong>Adicionar à Tela de Início</strong>.
+                  </p>
+                )}
+              </div>
+            )}
+            <div className="flex items-center rounded-2xl border border-white/10 bg-white/[0.04] p-1.5">
+              <Link href="/admin/perfil" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1" title="Meu perfil">
+                <Avatar nome={usuario.nome} foto={usuario.foto} perfil={usuario.perfilId} tamanho={36} className="ring-white/20" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-white">{usuario.nome}</p>
+                  <p className="text-xs text-mata-300">{usuario.perfil} · Meu perfil</p>
+                </div>
+              </Link>
+              <SeletorTema compacto painel />
+            </div>
           </div>
         </div>
       )}
