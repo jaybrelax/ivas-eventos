@@ -8,6 +8,7 @@ import { Aviso } from "@/components/ui";
 import { InputTelefone } from "@/components/InputTelefone";
 import { BotaoConfirmar } from "@/components/Confirmar";
 import { useImagem } from "@/components/useImagem";
+import { urlImagem } from "@/lib/links";
 
 type Item = Record<string, unknown> & { $id: string };
 
@@ -17,7 +18,7 @@ const LARG = { sm: "sm:w-36", md: "sm:w-56", lg: "sm:flex-1 sm:min-w-64" };
 function EntradaFoto({ c, fileId }: { c: Campo; fileId: string | null }) {
   const { local, erro, otimizando, escolher } = useImagem("foto");
   const [remover, setRemover] = useState(false);
-  const preview = local ?? (fileId && !remover ? `/api/arquivo/${fileId}` : null);
+  const preview = local ?? (fileId && !remover ? urlImagem(fileId) : null);
   return (
     <div className="w-full sm:w-auto">
       <span className="rotulo">{c.rotulo}</span>

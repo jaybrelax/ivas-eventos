@@ -16,6 +16,7 @@ import type { Endereco, Evento, Instituto, Pessoa, TagEvento, TipoEvento } from 
 import { EscolhaEquipe } from "./Equipe";
 import { EditorDescricao } from "./EditorDescricao";
 import { formatarIdRitual } from "@/lib/format";
+import { urlImagem } from "@/lib/links";
 
 type Props = {
   evento?: Partial<Evento> & { $id?: string };
@@ -137,7 +138,7 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
   const { local: capaLocal, erro: erroCapa, otimizando, escolher, limpar } = useImagem("capa");
   const [removerCapa, setRemoverCapa] = useState(false);
   const [arrastando, setArrastando] = useState(false);
-  const capaSalva = evento?.capa_file_id && !removerCapa ? `/api/arquivo/${evento.capa_file_id}` : null;
+  const capaSalva = evento?.capa_file_id && !removerCapa ? urlImagem(evento.capa_file_id) : null;
   const capaPreview = capaLocal ?? capaSalva;
 
   const [lightbox, setLightbox] = useState(false);

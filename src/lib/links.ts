@@ -3,8 +3,23 @@ import type { Evento, TipoEvento } from "./types";
 /** Larguras em que /api/arquivo/[id]?w= entrega as imagens (cada uma fica em cache na CDN). */
 export const LARGURAS_IMAGEM = [64, 128, 160, 320, 640, 960, 1600] as const;
 
-/** Endereço de uma imagem do Storage; com `w`, a versão reduzida (WEBP) nessa largura. */
+/**
+ * Domínio público do bucket de imagens no Cloudflare R2 (ex.: https://img.virtudes.net.br).
+ * Só configure depois de migrar os arquivos (npm run migrar:r2) e ativar Image Transformations na zona.
+ */
+const CDN_IMAGENS = (process.env.NEXT_PUBLIC_IMAGENS_URL ?? "").replace(/\/+$/, "");
+
+/**
+ * Endereço de uma imagem do Storage; com `w`, a versão reduzida nessa largura.
+ * Com NEXT_PUBLIC_IMAGENS_URL, a imagem sai direto da Cloudflare (redimensionada por /cdn-cgi/image,
+ * em AVIF/WEBP conforme o navegador); sem ela, pela rota /api/arquivo do próprio app.
+ */
 export function urlImagem(id: string, w?: number) {
+  if (CDN_IMAGENS) {
+    if (!w) return `${CDN_IMAGENS}/${id}`;
+    const qualidade = w <= 128 ? 45 : w <= 320 ? 72 : 78;
+    return `${CDN_IMAGENS}/cdn-cgi/image/width=${w},quality=${qualidade},fit=scale-down,format=auto/${id}`;
+  }
   return w ? `/api/arquivo/${id}?w=${w}` : `/api/arquivo/${id}`;
 }
 

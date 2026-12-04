@@ -9,11 +9,12 @@ import { BUCKET_ID, LABEL_PARTICIPANTE, SESSION_COOKIE, DOMINIO_COOKIE } from "@
 import { ehParticipante, perfilDosLabels } from "@/lib/usuarios";
 import { destinoGuarnicao, destinoSeguro, ehDestinoGuarnicao } from "@/lib/destino-auth";
 import { destinoAposLogin } from "@/lib/acesso-admin";
+import { arquivos } from "@/lib/arquivos";
 
 type PerfilGoogle = { email: string; email_verified: boolean; name?: string; picture?: string };
 
 /** Baixa a foto de perfil do Google (quando houver) e manda pro bucket, para usar como foto do usuário. */
-async function baixarFotoGoogle(storage: ReturnType<typeof createAdminClient>["storage"], url: string): Promise<string | null> {
+async function baixarFotoGoogle(url: string): Promise<string | null> {
   try {
     // Google entrega uma miniatura pequena (=s96-c); pede uma versão maior quando o padrão bate.
     const maior = url.replace(/=s\d+-c$/, "=s400-c");
@@ -23,7 +24,7 @@ async function baixarFotoGoogle(storage: ReturnType<typeof createAdminClient>["s
     if (!tipo.startsWith("image/")) return null;
     const buf = Buffer.from(await r.arrayBuffer());
     if (buf.byteLength > 2 * 1024 * 1024) return null; // mesmo limite de "foto" em src/lib/imagem.ts
-    const arquivo = await storage.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: (await arquivoOtimizado(buf, "google.jpg", "foto")).input });
+    const arquivo = await arquivos.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: (await arquivoOtimizado(buf, "google.jpg", "foto")).input });
     return arquivo.$id;
   } catch (e) {
     console.error("Foto do Google:", e instanceof Error ? e.message : e);
@@ -90,7 +91,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.redirect(falhaApp);
     }
 
-    const { users, storage } = createAdminClient();
+    const { users } = createAdminClient();
     const existentes = await users.list({ queries: [Query.equal("email", perfil.email.toLowerCase()), Query.limit(1)] });
     let userId = existentes.users[0]?.$id;
     const contaNova = !userId;
@@ -102,7 +103,7 @@ export async function GET(req: NextRequest) {
       const novo = await users.create({ userId: ID.unique(), email: perfil.email.toLowerCase(), name: perfil.name || perfil.email });
       userId = novo.$id;
       await users.updateLabels({ userId, labels: [LABEL_PARTICIPANTE] });
-      const fotoId = perfil.picture ? await baixarFotoGoogle(storage, perfil.picture) : null;
+      const fotoId = perfil.picture ? await baixarFotoGoogle(perfil.picture) : null;
       await users.updatePrefs({ userId, prefs: doApp
         ? { funcao_ritual: "nenhuma", cadastro_guarnicao_incompleto: true, foto_file_id: fotoId }
         : { funcao_ritual: "nenhuma", foto_file_id: fotoId } });

@@ -5,6 +5,7 @@ import { RecorteFoto } from "./RecorteFoto";
 import { Camera, Trash2 } from "lucide-react";
 import { iniciais } from "./Avatar";
 import { useImagem } from "./useImagem";
+import { urlImagem } from "@/lib/links";
 
 /** Envio da foto de perfil com prévia. Manda `foto` (arquivo) e `remover_foto`. */
 export function CampoFoto({ nome, fotoAtual, tamanho = 88 }: { nome: string; fotoAtual?: string | null; tamanho?: number }) {
@@ -13,7 +14,7 @@ export function CampoFoto({ nome, fotoAtual, tamanho = 88 }: { nome: string; fot
   // Foto escolhida, aguardando o recorte circular antes de entrar no formulário
   const [escolhida, setEscolhida] = useState<File | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const preview = local ?? (fotoAtual && !remover ? `/api/arquivo/${fotoAtual}` : null);
+  const preview = local ?? (fotoAtual && !remover ? urlImagem(fotoAtual) : null);
 
   return (
     <div className="flex items-center gap-4">

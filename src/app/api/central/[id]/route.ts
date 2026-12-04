@@ -6,6 +6,7 @@ import { CENTRAL_BUCKET_ID, DB_ID, TABLES } from "@/lib/config";
 import { getEvento } from "@/lib/data";
 import { guardioesDoEvento, podeVerCentral } from "@/lib/central";
 import { LARGURAS_IMAGEM } from "@/lib/links";
+import { arquivos } from "@/lib/arquivos";
 
 /** Largura pedida → a permitida mais próxima acima (mesma regra de /api/arquivo). */
 function larguraPermitida(bruto: string | null): number | null {
@@ -23,12 +24,12 @@ export async function GET(req: Request, ctx: RouteContext<"/api/central/[id]">) 
   const u = await getUsuario();
   if (!u) return new Response("Não autorizado", { status: 401 });
 
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const res = await tablesDB.listRows({ databaseId: DB_ID, tableId: TABLES.central, queries: [Query.contains("imagens", id), Query.limit(1)] }).catch(() => null);
   const post = res?.rows[0] as unknown as { evento_id: string; autor_id: string } | undefined;
   if (!post) {
     // Foto ainda no rascunho: só quem enviou vê a prévia
-    const arq = await storage.getFile({ bucketId: CENTRAL_BUCKET_ID, fileId: id }).catch(() => null);
+    const arq = await arquivos.getFile({ bucketId: CENTRAL_BUCKET_ID, fileId: id }).catch(() => null);
     if (!arq?.name.startsWith(`central-${u.id}-`)) return new Response("Não encontrado", { status: 404 });
   } else {
     const evento = await getEvento(post.evento_id);
@@ -38,8 +39,8 @@ export async function GET(req: Request, ctx: RouteContext<"/api/central/[id]">) 
   const w = larguraPermitida(new URL(req.url).searchParams.get("w"));
   try {
     const [arquivo, bytes] = await Promise.all([
-      storage.getFile({ bucketId: CENTRAL_BUCKET_ID, fileId: id }),
-      storage.getFileView({ bucketId: CENTRAL_BUCKET_ID, fileId: id }),
+      arquivos.getFile({ bucketId: CENTRAL_BUCKET_ID, fileId: id }),
+      arquivos.getFileView({ bucketId: CENTRAL_BUCKET_ID, fileId: id }),
     ]);
     // O conteúdo de um id nunca muda: pode ficar em cache no navegador (privado, nunca na CDN)
     const cache = "private, max-age=86400";

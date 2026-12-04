@@ -1,4 +1,5 @@
 import type { Instituto } from "@/lib/types";
+import { urlImagem } from "@/lib/links";
 
 type DadosMarca = Pick<Instituto, "logo_file_id" | "logo_escura_file_id" | "nome_curto" | "nome">;
 
@@ -42,9 +43,9 @@ export function MarcaInstituto({
       <div className="min-w-0">
         <span role="img" aria-label={instituto.nome} className="marca-instituto-adaptavel inline-flex min-w-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/arquivo/${clara || escura}`} alt="" aria-hidden="true" style={{ height: altura }} className="marca-logo-clara w-auto max-w-full object-contain object-left" />
+          <img src={urlImagem((clara || escura)!)} alt="" aria-hidden="true" style={{ height: altura }} className="marca-logo-clara w-auto max-w-full object-contain object-left" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/arquivo/${escura || clara}`} alt="" aria-hidden="true" style={{ height: altura }} className="marca-logo-escura w-auto max-w-full object-contain object-left" />
+          <img src={urlImagem((escura || clara)!)} alt="" aria-hidden="true" style={{ height: altura }} className="marca-logo-escura w-auto max-w-full object-contain object-left" />
         </span>
         {legenda && (
           <p className={`mt-2 text-xs leading-snug tracking-wide ${fundoClaro ? "text-stone-500" : "text-mata-300"}`}>
@@ -62,7 +63,7 @@ export function MarcaInstituto({
         {fundoClaro ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`/api/arquivo/${logoEscolhida}`}
+            src={urlImagem(logoEscolhida)}
             alt={instituto.nome}
             style={{ height: altura }}
             className="w-auto max-w-full object-contain object-left"
@@ -70,7 +71,7 @@ export function MarcaInstituto({
         ) : escura ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`/api/arquivo/${escura}`}
+            src={urlImagem(escura)}
             alt={instituto.nome}
             style={{ height: altura }}
             className="w-auto max-w-full object-contain object-left"
@@ -79,7 +80,7 @@ export function MarcaInstituto({
           <span className="inline-flex rounded-xl bg-white px-2.5 py-1.5 shadow-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`/api/arquivo/${clara}`}
+              src={urlImagem(clara!)}
               alt={instituto.nome}
               style={{ height: altura - 12 }}
               className="w-auto max-w-full object-contain"

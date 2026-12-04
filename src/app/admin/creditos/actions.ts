@@ -13,6 +13,7 @@ import type { SituacaoPacote } from "@/lib/types";
 import { lerQuantidade } from "@/lib/creditos-regras";
 import { createAdminClient } from "@/lib/appwrite";
 import { lerValor } from "@/lib/pagamento-regras";
+import { arquivos } from "@/lib/arquivos";
 
 function revalidar() {
   revalidatePath("/admin/creditos");
@@ -58,13 +59,12 @@ export async function editarPacoteAction(pacoteId: string, form: FormData) {
 
     // Comprovante: arquivo novo troca o atual; "remover" apaga
     let comprovanteFileId: string | null | undefined;
-    const { storage } = createAdminClient();
     const arquivo = form.get("comprovante");
     if (arquivo instanceof File && arquivo.size > 0) {
       const invalida = conferirImagem(arquivo, "comprovante");
       if (invalida) return { erro: invalida };
       try {
-        comprovanteFileId = (await storage.createFile({
+        comprovanteFileId = (await arquivos.createFile({
           bucketId: COMPROVANTES_BUCKET_ID, fileId: ID.unique(), file: (await arquivoOtimizado(arquivo, arquivo.name, "comprovante")).input,
         })).$id;
       } catch (e) {
@@ -75,7 +75,7 @@ export async function editarPacoteAction(pacoteId: string, form: FormData) {
 
     const r = await editarPacote(por, String(pacoteId), { quantidade: q.quantidade, situacao: situacao as SituacaoPacote, nome, valor: v.valor, observacao, comprovanteFileId });
     // Não gravou: o arquivo recém-enviado não fica órfão
-    if (r.erro && typeof comprovanteFileId === "string") await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
+    if (r.erro && typeof comprovanteFileId === "string") await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
     return r;
   });
 }

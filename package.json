@@ -11,11 +11,13 @@
     "test": "node --test scripts/redirecionamentos.test.mjs scripts/acesso-admin.test.mjs scripts/limite-taxa.test.mjs scripts/pagamento-regras.test.mjs scripts/doses.test.mjs scripts/central-texto.test.mjs scripts/creditos-regras.test.mjs scripts/creditos-preferencias.test.mjs scripts/bonus-aniversario-regras.test.mjs scripts/gestao-guardiao.test.mjs scripts/conta-rapida.test.mjs scripts/busca-texto.test.mjs scripts/webhooks-regras.test.mjs",
     "migrar:bonus-aniversario": "node --env-file=.env.local scripts/migrar-bonus-aniversario.mjs",
     "migrar:webhooks": "node --env-file=.env.local scripts/migrar-webhooks.mjs",
-    "test:redirecionamentos": "node --test scripts/redirecionamentos.test.mjs"
+    "test:redirecionamentos": "node --test scripts/redirecionamentos.test.mjs",
+    "migrar:r2": "node --env-file=.env.local scripts/migrar-r2.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cinzel": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
+    "aws4fetch": "^1.0.20",
     "date-fns": "^4.4.0",
     "lucide-react": "^1.58.0",
     "modern-screenshot": "^4.7.0",

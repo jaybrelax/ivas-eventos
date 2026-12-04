@@ -18,6 +18,7 @@ import type { Pessoa } from "@/lib/types";
 import { comNumeracao, isConflito } from "@/lib/ritual";
 import { incluirNaReuniao, registrarConfirmacoesDaEquipe, VAGAS_PADRAO, reorganizar } from "@/lib/guarnicao";
 import { aplicarRenumeracao, planejarRenumeracao } from "@/lib/renumerar";
+import { arquivos } from "@/lib/arquivos";
 
 const esquema = z.object({
   titulo: z.string().trim().min(1, "Informe o título").max(80, "Título com no máximo 80 caracteres"),
@@ -102,7 +103,7 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
     atualizado_por: u.id,
   };
   const ano = Number(d.data.slice(0, 4));
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const base = { databaseId: DB_ID, tableId: TABLES.eventos };
   const atual = id ? await getEvento(id) : null;
   if (id && !atual) return { erro: "Evento não encontrado" };
@@ -124,7 +125,7 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
     if (invalida) return { erro: invalida };
     try {
       const { input, bytes } = await arquivoOtimizado(capa, capa.name, "capa");
-      const novo = await storage.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input });
+      const novo = await arquivos.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input });
       capaNova = novo.$id;
       // A cor predominante vira o degradê do topo da página pública
       Object.assign(dados, { capa_file_id: capaNova, cor_capa: await corDaCapa(bytes) });
@@ -173,7 +174,7 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
     }
   } catch (e) {
     // Não deixa a imagem nova órfã no bucket se a linha não foi salva.
-    if (capaNova) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: capaNova }).catch(() => {});
+    if (capaNova) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: capaNova }).catch(() => {});
     if (isConflito(e)) return { erro: "Esse número de ritual já está em uso por outro evento." };
     console.error(e);
     return { erro: "Não foi possível salvar. Tente de novo." };
@@ -183,7 +184,7 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
     const anteriores = new Set([...(atual?.mestres ?? []), ...(atual?.guardioes_escalados_reuniao ?? []), ...(atual?.guardioes ?? [])]);
     if (salvo) await registrarConfirmacoesDaEquipe(salvo, [...(salvo.mestres ?? []), ...(salvo.guardioes_escalados_reuniao ?? [])].filter((id) => !anteriores.has(id)), u.id).catch((e) => console.error("Confirmações automáticas da escala", e));
   }
-  if (capaApagar) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: capaApagar }).catch(() => {});
+  if (capaApagar) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: capaApagar }).catch(() => {});
 
   // Mudou o limite de vagas: confirma da lista de espera ou devolve o excedente para a espera.
   if (id) {
@@ -285,12 +286,12 @@ export async function incluirPresencaReuniaoAction(eventoId: string, usuarioId: 
 export async function excluirEvento(form: FormData) {
   const u = await exigir(["admin"]);
   const id = String(form.get("id"));
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const evento = await getEvento(id);
   // Os créditos gastos nas inscrições deste evento voltam para os donos
   await devolverCreditosDoEvento(id, u.id).catch((e) => console.error("Devolver créditos do evento:", e instanceof Error ? e.message : e));
   await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLES.eventos, rowId: id });
-  if (evento?.capa_file_id) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: evento.capa_file_id }).catch(() => {});
+  if (evento?.capa_file_id) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: evento.capa_file_id }).catch(() => {});
   revalidatePath("/admin/eventos");
   redirect("/admin/eventos?ok=excluido");
 }

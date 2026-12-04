@@ -1,7 +1,7 @@
 import sharp from "sharp";
-import { createAdminClient } from "@/lib/appwrite";
 import { BUCKET_ID } from "@/lib/config";
 import { LARGURAS_IMAGEM } from "@/lib/links";
+import { arquivos } from "@/lib/arquivos";
 
 // O id de um arquivo nunca muda de conteúdo (trocar a capa gera outro id): pode ficar em cache por 1 ano, inclusive na CDN.
 const CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
@@ -20,11 +20,10 @@ function larguraPermitida(bruto: string | null): number | null {
 export async function GET(req: Request, ctx: RouteContext<"/api/arquivo/[id]">) {
   const { id } = await ctx.params;
   const w = larguraPermitida(new URL(req.url).searchParams.get("w"));
-  const { storage } = createAdminClient();
   try {
     const [arquivo, bytes] = await Promise.all([
-      storage.getFile({ bucketId: BUCKET_ID, fileId: id }),
-      storage.getFileView({ bucketId: BUCKET_ID, fileId: id }),
+      arquivos.getFile({ bucketId: BUCKET_ID, fileId: id }),
+      arquivos.getFileView({ bucketId: BUCKET_ID, fileId: id }),
     ]);
     if (w && arquivo.mimeType !== "image/svg+xml") {
       const reduzida = await sharp(Buffer.from(bytes), { failOn: "none" })

@@ -10,6 +10,7 @@ import { getEvento, listar } from "@/lib/data";
 import { reorganizarInscricoes } from "@/lib/inscricoes";
 import type { Inscricao } from "@/lib/types";
 import { apagarFotoDe, ehParticipante, perfilDosLabels, salvarContato } from "@/lib/usuarios";
+import { arquivos } from "@/lib/arquivos";
 
 /** Nota interna da pessoa, separada das anotações de cada participação. */
 export async function salvarAnotacaoPessoaAction(userId: string, texto: unknown): Promise<{ ok?: string; erro?: string }> {
@@ -35,7 +36,7 @@ export async function salvarAnotacaoPessoaAction(userId: string, texto: unknown)
  */
 export async function excluirParticipante(userId: string): Promise<{ ok?: string; erro?: string }> {
   const eu = await exigir(["admin"]);
-  const { users, tablesDB, storage } = createAdminClient();
+  const { users, tablesDB } = createAdminClient();
   try {
     const conta = await users.get({ userId });
     if (!ehParticipante(conta.labels)) return { erro: "Só é possível excluir aqui contas de participante." };
@@ -53,7 +54,7 @@ export async function excluirParticipante(userId: string): Promise<{ ok?: string
     }
     const eventosAfetados = new Set(inscricoes.filter((i) => i.situacao !== "cancelada").map((i) => i.evento_id));
     for (const i of inscricoes) {
-      if (i.comprovante_file_id) await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: i.comprovante_file_id }).catch(() => {});
+      if (i.comprovante_file_id) await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: i.comprovante_file_id }).catch(() => {});
       await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: i.$id });
     }
     for (const id of eventosAfetados) {

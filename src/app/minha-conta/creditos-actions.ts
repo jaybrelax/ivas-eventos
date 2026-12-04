@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { ID } from "node-appwrite";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
-import { createAdminClient } from "@/lib/appwrite";
 import { exigirSessao } from "@/lib/auth";
 import { COMPROVANTES_BUCKET_ID } from "@/lib/config";
 import { cederCredito, cederCreditos, comprarPacote, usuarioPorEmail, type ResultadoCredito } from "@/lib/creditos";
 import { conferirImagem } from "@/lib/imagem";
 import { bloqueado, registrarFalha, textoEspera } from "@/lib/limite-taxa";
+import { arquivos } from "@/lib/arquivos";
 
 /** Falhas de busca de e-mail por pessoa antes de esperar: impede varrer contas tentando e-mails. */
 const MAX_BUSCAS_FALHAS = 8;
@@ -29,8 +29,7 @@ export async function comprarPacoteAction(planoId: string, form: FormData): Prom
     const invalida = conferirImagem(arquivo, "comprovante");
     if (invalida) return { erro: invalida };
     try {
-      const { storage } = createAdminClient();
-      const novo = await storage.createFile({
+      const novo = await arquivos.createFile({
         bucketId: COMPROVANTES_BUCKET_ID, fileId: ID.unique(), file: (await arquivoOtimizado(arquivo, arquivo.name, "comprovante")).input,
       });
       comprovanteFileId = novo.$id;

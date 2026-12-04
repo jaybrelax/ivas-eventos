@@ -19,6 +19,7 @@ import { ehParticipante, salvarContato } from "@/lib/usuarios";
 import { definirPagamento, excluirInscricao, incluirParticipante, removerParticipante, type Resultado } from "@/lib/inscricoes";
 import { lerForma, lerValor } from "@/lib/pagamento-regras";
 import { capitalizarNomeProprio } from "@/lib/format";
+import { arquivos } from "@/lib/arquivos";
 
 function revalidar(eventoId: string) {
   revalidatePath(`/admin/eventos/${eventoId}`);
@@ -235,14 +236,14 @@ export async function anexarComprovanteAction(eventoId: string, inscricaoId: str
   const invalida = conferirImagem(arquivo, "comprovante");
   if (invalida) return { erro: invalida };
 
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const row = (await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId }).catch(() => null)) as unknown as Inscricao | null;
   if (!row || row.evento_id !== eventoId) return { erro: "Inscrição não encontrada neste evento." };
   if (row.situacao === "cancelada") return { erro: "Esta inscrição foi cancelada." };
 
   let novoId: string;
   try {
-    const novo = await storage.createFile({
+    const novo = await arquivos.createFile({
       bucketId: COMPROVANTES_BUCKET_ID, fileId: ID.unique(), file: (await arquivoOtimizado(arquivo, arquivo.name, "comprovante")).input,
     });
     novoId = novo.$id;
@@ -251,7 +252,7 @@ export async function anexarComprovanteAction(eventoId: string, inscricaoId: str
     return { erro: "Não foi possível enviar o comprovante. Use PNG, JPG ou WEBP." };
   }
   await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId, data: { comprovante_file_id: novoId, alterado_por: g.u.id } });
-  if (row.comprovante_file_id) await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: row.comprovante_file_id }).catch(() => {});
+  if (row.comprovante_file_id) await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: row.comprovante_file_id }).catch(() => {});
   revalidar(eventoId);
   return { ok: "Comprovante anexado." };
 }
@@ -356,7 +357,7 @@ export async function salvarDosesEquipeAction(eventoId: string, usuarioId: strin
 export async function excluirComprovanteAction(eventoId: string, inscricaoId: string): Promise<Resultado> {
   const g = await exigirGestaoOperacionalDoEvento(eventoId);
   if (g.erro !== undefined) return { erro: g.erro };
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const row = (await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId }).catch(() => null)) as unknown as Inscricao | null;
   if (!row || row.evento_id !== eventoId) return { erro: "Inscrição não encontrada neste evento." };
   if (!row.comprovante_file_id) return { ok: "Não havia comprovante." };
@@ -366,7 +367,7 @@ export async function excluirComprovanteAction(eventoId: string, inscricaoId: st
     console.error("Excluir comprovante:", e instanceof Error ? e.message : e);
     return { erro: "Não foi possível excluir o comprovante agora." };
   }
-  await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: row.comprovante_file_id }).catch(() => {});
+  await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: row.comprovante_file_id }).catch(() => {});
   revalidar(eventoId);
   return { ok: "Comprovante excluído." };
 }

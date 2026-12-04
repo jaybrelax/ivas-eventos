@@ -8,11 +8,12 @@ import { Aviso, BotaoEnviar } from "@/components/ui";
 import { useImagem } from "@/components/useImagem";
 import { CampoEstadoCidade } from "@/components/CampoEstadoCidade";
 import type { Instituto } from "@/lib/types";
+import { urlImagem } from "@/lib/links";
 
 function Logo({ rotulo, dica, nome, fileId, fundo }: { rotulo: string; dica: string; nome: string; fileId: string | null; fundo: string }) {
   const { local, erro, otimizando, escolher } = useImagem("logo");
   const [remover, setRemover] = useState(false);
-  const preview = local ?? (fileId && !remover ? `/api/arquivo/${fileId}` : null);
+  const preview = local ?? (fileId && !remover ? urlImagem(fileId) : null);
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">

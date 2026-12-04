@@ -10,6 +10,7 @@ import { conferirImagem } from "./imagem";
 import { ocultarCpf, validarCpf } from "./cpf";
 import { ehExperiencia, ehUf, LIMITE_TEXTO_LONGO, type Experiencia } from "./perfil-extra";
 import type { Funcao, Pessoa, Sexo } from "./types";
+import { arquivos } from "./arquivos";
 
 /** Função do usuário (Mestre, Guardião ou nenhuma), independente do perfil de acesso (um Admin pode ser Mestre). */
 export type FuncaoRitual = Funcao | "nenhuma";
@@ -207,7 +208,7 @@ export async function salvarContato(userId: string, form: FormData, podeFuncao =
   const tel = validarTelefone(String(form.get("telefone") ?? ""));
   if ("erro" in tel) return { erro: tel.erro };
 
-  const { users, storage } = createAdminClient();
+  const { users } = createAdminClient();
   const atuais = await users.getPrefs({ userId });
   const antiga = prefsDe(atuais).foto_file_id;
   let foto = antiga;
@@ -218,7 +219,7 @@ export async function salvarContato(userId: string, form: FormData, podeFuncao =
     const invalida = conferirImagem(arquivo, "foto");
     if (invalida) return { erro: invalida };
     try {
-      const novo = await storage.createFile({
+      const novo = await arquivos.createFile({
         bucketId: BUCKET_ID, fileId: ID.unique(), file: (await arquivoOtimizado(arquivo, arquivo.name, "foto")).input,
       });
       foto = novo.$id;
@@ -277,18 +278,18 @@ export async function salvarContato(userId: string, form: FormData, podeFuncao =
     }
   } catch (e) {
     console.error(e);
-    if (foto && foto !== antiga) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: foto }).catch(() => {});
+    if (foto && foto !== antiga) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: foto }).catch(() => {});
     return { erro: "Não foi possível salvar o telefone e a foto." };
   }
-  if (apagar) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: apagar }).catch(() => {});
+  if (apagar) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: apagar }).catch(() => {});
   return {};
 }
 
 /** Apaga a foto de perfil do bucket (usado ao excluir o usuário). */
 export async function apagarFotoDe(userId: string) {
-  const { users, storage } = createAdminClient();
+  const { users } = createAdminClient();
   const foto = prefsDe(await users.getPrefs({ userId }).catch(() => ({}))).foto_file_id;
-  if (foto) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: foto }).catch(() => {});
+  if (foto) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: foto }).catch(() => {});
 }
 
 /** Contato de algumas pessoas (e-mail, WhatsApp, CPF mascarado e cidade), para quem gerencia o evento. */

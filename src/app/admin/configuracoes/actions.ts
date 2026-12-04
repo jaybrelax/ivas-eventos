@@ -21,6 +21,7 @@ import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { CAMPOS, type Campo, type TabelaEditavel } from "./campos";
 import { gravarWebhook, lerWebhooksPrivados, validarUrlWebhook, type FuncaoWebhook, type WebhookPrivado } from "@/lib/webhooks";
 import { randomUUID } from "node:crypto";
+import { arquivos } from "@/lib/arquivos";
 
 export type Resultado = { ok?: string; erro?: string } | undefined;
 
@@ -106,7 +107,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export async function salvarInstituto(_: Resultado, form: FormData): Promise<Resultado> {
   await exigir(["admin"]);
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const atual = await getInstituto();
   const texto = (k: string, max: number) => String(form.get(k) ?? "").trim().slice(0, max);
 
@@ -141,12 +142,12 @@ export async function salvarInstituto(_: Resultado, form: FormData): Promise<Res
       const antigo = atual[campo];
       if (arquivo instanceof File && arquivo.size > 0) {
         const { input } = await arquivoOtimizado(arquivo, arquivo.name, "logo");
-        const novo = await storage.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input });
+        const novo = await arquivos.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input });
         dados[campo] = novo.$id;
-        if (antigo) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: antigo }).catch(() => {});
+        if (antigo) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: antigo }).catch(() => {});
       } else if (remover && antigo) {
         dados[campo] = null;
-        await storage.deleteFile({ bucketId: BUCKET_ID, fileId: antigo }).catch(() => {});
+        await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: antigo }).catch(() => {});
       }
     }
     await tablesDB.upsertRow({ databaseId: DB_ID, tableId: TABLES.instituto, rowId: INSTITUTO_ROW_ID, data: dados });
@@ -235,7 +236,7 @@ export async function salvarHeroAgenda(_: Resultado, form: FormData): Promise<Re
     mostrarPassadosDoMes: form.get("mostrar_passados_do_mes") === "on" };
   const novos: string[] = [];
   const antigos: string[] = [];
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   try {
     for (const { campo, id, url } of fundos) {
       const arquivo = form.get(campo);
@@ -243,7 +244,7 @@ export async function salvarHeroAgenda(_: Resultado, form: FormData): Promise<Re
       if (arquivo instanceof File && arquivo.size > 0) {
         // Arquivo novo vence a URL
         const { input } = await arquivoOtimizado(arquivo, arquivo.name, "hero");
-        const novo = await storage.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input });
+        const novo = await arquivos.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input });
         dados[id] = novo.$id;
         dados[url] = null;
         novos.push(novo.$id);
@@ -266,12 +267,12 @@ export async function salvarHeroAgenda(_: Resultado, form: FormData): Promise<Re
       data: { config_hero_agenda: JSON.stringify(dados) },
     });
   } catch (e) {
-    await Promise.all(novos.map((id) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: id }).catch(() => {})));
+    await Promise.all(novos.map((id) => arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: id }).catch(() => {})));
     console.error("Hero da agenda:", e instanceof Error ? e.message : e);
     return { erro: "Não foi possível salvar o hero. Confira os arquivos e tente novamente." };
   }
   const semUso = [...new Set(antigos)].filter((id) => id !== dados.fundoDesktopFileId && id !== dados.fundoMobileFileId);
-  await Promise.all(semUso.map((id) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: id }).catch(() => {})));
+  await Promise.all(semUso.map((id) => arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: id }).catch(() => {})));
   revalidatePath("/eventos");
   revalidatePath("/admin/configuracoes");
   return { ok: "Hero da agenda atualizado." };
@@ -280,7 +281,7 @@ export async function salvarHeroAgenda(_: Resultado, form: FormData): Promise<Re
 /** Chave da OpenAI e prompt das capas geradas por IA. Chave em branco mantém a atual. */
 export async function salvarChavesApi(_: Resultado, form: FormData): Promise<Resultado> {
   await exigir(["admin"]);
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const nova = String(form.get("openai_api_key") ?? "").trim();
   if (nova && !/^sk-[A-Za-z0-9_-]{20,250}$/.test(nova)) return { erro: "Essa chave não parece válida. Ela começa com “sk-” e não pode ter espaços." };
   const atual = await getConfigIA();
@@ -363,7 +364,7 @@ export async function salvarItem(tabela: TabelaEditavel, _: Resultado, form: For
   const def = CAMPOS[tabela];
   const id = String(form.get("$id") ?? "");
   const dados: Record<string, unknown> = {};
-  const { tablesDB: bd, storage } = createAdminClient();
+  const { tablesDB: bd } = createAdminClient();
   // Foto (ex.: do endereço): sobe o arquivo novo, troca/remove o antigo e guarda só o id do arquivo.
   let fotoAntiga: string | null = null;
   let fotoNova: string | null = null;
@@ -385,7 +386,7 @@ export async function salvarItem(tabela: TabelaEditavel, _: Resultado, form: For
       if (arquivo) {
         try {
           const { input } = await arquivoOtimizado(arquivo, arquivo.name, "foto");
-          fotoNova = (await storage.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input })).$id;
+          fotoNova = (await arquivos.createFile({ bucketId: BUCKET_ID, fileId: ID.unique(), file: input })).$id;
         } catch (e) {
           console.error(e);
           return { erro: "Não foi possível enviar a foto." };
@@ -453,10 +454,10 @@ export async function salvarItem(tabela: TabelaEditavel, _: Resultado, form: For
     else await tablesDB.createRow({ databaseId: DB_ID, tableId, rowId: ID.unique(), data: dados });
   } catch (e) {
     console.error(e);
-    if (fotoNova) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: fotoNova }).catch(() => {});
+    if (fotoNova) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: fotoNova }).catch(() => {});
     return { erro: "Não foi possível salvar." };
   }
-  if (fotoAntiga) await storage.deleteFile({ bucketId: BUCKET_ID, fileId: fotoAntiga }).catch(() => {});
+  if (fotoAntiga) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: fotoAntiga }).catch(() => {});
   revalidatePath("/admin/configuracoes");
   return { ok: "Salvo." };
 }
@@ -477,7 +478,7 @@ export async function excluirItem(tabela: TabelaEditavel, id: string): Promise<R
   if (tabela === "enderecos") {
     const linha = await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.enderecos, rowId: id }).catch(() => null);
     const foto = linha?.foto_file_id as string | null | undefined;
-    if (foto) await createAdminClient().storage.deleteFile({ bucketId: BUCKET_ID, fileId: foto }).catch(() => {});
+    if (foto) await arquivos.deleteFile({ bucketId: BUCKET_ID, fileId: foto }).catch(() => {});
   }
   await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLES[tabela], rowId: id });
   revalidatePath("/admin/configuracoes");

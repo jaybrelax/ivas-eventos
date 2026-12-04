@@ -12,6 +12,7 @@ import { urlPublicaEvento } from "./links";
 import { registrarHistorico, type AcaoHistorico } from "./historico-inscricoes";
 import { participantePodeAnexarComprovante, participantePodeInformar, transicaoPermitida, type DestinoCoordenacao } from "./pagamento-regras";
 import type { Evento, FormaPagamento, Inscricao, SituacaoInscricao, SituacaoPagamento, TipoEvento } from "./types";
+import { arquivos } from "./arquivos";
 
 /**
  * Inscrições de participantes (público geral) nos eventos — separadas da guarnição (guardiões).
@@ -278,13 +279,13 @@ export async function removerParticipante(evento: Evento, usuarioId: string, por
  * rituais já realizados). Apaga a inscrição e o comprovante anexado; o histórico fica registrado.
  */
 export async function excluirInscricao(evento: Evento, inscricaoId: string, porId: string): Promise<Resultado> {
-  const { tablesDB, storage } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const row = await tablesDB.getRow({ ...base, rowId: inscricaoId }).catch(() => null) as unknown as Inscricao | null;
   if (!row || row.evento_id !== evento.$id) return { erro: "Inscrição não encontrada neste evento." };
   if (row.pagamento !== "pendente") return { erro: "Só dá para excluir a participação com a contribuição pendente. Marque como pendente antes." };
   await registrarHistorico({ inscricao_id: row.$id, evento_id: evento.$id, usuario_id: row.usuario_id, acao: "remocao", pagamento_de: row.pagamento, por: porId });
   await tablesDB.deleteRow({ ...base, rowId: row.$id });
-  if (row.comprovante_file_id) await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: row.comprovante_file_id }).catch(() => {});
+  if (row.comprovante_file_id) await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: row.comprovante_file_id }).catch(() => {});
   await reorganizarInscricoes(evento, porId);
   return { ok: "Participação excluída." };
 }

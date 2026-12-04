@@ -11,6 +11,7 @@ import {
 import { getInstituto, listar, listarEventos, listarTipos, simples } from "./data";
 import { lerPreferenciasCreditos } from "./creditos-preferencias";
 import { inicioDe } from "./guarnicao";
+import { arquivos } from "./arquivos";
 import type {
   AcaoMovimento, Credito, Evento, Inscricao, MovimentoCredito, Pacote, PlanoPacote, SituacaoPagamento, TipoEvento,
 } from "./types";
@@ -792,7 +793,7 @@ export async function editarPacote(
   });
   // Comprovante trocado ou removido: apaga o arquivo antigo
   if (dados.comprovanteFileId !== undefined && pacote.comprovante_file_id && pacote.comprovante_file_id !== dados.comprovanteFileId) {
-    await createAdminClient().storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: pacote.comprovante_file_id }).catch(() => {});
+    await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: pacote.comprovante_file_id }).catch(() => {});
   }
   await registrarMovimento({
     acao: "ajuste", usuario_id: pacote.usuario_id, pacote_id: pacoteId, por: porId,
@@ -812,7 +813,7 @@ export async function excluirPacote(porId: string, pacoteId: string): Promise<Re
   if (bloqueio) return { erro: bloqueio.replace("antes de cancelar", "antes de excluir") };
   await Promise.all(creditos.map((c) => db().deleteRow({ databaseId: DB_ID, tableId: T.creditos, rowId: c.$id })));
   await db().deleteRow({ databaseId: DB_ID, tableId: T.pacotes, rowId: pacoteId });
-  if (pacote.comprovante_file_id) await createAdminClient().storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: pacote.comprovante_file_id }).catch(() => {});
+  if (pacote.comprovante_file_id) await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: pacote.comprovante_file_id }).catch(() => {});
   await registrarMovimento({ acao: "ajuste", usuario_id: pacote.usuario_id, pacote_id: pacoteId, por: porId, observacao: `Pacote excluído: ${pacote.nome ?? "Pacote"} (${pacote.quantidade})` });
   return { ok: "Pacote excluído." };
 }

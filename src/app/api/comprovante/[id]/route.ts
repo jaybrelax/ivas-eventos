@@ -1,10 +1,10 @@
 import { Query } from "node-appwrite";
-import { createAdminClient } from "@/lib/appwrite";
 import { getUsuario } from "@/lib/auth";
 import { COMPROVANTES_BUCKET_ID, PODE, TABLES } from "@/lib/config";
 import { getEvento, listar } from "@/lib/data";
 import { podeGerenciarOuGuardiao } from "@/lib/gestao-evento";
 import type { Inscricao, Pacote } from "@/lib/types";
+import { arquivos } from "@/lib/arquivos";
 
 /**
  * Serve um comprovante de pagamento — diferente de /api/arquivo/[id], exige login e só deixa
@@ -29,11 +29,10 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/comprovante/[id
     }
   }
 
-  const { storage } = createAdminClient();
   try {
     const [arquivo, bytes] = await Promise.all([
-      storage.getFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: id }),
-      storage.getFileView({ bucketId: COMPROVANTES_BUCKET_ID, fileId: id }),
+      arquivos.getFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: id }),
+      arquivos.getFileView({ bucketId: COMPROVANTES_BUCKET_ID, fileId: id }),
     ]);
     return new Response(bytes, {
       headers: { "Content-Type": arquivo.mimeType, "Cache-Control": "private, max-age=3600" },

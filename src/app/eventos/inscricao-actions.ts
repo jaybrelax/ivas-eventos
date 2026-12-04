@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { ID } from "node-appwrite";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
-import { createAdminClient } from "@/lib/appwrite";
 import { exigirSessao } from "@/lib/auth";
 import { COMPROVANTES_BUCKET_ID } from "@/lib/config";
 import { getEvento, getInstituto, listarTipos } from "@/lib/data";
@@ -15,6 +14,7 @@ import { lerValor } from "@/lib/pagamento-regras";
 import { ingressarReuniao } from "@/lib/guarnicao";
 import { dispararWebhooksAtivos, payloadParaInscricao } from "@/lib/webhooks";
 import { preservarResultadoComWebhook, tentarWebhookSemBloquear } from "@/lib/webhooks-regras";
+import { arquivos } from "@/lib/arquivos";
 
 async function notificarWebhookInscricao(eventoId: string, usuarioId: string, nome: string) {
   const enviado = await tentarWebhookSemBloquear(async () => {
@@ -91,8 +91,7 @@ export async function informarPagamentoAction(eventoId: string, inscricaoId: str
     const invalida = conferirImagem(arquivo, "comprovante");
     if (invalida) return { erro: invalida };
     try {
-      const { storage } = createAdminClient();
-      const novo = await storage.createFile({
+      const novo = await arquivos.createFile({
         bucketId: COMPROVANTES_BUCKET_ID, fileId: ID.unique(), file: (await arquivoOtimizado(arquivo, arquivo.name, "comprovante")).input,
       });
       comprovanteFileId = novo.$id;
@@ -105,8 +104,7 @@ export async function informarPagamentoAction(eventoId: string, inscricaoId: str
   const forma = form.get("forma") === "pix" ? "pix" : null;
   const r = await informarPagamento(inscricaoId, u.id, valor, comprovanteFileId, forma);
   if (r.erro && comprovanteFileId) {
-    const { storage } = createAdminClient();
-    await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
+    await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
   }
   revalidar(eventoId, evento.ritual_numero_geral);
   revalidatePath(`/minha-conta/participacao/${inscricaoId}`);
@@ -134,8 +132,7 @@ export async function anexarComprovanteAction(eventoId: string, inscricaoId: str
 
   let comprovanteFileId: string | null = null;
   try {
-    const { storage } = createAdminClient();
-    const novo = await storage.createFile({
+    const novo = await arquivos.createFile({
       bucketId: COMPROVANTES_BUCKET_ID,
       fileId: ID.unique(),
       file: (await arquivoOtimizado(arquivo, arquivo.name, "comprovante")).input,
@@ -149,8 +146,7 @@ export async function anexarComprovanteAction(eventoId: string, inscricaoId: str
   const forma = form.get("forma") === "pix" ? "pix" : null;
   const r = await anexarComprovantePagamento(inscricaoId, u.id, comprovanteFileId, valor, forma);
   if (r.erro) {
-    const { storage } = createAdminClient();
-    await storage.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
+    await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
   }
   revalidar(eventoId, evento.ritual_numero_geral);
   revalidatePath(`/minha-conta/participacao/${inscricaoId}`);

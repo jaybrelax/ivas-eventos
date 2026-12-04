@@ -9,6 +9,7 @@ import { filtrarMencoes, IMAGENS_MAX, TIPOS_CENTRAL, type TipoCentral } from "@/
 import { conferirImagem } from "@/lib/imagem";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { pessoasMencionaveis, type LinhaCentral } from "./central-dados";
+import { arquivos } from "@/lib/arquivos";
 
 type Resultado = { ok?: string; erro?: string };
 
@@ -24,8 +25,7 @@ async function lerPost(eventoId: string, postId: string) {
 }
 
 async function apagarFotos(ids: string[]) {
-  const { storage } = createAdminClient();
-  await Promise.all(ids.map((fileId) => storage.deleteFile({ bucketId: CENTRAL_BUCKET_ID, fileId }).catch(() => {})));
+  await Promise.all(ids.map((fileId) => arquivos.deleteFile({ bucketId: CENTRAL_BUCKET_ID, fileId }).catch(() => {})));
 }
 
 /** Envia uma foto (já reduzida no navegador); o servidor otimiza de novo, tira EXIF/GPS e grava em WEBP. */
@@ -38,7 +38,7 @@ export async function enviarImagemCentral(eventoId: string, form: FormData): Pro
   if (invalida) return { erro: invalida };
   try {
     const { input } = await arquivoOtimizado(arquivo, `${prefixo(g.u.id)}${Date.now().toString(36)}.webp`, "galeria");
-    const novo = await createAdminClient().storage.createFile({ bucketId: CENTRAL_BUCKET_ID, fileId: ID.unique(), file: input });
+    const novo = await arquivos.createFile({ bucketId: CENTRAL_BUCKET_ID, fileId: ID.unique(), file: input });
     return { id: novo.$id };
   } catch (e) {
     console.error("Central (foto):", e instanceof Error ? e.message : e);
@@ -50,14 +50,13 @@ export async function enviarImagemCentral(eventoId: string, form: FormData): Pro
 export async function descartarImagemCentral(eventoId: string, fileId: string): Promise<Resultado> {
   const g = await exigirCentral(eventoId);
   if (g.erro !== undefined) return { erro: g.erro };
-  const { storage } = createAdminClient();
-  const arquivo = await storage.getFile({ bucketId: CENTRAL_BUCKET_ID, fileId }).catch(() => null);
+  const arquivo = await arquivos.getFile({ bucketId: CENTRAL_BUCKET_ID, fileId }).catch(() => null);
   if (!arquivo || !arquivo.name.startsWith(prefixo(g.u.id))) return { erro: "Foto não encontrada." };
   // Se já estiver num post publicado, não apaga por aqui
   const { tablesDB } = createAdminClient();
   const usada = await tablesDB.listRows({ ...base, queries: [Query.contains("imagens", fileId), Query.limit(1)] }).catch(() => null);
   if (usada?.total) return { erro: "Esta foto já faz parte de um post." };
-  await storage.deleteFile({ bucketId: CENTRAL_BUCKET_ID, fileId }).catch(() => {});
+  await arquivos.deleteFile({ bucketId: CENTRAL_BUCKET_ID, fileId }).catch(() => {});
   return { ok: "Foto removida." };
 }
 
@@ -78,10 +77,10 @@ export async function criarPost(eventoId: string, entrada: Entrada): Promise<Res
   if (!texto && !pedidas.length) return { erro: "Escreva algo ou anexe uma foto." };
 
   // Só aceita fotos enviadas pela própria pessoa
-  const { storage, tablesDB } = createAdminClient();
+  const { tablesDB } = createAdminClient();
   const imagens: string[] = [];
   for (const id of pedidas) {
-    const arq = await storage.getFile({ bucketId: CENTRAL_BUCKET_ID, fileId: id }).catch(() => null);
+    const arq = await arquivos.getFile({ bucketId: CENTRAL_BUCKET_ID, fileId: id }).catch(() => null);
     if (arq?.name.startsWith(prefixo(g.u.id))) imagens.push(id);
   }
   if (pedidas.length && !imagens.length && !texto) return { erro: "As fotos não foram encontradas. Envie de novo." };
