@@ -13,8 +13,7 @@ import {
   MapPin,
   Star,
 } from "lucide-react";
-import { descricaoComTags, getDadosInstituto, listarEventos } from "@/lib/data";
-import { textoSemFormatacao } from "@/components/TextoFormatado";
+import { getDadosInstituto, listarEventos } from "@/lib/data";
 import { dataCurta, hoje, partesData } from "@/lib/format";
 import { IconeTipo } from "@/components/IconeTipo";
 import { CabecalhoPublico } from "@/components/publico/CabecalhoPublico";
@@ -175,7 +174,6 @@ export default async function AgendaPublica({ searchParams }: Props) {
               const tipo = tipoPorId.get(e.tipo_id);
               const end = endPorId.get(e.endereco_id ?? "");
               const d = partesData(e.data);
-              const descricao = descricaoComTags(e.descricao, e.tags, tags);
               // Sem tema (ou "A definir"), o card mostra o nome padrão
               const tituloCard = !e.titulo?.trim() || /^a definir$/i.test(e.titulo.trim()) ? "Ritual da Ayahuasca" : e.titulo;
 
@@ -246,7 +244,7 @@ export default async function AgendaPublica({ searchParams }: Props) {
                   className={`agenda-evento-publico group ${compacto ? "hidden sm:flex" : "mb-3 flex sm:mb-0"} w-full min-w-0 flex-col overflow-hidden rounded-3xl border bg-white shadow-cartao ${e.destaque ? "border-ouro-300/70" : "border-stone-200/90"} transition-all duration-300 hover:-translate-y-1.5 hover:border-ouro-300 hover:shadow-elevado`}
                 >
                   {/* Capa com proporção destacada */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-mata-950">
+                  <div className="relative aspect-square w-full overflow-hidden bg-mata-950">
                     {e.capa_file_id ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -254,7 +252,7 @@ export default async function AgendaPublica({ searchParams }: Props) {
                         srcSet={srcsetImagem(e.capa_file_id)}
                         sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
                         width={640}
-                        height={400}
+                        height={640}
                         loading={i < 3 ? "eager" : "lazy"}
                         decoding="async"
                         alt={tituloCard}
@@ -319,13 +317,6 @@ export default async function AgendaPublica({ searchParams }: Props) {
                       <h3 className="agenda-evento-publico-titulo line-clamp-2 font-display text-lg font-bold text-stone-900 transition group-hover:text-mata-700 sm:text-xl">
                         {tituloCard}
                       </h3>
-
-                      {/* Descrição resumida */}
-                      {descricao && (
-                        <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-stone-600">
-                          {textoSemFormatacao(descricao)}
-                        </p>
-                      )}
                     </div>
 
                     {/* Rodapé do Card com Local e Botão */}

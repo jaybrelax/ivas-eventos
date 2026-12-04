@@ -5,32 +5,84 @@ import { Bold, Italic, List, ListOrdered, Underline, Heading2, Heading3, Eye } f
 import { TextoFormatado } from "@/components/TextoFormatado";
 
 export function EditorDescricao({ inicial = "" }: { inicial?: string }) {
-  const [texto, setTexto] = useState(inicial);
+  // O textarea normaliza quebras para \n; o valor salvo antes podia trazer \r\n
+  const [texto, setTexto] = useState(() => inicial.replace(/\r\n?/g, "\n"));
   const [previa, setPrevia] = useState(false);
   const campo = useRef<HTMLTextAreaElement>(null);
 
-  const aplicar = (antes: string, depois = "", linha = false) => {
-    const el = campo.current;
-    if (!el) return;
-    const inicio = linha ? texto.lastIndexOf("\n", el.selectionStart - 1) + 1 : el.selectionStart;
-    const fim = el.selectionEnd;
-    const selecionado = texto.slice(inicio, fim);
-    const novo = texto.slice(0, inicio) + antes + (selecionado || (linha ? "Título ou item" : "texto")) + depois + texto.slice(fim);
-    setTexto(novo);
+  const selecionar = (el: HTMLTextAreaElement, de: number, ate: number) => {
     requestAnimationFrame(() => {
       el.focus();
-      el.setSelectionRange(inicio + antes.length, inicio + antes.length + (selecionado || (linha ? "Título ou item" : "texto")).length);
+      el.setSelectionRange(de, ate);
     });
   };
 
+  // Marca inline (negrito, itálico, sublinhado): envolve a seleção; já envolvida, desfaz
+  const aplicar = (marca: string) => {
+    const el = campo.current;
+    if (!el) return;
+    const t = marca.length;
+    const { selectionStart: a, selectionEnd: b } = el;
+    const sel = texto.slice(a, b);
+    if (!sel) {
+      setTexto(texto.slice(0, a) + marca + "texto" + marca + texto.slice(b));
+      selecionar(el, a + t, a + t + 5);
+      return;
+    }
+    // seleção já envolvida pela marca: desfaz ("*" não conta o "*" de um "**")
+    const simples = t === 1 && (texto[a - 2] === "*" || texto[b + 1] === "*");
+    if (!simples && texto.slice(a - t, a) === marca && texto.slice(b, b + t) === marca) {
+      setTexto(texto.slice(0, a - t) + sel + texto.slice(b + t));
+      selecionar(el, a - t, b - t);
+      return;
+    }
+    // A marca precisa ficar colada no texto: espaços das pontas (o duplo clique do Windows
+    // seleciona "palavra ") ficam fora, e cada linha é marcada à parte
+    const novo = sel
+      .split("\n")
+      .map((l) => {
+        const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(l)!;
+        return m[2] ? m[1] + marca + m[2] + marca + m[3] : l;
+      })
+      .join("\n");
+    setTexto(texto.slice(0, a) + novo + texto.slice(b));
+    selecionar(el, a, a + novo.length);
+  };
+
+  // Marca de linha (título, lista): vale para todas as linhas tocadas pela seleção,
+  // troca uma marca de linha anterior em vez de empilhar e, se já estiver aplicada, remove
+  const aplicarLinha = (tipo: "##" | "###" | "-" | "1.") => {
+    const el = campo.current;
+    if (!el) return;
+    const a = el.selectionStart;
+    let b = el.selectionEnd;
+    if (b > a && texto[b - 1] === "\n") b--;
+    const ini = texto.lastIndexOf("\n", a - 1) + 1;
+    const f = texto.indexOf("\n", b);
+    const fim = f < 0 ? texto.length : f;
+    const bloco = texto.slice(ini, fim);
+    const MARCA = /^(?:#{2,3}[ \t]*|-[ \t]+|\d+\.[ \t]+)/;
+    const prefixo = (k: number) => (tipo === "1." ? `${k + 1}. ` : `${tipo} `);
+    const linhas = bloco.split("\n");
+    const jaTem = bloco.trim() !== "" && linhas.every((l) => (tipo === "1." ? /^\d+\.[ \t]/.test(l) : l.startsWith(`${tipo} `)));
+    const novas = linhas.map((l, k) => {
+      if (!l.trim() && linhas.length > 1) return l;
+      const limpa = l.replace(MARCA, "");
+      return jaTem ? limpa : prefixo(k) + (limpa || (bloco.trim() ? "" : "Título ou item"));
+    });
+    const novoBloco = novas.join("\n");
+    setTexto(texto.slice(0, ini) + novoBloco + texto.slice(fim));
+    selecionar(el, ini, ini + novoBloco.length);
+  };
+
   const ferramentas = [
-    { nome: "Negrito", icone: Bold, acao: () => aplicar("**", "**") },
-    { nome: "Itálico", icone: Italic, acao: () => aplicar("*", "*") },
-    { nome: "Sublinhado", icone: Underline, acao: () => aplicar("__", "__") },
-    { nome: "Subtítulo", icone: Heading2, acao: () => aplicar("## ", "", true) },
-    { nome: "Subtítulo menor", icone: Heading3, acao: () => aplicar("### ", "", true) },
-    { nome: "Lista", icone: List, acao: () => aplicar("- ", "", true) },
-    { nome: "Lista numerada", icone: ListOrdered, acao: () => aplicar("1. ", "", true) },
+    { nome: "Negrito", icone: Bold, acao: () => aplicar("**") },
+    { nome: "Itálico", icone: Italic, acao: () => aplicar("*") },
+    { nome: "Sublinhado", icone: Underline, acao: () => aplicar("__") },
+    { nome: "Subtítulo", icone: Heading2, acao: () => aplicarLinha("##") },
+    { nome: "Subtítulo menor", icone: Heading3, acao: () => aplicarLinha("###") },
+    { nome: "Lista", icone: List, acao: () => aplicarLinha("-") },
+    { nome: "Lista numerada", icone: ListOrdered, acao: () => aplicarLinha("1.") },
   ];
 
   return <div className="editor-descricao overflow-hidden rounded-xl border border-stone-200 bg-white">

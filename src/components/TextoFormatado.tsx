@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** Remove apenas as marcas suportadas pelo editor para resumos e metadados. */
 export function textoSemFormatacao(texto: string) {
-  return texto.replace(/^\s*(?:#{2,3}\s+|-\s+|\d+\.\s+)/gm, "").replace(/\*\*|__|\*/g, "").replace(/\s+/g, " ").trim();
+  return texto.replace(/^\s*(?:#{2,3}[ \t]*|-\s+|\d+\.\s+)/gm, "").replace(/\*\*|__|\*/g, "").replace(/\s+/g, " ").trim();
 }
 
 /**
@@ -11,7 +11,7 @@ export function textoSemFormatacao(texto: string) {
  * Monta elementos React (nada de HTML cru), então o texto digitado não injeta código.
  */
 const MARCAS = [
-  { abre: "**", Tag: "strong" as const, classe: "font-semibold text-stone-900 dark:text-stone-50" },
+  { abre: "**", Tag: "strong" as const, classe: "font-bold" },
   { abre: "__", Tag: "u" as const, classe: "underline decoration-1 underline-offset-2" },
   { abre: "*", Tag: "em" as const, classe: "italic" },
 ];
@@ -69,11 +69,12 @@ function formatar(texto: string, chave = "f"): ReactNode[] {
 
 /** Texto com quebras de linha preservadas e marcas de formatação aplicadas. */
 export function TextoFormatado({ texto, className = "" }: { texto: string; className?: string }) {
-  const linhas = texto.split("\n");
+  // Textos vindos de formulários chegam com \r\n; sem normalizar, o "$" das marcas nunca casa
+  const linhas = texto.split(/\r\n|\r|\n/);
   const blocos: ReactNode[] = [];
   for (let i = 0; i < linhas.length; i++) {
     const linha = linhas[i];
-    const titulo = /^(##|###)\s+(.+)$/.exec(linha);
+    const titulo = /^(###|##)[ \t]*(\S.*)$/.exec(linha);
     const item = /^(?:- |\d+\. )(.+)$/.exec(linha);
     if (titulo) {
       const Tag = titulo[1] === "##" ? "h2" : "h3";
