@@ -137,7 +137,8 @@ function TagNaHora() {
 }
 
 /** Linha marcada na chamada: faixa verde à esquerda e um degradê verde bem sutil. */
-const CLASSE_PRESENTE = "border-l-4 border-emerald-500 bg-gradient-to-r from-emerald-100/80 via-emerald-50/40 to-white ring-1 ring-emerald-100";
+// Presente na chamada: tinta verde com contorno fino (cores claro/escuro em globals.css, .estado-presente)
+const CLASSE_PRESENTE = "estado-presente";
 
 /** Sigla da situação da contribuição (participante com dose registrada). */
 const SIGLA_PAGAMENTO: Record<SituacaoPagamento, string> = { pendente: "PEN", informado: "PC", pago: "OK", isento: "IN", na_hora: "NH", credito: "CR", aniversario: "ANI" };
@@ -338,7 +339,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
 
       {/* Chamada ativa: contagem e botão para encerrar (desativa as marcações) */}
       {dados.gerenciar && chamadaAtiva && !financeiro && (
-        <div className="animate-surgir flex flex-wrap items-center gap-2 rounded-xl border-l-4 border-emerald-500 bg-gradient-to-r from-emerald-100/80 to-white px-3 py-2 ring-1 ring-emerald-100">
+        <div className="faixa-chamada animate-surgir flex flex-wrap items-center gap-2 rounded-xl px-3 py-2">
           <Check size={16} className="shrink-0 text-emerald-700" aria-hidden />
           <p className="min-w-0 flex-1 text-sm leading-tight font-semibold text-emerald-900">
             Chamada <span className="block text-xs font-normal whitespace-nowrap text-emerald-800/80">{[...presentes].filter((id) => dados.confirmados.some((c) => c.id === id) || equipe.some((e) => e.id === id)).length} de {totalPresentes} presentes</span>
@@ -732,7 +733,8 @@ function Linha({
       {financeiro && temContribuicao && <ValorContribuicao p={p} esperado={esperado} />}
     </>
   );
-  const estadoLinha = chamada && presente ? "linha-presenca-ativa" : conferir ? "linha-presenca-informada" : "";
+  // Presente: o visual vem de .estado-presente (CLASSE_PRESENTE); aqui só o estado "informado" tem classe própria
+  const estadoLinha = chamada && presente ? "" : conferir ? "linha-presenca-informada" : "";
   const base = `linha-participante-presenca ${papel === "guardiao" ? "linha-guardiao-presenca" : ""} ${estadoLinha} flex w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left ${chamada && presente ? CLASSE_PRESENTE : conferir ? "border-l-[3px] border-amber-400 bg-amber-50/60" : "bg-stone-50/70"}`;
   if (!gerenciar) return <li data-participante={p.id} className={`${base} ${novo ? "animate-destaque motion-reduce:animate-none" : ""}`}>{conteudo}</li>;
   return (
