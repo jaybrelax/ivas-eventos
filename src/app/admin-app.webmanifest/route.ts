@@ -11,6 +11,7 @@ export function GET() {
     start_url: "/admin/eventos",
     scope: "/admin/",
     display: "standalone",
+    orientation: "portrait",
     background_color: "#1a0b2e",
     theme_color: "#1a0b2e",
     icons: [

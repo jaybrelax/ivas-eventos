@@ -130,8 +130,15 @@ html[data-tema-ivas="escuro"] {
   from { background-position: 125% 0; }
   to { background-position: -125% 0; }
 }
+/* Esqueleto de página só aparece se o carregamento passar de ~200 ms: navegações rápidas não piscam */
+@keyframes esqueleto-atraso {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.esqueleto-atrasado { animation: esqueleto-atraso 160ms ease-out 200ms both; }
 @media (prefers-reduced-motion: reduce) {
   .esqueleto { animation: none !important; background-image: none !important; }
+  .esqueleto-atrasado { animation: esqueleto-atraso 1ms linear 200ms both; }
 }
 
 body {
@@ -2529,3 +2536,25 @@ html[data-tema-ivas="escuro"] .menu-admin-lateral::after {
     color-mix(in srgb, var(--divisor-menu, #c4b5fd) 34%, transparent) 70%,
     color-mix(in srgb, var(--divisor-menu, #c4b5fd) 12%, transparent));
 }
+
+/* ── Celular (telas de toque) ────────────────────────────────────────────────────────────────────
+   Sem seleção de texto nem menu de "copiar" ao segurar o dedo; campos de digitação continuam normais.
+   touch-action: manipulation tira o zoom de toque duplo. */
+@media (pointer: coarse) {
+  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+}
+
+/* Só retrato: celular deitado (altura baixa) mostra o aviso por cima de tudo */
+.aviso-orientacao { display: none; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .aviso-orientacao {
+    position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: #1a0b2e; color: #f5efe6; font-size: 15px; font-weight: 600; text-align: center; padding: 24px;
+  }
+  .aviso-orientacao-icone { animation: aviso-girar 1.6s ease-in-out infinite alternate; }
+  body:has(.aviso-orientacao) { overflow: hidden; }
+}
+@keyframes aviso-girar { from { transform: rotate(-90deg); } to { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .aviso-orientacao-icone { animation: none; } }

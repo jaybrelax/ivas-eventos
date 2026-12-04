@@ -8,6 +8,8 @@ import { Carregando } from "@/components/ui";
 import { DOSE_MAX_ML, totalDoses, type Dose } from "@/lib/doses";
 
 type Resultado = { ok?: string; erro?: string };
+/** Resposta da gravação: a lista final no banco (já mesclada com o que outras pessoas registraram) ou conflito. */
+type ResultadoDoses = Resultado & { doses?: Dose[]; conflito?: boolean };
 export type ControlesDosagem = { cancelar: () => void; salvar: () => void };
 
 export function BotoesDosagem({ onCancelar, onSalvar }: { onCancelar: () => void; onSalvar: () => void }) {
@@ -44,8 +46,8 @@ function completar(doses: Dose[]): Dose[] {
  * tela na hora e grava em segundo plano, em fila (sem perder a última versão) e com novas tentativas.
  */
 export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controlesRef, onEditorChange }: {
-  /** Grava a lista (ação da inscrição ou da equipe). */
-  salvarDoses: (doses: Dose[]) => Promise<Resultado>;
+  /** Grava a lista (ação da inscrição ou da equipe). `base` é a versão do banco em que a edição partiu. */
+  salvarDoses: (doses: Dose[], base: Dose[]) => Promise<ResultadoDoses>;
   inicial: Dose[]; aoSalvar: (r: Resultado) => void;
   /** Doses que a tela mostra (inclusive as ainda gravando), para a linha do tempo do modal. */
   aoMudarDoses?: (doses: Dose[]) => void;
@@ -60,6 +62,9 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controle
   const [estado, setEstado] = useState<"ocioso" | "salvando" | "salvo" | "erro">("ocioso");
   // Fila de gravação: uma por vez; se mudar de novo durante o envio, só a versão mais nova vai depois
   const fila = useRef<{ emVoo: boolean; proxima: Dose[] | null; falhou: Dose[] | null }>({ emVoo: false, proxima: null, falhou: null });
+  // Última versão conhecida do banco: o servidor aplica só a diferença entre ela e a tela (sem apagar
+  // doses que outra pessoa registrou ao mesmo tempo)
+  const base = useRef<Dose[]>(completar(inicial));
   const montado = useRef(true);
   useEffect(() => {
     montado.current = true;
@@ -77,6 +82,7 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controle
   useEffect(() => {
     if (fila.current.emVoo || fila.current.falhou) return;
     const lista = completar(JSON.parse(chave));
+    base.current = lista;
     setSalvas(lista);
     if (aberta === null) setRascunho(lista);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,13 +109,13 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controle
   });
 
   /** Uma gravação com até 3 tentativas (rede instável); erro de regra/permissão não repete. */
-  async function gravar(lista: Dose[]): Promise<{ ok: true } | { erro: string }> {
+  async function gravar(lista: Dose[]): Promise<{ ok: true; doses?: Dose[] } | { erro: string; conflito?: Dose[] }> {
     let ultimo = "Não foi possível salvar a dosagem.";
     for (let i = 0; i < 3; i++) {
       try {
-        const r = await salvarDoses(lista);
-        if (r.ok) return { ok: true };
-        return { erro: r.erro ?? ultimo };
+        const r = await salvarDoses(lista, base.current);
+        if (r.ok) return { ok: true, doses: r.doses };
+        return { erro: r.erro ?? ultimo, conflito: r.conflito ? r.doses : undefined };
       } catch {
         ultimo = "Sem conexão para salvar a dosagem.";
         await new Promise((ok) => setTimeout(ok, 700 * 2 ** i));
@@ -127,6 +133,20 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controle
     while (atual) {
       fila.current.proxima = null;
       const r = await gravar(atual);
+      if ("erro" in r && r.conflito) {
+        // Outra pessoa mudou a mesma dose: a tela passa a mostrar o valor do banco e nada é sobrescrito
+        const doBanco = completar(r.conflito);
+        base.current = doBanco;
+        fila.current.emVoo = false;
+        fila.current.proxima = null;
+        fila.current.falhou = null;
+        if (montado.current) { setSalvas(doBanco); setRascunho(doBanco); }
+        marcar("ocioso");
+        aoSalvar({ erro: r.erro });
+        toast(r.erro);
+        router.refresh();
+        return;
+      }
       if ("erro" in r) {
         // Mantém na tela o que foi digitado e oferece tentar de novo; avisa mesmo com o modal fechado
         fila.current.emVoo = false;
@@ -136,6 +156,8 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controle
         toast(`Dosagem não salva: ${r.erro}`);
         return;
       }
+      // O banco agora tem a lista mesclada: ela vira a base da próxima gravação
+      base.current = completar(r.doses ?? atual);
       atual = fila.current.proxima;
     }
     fila.current.emVoo = false;

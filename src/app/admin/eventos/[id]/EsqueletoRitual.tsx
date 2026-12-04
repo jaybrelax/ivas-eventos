@@ -3,7 +3,7 @@ function Bloco({ className = "" }: { className?: string }) {
 }
 
 export function EsqueletoRitual() {
-  return <main aria-label="Carregando ritual" aria-busy="true" className="esqueleto-ritual mx-auto w-full max-w-[720px] space-y-4 px-2 pb-28 sm:px-4 md:pb-8">
+  return <main aria-label="Carregando ritual" aria-busy="true" className="esqueleto-ritual esqueleto-atrasado mx-auto w-full max-w-[720px] space-y-4 px-2 pb-28 sm:px-4 md:pb-8">
     <div className="flex h-11 items-center justify-between"><Bloco className="h-4 w-24" /><Bloco className="size-10 rounded-full" /></div>
     <section className="grid grid-cols-2 gap-3 md:grid-cols-[15rem_minmax(0,1fr)]">
       <Bloco className="aspect-square rounded-2xl" />

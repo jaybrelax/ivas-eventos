@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { TAG_CONFIG, VALIDADE } from "./cache-dados";
 import { Query } from "node-appwrite";
 import { createAdminClient } from "./appwrite";
 import { DB_ID, INSTITUTO_ROW_ID, TABLES } from "./config";
@@ -53,14 +55,19 @@ export async function listar<T>(tableId: string, queries: string[] = []): Promis
 }
 
 // cache(): layout e página pedem os mesmos dados na mesma requisição; busca uma vez só.
-export const getInstituto = cache(async (): Promise<Instituto> => {
+// unstable_cache: guarda entre requisições (tag "config"); falha não entra no cache (lança e cai no padrão).
+const institutoEmCache = unstable_cache(async (): Promise<Partial<Instituto>> => {
   const { tablesDB } = createAdminClient();
+  const row = await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.instituto, rowId: INSTITUTO_ROW_ID });
+  const configuracao = simples<Partial<Instituto>>(row);
+  // Segredos e histórico de webhooks ficam disponíveis apenas por getters server-only dedicados.
+  const { config_webhooks: _segredosWebhook, config_webhook_logs: _logsWebhook, ...publico } = configuracao;
+  return publico;
+}, ["instituto"], { tags: [TAG_CONFIG], revalidate: VALIDADE.config });
+
+export const getInstituto = cache(async (): Promise<Instituto> => {
   try {
-    const row = await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.instituto, rowId: INSTITUTO_ROW_ID });
-    const configuracao = simples<Partial<Instituto>>(row);
-    // Segredos e histórico de webhooks ficam disponíveis apenas por getters server-only dedicados.
-    const { config_webhooks: _segredosWebhook, config_webhook_logs: _logsWebhook, ...publico } = configuracao;
-    return { ...INSTITUTO_PADRAO, ...publico };
+    return { ...INSTITUTO_PADRAO, ...(await institutoEmCache()) };
   } catch {
     return INSTITUTO_PADRAO;
   }
@@ -90,9 +97,8 @@ export function descricaoComTags(descricao: string | null | undefined, ids: stri
   return [descricao?.trim(), ...textos].filter(Boolean).join("\n\n");
 }
 
-export const getDadosInstituto = cache(async (): Promise<DadosInstituto> => {
-  const [instituto, enderecos, telefones, redes, pix, tipos, tags] = await Promise.all([
-    getInstituto(),
+const cadastrosEmCache = unstable_cache(async () => {
+  const [enderecos, telefones, redes, pix, tipos, tags] = await Promise.all([
     listar<Endereco>(TABLES.enderecos, [Query.orderDesc("padrao"), Query.orderAsc("apelido")]),
     listar<Telefone>(TABLES.telefones, [Query.orderDesc("padrao")]),
     listar<Rede>(TABLES.redes),
@@ -100,7 +106,12 @@ export const getDadosInstituto = cache(async (): Promise<DadosInstituto> => {
     listarTipos(),
     listarTags(),
   ]);
-  return { instituto, enderecos, telefones, redes, pix, tipos, tags };
+  return { enderecos, telefones, redes, pix, tipos, tags };
+}, ["cadastros-instituto"], { tags: [TAG_CONFIG], revalidate: VALIDADE.config });
+
+export const getDadosInstituto = cache(async (): Promise<DadosInstituto> => {
+  const [instituto, cadastros] = await Promise.all([getInstituto(), cadastrosEmCache()]);
+  return { instituto, ...cadastros };
 });
 
 export type FiltroEventos = {

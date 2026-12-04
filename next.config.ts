@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
+    // Cache de navegação no navegador: voltar a uma página vista há menos de 60 s é instantâneo (sem esqueleto).
+    // Gravações (Server Actions com revalidatePath) e router.refresh() — inclusive o tempo real da gestão do
+    // ritual — sempre buscam dados novos; só mudanças feitas por outra pessoa podem levar até 60 s para aparecer.
+    staleTimes: { dynamic: 60 },
     // Igual ao teto das Functions da Vercel (4,5 MB), para o dev falhar como produção.
     // As imagens são reduzidas no navegador antes do envio (src/lib/imagem.ts).
     serverActions: { bodySizeLimit: "4.5mb" },

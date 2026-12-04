@@ -80,3 +80,27 @@ export function lerDosesEquipe(json: string | null | undefined): Record<string, 
     return {};
   }
 }
+
+export type ResultadoMescla = { doses: Dose[] } | { conflito: Dose["n"]; atual: Dose[] };
+
+/**
+ * Junta a gravação de uma tela com o que já está no banco, para duas pessoas registrarem ao mesmo tempo
+ * sem apagar o trabalho uma da outra. `base` é a lista que a tela tinha ao editar; `nova`, a lista editada.
+ * Só as doses que a tela mudou são aplicadas sobre `atual` (o banco agora). Se outra pessoa mudou a mesma
+ * dose nesse meio-tempo, para um valor diferente, devolve conflito em vez de sobrescrever.
+ */
+export function mesclarDoses(atual: Dose[], base: Dose[], nova: Dose[]): ResultadoMescla {
+  const ml = (lista: Dose[], n: number) => lista.find((d) => d.n === n)?.ml ?? 0;
+  const resultado: Dose[] = [];
+  for (const n of [1, 2, 3] as const) {
+    const mudouAqui = ml(nova, n) !== ml(base, n);
+    if (mudouAqui && ml(atual, n) !== ml(base, n) && ml(atual, n) !== ml(nova, n)) return { conflito: n, atual };
+    const origem = mudouAqui ? nova : atual;
+    const dose = origem.find((d) => d.n === n);
+    if (dose) resultado.push({ ...dose });
+    else if (n < 3) resultado.push({ n, ml: 0 });
+  }
+  // A 3ª só fica se tiver ml; sem ela, a lista termina na 2ª
+  if (resultado[2] && resultado[2].ml === 0) resultado.pop();
+  return { doses: resultado };
+}

@@ -2,7 +2,7 @@
  * Guarda só o que é seguro e igual para todos: arquivos estáticos, ícones e imagens públicas das capas.
  * Páginas (que mudam com o login) e qualquer /api privada passam direto pela rede; sem internet, aparece /offline.
  * Exceção: as telas do app da Guarnição ficam guardadas neste aparelho (a última versão vista), para abrir sem sinal. */
-const VERSAO = "ivas-v2";
+const VERSAO = "ivas-v3";
 const ESTATICO = `${VERSAO}-estatico`;
 const IMAGENS = `${VERSAO}-imagens`;
 const GUARNICAO = `${VERSAO}-guarnicao`;

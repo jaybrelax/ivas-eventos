@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { BloqueiosMobile } from "@/components/BloqueiosMobile";
+import { VIEWPORT_SEM_ZOOM } from "@/lib/viewport";
 import "@fontsource-variable/inter";
 import "./globals.css";
 // Temas além do Ametista (padrão, em globals.css): camada gerada primeiro, ajustes à mão depois
@@ -21,10 +23,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "IVAS", statusBarStyle: "default" },
 };
 
-export async function generateViewport(): Promise<Viewport> {
-  const instituto = await getInstituto();
-  return { themeColor: resolverTema(instituto.tema_publico).themeColor.publico };
-}
+// Barra do topo (navegador e app instalado) sempre escura, igual ao manifesto
+export const viewport: Viewport = { themeColor: "#111523", ...VIEWPORT_SEM_ZOOM };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Cada área (painel e público) tem o seu tema; o script abaixo escolhe pela rota antes da primeira pintura
@@ -45,6 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <AplicarTema />
         <RegistrarSW />
         <Toaster />
+        <BloqueiosMobile />
       </body>
     </html>
   );

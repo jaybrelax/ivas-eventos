@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { TAG_USUARIOS, VALIDADE } from "./cache-dados";
 import { ID, Query } from "node-appwrite";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { createAdminClient } from "./appwrite";
@@ -108,16 +110,17 @@ export const listarEquipe = cache(async (): Promise<Pessoa[]> => {
 /** Resumo de todos os usuários (ativos ou não), por ID: para exibir nomes e fotos em listas. */
 export type ResumoUsuario = { id: string; nome: string; foto: string | null; sexo: Sexo | null; funcao: FuncaoRitual; ativo: boolean; suspensoAte: string | null; first: boolean; mock: boolean; /** Uso exclusivamente no servidor, para regras de benefícios. */ dataNascimento: string | null };
 
-export const mapaUsuarios = cache(async (): Promise<Map<string, ResumoUsuario>> => {
+// unstable_cache guarda a lista entre requisições (tag "usuarios"); Map não é serializável, então guarda o array.
+const resumosEmCache = unstable_cache(async (): Promise<ResumoUsuario[]> => {
   const { users } = createAdminClient();
   const res = await users.list({ queries: [Query.limit(500), Query.orderAsc("name")] });
-  return new Map(
-    res.users.map((u) => {
-      const p = prefsDe(u.prefs);
-      return [u.$id, { id: u.$id, nome: u.name || u.email, foto: p.foto_file_id, sexo: p.sexo, funcao: p.funcao_ritual, ativo: !!u.status, first: (u.labels ?? []).includes("first"), mock: (u.labels ?? []).includes("mock"), suspensoAte: p.guarnicao_suspenso_ate, dataNascimento: p.data_nascimento }];
-    }),
-  );
-});
+  return res.users.map((u) => {
+    const p = prefsDe(u.prefs);
+    return { id: u.$id, nome: u.name || u.email, foto: p.foto_file_id, sexo: p.sexo, funcao: p.funcao_ritual, ativo: !!u.status, first: (u.labels ?? []).includes("first"), mock: (u.labels ?? []).includes("mock"), suspensoAte: p.guarnicao_suspenso_ate, dataNascimento: p.data_nascimento };
+  });
+}, ["mapa-usuarios"], { tags: [TAG_USUARIOS], revalidate: VALIDADE.usuarios });
+
+export const mapaUsuarios = cache(async (): Promise<Map<string, ResumoUsuario>> => new Map((await resumosEmCache()).map((r) => [r.id, r])));
 
 /** Guardião que concluiu o cadastro na Guarnição e aguarda a aprovação da coordenação. */
 export type PendenteGuardiao = { id: string; nome: string; email: string; telefone: string | null };

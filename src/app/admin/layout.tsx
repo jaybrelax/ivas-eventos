@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { VIEWPORT_SEM_ZOOM } from "@/lib/viewport";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { exigir, getUsuario, pode } from "@/lib/auth";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 };
 export async function generateViewport(): Promise<Viewport> {
   const instituto = await getInstituto();
-  return { themeColor: resolverTema(instituto.tema_admin).themeColor.admin };
+  return { themeColor: resolverTema(instituto.tema_admin).themeColor.admin, ...VIEWPORT_SEM_ZOOM };
 }
 
 export default async function PainelLayout({ children }: LayoutProps<"/">) {

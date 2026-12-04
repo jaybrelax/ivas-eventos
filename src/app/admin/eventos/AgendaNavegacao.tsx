@@ -102,7 +102,11 @@ export function AgendaNavegacao({
             aria-label={aberto ? "Fechar navegação mensal" : "Abrir navegação mensal"}
             aria-expanded={aberto}
             aria-controls="agenda-controles-mensais"
-            onClick={() => setAberto((atual) => !atual)}
+            onClick={() => {
+              // Fechar a navegação no celular com o calendário ativo volta para a lista (o seletor some junto)
+              if (aberto && vista === "calendario") escolherVista("lista");
+              setAberto(!aberto);
+            }}
             className="agenda-navegacao-toggle grid size-10 place-items-center rounded-full border-0 bg-mata-700 text-white shadow-sm transition-colors hover:bg-mata-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 sm:hidden"
           >
             <CalendarDays size={20} aria-hidden />

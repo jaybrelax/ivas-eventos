@@ -82,7 +82,7 @@ export function ModalDosagemEquipe({ eventoId, pessoa, rotulo, inicial, fechar, 
             </section>
           )}
           <div className="modal-dosagem-cabecalho">
-            <Dosagem salvarDoses={(l) => salvarDosesEquipeAction(eventoId, pessoa.id, l)} inicial={inicial} aoSalvar={() => {}} controlesRef={doseControles} onEditorChange={setDoseAberta} />
+            <Dosagem salvarDoses={(l, b) => salvarDosesEquipeAction(eventoId, pessoa.id, l, b)} inicial={inicial} aoSalvar={() => {}} controlesRef={doseControles} onEditorChange={setDoseAberta} />
           </div>
         </div>
         {doseAberta && (

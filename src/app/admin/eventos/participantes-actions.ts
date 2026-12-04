@@ -9,7 +9,7 @@ import { createAdminClient } from "@/lib/appwrite";
 import { COMPROVANTES_BUCKET_ID, DB_ID, LABEL_PARTICIPANTE, TABLES } from "@/lib/config";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { conferirImagem } from "@/lib/imagem";
-import { lerDosesEquipe, validarDoses } from "@/lib/doses";
+import { lerDoses, lerDosesEquipe, mesclarDoses, validarDoses, type Dose } from "@/lib/doses";
 import { candidaturasDoEvento } from "@/lib/guarnicao";
 import { usarCreditoNaInscricao } from "@/lib/creditos";
 import { bonificarParticipanteAniversario } from "@/lib/bonus-aniversario";
@@ -260,24 +260,37 @@ export async function anexarComprovanteAction(eventoId: string, inscricaoId: str
  * Coordenação (ou o mestre do evento) registra as doses consumidas na participação: 1ª, 2ª e,
  * se houver, 3ª, cada uma de 0 a 70 ml. Grava em JSON na inscrição.
  */
-export async function salvarDosesAction(eventoId: string, inscricaoId: string, entrada: unknown): Promise<Resultado> {
+export async function salvarDosesAction(eventoId: string, inscricaoId: string, entrada: unknown, baseEntrada: unknown = null): Promise<ResultadoDoses> {
   const g = await exigirGestaoOperacionalDoEvento(eventoId);
   if (g.erro !== undefined) return { erro: g.erro };
   const lido = validarDoses(entrada);
   if ("erro" in lido) return { erro: lido.erro };
+  const base = baseEntrada == null ? null : validarDoses(baseEntrada);
+  if (base && "erro" in base) return { erro: base.erro };
 
   const { tablesDB } = createAdminClient();
   const row = (await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId }).catch(() => null)) as unknown as Inscricao | null;
   if (!row || row.evento_id !== eventoId) return { erro: "Inscrição não encontrada neste evento." };
   if (row.situacao === "cancelada") return { erro: "Esta inscrição foi cancelada." };
+  // Aplica só o que esta tela mudou sobre o valor atual do banco (outra pessoa pode ter registrado outra dose)
+  const mescla = base ? mesclarDoses(lerDoses(row.doses), base.doses, lido.doses) : { doses: lido.doses };
+  if ("conflito" in mescla) return conflitoDoses(mescla);
   try {
-    await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId, data: { doses: JSON.stringify(lido.doses), alterado_por: g.u.id } });
+    await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLES.inscricoes, rowId: inscricaoId, data: { doses: JSON.stringify(mescla.doses), alterado_por: g.u.id } });
   } catch (e) {
     console.error("Salvar doses:", e instanceof Error ? e.message : e);
     return { erro: "Não foi possível salvar as doses agora." };
   }
   revalidar(eventoId);
-  return { ok: "Dosagem salva." };
+  return { ok: "Dosagem salva.", doses: mescla.doses };
+}
+
+type ResultadoDoses = Resultado & { doses?: Dose[]; conflito?: boolean };
+
+/** Outra pessoa mudou a mesma dose enquanto esta tela editava: não sobrescreve, devolve o valor atual. */
+function conflitoDoses(m: { conflito: Dose["n"]; atual: Dose[] }): ResultadoDoses {
+  const ml = m.atual.find((d) => d.n === m.conflito)?.ml ?? 0;
+  return { erro: `Outra pessoa acabou de alterar a ${m.conflito}ª dose (${ml} ml). Confira e salve de novo.`, doses: m.atual, conflito: true };
 }
 
 /** Coordenação (ou o mestre do evento) marca ou desmarca "1° VEZ": primeira vez da pessoa em um ritual. */
@@ -305,11 +318,13 @@ export async function definirPrimeiraVezAction(eventoId: string, inscricaoId: st
  * Doses de quem é da equipe do ritual (mestres e guardiões escalados), que não tem inscrição:
  * ficam no próprio evento, por pessoa. Mesmas regras e mesma permissão das doses da inscrição.
  */
-export async function salvarDosesEquipeAction(eventoId: string, usuarioId: string, entrada: unknown): Promise<Resultado> {
+export async function salvarDosesEquipeAction(eventoId: string, usuarioId: string, entrada: unknown, baseEntrada: unknown = null): Promise<ResultadoDoses> {
   const g = await exigirGestaoOperacionalDoEvento(eventoId);
   if (g.erro !== undefined) return { erro: g.erro };
   const lido = validarDoses(entrada);
   if ("erro" in lido) return { erro: lido.erro };
+  const base = baseEntrada == null ? null : validarDoses(baseEntrada);
+  if (base && "erro" in base) return { erro: base.erro };
 
   // Só quem está escalado neste evento
   const candidaturas = await candidaturasDoEvento(eventoId);
@@ -324,15 +339,17 @@ export async function salvarDosesEquipeAction(eventoId: string, usuarioId: strin
     // Lê o valor mais recente imediatamente antes de gravar (outras pessoas da equipe podem ter mudado)
     const atual = (await tablesDB.getRow({ databaseId: DB_ID, tableId: TABLES.eventos, rowId: eventoId })) as unknown as { doses_equipe?: string | null };
     const todas = lerDosesEquipe(atual.doses_equipe);
-    if (lido.doses.some((d) => d.ml > 0)) todas[usuarioId] = lido.doses;
+    const mescla = base ? mesclarDoses(todas[usuarioId] ?? [], base.doses, lido.doses) : { doses: lido.doses };
+    if ("conflito" in mescla) return conflitoDoses(mescla);
+    if (mescla.doses.some((d) => d.ml > 0)) todas[usuarioId] = mescla.doses;
     else delete todas[usuarioId];
     await tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLES.eventos, rowId: eventoId, data: { doses_equipe: JSON.stringify(todas), atualizado_por: g.u.id } });
+    revalidar(eventoId);
+    return { ok: "Dosagem salva.", doses: mescla.doses };
   } catch (e) {
     console.error("Salvar doses da equipe:", e instanceof Error ? e.message : e);
     return { erro: "Não foi possível salvar as doses agora." };
   }
-  revalidar(eventoId);
-  return { ok: "Dosagem salva." };
 }
 
 /** Coordenação (ou o mestre do evento) exclui o comprovante de uma inscrição (apaga o arquivo). Não muda a situação da contribuição. */

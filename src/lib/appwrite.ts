@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { Agent } from "undici";
 import { Account, Client, Storage, TablesDB, Users } from "node-appwrite";
 import { SESSION_COOKIE } from "./config";
+import { dadosMudaram } from "./cache-dados";
 
 function env(name: string) {
   const v = process.env[name];
@@ -50,7 +51,10 @@ class ClienteResiliente extends Client {
   async call(...args: Parameters<Client["call"]>) {
     for (let tentativa = 0; ; tentativa++) {
       try {
-        return await super.call(...args);
+        const resposta = await super.call(...args);
+        // Gravação concluída: apaga do cache do servidor os dados afetados (configuração, usuários)
+        dadosMudaram(args[0], args[1].pathname, args[3]);
+        return resposta;
       } catch (e) {
         if (tentativa >= ESPERAS_MS.length || !podeRepetir(e, args[0])) throw e;
         console.warn(`[appwrite] ${args[0]} ${args[1].pathname} falhou (${codigos(e)[0] ?? "rede"}); nova tentativa ${tentativa + 1}/${ESPERAS_MS.length}`);

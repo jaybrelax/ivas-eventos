@@ -1,7 +1,7 @@
 // Esqueleto exibido enquanto a página busca os dados no Appwrite.
 export default function Carregando() {
   return (
-    <div role="status" aria-busy="true" aria-label="Carregando">
+    <div role="status" aria-busy="true" aria-label="Carregando" className="esqueleto-atrasado">
       <span className="sr-only">Carregando…</span>
       <div className="mb-8 space-y-3">
         <div className="esqueleto h-3 w-20" />

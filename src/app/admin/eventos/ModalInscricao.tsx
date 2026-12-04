@@ -404,7 +404,7 @@ export function ModalInscricao({
 
           {/* Dosagem: ml de cada dose consumida (só quem gerencia, pela lista do evento) */}
           {dados.gerenciar && !evento && !financeiro && inscricao !== "cancelada" && (
-              <div className="modal-dosagem-cabecalho"><Dosagem salvarDoses={(l) => salvarDosesAction(dados.eventoId, p.inscricaoId, l)} inicial={p.doses ?? []} aoSalvar={setMsg} aoMudarDoses={setDosesTela} controlesRef={doseControles} onEditorChange={setDoseAberta} /></div>
+              <div className="modal-dosagem-cabecalho"><Dosagem salvarDoses={(l, b) => salvarDosesAction(dados.eventoId, p.inscricaoId, l, b)} inicial={p.doses ?? []} aoSalvar={setMsg} aoMudarDoses={setDosesTela} controlesRef={doseControles} onEditorChange={setDoseAberta} /></div>
           )}
 
           {/* 1° VEZ: ativador da primeira vez da pessoa em um ritual (aparece como tag na lista).
