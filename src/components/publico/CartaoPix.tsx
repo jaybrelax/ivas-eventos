@@ -48,9 +48,10 @@ export function CartaoPix({ chave, valor, descricao, exibirChave = true, onFecha
   return (
     <div className="cartao-pix rounded-2xl border border-mata-100 bg-gradient-to-br from-mata-50/70 via-white to-ouro-50/60 p-4 text-stone-900 shadow-sm sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="cartao-pix-icone grid h-7 w-7 place-items-center rounded-lg bg-white text-mata-700 shadow-sm ring-1 ring-mata-100"><QrCode size={15} aria-hidden /></span>
-          <p className="cartao-pix-titulo text-sm font-semibold text-stone-900">Pix <span className="cartao-pix-tipo font-normal text-stone-500">· {ROTULO_PIX[chave.tipo] || chave.tipo}</span></p>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="cartao-pix-icone grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-mata-700 shadow-sm ring-1 ring-mata-100"><QrCode size={15} aria-hidden /></span>
+          {/* Chave e-mail: mostra o próprio endereço no lugar do rótulo do tipo (outros tipos mantêm o rótulo) */}
+          <p className="cartao-pix-titulo min-w-0 truncate text-sm font-semibold text-stone-900" title={chave.tipo === "email" ? chave.chave : undefined}>Pix <span className="cartao-pix-tipo font-normal text-stone-500">· {chave.tipo === "email" ? chave.chave : ROTULO_PIX[chave.tipo] || chave.tipo}</span></p>
         </div>
         {onFechar ? (
           <button type="button" onClick={onFechar} aria-label="Voltar às opções de contribuição" className="cartao-pix-fechar grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-stone-500 transition hover:bg-black/5 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600">
