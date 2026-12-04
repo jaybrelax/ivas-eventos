@@ -231,7 +231,8 @@ export async function salvarHeroAgenda(_: Resultado, form: FormData): Promise<Re
   const atual = lerHeroAgenda(await getInstituto());
   const dados = { selo, titulo, descricao, corTopo, corMeio, corBase, opacidadeGradiente,
     fundoDesktopFileId: atual.fundoDesktopFileId, fundoMobileFileId: atual.fundoMobileFileId,
-    fundoDesktopUrl: atual.fundoDesktopUrl, fundoMobileUrl: atual.fundoMobileUrl };
+    fundoDesktopUrl: atual.fundoDesktopUrl, fundoMobileUrl: atual.fundoMobileUrl,
+    mostrarPassadosDoMes: form.get("mostrar_passados_do_mes") === "on" };
   const novos: string[] = [];
   const antigos: string[] = [];
   const { tablesDB, storage } = createAdminClient();

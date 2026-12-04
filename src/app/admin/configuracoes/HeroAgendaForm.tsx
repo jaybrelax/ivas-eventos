@@ -40,7 +40,7 @@ export function HeroAgendaForm({ inicial }: { inicial: HeroAgenda }) {
     <form action={acao} className="cartao space-y-6">
       <div>
         <h2 className="cartao-titulo">Topo da agenda</h2>
-        <p className="cartao-sub">Textos e fundo exibidos no início da página Eventos.</p>
+        <p className="cartao-sub">Textos e fundo exibidos no início da página Eventos e a exibição dos eventos já realizados.</p>
       </div>
       {estado?.erro && <Aviso>{estado.erro}</Aviso>}
       {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
@@ -57,6 +57,14 @@ export function HeroAgendaForm({ inicial }: { inicial: HeroAgenda }) {
         <label className="rotulo" htmlFor="hero-descricao">Descrição</label>
         <textarea id="hero-descricao" name="descricao" value={hero.descricao} onChange={(e) => atualizar("descricao", e.target.value)} maxLength={500} required rows={3} className="campo min-h-24 resize-y" />
       </div>
+
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-3.5">
+        <input type="checkbox" name="mostrar_passados_do_mes" checked={!!hero.mostrarPassadosDoMes} onChange={(e) => atualizar("mostrarPassadosDoMes", e.target.checked)} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-mata-700" />
+        <span className="min-w-0">
+          <span className="block text-sm font-medium text-stone-800">Manter os eventos do mês na agenda, mesmo os já realizados</span>
+          <span className="ajuda mt-0.5 block">Desligado, a agenda mostra só os próximos eventos. Ligado, os eventos já realizados do mês atual continuam na lista, com a marca “Realizado”.</span>
+        </span>
+      </label>
 
       <div>
         <p className="rotulo">Fundo em gradiente</p>

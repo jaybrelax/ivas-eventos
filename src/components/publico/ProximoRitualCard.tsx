@@ -32,7 +32,9 @@ export async function ProximoRitualCard({ usuarioId }: { usuarioId: string }) {
 
   return (
     <section aria-label="Próximo ritual" className="mb-6">
-      <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-ouro-600 uppercase">Próximo ritual</p>
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold tracking-tight text-stone-900">
+        <CalendarCheck size={19} className="text-mata-700" aria-hidden /> Próximo ritual
+      </h2>
       <Link
         href={url}
         className="group flex overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-cartao transition hover:-translate-y-0.5 hover:shadow-elevado"

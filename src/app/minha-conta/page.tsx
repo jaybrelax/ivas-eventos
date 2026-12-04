@@ -13,6 +13,7 @@ import { limiteCessao } from "@/lib/creditos-regras";
 import { mapaUsuarios } from "@/lib/usuarios";
 import { dataCurta, dataPorExtenso, formatarIdRitual } from "@/lib/format";
 import { inscricoesComEventos, type ItemInscricao } from "@/lib/inscricoes";
+import { Avatar } from "@/components/Avatar";
 import { CabecalhoPublico } from "@/components/publico/CabecalhoPublico";
 import { RodapePublico } from "@/components/publico/RodapePublico";
 import { ProximoRitualCard } from "@/components/publico/ProximoRitualCard";
@@ -69,9 +70,10 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
 
   return (
     <div className="min-h-screen bg-fundo text-stone-900">
-      <CabecalhoPublico instituto={instituto} />
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <header className="mb-6">
+      <CabecalhoPublico instituto={instituto} saudacao={{ rotulo: "Minha conta", titulo: `Olá, ${u.nome.split(" ")[0]}` }} />
+      <main className="mx-auto max-w-4xl px-4 pt-3 pb-8 sm:px-6 sm:py-12 lg:px-8">
+        {/* No celular a saudação aparece no cabeçalho; aqui fica só para leitores de tela */}
+        <header className="mb-6 max-sm:sr-only">
           <p className="text-xs font-semibold tracking-[0.14em] text-ouro-600 uppercase">Minha conta</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Olá, {u.nome.split(" ")[0]}</h1>
         </header>
@@ -101,8 +103,8 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
         {aba === "proximos" && (
           <>
             <section aria-labelledby="titulo-proximas">
-              <h2 id="titulo-proximas" className="mb-4 text-lg font-semibold tracking-tight text-stone-900">Inscrições confirmadas</h2>
               <Lista
+                titulo={{ id: "titulo-proximas", texto: "Inscrições confirmadas" }}
                 vazio="Você ainda não confirmou participação em nenhum ritual futuro."
                 itens={proximos}
                 mostrarPagamento
@@ -146,12 +148,18 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
   );
 }
 
-function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = false, ocultarSituacao = false }: { itens: ItemInscricao[]; vazio: string; mostrarPagamento: boolean; cancelar?: boolean; historico?: boolean; ocultarSituacao?: boolean }) {
-  if (!itens.length) return <p className="cartao text-center text-sm text-stone-400">{vazio}</p>;
-  return (
-    <ul className="space-y-2.5">
+function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = false, ocultarSituacao = false, titulo }: { itens: ItemInscricao[]; vazio: string; mostrarPagamento: boolean; cancelar?: boolean; historico?: boolean; ocultarSituacao?: boolean; titulo?: { id: string; texto: string } }) {
+  // Com título, a lista toda fica num único card: o título no topo e as inscrições separadas por uma linha
+  const tituloNoCard = titulo && <h2 id={titulo.id} className="mb-4 text-lg font-semibold tracking-tight text-stone-900">{titulo.texto}</h2>;
+  if (!itens.length) {
+    // Com título, a seção some quando não há nada a mostrar
+    if (titulo) return null;
+    return <p className="cartao text-center text-sm text-stone-400">{vazio}</p>;
+  }
+  const lista = (
+    <ul className={titulo ? "divide-y divide-stone-100" : "space-y-2.5"}>
       {itens.map((i) => (
-        <li key={i.inscricaoId} className="cartao !p-4">
+        <li key={i.inscricaoId} className={titulo ? "py-4 first:pt-0 last:pb-0" : "cartao !p-4"}>
           {!ocultarSituacao && <div className="mb-3"><span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span></div>}
           {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mb-2 block text-base font-semibold leading-snug text-stone-900 hover:text-mata-700 hover:underline sm:hidden">{i.titulo}</Link>}
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -214,6 +222,7 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
       ))}
     </ul>
   );
+  return titulo ? <div className="cartao">{tituloNoCard}{lista}</div> : lista;
 }
 
 const dataHora = (iso: string) =>
@@ -269,14 +278,31 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
 
   return (
     <div className="space-y-6">
-      <section className={`cartao !p-4 sm:!p-5 ${negativo ? "ring-2 ring-red-200" : ""}`}>
-        <p className="text-xs font-medium text-stone-500">Seu saldo</p>
-        <p className={`mt-1 text-4xl font-semibold tabular-nums ${negativo ? "text-red-700" : "text-mata-800"}`}>{saldo.saldo}</p>
-        <p className="mt-1 text-sm text-stone-500">
-          {saldo.disponiveis} {saldo.disponiveis === 1 ? "crédito disponível" : "créditos disponíveis"}
-          {saldo.bloqueados > 0 && ` · ${saldo.bloqueados} aguardando confirmação do pagamento`}
-          {saldo.debitos > 0 && ` · ${saldo.debitos} ${saldo.debitos === 1 ? "participação sem crédito" : "participações sem crédito"}`}
+      {/* Saldo e créditos num só card: o número, uma unidade por crédito disponível e, embaixo, as ações */}
+      <section aria-label="Saldo de créditos" className={`cartao !p-4 sm:!p-6 ${negativo ? "ring-2 ring-red-200" : ""}`}>
+        <p className="flex items-baseline gap-2.5">
+          <span className={`text-5xl leading-none font-semibold tracking-tight tabular-nums ${negativo ? "text-red-700" : "text-mata-800"}`}>{saldo.saldo}</span>
+          <span className="text-base font-medium text-stone-600">{Math.abs(saldo.saldo) === 1 ? "crédito" : "créditos"} no saldo</span>
         </p>
+        {(() => {
+          const detalhes = [
+            saldo.saldo !== totais.disponiveis ? `${totais.disponiveis} ${totais.disponiveis === 1 ? "disponível" : "disponíveis"}` : "",
+            resumoGrupo(totais),
+            saldo.debitos > 0 ? `${saldo.debitos} ${saldo.debitos === 1 ? "participação sem crédito" : "participações sem crédito"}` : "",
+          ].filter(Boolean).join(" · ");
+          return detalhes ? <p className="mt-2 text-sm text-stone-500">{detalhes}</p> : null;
+        })()}
+        {totais.disponiveis > 0 && (
+          <div className="mt-5 flex flex-wrap items-center gap-2" role="img" aria-label={`${totais.disponiveis} ${totais.disponiveis === 1 ? "crédito disponível" : "créditos disponíveis"}`}>
+            {Array.from({ length: Math.min(totais.disponiveis, LIMITE_CIRCULOS) }, (_, i) => (
+              <span key={i} title="Crédito disponível" className="grid size-9 place-items-center rounded-full bg-mata-600 text-white shadow-sm">
+                <Ticket size={16} aria-hidden />
+              </span>
+            ))}
+            {totais.disponiveis > LIMITE_CIRCULOS && <span className="text-sm font-semibold text-stone-500 tabular-nums">+{totais.disponiveis - LIMITE_CIRCULOS}</span>}
+          </div>
+        )}
+        {!gruposLista.length && <p className="mt-2 text-sm text-stone-500">Você ainda não tem créditos. Compre um pacote para usar nos próximos rituais.</p>}
         {saldo.debitosLista.length > 0 && (
           <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 ring-1 ring-red-100">
             <p className="font-medium">Você participou sem crédito de:</p>
@@ -288,36 +314,18 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
             <p className="mt-2 text-xs text-red-700">Compre um pacote e fale com a coordenação para regularizar. Seus próximos pacotes não quitam isso sozinhos.</p>
           </div>
         )}
-        <div className="mt-4"><ComprarPacote planos={planos.map((p) => ({ id: p.$id, nome: p.nome, quantidade: p.quantidade, valor: p.valor, descricao: p.descricao }))} chavePix={chavePix} /></div>
-      </section>
-
-      <section>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-stone-800">Meus créditos</h2>
-          {preferencias.cessaoAtiva && limite > 0 && cediveis.length > 0 && <CederCreditos pacotes={cediveis} limite={limite} permitirRecessao={preferencias.permitirRecessao} destinatariosRecentes={destinatariosRecentes} />}
+        {/* Ações: Ceder (secundária) à esquerda e Comprar (principal) à direita; ao abrir um painel, o outro botão sai da linha */}
+        <div className="mt-6 flex flex-wrap gap-2 border-t border-stone-100 pt-5 sm:justify-end [&:has(>[data-painel])>button]:hidden">
+          {preferencias.cessaoAtiva && limite > 0 && cediveis.length > 0 && <CederCreditos pacotes={cediveis} limite={limite} permitirRecessao={preferencias.permitirRecessao} destinatariosRecentes={destinatariosRecentes} className="h-11 flex-1 sm:h-10 sm:flex-none" />}
+          <ComprarPacote planos={planos.map((p) => ({ id: p.$id, nome: p.nome, quantidade: p.quantidade, valor: p.valor, descricao: p.descricao }))} chavePix={chavePix} className="h-11 flex-1 sm:h-10 sm:flex-none" />
         </div>
-        {!gruposLista.length ? <p className="cartao text-center text-sm text-stone-400">Você ainda não tem créditos.</p> : (
-          <div className="cartao">
-            <div className="flex flex-wrap items-center gap-2" role="img" aria-label={`${totais.disponiveis} ${totais.disponiveis === 1 ? "crédito disponível" : "créditos disponíveis"}`}>
-              {Array.from({ length: Math.min(totais.disponiveis, LIMITE_CIRCULOS) }, (_, i) => (
-                <span key={i} title="Crédito disponível" className="grid h-9 w-9 place-items-center rounded-full bg-mata-600 text-white shadow-sm">
-                  <Ticket size={16} aria-hidden />
-                </span>
-              ))}
-              {totais.disponiveis > LIMITE_CIRCULOS && <span className="text-sm font-semibold text-stone-500 tabular-nums">+{totais.disponiveis - LIMITE_CIRCULOS}</span>}
-            </div>
-            <p className="mt-3 text-sm text-stone-700">
-              <strong className="font-semibold text-stone-900 tabular-nums">{totais.disponiveis}</strong> {totais.disponiveis === 1 ? "crédito disponível" : "créditos disponíveis"}
-              {resumoGrupo(totais) && <span className="text-stone-500"> · {resumoGrupo(totais)}</span>}
-            </p>
-          </div>
-        )}
       </section>
 
       <section>
         <h2 className="mb-2 text-sm font-semibold text-stone-800">Meus pacotes</h2>
         {!pacotes.length ? <p className="cartao text-center text-sm text-stone-400">Nenhum pacote comprado ainda.</p> : (
-          <ul className="space-y-2">
+          // Desktop: 2 colunas com 2 pacotes, 3 colunas com 3 ou mais
+          <ul className={`grid gap-2 ${pacotes.length === 2 ? "sm:grid-cols-2" : pacotes.length >= 3 ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
             {pacotes.map((p) => (
               <li key={p.$id} className="cartao !p-3 sm:!p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -348,15 +356,27 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
           <ul className="cartao divide-y divide-stone-100 !p-0">
             {movimentos.map((m) => {
               const e = m.evento_id ? eventos.get(m.evento_id) : undefined;
-              const detalhe = [
-                e?.titulo,
-                m.acao === "cessao" ? (m.de_usuario === usuarioId ? `para ${nome(m.para_usuario)}` : `de ${nome(m.de_usuario)}`) : null,
-                m.observacao,
-              ].filter(Boolean).join(" · ");
+              // Na cessão, a outra pessoa aparece com uma miniatura do avatar antes do nome
+              const outroId = m.acao === "cessao" ? (m.de_usuario === usuarioId ? m.para_usuario : m.de_usuario) : null;
+              const outro = outroId ? usuarios.get(outroId) : undefined;
+              const detalhe = [e?.titulo, m.observacao].filter(Boolean).join(" · ");
               return (
-                <li key={m.$id} className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 py-2.5 text-sm">
-                  <span className="font-medium text-stone-800">{ROTULO_ACAO[m.acao]}{detalhe && <span className="font-normal text-stone-500"> · {detalhe}</span>}</span>
-                  <span className="text-xs text-stone-400 tabular-nums">{dataHora(m.$createdAt)}</span>
+                <li key={m.$id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                  <Ticket size={16} className="shrink-0 text-mata-600" aria-hidden />
+                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-medium text-stone-800">
+                      {ROTULO_ACAO[m.acao]}
+                      {outroId && (
+                        <span className="font-normal text-stone-500">
+                          {" · "}{m.de_usuario === usuarioId ? "para" : "de"}{" "}
+                          <Avatar nome={nome(outroId)} foto={outro?.foto ?? null} tamanho={18} leve className="mx-0.5 inline-grid -translate-y-px align-middle !ring-1 text-[8px]" />
+                          {" "}{nome(outroId)}
+                        </span>
+                      )}
+                      {detalhe && <span className="font-normal text-stone-500"> · {detalhe}</span>}
+                    </span>
+                    <span className="text-xs text-stone-400 tabular-nums">{dataHora(m.$createdAt)}</span>
+                  </span>
                 </li>
               );
             })}

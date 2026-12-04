@@ -13,6 +13,8 @@ export type HeroAgenda = {
   /** Imagem externa (https). Usada no lugar do arquivo enviado. */
   fundoDesktopUrl: string | null;
   fundoMobileUrl: string | null;
+  /** Agenda pública: mantém os eventos do mês corrente na lista mesmo depois de realizados. */
+  mostrarPassadosDoMes: boolean;
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -44,6 +46,7 @@ export function heroAgendaPadrao(nomeCurto = "IVAS"): HeroAgenda {
     fundoMobileFileId: null,
     fundoDesktopUrl: null,
     fundoMobileUrl: null,
+    mostrarPassadosDoMes: false,
   };
 }
 
@@ -64,6 +67,7 @@ export function lerHeroAgenda(instituto: Instituto): HeroAgenda {
       fundoMobileFileId: typeof salvo.fundoMobileFileId === "string" && FILE_ID.test(salvo.fundoMobileFileId) ? salvo.fundoMobileFileId : null,
       fundoDesktopUrl: urlImagemExternaValida(salvo.fundoDesktopUrl),
       fundoMobileUrl: urlImagemExternaValida(salvo.fundoMobileUrl),
+      mostrarPassadosDoMes: salvo.mostrarPassadosDoMes === true,
     };
   } catch {
     return padrao;

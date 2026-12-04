@@ -62,11 +62,14 @@ export default async function AgendaPublica({ searchParams }: Props) {
   const sp = await searchParams;
   const tipoFiltro = sp.tipo;
 
-  const [{ tipos, tags, enderecos, telefones, redes, instituto }, eventosFuturos] = await Promise.all([
+  const dataHoje = hoje();
+  // Busca desde o primeiro dia do mês; o que já passou só fica se a preferência da agenda mandar
+  const [{ tipos, tags, enderecos, telefones, redes, instituto }, eventosDoMes] = await Promise.all([
     getDadosInstituto(),
-    listarEventos({ inicio: hoje() }),
+    listarEventos({ inicio: `${dataHoje.slice(0, 7)}-01` }),
   ]);
   const hero = lerHeroAgenda(instituto);
+  const eventosFuturos = hero.mostrarPassadosDoMes ? eventosDoMes : eventosDoMes.filter((e) => e.data >= dataHoje);
 
   const tipoPorId = new Map(tipos.map((t) => [t.$id, t]));
   const endPorId = new Map(enderecos.map((e) => [e.$id, e]));
@@ -180,6 +183,7 @@ export default async function AgendaPublica({ searchParams }: Props) {
               const local = end ? end.apelido : e.endereco_livre || "Londrina - PR";
               // No celular, só os 3 primeiros ficam em card grande; os demais usam o card compacto
               const compacto = i >= 3;
+              const realizado = e.data < dataHoje;
 
               return (
                 <Fragment key={e.$id}>
@@ -226,6 +230,7 @@ export default async function AgendaPublica({ searchParams }: Props) {
                         <span aria-hidden>•</span>
                         <Clock size={14} className="shrink-0" />
                         <span>{e.hora_inicio}</span>
+                        {realizado && <span className="rounded-full bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-500">Realizado</span>}
                       </p>
                       <h3 className="mt-1 line-clamp-2 font-display text-[15px] leading-snug font-bold text-stone-900">{tituloCard}</h3>
                       <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">
@@ -287,6 +292,13 @@ export default async function AgendaPublica({ searchParams }: Props) {
                         <IconeTipo nome={tipo.icone} size={13} strokeWidth={2.4} className="drop-shadow-[0_1px_1px_rgb(0_0_0/0.3)]" />
                         {tipo.nome}
                         {tipo.conta_como_ritual && e.ritual_numero_geral ? ` N° ${e.ritual_numero_geral}` : ""}
+                      </span>
+                    )}
+
+                    {/* Evento já realizado (preferência da agenda): selo discreto no canto inferior direito */}
+                    {realizado && (
+                      <span className="absolute right-3.5 bottom-3.5 inline-flex items-center rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/25 ring-inset backdrop-blur-md">
+                        Realizado
                       </span>
                     )}
 

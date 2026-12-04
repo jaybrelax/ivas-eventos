@@ -22,7 +22,7 @@ function Mensagem({ r }: { r?: Resultado }) {
 }
 
 /** Compra de pacote: escolhe o plano, paga por Pix e avisa (comprovante opcional). Os créditos só liberam quando a coordenação confirmar. */
-export function ComprarPacote({ planos, chavePix }: { planos: PlanoVisivel[]; chavePix: ChavePix | null }) {
+export function ComprarPacote({ planos, chavePix, className = "" }: { planos: PlanoVisivel[]; chavePix: ChavePix | null; className?: string }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
   const [planoId, setPlanoId] = useState<string | null>(null);
@@ -31,11 +31,11 @@ export function ComprarPacote({ planos, chavePix }: { planos: PlanoVisivel[]; ch
   const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
   const plano = planos.find((p) => p.id === planoId) ?? null;
 
-  if (!planos.length) return <p className="text-sm text-stone-500">Nenhum pacote está à venda no momento.</p>;
+  if (!planos.length) return <p className="self-center text-sm text-stone-500">Nenhum pacote está à venda no momento.</p>;
 
   if (!aberto) {
     return (
-      <button type="button" className="btn-primario" onClick={() => { setAberto(true); setMsg(undefined); }}>
+      <button type="button" className={`btn-primario ${className}`} onClick={() => { setAberto(true); setMsg(undefined); }}>
         <ShoppingBag size={16} aria-hidden /> Comprar pacote
       </button>
     );
@@ -44,7 +44,7 @@ export function ComprarPacote({ planos, chavePix }: { planos: PlanoVisivel[]; ch
   const fechar = () => { setAberto(false); setPlanoId(null); };
 
   return (
-    <div className="space-y-4">
+    <div data-painel className="w-full basis-full space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-stone-900">{plano ? "Pagar o pacote" : "Escolha um pacote"}</h3>
         <button type="button" onClick={fechar} className="grid h-8 w-8 place-items-center rounded-full text-stone-500 hover:bg-stone-100" aria-label="Fechar"><X size={16} /></button>
@@ -136,7 +136,7 @@ export type PacoteCedivel = { id: string; nome: string; cediveis: number };
 /** Ceder créditos: escolhe o pacote e quantos, informa o e-mail, confirma com o nome da pessoa. Um botão só, sem card por crédito. */
 type DestinatarioRecente = { id: string; nome: string; email: string };
 
-export function CederCreditos({ pacotes, limite, permitirRecessao, destinatariosRecentes }: { pacotes: PacoteCedivel[]; limite: number; permitirRecessao: boolean; destinatariosRecentes: DestinatarioRecente[] }) {
+export function CederCreditos({ pacotes, limite, permitirRecessao, destinatariosRecentes, className = "" }: { pacotes: PacoteCedivel[]; limite: number; permitirRecessao: boolean; destinatariosRecentes: DestinatarioRecente[]; className?: string }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
   const [pacoteId, setPacoteId] = useState(pacotes[0]?.id ?? "");
@@ -155,14 +155,14 @@ export function CederCreditos({ pacotes, limite, permitirRecessao, destinatarios
 
   if (!aberto) {
     return (
-      <button type="button" className="btn-secundario h-9 px-3 text-sm" onClick={() => { setAberto(true); setMsg(undefined); }}>
-        <Send size={14} aria-hidden /> Ceder créditos
+      <button type="button" className={`btn-secundario ${className}`} onClick={() => { setAberto(true); setMsg(undefined); }}>
+        <Send size={15} aria-hidden /> Ceder créditos
       </button>
     );
   }
 
   return (
-    <div className="w-full space-y-3 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200 sm:p-4">
+    <div data-painel className="w-full basis-full space-y-3 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200 sm:p-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-stone-900">Ceder créditos</h3>
         <button type="button" onClick={fechar} className="grid h-8 w-8 place-items-center rounded-full text-stone-500 hover:bg-stone-100" aria-label="Fechar"><X size={16} /></button>

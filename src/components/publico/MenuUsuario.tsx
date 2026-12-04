@@ -9,8 +9,10 @@ import { SeletorTema } from "@/components/SeletorTema";
 
 /** Avatar + nome no cabeçalho público; clicar abre o menu com os atalhos da conta. */
 export function MenuUsuario({
-  nome, foto, sair, guarnicaoUrl = null, admin = false,
+  nome, foto, sair, guarnicaoUrl = null, admin = false, compactoNoCelular = false,
 }: {
+  /** No celular mostra só a foto (a página já exibe o nome, ex.: Minha conta). */
+  compactoNoCelular?: boolean;
   nome: string;
   foto: string | null;
   sair: () => Promise<void>;
@@ -44,9 +46,10 @@ export function MenuUsuario({
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-haspopup="menu"
-        className="menu-usuario-trigger flex items-center gap-2 rounded-xl border border-stone-200/80 bg-stone-50/80 py-1.5 pr-1.5 pl-3 shadow-2xs transition hover:border-mata-300 hover:bg-stone-100"
+        aria-label={compactoNoCelular ? `${primeiroNome} · Minha conta` : undefined}
+        className={`menu-usuario-trigger flex items-center gap-2 rounded-xl border border-stone-200/80 bg-stone-50/80 py-1.5 pr-1.5 pl-3 shadow-2xs transition hover:border-mata-300 hover:bg-stone-100 ${compactoNoCelular ? "max-sm:min-h-11 max-sm:gap-1 max-sm:pl-1.5" : ""}`}
       >
-        <span className="text-right leading-tight">
+        <span className={`text-right leading-tight ${compactoNoCelular ? "max-sm:hidden" : ""}`}>
           <span className="block max-w-28 truncate text-xs font-semibold text-stone-800">{primeiroNome}</span>
           <span className="block text-[11px] text-stone-500">Minha conta</span>
         </span>
