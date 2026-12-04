@@ -8,7 +8,6 @@ import type { Endereco } from "@/lib/types";
 import { montarPromptIA, dataParaPrompt, horarioParaPrompt } from "@/lib/ia-prompt";
 import { listarTipos, listar } from "@/lib/data";
 import { getConfigIA, prepararLogosIA } from "@/lib/ia";
-import { funcaoImagemId, gerarCapaViaFuncao } from "@/lib/ia-remota";
 
 export type ResultadoImagemIA = { ok: true; base64: string; tipo: string; nome: string } | { ok: false; erro: string };
 
@@ -36,12 +35,6 @@ export async function gerarCapaComIA(entrada: { eventoId?: string; titulo: strin
   if (!pode(u, PODE.editarEventos)) {
     const g = entrada.eventoId ? await exigirGestaoDoEvento(entrada.eventoId) : null;
     if (!g || g.erro !== undefined) return { ok: false, erro: "Você não tem permissão para gerar a capa." };
-  }
-  // Com a Appwrite Function compartilhada configurada, ela faz todo o trabalho (chave, prompt, logos e OpenAI).
-  if (funcaoImagemId()) {
-    const tipoNome = (await listarTipos()).find((t) => t.$id === entrada.tipoId)?.nome;
-    const remoto = await gerarCapaViaFuncao({ titulo: entrada.titulo, descricao: entrada.descricao, tipo: tipoNome, data: entrada.data, horaInicio: entrada.horaInicio, numeroGeral: entrada.numeroGeral, enderecoId: entrada.enderecoId, enderecoLivre: entrada.enderecoLivre });
-    if (remoto) return remoto;
   }
   const { chave, prompt, opcoes } = await getConfigIA();
   if (!chave) return { ok: false, erro: "Cadastre a chave da OpenAI em Configurações › Chaves API." };

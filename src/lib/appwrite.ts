@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { Agent } from "undici";
-import { Account, Client, Storage, TablesDB, Users } from "node-appwrite";
+import { Account, Client, TablesDB, Users } from "node-appwrite";
 import { SESSION_COOKIE } from "./config";
 import { dadosMudaram } from "./cache-dados";
 
@@ -76,7 +76,6 @@ export function createAdminClient() {
   return {
     account: new Account(client),
     tablesDB: new TablesDB(client),
-    storage: new Storage(client),
     users: new Users(client),
   };
 }
