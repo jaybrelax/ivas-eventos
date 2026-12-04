@@ -155,17 +155,17 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
           {!ocultarSituacao && <div className="mb-3"><span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span></div>}
           {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mb-2 block text-base font-semibold leading-snug text-stone-900 hover:text-mata-700 hover:underline sm:hidden">{i.titulo}</Link>}
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200 ${historico ? "sm:h-20 sm:w-20" : ""}`} aria-hidden tabIndex={-1}>
+            <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+              <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200 sm:h-28 sm:w-28 sm:rounded-2xl" aria-hidden tabIndex={-1}>
                 {i.capa && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={urlImagem(i.capa, 160)} width={64} height={64} loading="lazy" decoding="async" alt="" className="h-full w-full object-cover" />
+                  <img src={urlImagem(i.capa, 320)} width={112} height={112} loading="lazy" decoding="async" alt="" className="h-full w-full object-cover" />
                 )}
               </Link>
               <div className="min-w-0">
-                <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className={`font-semibold text-stone-900 hover:text-mata-700 hover:underline ${historico ? "hidden sm:inline" : ""}`}>{i.titulo}</Link>
-                <p className="mt-0.5 text-sm text-stone-600">{dataPorExtenso(i.data)}</p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs font-medium text-stone-500">
+                <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className={`font-semibold text-stone-900 hover:text-mata-700 hover:underline sm:text-xl ${historico ? "hidden sm:inline" : ""}`}>{i.titulo}</Link>
+                <p className="mt-0.5 text-sm text-stone-600 sm:mt-1 sm:text-base">{dataPorExtenso(i.data)}</p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs font-medium text-stone-500 sm:mt-1 sm:text-sm">
                   {i.ritualNumero && (historico
                     ? <Link href={i.url} className="font-semibold tracking-wide text-violet-800 hover:underline">Ritual {formatarIdRitual(i.ritualNumero, null, null)}</Link>
                     : <span className="font-semibold tracking-wide text-violet-800">Ritual {formatarIdRitual(i.ritualNumero, null, null)}</span>)}

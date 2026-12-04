@@ -234,6 +234,7 @@ export function BotaoParticipar({
                     motivoBloqueio={motivoBloqueio}
                     vagasLivres={vagasLivres}
                     linkWhatsApp={linkWhatsApp}
+                    exigeContribuicao={exigeContribuicao}
                   />
                 )}
               </div>
@@ -301,9 +302,10 @@ function SemSessao({ next, linkWhatsApp }: { next: string; linkWhatsApp: string 
 }
 
 function SemInscricao({
-  eventoId, podeInscrever, motivoBloqueio, vagasLivres, linkWhatsApp,
+  eventoId, podeInscrever, motivoBloqueio, vagasLivres, linkWhatsApp, exigeContribuicao,
 }: {
   eventoId: string; podeInscrever: boolean; motivoBloqueio?: string | null; vagasLivres: number; linkWhatsApp: string;
+  exigeContribuicao: boolean;
 }) {
   const router = useRouter();
   const [pendente, iniciar] = useTransition();
@@ -337,7 +339,11 @@ function SemInscricao({
           iniciar(async () => {
             const r = await confirmarParticipacaoAction(eventoId, false);
             if (r.erro) setMsg(r);
-            if (r.ok) router.push("/minha-conta?aba=proximos");
+            if (!r.ok) return;
+            // Ritual com contribuição: a janela continua aberta e, ao atualizar a inscrição, mostra as
+            // opções (crédito do pacote, Pix, dinheiro) para a pessoa escolher; nada é consumido antes disso.
+            if (exigeContribuicao) router.refresh();
+            else router.push("/minha-conta?aba=proximos");
           })
         }
         className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white shadow-md transition hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-70"
