@@ -203,6 +203,8 @@ export type PlanoPacote = {
   valor: number;
   descricao: string | null;
   ativo: boolean;
+  /** Pacote em destaque na compra (linhas antigas não têm a coluna). */
+  destaque?: boolean;
   ordem: number;
   $createdAt: string;
   $updatedAt: string;

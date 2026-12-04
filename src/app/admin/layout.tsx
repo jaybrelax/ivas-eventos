@@ -65,8 +65,8 @@ export default async function PainelLayout({ children }: LayoutProps<"/">) {
     { titulo: "Divulgação", itens: [{ href: "/admin/banners", rotulo: "Banners", icone: "image" }] },
   ];
   const admin = [
-    ...(pode(u, PODE.configurar) ? [{ href: "/admin/configuracoes", rotulo: "Configurações", icone: "settings" as const }] : []),
     ...(pode(u, PODE.gerenciarUsuarios) ? [{ href: "/admin/usuarios", rotulo: "Equipe", icone: "equipe" as const, aviso: (await listarPendentes()).length }] : []),
+    ...(pode(u, PODE.configurar) ? [{ href: "/admin/configuracoes", rotulo: "Configurações", icone: "settings" as const }] : []),
   ];
   if (admin.length) grupos.push({ titulo: "Administração", itens: admin });
   const perfil = PERFIS.find((p) => p.id === u.perfil)?.nome ?? "";
@@ -77,7 +77,7 @@ export default async function PainelLayout({ children }: LayoutProps<"/">) {
     <div className="min-h-screen">
       <Menu grupos={grupos} marca={marca} usuario={{ nome: u.nome, perfil, perfilId: u.perfil, foto: u.foto }} sair={sair} />
       <main className="transition-[padding] duration-200 md:pl-64 xl:pl-72 in-data-[menu=colapsado]:md:pl-[4.5rem]! in-data-[menu=colapsado]:xl:pl-[4.5rem]!">
-        <div className="mx-auto w-full max-w-7xl animate-aparecer px-2 py-3 sm:px-6 sm:py-8 lg:px-10 lg:py-10">{children}</div>
+        <div className="mx-auto w-full max-w-7xl animate-aparecer px-2 py-3 max-md:pb-28 sm:px-6 sm:py-8 lg:px-10 lg:py-10">{children}</div>
       </main>
     </div>
   );

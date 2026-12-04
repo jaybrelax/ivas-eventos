@@ -22,7 +22,7 @@ export const TABELAS_CREDITOS = {
     nome: "Planos de pacote",
     colunas: [
       v("nome", 80, { required: true }), i("quantidade", { required: true, min: 1, max: 100 }), f("valor", { required: true, min: 0 }),
-      t("descricao"), b("ativo", true), i("ordem", { min: 0, xdefault: 0 }),
+      t("descricao"), b("ativo", true), b("destaque", false), i("ordem", { min: 0, xdefault: 0 }),
     ],
   },
   // A compra (parte financeira). Cada pacote gera uma linha por crédito em `creditos`.

@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ImagePlus, Send, ShoppingBag, Upload, X } from "lucide-react";
+import { ArrowLeft, ImagePlus, Package, Send, ShoppingBag, Star, Ticket, Upload, X } from "lucide-react";
 import { CartaoPix } from "@/components/publico/CartaoPix";
 import { useImagem } from "@/components/useImagem";
 import type { ChavePix } from "@/lib/types";
 import { cederCreditosAction, comprarPacoteAction, localizarDestinatarioAction } from "./creditos-actions";
 
 type Resultado = { ok?: string; erro?: string };
-export type PlanoVisivel = { id: string; nome: string; quantidade: number; valor: number; descricao: string | null };
+export type PlanoVisivel = { id: string; nome: string; quantidade: number; valor: number; descricao: string | null; destaque?: boolean };
 
 const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const formatoRealSemCentavos = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0, minimumFractionDigits: 0 });
@@ -30,6 +30,15 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
   const [pendente, iniciar] = useTransition();
   const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
   const plano = planos.find((p) => p.id === planoId) ?? null;
+  const painelRef = useRef<HTMLDivElement>(null);
+
+  // Ao abrir a escolha de pacotes, rola a página até o painel inteiro ficar visível
+  useEffect(() => {
+    if (!aberto || !painelRef.current) return;
+    // No celular o título "Escolha um pacote" sobe ao topo; no desktop basta mostrar o painel inteiro
+    const celular = window.matchMedia("(max-width: 639px)").matches;
+    painelRef.current.scrollIntoView({ behavior: "smooth", block: celular ? "start" : "nearest" });
+  }, [aberto]);
 
   if (!planos.length) return <p className="self-center text-sm text-stone-500">Nenhum pacote está à venda no momento.</p>;
 
@@ -44,9 +53,9 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
   const fechar = () => { setAberto(false); setPlanoId(null); };
 
   return (
-    <div data-painel className="w-full basis-full space-y-4">
+    <div ref={painelRef} data-painel className="scroll-mt-24 w-full basis-full space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-stone-900">{plano ? "Pagar o pacote" : "Escolha um pacote"}</h3>
+        <h3 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-stone-900"><Package size={19} className="text-mata-700" aria-hidden /> {plano ? "Pagar o pacote" : "Escolha um pacote"}</h3>
         <button type="button" onClick={fechar} className="grid h-8 w-8 place-items-center rounded-full text-stone-500 hover:bg-stone-100" aria-label="Fechar"><X size={16} /></button>
       </div>
 
@@ -58,12 +67,20 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
                 type="button"
                 onClick={() => { setPlanoId(p.id); setMsg(undefined); }}
                 aria-label={`${p.nome}: ${p.quantidade} ${p.quantidade === 1 ? "crédito" : "créditos"} por ${formatoRealSemCentavos(p.valor)}`}
-                className="pacote-compra-card group relative flex w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-gradient-to-br from-white via-white to-mata-50 p-3.5 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-mata-300 hover:shadow-cartao focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 active:scale-[0.99] sm:p-4"
+                className={`pacote-compra-card group relative flex w-full flex-col overflow-hidden rounded-2xl border bg-gradient-to-br p-3.5 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-cartao focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 active:scale-[0.99] sm:p-4 ${p.destaque ? "pacote-compra-destaque border-ouro-400 from-ouro-50 via-white to-ouro-100 ring-2 ring-ouro-300/60 hover:border-ouro-500" : "border-stone-200 from-white via-white to-mata-50 hover:border-mata-300"}`}
               >
+                {p.destaque && <span className="pacote-compra-selo absolute top-0 right-0 inline-flex items-center gap-1 rounded-bl-xl bg-ouro-500 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white uppercase"><Star size={12} aria-hidden /> Destaque</span>}
                 <span aria-hidden className="pacote-compra-numero pointer-events-none absolute -right-3 -bottom-8 select-none text-[9rem] leading-none font-black tracking-tighter tabular-nums text-mata-100/80 transition duration-300 group-hover:text-mata-200/80">{p.quantidade}</span>
                 <span className="pacote-compra-titulo relative text-base font-bold tracking-wide text-violet-700 sm:text-lg">{p.nome}</span>
                 <span className="pacote-compra-detalhe relative mt-0.5 text-xs text-stone-500">{p.quantidade} {p.quantidade === 1 ? "crédito" : "créditos"} · 1 por ritual</span>
-                <span className="pacote-compra-preco relative mt-auto pt-10 text-xl font-semibold tracking-tight tabular-nums text-mata-800">{formatoRealSemCentavos(p.valor)}</span>
+                <span aria-hidden className="relative mt-auto flex flex-wrap gap-1.5 pt-6">
+                  {Array.from({ length: p.quantidade }, (_, i) => (
+                    <span key={i} className="grid size-7 place-items-center rounded-full bg-mata-800">
+                      <Ticket size={14} className="text-mata-100" />
+                    </span>
+                  ))}
+                </span>
+                <span className="pacote-compra-preco relative mt-1 text-xl font-semibold tracking-tight tabular-nums text-mata-800">{formatoRealSemCentavos(p.valor)}</span>
                 {p.descricao && <span className="pacote-compra-descricao relative mt-1 text-sm text-stone-500">{p.descricao}</span>}
               </button>
             </li>

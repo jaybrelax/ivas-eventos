@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { Package, Plus, SquarePen, Trash2, X } from "lucide-react";
+import { Package, Plus, SquarePen, Star, Trash2, X } from "lucide-react";
 import { Aviso } from "@/components/ui";
 import { BotaoConfirmar } from "@/components/Confirmar";
 import type { PlanoPacote } from "@/lib/types";
@@ -44,7 +44,10 @@ export function PacotesEditaveis({ itens }: { itens: Plano[] }) {
         </span>
         <span className="mt-3 flex w-full items-end justify-between gap-2 border-t border-stone-100 pt-2.5">
           <span className="min-w-0 text-sm leading-snug text-stone-500 break-words">{item.descricao || "Sem descrição"}</span>
-          <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${item.ativo ? "bg-mata-50 text-mata-700" : "bg-stone-100 text-stone-600"}`}>{item.ativo ? "Ativo" : "Inativo"}</span>
+          <span className="flex shrink-0 items-center gap-1.5">
+            {item.destaque && <span className="inline-flex items-center gap-1 rounded-full bg-ouro-100 px-2 py-0.5 text-xs font-semibold text-ouro-700"><Star size={12} aria-hidden /> Destaque</span>}
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${item.ativo ? "bg-mata-50 text-mata-700" : "bg-stone-100 text-stone-600"}`}>{item.ativo ? "Ativo" : "Inativo"}</span>
+          </span>
         </span>
       </button>)}
     </div>
@@ -88,6 +91,7 @@ function PainelPacote({ item, aoFechar, aoFecharCompleto }: { item: Plano | null
           </div>
           <div><label htmlFor="pacote-descricao" className="rotulo">Descrição</label><textarea id="pacote-descricao" name="descricao" rows={3} maxLength={1000} defaultValue={item?.descricao ?? ""} className="campo resize-y" placeholder="Breve descrição do pacote" /></div>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-stone-200 px-3 py-2.5"><input type="checkbox" name="ativo" defaultChecked={item?.ativo ?? true} className="h-5 w-5 accent-mata-700" /><span className="text-sm font-medium text-stone-800">Pacote ativo</span></label>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-stone-200 px-3 py-2.5"><input type="checkbox" name="destaque" defaultChecked={item?.destaque ?? false} className="mt-0.5 h-5 w-5 accent-mata-700" /><span><span className="block text-sm font-medium text-stone-800">Destaque</span><span className="block text-xs text-stone-500">O card do pacote ganha um destaque especial na hora da compra.</span></span></label>
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
           {item ? <BotaoConfirmar pergunta={`Excluir ${item.nome}?`} acima alinhar="esquerda" disabled={excluindo || salvando} title="Excluir pacote" aoConfirmar={() => iniciarExclusao(async () => { try { const resultado = await excluirItem("planosPacote", item.$id); if (resultado?.erro) setErroExcluir(resultado.erro); else dialogo.current?.close(); } catch { setErroExcluir("Não foi possível excluir o pacote."); } })} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-red-700 hover:bg-red-50"><Trash2 size={16} aria-hidden /> Excluir</BotaoConfirmar> : <span />}

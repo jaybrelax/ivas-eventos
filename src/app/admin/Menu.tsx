@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import type { Perfil } from "@/lib/config";
-import { House, UserRound, BarChart3, CalendarDays, Download, Image as ImageIcon, LogOut, Menu as MenuIcone, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Settings, Share, Shield, ShieldUser, Ticket, Users, UsersRound, X } from "lucide-react";
+import { House, UserRound, BarChart3, CalendarDays, Download, Image as ImageIcon, LayoutGrid, LogOut, Menu as MenuIcone, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Settings, Share, Shield, ShieldUser, Ticket, Users, UsersRound, X } from "lucide-react";
 import { useInstalar } from "@/components/useInstalar";
 import { SeletorTema } from "@/components/SeletorTema";
 import { useDialogo } from "@/components/useDialogo";
@@ -220,6 +220,25 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
           )}
         </div>
       </div>
+      {/* Mobile: aba fixa no rodapé que abre o menu (encaixe arredondado no centro, com as pontas côncavas) */}
+      {!semBarra && !aberto && (
+        <div className="menu-admin pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center md:hidden">
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-mata-950/90 via-mata-950/35 to-transparent" />
+          <button
+            type="button"
+            onClick={() => setAberto(true)}
+            aria-label="Abrir menu"
+            aria-haspopup="dialog"
+            aria-expanded={false}
+            className="menu-admin-aba pointer-events-auto relative flex w-[5.25rem] flex-col items-center gap-1 rounded-t-[2.6rem] bg-mata-950 pt-3 pb-[max(env(safe-area-inset-bottom),1.1rem)] text-mata-100 shadow-[0_-6px_18px_-6px_rgb(0_0_0/0.45)] transition-transform duration-150 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400"
+          >
+            <LayoutGrid size={26} strokeWidth={2.2} className="text-white" aria-hidden />
+            <span className="text-[11px] leading-none font-semibold tracking-[0.12em] text-mata-200 uppercase">Menu</span>
+            <span aria-hidden className="menu-admin-aba-ponta menu-admin-aba-ponta-esq" />
+            <span aria-hidden className="menu-admin-aba-ponta menu-admin-aba-ponta-dir" />
+          </button>
+        </div>
+      )}
       {/* Mobile: menu em tela cheia, itens em grade de 3 colunas (ícone em cima, texto embaixo) */}
       {aberto && (
         <div ref={dialogo} tabIndex={-1} className="menu-admin menu-admin-tela fixed inset-0 z-50 flex animate-aparecer flex-col overflow-hidden bg-mata-950 text-mata-100 md:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">

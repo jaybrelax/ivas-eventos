@@ -132,7 +132,8 @@ export function AgendaNavegacao({
           </div>
         </div>
       </div>
-      {resumoMobileVisivel && <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
+      {/* Na lista, mês e total já vêm no cabeçalho da primeira seção; aqui só no calendário */}
+      {resumoMobileVisivel && vista === "calendario" && <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
         <span className="text-sm font-semibold text-stone-700 capitalize">{rotuloMes}</span>
         {contagemMes}
       </div>}

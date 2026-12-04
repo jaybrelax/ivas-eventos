@@ -25,7 +25,7 @@ export function AbasMinhaConta({ aba }: { aba: AbaMinhaConta }) {
           href={`/minha-conta?aba=${chave}`}
           onClick={() => setSelecao({ origem: aba, destino: chave })}
           aria-current={aba === chave ? "page" : undefined}
-          className={`inline-flex min-h-12 items-center justify-center gap-1 px-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-700 sm:gap-2 sm:text-sm ${
+          className={`inline-flex min-h-12 items-center justify-center gap-1 px-1 text-[11px] uppercase tracking-normal transition-colors sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-700 sm:gap-2 ${
             ativa === chave ? "font-semibold text-mata-800" : "font-medium text-stone-500 hover:text-stone-800"
           }`}
         >

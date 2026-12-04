@@ -114,7 +114,7 @@ export default async function AgendaPublica({ searchParams }: Props) {
         />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ouro-400/30 bg-ouro-400/10 px-3.5 py-1 text-xs font-semibold text-ouro-300">
+          <span className="selo-vidro-morfo inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold text-ouro-300">
             <Clock size={13} />
             {hero.selo}
           </span>
@@ -317,7 +317,7 @@ export default async function AgendaPublica({ searchParams }: Props) {
                   <div className={`flex min-w-0 flex-1 flex-col justify-between p-4 sm:p-6 ${e.destaque ? "fundo-card-destaque bg-gradient-to-b from-ouro-50/90 via-white to-white" : ""}`}>
                     <div>
                       {/* Data e Hora */}
-                      <div className="mb-2.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-semibold text-mata-700 sm:gap-2 sm:text-xs">
+                      <div className="mb-2.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] font-semibold text-mata-700 sm:gap-2 sm:text-sm">
                         <Calendar size={14} className="shrink-0" />
                         <span className="min-w-0 truncate capitalize">{d.diaSemana}, {d.dia} de {d.mesNome}</span>
                         <span aria-hidden>•</span>
@@ -326,7 +326,7 @@ export default async function AgendaPublica({ searchParams }: Props) {
                       </div>
 
                       {/* Título */}
-                      <h3 className="agenda-evento-publico-titulo line-clamp-2 font-display text-lg font-bold text-stone-900 transition group-hover:text-mata-700 sm:text-xl">
+                      <h3 className="agenda-evento-publico-titulo line-clamp-2 font-display text-[22px] leading-snug font-bold text-stone-900 transition group-hover:text-mata-700 sm:text-2xl">
                         {tituloCard}
                       </h3>
                     </div>

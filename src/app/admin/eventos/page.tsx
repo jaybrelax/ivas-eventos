@@ -80,12 +80,12 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
   const lista = eventos.length ? (
     <div className="space-y-8">
       {proximos.length > 0 && (
-        <Secao titulo={passados.length ? "Próximos" : undefined} total={proximos.length} direita={contagemMes}>
+        <Secao titulo={passados.length ? "Próximos" : undefined} total={proximos.length} direita={contagemMes} rotuloMes={`${p.mesNome} ${p.ano}`}>
           {proximos.map((e) => <CartaoEvento key={e.$id} e={e} t={tipoPorId.get(e.tipo_id)} endereco={(e.endereco_id ? endPorId.get(e.endereco_id)?.apelido : null) || e.endereco_livre || null} hj={hj} pessoas={pessoas} guardioesConfirmados={guardioesConfirmadosPorEvento.get(e.$id) ?? []} participantes={participantesPorEvento.get(e.$id) ?? 0} />)}
         </Secao>
       )}
       {passados.length > 0 && (
-        <Secao titulo={proximos.length ? "Já aconteceram" : undefined} total={passados.length} direita={proximos.length ? undefined : contagemMes}>
+        <Secao titulo={proximos.length ? "Já aconteceram" : undefined} total={passados.length} direita={proximos.length ? undefined : contagemMes} rotuloMes={proximos.length ? undefined : `${p.mesNome} ${p.ano}`}>
           {passados.map((e, indice) => <CartaoEvento key={e.$id} e={e} t={tipoPorId.get(e.tipo_id)} endereco={(e.endereco_id ? endPorId.get(e.endereco_id)?.apelido : null) || e.endereco_livre || null} hj={hj} pessoas={pessoas} guardioesConfirmados={guardioesConfirmadosPorEvento.get(e.$id) ?? []} participantes={participantesPorEvento.get(e.$id) ?? 0} passado atenuado={indice > 0} />)}
         </Secao>
       )}
@@ -121,11 +121,17 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
   );
 }
 
-function Secao({ titulo, total, direita, children }: { titulo?: string; total: number; direita?: React.ReactNode; children: React.ReactNode }) {
+function Secao({ titulo, total, direita, rotuloMes, children }: { titulo?: string; total: number; direita?: React.ReactNode; /** Só na primeira seção: no celular o cabeçalho vira "mês e ano" + total de eventos do mês, numa linha só. */ rotuloMes?: string; children: React.ReactNode }) {
   return (
     <section>
+      {rotuloMes && (
+        <div className="mb-3 flex items-center justify-between gap-3 sm:hidden">
+          <h2 className="text-sm font-semibold text-stone-700 capitalize">{rotuloMes}</h2>
+          {direita}
+        </div>
+      )}
       {(titulo || direita) && (
-        <div className={`mb-3 flex items-center justify-between gap-3 ${titulo ? "" : "max-sm:hidden"}`}>
+        <div className={`mb-3 flex items-center justify-between gap-3 ${rotuloMes || !titulo ? "max-sm:hidden" : ""}`}>
           {titulo ? (
             <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-500">
               {titulo}
@@ -184,8 +190,9 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
           <img src={urlImagem(e.capa_file_id, 320)} loading="lazy" decoding="async" alt="" aria-hidden className={`absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-105`} />
         )}
         {passado && <div aria-hidden className="capa-evento-admin-sombra absolute inset-0 pointer-events-none" />}
-        {t && <div className="tag-evento-admin-area absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-stone-950/70 to-transparent px-1 pb-2 pt-6">
-          <span className="tag-evento-admin inline-flex min-w-[88px] max-w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-4 py-1 text-[11px] font-bold text-white shadow-sm ring-1 ring-inset ring-white/35 backdrop-blur-md backdrop-saturate-150 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]">
+        {t && <div className="tag-evento-admin-area absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-stone-950/70 to-transparent px-1 pb-2 pt-6 max-[419px]:px-0 max-[419px]:pb-0">
+          {/* Com a capa estreita, a tag vira uma barra rente ao rodapé, reta, só com o canto inferior esquerdo arredondado */}
+          <span className="tag-evento-admin inline-flex min-w-[88px] max-w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-4 py-1 text-[11px] max-[419px]:w-full max-[419px]:min-w-0 max-[419px]:rounded-none max-[419px]:rounded-bl-2xl max-[419px]:px-2 max-[419px]:py-1.5 max-[419px]:ring-0 font-bold text-white shadow-sm ring-1 ring-inset ring-white/35 backdrop-blur-md backdrop-saturate-150 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]">
             {t.icone ? <IconeTipo nome={t.icone} size={11} strokeWidth={2.4} /> : <span className="size-1.5 shrink-0 rounded-full bg-white" />}
             <span className="truncate">{t.nome}</span>
           </span>

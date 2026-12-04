@@ -160,7 +160,6 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
     <ul className={titulo ? "divide-y divide-stone-100" : "space-y-2.5"}>
       {itens.map((i) => (
         <li key={i.inscricaoId} className={titulo ? "py-4 first:pt-0 last:pb-0" : "cartao !p-4"}>
-          {!ocultarSituacao && <div className="mb-3"><span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span></div>}
           {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mb-2 block text-base font-semibold leading-snug text-stone-900 hover:text-mata-700 hover:underline sm:hidden">{i.titulo}</Link>}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3 sm:gap-5">
@@ -180,6 +179,7 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
                   {i.ritualNumero && <span aria-hidden>·</span>}
                   <span>{dataCurta(i.data).slice(-4)}</span><span aria-hidden>·</span><span>{i.hora}</span>
                 </p>
+                {!ocultarSituacao && <div className="mt-2"><span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span></div>}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden">
                   {mostrarPagamento && i.temContribuicao && i.pagamento !== "credito" && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </div>
@@ -317,12 +317,12 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
         {/* Ações: Ceder (secundária) à esquerda e Comprar (principal) à direita; ao abrir um painel, o outro botão sai da linha */}
         <div className="mt-6 flex flex-wrap gap-2 border-t border-stone-100 pt-5 sm:justify-end [&:has(>[data-painel])>button]:hidden">
           {preferencias.cessaoAtiva && limite > 0 && cediveis.length > 0 && <CederCreditos pacotes={cediveis} limite={limite} permitirRecessao={preferencias.permitirRecessao} destinatariosRecentes={destinatariosRecentes} className="h-11 flex-1 sm:h-10 sm:flex-none" />}
-          <ComprarPacote planos={planos.map((p) => ({ id: p.$id, nome: p.nome, quantidade: p.quantidade, valor: p.valor, descricao: p.descricao }))} chavePix={chavePix} className="h-11 flex-1 sm:h-10 sm:flex-none" />
+          <ComprarPacote planos={planos.map((p) => ({ id: p.$id, nome: p.nome, quantidade: p.quantidade, valor: p.valor, descricao: p.descricao, destaque: !!p.destaque }))} chavePix={chavePix} className="h-11 flex-1 sm:h-10 sm:flex-none" />
         </div>
       </section>
 
       <section>
-        <h2 className="mb-2 text-sm font-semibold text-stone-800">Meus pacotes</h2>
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold tracking-tight text-stone-900"><Package size={19} className="text-mata-700" aria-hidden /> Meus pacotes</h2>
         {!pacotes.length ? <p className="cartao text-center text-sm text-stone-400">Nenhum pacote comprado ainda.</p> : (
           // Desktop: 2 colunas com 2 pacotes, 3 colunas com 3 ou mais
           <ul className={`grid gap-2 ${pacotes.length === 2 ? "sm:grid-cols-2" : pacotes.length >= 3 ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
@@ -350,10 +350,10 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
         )}
       </section>
 
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-stone-800">Histórico</h2>
+      <section className="historico-neutro">
+        <h2 className="mb-3 flex items-center gap-2 border-b border-stone-400/25 pb-3 text-lg font-semibold tracking-tight"><History size={19} className="text-mata-700" aria-hidden /> Histórico</h2>
         {!movimentos.length ? <p className="cartao text-center text-sm text-stone-400">Nenhuma movimentação ainda.</p> : (
-          <ul className="cartao divide-y divide-stone-100 !p-0">
+          <ul className="divide-y divide-stone-400/25 text-sm">
             {movimentos.map((m) => {
               const e = m.evento_id ? eventos.get(m.evento_id) : undefined;
               // Na cessão, a outra pessoa aparece com uma miniatura do avatar antes do nome
@@ -361,21 +361,21 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
               const outro = outroId ? usuarios.get(outroId) : undefined;
               const detalhe = [e?.titulo, m.observacao].filter(Boolean).join(" · ");
               return (
-                <li key={m.$id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                  <Ticket size={16} className="shrink-0 text-mata-600" aria-hidden />
-                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="font-medium text-stone-800">
+                <li key={m.$id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+                  <Ticket size={16} className="mt-0.5 shrink-0 text-mata-600" aria-hidden />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span>
                       {ROTULO_ACAO[m.acao]}
                       {outroId && (
-                        <span className="font-normal text-stone-500">
+                        <span>
                           {" · "}{m.de_usuario === usuarioId ? "para" : "de"}{" "}
                           <Avatar nome={nome(outroId)} foto={outro?.foto ?? null} tamanho={18} leve className="mx-0.5 inline-grid -translate-y-px align-middle !ring-1 text-[8px]" />
                           {" "}{nome(outroId)}
                         </span>
                       )}
-                      {detalhe && <span className="font-normal text-stone-500"> · {detalhe}</span>}
+                      {detalhe && <span> · {detalhe}</span>}
                     </span>
-                    <span className="text-xs text-stone-400 tabular-nums">{dataHora(m.$createdAt)}</span>
+                    <span className="texto-secundario text-xs tabular-nums">{dataHora(m.$createdAt)}</span>
                   </span>
                 </li>
               );

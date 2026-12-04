@@ -99,6 +99,7 @@ export const CAMPOS = {
       { nome: "valor", rotulo: "Valor (R$)", tipo: "text", obrigatorio: true, dica: "Ex.: 220,00", largura: "sm" },
       { nome: "descricao", rotulo: "Descrição", tipo: "text", largura: "lg" },
       { nome: "ativo", rotulo: "Ativo", tipo: "checkbox" },
+      { nome: "destaque", rotulo: "Destaque", tipo: "checkbox" },
     ],
   },
 } satisfies Record<string, { titulo: string; descricao: string; campos: Campo[] }>;

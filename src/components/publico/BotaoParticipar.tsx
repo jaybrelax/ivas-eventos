@@ -99,6 +99,7 @@ export function BotaoParticipar({
   creditos = null,
   bonusAniversario = null,
 }: Props) {
+  const router = useRouter();
   const [aberto, setAberto] = useState(false);
   // Etapa de anexar o comprovante (vem de "Já fiz a contribuição" ou do link "Avisar contribuição")
   const [pagando, setPagando] = useState(abrirNoComprovante);
@@ -271,7 +272,8 @@ export function BotaoParticipar({
                     <ImagePlus size={16} /> Anexar comprovante agora
                   </button>
                 )}
-                <button type="button" onClick={fechar} className="btn-primario mt-3 w-full">Fechar</button>
+                {/* Logo após concluir a contribuição, leva a pessoa para Participações; ao só rever o status, apenas fecha */}
+                <button type="button" onClick={mostrarResultado ? () => { fechar(); router.push("/minha-conta?aba=proximos"); } : fechar} className="btn-primario mt-3 w-full">{mostrarResultado ? "Ver minhas participações" : "Fechar"}</button>
               </>
             )}
           </div>

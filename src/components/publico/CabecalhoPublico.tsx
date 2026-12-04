@@ -5,7 +5,6 @@ import { MarcaInstituto } from "@/components/Marca";
 import { getUsuario } from "@/lib/auth";
 import { sair } from "@/app/login/actions";
 import { MenuUsuario } from "./MenuUsuario";
-import { SeletorTema } from "@/components/SeletorTema";
 
 const GUARNICAO_URL = (process.env.GUARNICAO_URL ?? "https://guarnicao.virtudes.net.br").replace(/\/+$/, "");
 
@@ -51,7 +50,6 @@ export async function CabecalhoPublico({ instituto, mostrarAgenda = true, saudac
             />
           ) : (
             <>
-              <SeletorTema compacto />
               {mostrarAgenda && (
               <Link
                 href="/eventos"
