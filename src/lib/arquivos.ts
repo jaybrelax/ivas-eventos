@@ -1,4 +1,5 @@
 import "server-only";
+import { request as httpsRequest } from "node:https";
 import { AwsClient } from "aws4fetch";
 import type { InputFile } from "node-appwrite/file";
 import { BUCKET_ID } from "./config";
@@ -55,20 +56,37 @@ async function pedir(alvo: Alvo, init: RequestInit) {
   return c.fetch(endereco(alvo), init);
 }
 
+/**
+ * Grava com `node:https` e `Content-Length` explícito: o `fetch` do Next no servidor envia o corpo
+ * em partes (sem Content-Length) e o R2 recusa com 411. A assinatura continua sendo a do aws4fetch.
+ */
+async function gravar(alvo: Alvo, bytes: Uint8Array<ArrayBuffer>,cabecalhos: Record<string, string>): Promise<number> {
+  const assinado = await r2().sign(endereco(alvo), { method: "PUT", body: bytes, headers: cabecalhos });
+  const url = new URL(assinado.url);
+  const headers: Record<string, string> = {};
+  assinado.headers.forEach((v, k) => { headers[k] = v; });
+  headers["content-length"] = String(bytes.byteLength);
+  return new Promise<number>((resolve, reject) => {
+    const req = httpsRequest(url, { method: "PUT", headers }, (res) => {
+      res.resume();
+      res.on("end", () => resolve(res.statusCode ?? 0));
+    });
+    req.setTimeout(60_000, () => req.destroy(new Error("R2: tempo esgotado ao gravar.")));
+    req.on("error", reject);
+    req.end(bytes);
+  });
+}
+
 async function createFile({ bucketId, fileId, file }: Alvo & { file: InputFile }): Promise<InfoArquivo> {
   const bytes = new Uint8Array(await (await file.toFile()).arrayBuffer());
   const nome = file.filename || fileId;
   const tipo = tipoPorNome(nome);
-  const r = await pedir({ bucketId, fileId }, {
-    method: "PUT",
-    body: bytes,
-    headers: {
-      "Content-Type": tipo,
-      "x-amz-meta-nome": encodeURIComponent(nome),
-      ...(bucketId === BUCKET_ID ? { "Cache-Control": CACHE_PUBLICO } : {}),
-    },
+  const status = await gravar({ bucketId, fileId }, bytes, {
+    "Content-Type": tipo,
+    "x-amz-meta-nome": encodeURIComponent(nome),
+    ...(bucketId === BUCKET_ID ? { "Cache-Control": CACHE_PUBLICO } : {}),
   });
-  if (!r.ok) throw new Error(`R2: falha ao gravar (${r.status}).`);
+  if (status < 200 || status >= 300) throw new Error(`R2: falha ao gravar (${status}).`);
   return { $id: fileId, name: nome, mimeType: tipo, sizeOriginal: bytes.byteLength, $updatedAt: new Date().toISOString() };
 }
 
