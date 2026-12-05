@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { origemPublica } from "@/lib/origem";
 import { ID, Query } from "node-appwrite";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { createAdminClient } from "@/lib/appwrite";
@@ -60,7 +61,8 @@ async function buscarPerfil(accessToken: string): Promise<PerfilGoogle> {
 
 /** Volta do Google: troca o código, acha/cria a conta no Appwrite e loga, sem depender do domínio do Appwrite. */
 export async function GET(req: NextRequest) {
-  const falha = new URL("/login?erro=google", req.url);
+  const publica = origemPublica(req);
+  const falha = new URL("/login?erro=google", publica);
   const code = req.nextUrl.searchParams.get("code");
   const stateRecebido = req.nextUrl.searchParams.get("state");
   const jar = await cookies();
@@ -78,12 +80,12 @@ export async function GET(req: NextRequest) {
   const doApp = estado.guardiao === true || ehDestinoGuarnicao(estado.next);
   const next = doApp ? destinoGuarnicao(estado.next) : destinoSeguro(estado.next);
   const base = doApp ? "/login-guarnicao" : "/login";
-  const falhaApp = new URL(`${base}?erro=google`, req.url);
+  const falhaApp = new URL(`${base}?erro=google`, publica);
   if (next) falhaApp.searchParams.set("next", next);
   if (!code || !stateRecebido || estado.state !== stateRecebido) return NextResponse.redirect(falhaApp);
 
   try {
-    const redirectUri = `${req.nextUrl.origin}/api/auth/google/callback`;
+    const redirectUri = `${publica}/api/auth/google/callback`;
     const { access_token } = await trocarCodigo(code, redirectUri);
     const perfil = await buscarPerfil(access_token);
     if (!perfil.email || !perfil.email_verified) {
@@ -113,7 +115,7 @@ export async function GET(req: NextRequest) {
     const prefs = (contaAtual.prefs ?? {}) as { guarnicao_situacao?: string; guarnicao_solicitacao?: boolean; cadastro_guarnicao_incompleto?: boolean; guarnicao_cargo_removido?: boolean; funcao_ritual?: string };
     // Pedido de acesso à Guarnição ainda não aprovado pela coordenação
     if (prefs.guarnicao_situacao === "pendente" && prefs.guarnicao_solicitacao === true)
-      return NextResponse.redirect(new URL("/aguardando-aprovacao", req.url));
+      return NextResponse.redirect(new URL("/aguardando-aprovacao", publica));
     const perfilAcesso = perfilDosLabels(contaAtual.labels);
     // Conta nova sem perfil de equipe e sem cadastro de participante ainda: primeiro login pelo Google vira participante.
     if (!perfilAcesso && !ehParticipante(contaAtual.labels)) {
@@ -146,7 +148,7 @@ export async function GET(req: NextRequest) {
       : contaNova
         ? `${telaCompletar}?completar=1${nextAposCadastro ? `&next=${encodeURIComponent(nextAposCadastro)}` : ""}`
         : destinoLogin;
-    return NextResponse.redirect(new URL(destino, req.url));
+    return NextResponse.redirect(new URL(destino, publica));
   } catch (e) {
     console.error("OAuth Google (retorno):", e instanceof Error ? e.message : e);
     return NextResponse.redirect(falhaApp);

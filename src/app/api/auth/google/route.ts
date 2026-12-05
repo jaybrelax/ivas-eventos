@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { origemPublica } from "@/lib/origem";
 import { destinoGuarnicao, destinoSeguro, ehDestinoGuarnicao } from "@/lib/destino-auth";
 
 /**
@@ -8,6 +9,7 @@ import { destinoGuarnicao, destinoSeguro, ehDestinoGuarnicao } from "@/lib/desti
  * (não passa pelo domínio do Appwrite, só usado para guardar a conta depois do retorno).
  */
 export async function GET(req: NextRequest) {
+  const publica = origemPublica(req);
   const retorno = destinoSeguro(req.nextUrl.searchParams.get("next"));
   const guardiao = req.nextUrl.searchParams.get("guardiao") === "1";
   const doApp = guardiao || ehDestinoGuarnicao(retorno);
@@ -23,13 +25,13 @@ export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
     console.error("GOOGLE_CLIENT_ID ausente no .env.local");
-    const falha = new URL(`${login}?erro=google`, req.url);
+    const falha = new URL(`${login}?erro=google`, publica);
     if (next) falha.searchParams.set("next", next);
     return NextResponse.redirect(falha);
   }
 
   const origem = req.nextUrl.searchParams.get("origem") === "cadastro" ? "cadastro" : null;
-  const redirectUri = `${req.nextUrl.origin}/api/auth/google/callback`;
+  const redirectUri = `${publica}/api/auth/google/callback`;
   const state = randomBytes(16).toString("hex");
 
   (await cookies()).set("google_oauth_state", JSON.stringify({ state, next, guardiao, origem }), {
