@@ -264,22 +264,23 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
     <div className="space-y-10">
       {/* Saldo e créditos num só card: o número, uma unidade por crédito disponível e, embaixo, as ações */}
       <section aria-label="Saldo de créditos" className={`cartao !p-4 sm:!p-6 ${negativo ? "ring-2 ring-red-200" : ""}`}>
-        <p className="flex items-baseline gap-2.5">
+        <p className="flex flex-col items-center gap-1.5 sm:flex-row sm:items-baseline sm:gap-2.5">
           <span className={`text-5xl leading-none font-semibold tracking-tight tabular-nums ${negativo ? "text-red-700" : "text-mata-800"}`}>{saldo.saldo}</span>
           <span className="text-base font-medium text-stone-600">{Math.abs(saldo.saldo) === 1 ? "crédito" : "créditos"} no saldo</span>
         </p>
         {(() => {
           const detalhes = [
             saldo.saldo !== totais.disponiveis ? `${totais.disponiveis} ${totais.disponiveis === 1 ? "disponível" : "disponíveis"}` : "",
-            resumoGrupo(totais),
+            // Usados e cedidos ficam nos cards de cada pacote; aqui só o que muda o saldo (aguardando, recebidos)
+            resumoGrupo({ ...totais, usados: 0, cedidos: 0 }),
             saldo.debitos > 0 ? `${saldo.debitos} ${saldo.debitos === 1 ? "participação sem crédito" : "participações sem crédito"}` : "",
           ].filter(Boolean).join(" · ");
-          return detalhes ? <p className="mt-2 text-sm text-stone-500">{detalhes}</p> : null;
+          return detalhes ? <p className="mt-2 text-center text-sm text-stone-500 sm:text-left">{detalhes}</p> : null;
         })()}
         {totais.disponiveis > 0 && (
           <div className="mt-5 flex flex-wrap items-center gap-2" role="img" aria-label={`${totais.disponiveis} ${totais.disponiveis === 1 ? "crédito disponível" : "créditos disponíveis"}`}>
             {Array.from({ length: Math.min(totais.disponiveis, LIMITE_CIRCULOS) }, (_, i) => (
-              <span key={i} title="Crédito disponível" className="grid size-9 place-items-center rounded-full bg-mata-600 text-white shadow-sm">
+              <span key={i} title="Crédito disponível" className="credito-disponivel grid size-9 place-items-center rounded-full">
                 <Ticket size={16} aria-hidden />
               </span>
             ))}

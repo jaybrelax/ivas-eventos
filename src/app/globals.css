@@ -2745,3 +2745,10 @@ html[data-tema-ivas="escuro"] .genero-ativo svg { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .botao-comprar-destaque, .botao-comprar-destaque::before { animation: none; }
 }
+
+/* Bolinhas de crédito disponível (Minha conta > Créditos): mostarda sólida em todos os temas, ícone branco, sem sombra */
+.credito-disponivel {
+  background-color: var(--color-ouro-500) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
