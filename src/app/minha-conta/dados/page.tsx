@@ -25,12 +25,11 @@ export default async function MeusDadosPage({ searchParams }: PageProps<"/minha-
     <div className="min-h-screen bg-fundo text-stone-900">
       <CabecalhoPublico instituto={instituto} />
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <Link href="/minha-conta" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
-          <ChevronLeft size={15} /> Minha conta
-        </Link>
-        <header className="mb-6">
-          <p className="text-xs font-semibold tracking-[0.14em] text-ouro-600 uppercase">Minha conta</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Meus dados</h1>
+        <header className="mb-6 flex items-center justify-between gap-3">
+          <Link href="/minha-conta" className="inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
+            <ChevronLeft size={15} /> Minha conta
+          </Link>
+          <h1 className="text-right text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Meus dados</h1>
         </header>
 
         {bemvindo && <ProximoRitualCard usuarioId={u.id} />}

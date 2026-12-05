@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getUsuario } from "@/lib/auth";
 import { createAdminClient } from "@/lib/appwrite";
 import { DB_ID, TABLES } from "@/lib/config";
-import { avaliacaoDaInscricao, inscricaoDoDono, podeDepor } from "@/lib/depoimentos";
+import { avaliacaoDaInscricao, depoimentosDaInscricao, inscricaoDoDono, podeDepor } from "@/lib/depoimentos";
 import { validarNotas, validarTexto, type Notas } from "@/lib/depoimentos-regras";
 
 async function contextoDono(inscricaoId: string) {
@@ -20,14 +20,19 @@ export async function enviarDepoimento(inscricaoId: string, envioId: string, tex
   const dono = await contextoDono(inscricaoId);
   if ("erro" in dono) return dono;
   const { usuario, inscricao } = dono;
-  const texto = validarTexto(textoBruto);
-  if (!texto) return { erro: "Escreva entre 10 e 2.000 caracteres." };
   if (!/^[a-zA-Z0-9._-]{1,36}$/.test(envioId)) return { erro: "Identificador do envio inválido." };
 
   const { tablesDB } = createAdminClient();
   const base = { databaseId: DB_ID };
   try {
+    // Uma avaliação e um depoimento por participação: o que já existe se edita, não se repete
+    const existentes = await depoimentosDaInscricao(inscricaoId);
+    if (existentes.some((d) => d.$id === envioId)) return { ok: true }; // reenvio do mesmo pedido
+    const jaTemDepoimento = existentes.length > 0;
+    const texto = jaTemDepoimento ? null : validarTexto(textoBruto);
+    if (!jaTemDepoimento && !texto) return { erro: "Escreva entre 10 e 2.000 caracteres." };
     const avaliacao = await avaliacaoDaInscricao(inscricaoId);
+    if (avaliacao && jaTemDepoimento) return { erro: "Esta participação já tem avaliação e depoimento. Edite os que já existem." };
     if (!avaliacao) {
       const notas = validarNotas(notasBrutas);
       if (!notas) return { erro: "Avalie os cinco aspectos de 1 a 10, em intervalos de 0,5." };
@@ -37,12 +42,14 @@ export async function enviarDepoimento(inscricaoId: string, envioId: string, tex
         if (!(e instanceof AppwriteException && e.code === 409)) throw e;
       }
     }
-    try {
-      await tablesDB.createRow({ ...base, tableId: TABLES.depoimentosRitual, rowId: envioId, data: { evento_id: inscricao.evento_id, inscricao_id: inscricaoId, autor_id: usuario.id, texto } });
-    } catch (e) {
-      if (!(e instanceof AppwriteException && e.code === 409)) throw e;
-      const existente = await tablesDB.getRow({ ...base, tableId: TABLES.depoimentosRitual, rowId: envioId }) as unknown as { autor_id: string; inscricao_id: string };
-      if (existente.autor_id !== usuario.id || existente.inscricao_id !== inscricaoId) return { erro: "Identificador de envio já utilizado." };
+    if (texto) {
+      try {
+        await tablesDB.createRow({ ...base, tableId: TABLES.depoimentosRitual, rowId: envioId, data: { evento_id: inscricao.evento_id, inscricao_id: inscricaoId, autor_id: usuario.id, texto } });
+      } catch (e) {
+        if (!(e instanceof AppwriteException && e.code === 409)) throw e;
+        const existente = await tablesDB.getRow({ ...base, tableId: TABLES.depoimentosRitual, rowId: envioId }) as unknown as { autor_id: string; inscricao_id: string };
+        if (existente.autor_id !== usuario.id || existente.inscricao_id !== inscricaoId) return { erro: "Identificador de envio já utilizado." };
+      }
     }
     revalidatePath(`/minha-conta/participacao/${inscricaoId}`);
     revalidatePath(`/admin/eventos/${inscricao.evento_id}`);

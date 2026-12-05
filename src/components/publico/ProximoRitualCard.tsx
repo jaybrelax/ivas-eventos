@@ -37,7 +37,7 @@ export async function ProximoRitualCard({ usuarioId }: { usuarioId: string }) {
       </h2>
       <Link
         href={url}
-        className="group flex overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-cartao transition hover:-translate-y-0.5 hover:shadow-elevado"
+        className="proximo-ritual-card group flex overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-cartao transition hover:-translate-y-0.5 hover:shadow-elevado"
       >
         <div className="relative w-28 shrink-0 bg-mata-900 sm:w-44">
           {capa && (
@@ -55,10 +55,10 @@ export async function ProximoRitualCard({ usuarioId }: { usuarioId: string }) {
             <h2 className="min-w-0 font-display text-lg leading-snug font-bold text-balance break-words text-stone-900 sm:text-xl">{evento.titulo}</h2>
           </div>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-stone-600">
-            <span className="inline-flex items-center gap-1"><Clock size={13} className="text-mata-600" /> {evento.hora_inicio}</span>
-            {local && <span className="inline-flex items-center gap-1"><MapPin size={13} className="text-mata-600" /> {local}</span>}
+            <span className="inline-flex items-center gap-1"><Clock size={13} className="proximo-ritual-icone text-mata-600" /> {evento.hora_inicio}</span>
+            {local && <span className="inline-flex items-center gap-1"><MapPin size={13} className="proximo-ritual-icone text-mata-600" /> {local}</span>}
           </p>
-          <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
+          <span className="proximo-ritual-cta mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
             {minha ? <><CalendarCheck size={15} /> Você já está inscrito(a) · ver ritual</> : <>Ver ritual e participar <ArrowRight size={15} className="transition group-hover:translate-x-0.5" /></>}
           </span>
         </div>

@@ -20,3 +20,6 @@ export function validarTexto(valor: unknown): string | null {
   const texto = valor.trim();
   return texto.length >= 10 && texto.length <= 2000 ? texto : null;
 }
+
+/** Nota para exibir: 7 aparece como "7" e 7,5 como "7,5". */
+export const formatarNota = (v: number) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(v);

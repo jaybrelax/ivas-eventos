@@ -6,6 +6,7 @@ import { exigirSessao } from "@/lib/auth";
 import { urlImagem } from "@/lib/links";
 import { creditosESaldo, destinatariosRecentesCessao, historicoCreditos, pacotesComResumo, listarPlanos, saldoDoUsuario, type CreditoItem } from "@/lib/creditos";
 import { resumoBonusAniversario } from "@/lib/bonus-aniversario";
+import { inscricoesAvaliadas } from "@/lib/depoimentos";
 import { ROTULO_ACAO, ROTULO_CREDITO, ROTULO_PACOTE } from "@/lib/creditos-rotulos";
 import { getDadosInstituto, getInstituto, listarEventos } from "@/lib/data";
 import { lerPreferenciasCreditos } from "@/lib/creditos-preferencias";
@@ -47,7 +48,7 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
   const u = await exigirSessao("/minha-conta");
   const sp = await searchParams;
   const abaBruta = String(sp?.aba ?? "proximos");
-  const aba: AbaMinhaConta = abaBruta === "pagamentos" || abaBruta === "creditos" ? abaBruta : "proximos";
+  const aba: AbaMinhaConta = abaBruta === "creditos" ? abaBruta : "proximos";
 
   const [{ instituto, enderecos, telefones, redes, pix }, itens, conta, bonusAniversario] = await Promise.all([
     getDadosInstituto(),
@@ -64,9 +65,8 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
   const proximos = itens.filter((i) => !i.passado && i.situacao !== "cancelada")
     .sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
   const historico = itens.filter((i) => i.passado && i.situacao === "confirmada");
-  const pagamentos = itens.filter((i) => i.temContribuicao);
-  const totalPago = pagamentos.filter((i) => i.pagamento === "pago").reduce((s, i) => s + (i.valor ?? 0), 0);
-  const totalPendente = pagamentos.filter((i) => i.pagamento === "pendente" || i.pagamento === "informado" || i.pagamento === "na_hora").length;
+  // O botão "Deixe sua avaliação" só aparece onde ainda não há avaliação
+  const avaliadas = aba === "proximos" ? await inscricoesAvaliadas(historico.map((i) => i.inscricaoId)).catch(() => new Set<string>()) : new Set<string>();
 
   return (
     <div className="min-h-screen bg-fundo text-stone-900">
@@ -117,7 +117,7 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
               <h2 id="titulo-historico" className="mb-4 flex items-center gap-2 text-lg font-semibold tracking-tight text-stone-900">
                 <History size={19} className="text-mata-700" aria-hidden /> Histórico de participações
               </h2>
-              <Lista vazio="Nenhum ritual no seu histórico ainda." itens={historico} mostrarPagamento={false} historico />
+              <Lista vazio="Nenhum ritual no seu histórico ainda." itens={historico} mostrarPagamento={false} historico avaliadas={avaliadas} />
             </section>
           </>
         )}
@@ -126,29 +126,13 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
           <AbaCreditos usuarioId={u.id} saldo={saldo} creditos={conta?.creditos ?? []} chavePix={pix.find((p) => p.padrao) ?? pix[0] ?? null} />
         )}
         {aba === "creditos" && !saldo && <p className="cartao text-center text-sm text-stone-400">Os créditos ainda não estão disponíveis. Tente de novo em instantes.</p>}
-
-        {aba === "pagamentos" && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="cartao !p-4">
-                <p className="text-xs font-medium text-stone-500">Total contribuído</p>
-                <p className="mt-1 text-xl font-semibold text-emerald-700">{formatoReal(totalPago)}</p>
-              </div>
-              <div className="cartao !p-4">
-                <p className="text-xs font-medium text-stone-500">Aguardando confirmação</p>
-                <p className="mt-1 text-xl font-semibold text-amber-700">{totalPendente}</p>
-              </div>
-            </div>
-            <Lista vazio="Nenhuma contribuição registrada ainda." itens={pagamentos} mostrarPagamento />
-          </div>
-        )}
       </main>
       <RodapePublico instituto={instituto} enderecos={enderecos} telefones={telefones} redes={redes} apenasSocket />
     </div>
   );
 }
 
-function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = false, ocultarSituacao = false, titulo }: { itens: ItemInscricao[]; vazio: string; mostrarPagamento: boolean; cancelar?: boolean; historico?: boolean; ocultarSituacao?: boolean; titulo?: { id: string; texto: string } }) {
+function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = false, ocultarSituacao = false, avaliadas, titulo }: { itens: ItemInscricao[]; vazio: string; mostrarPagamento: boolean; cancelar?: boolean; historico?: boolean; ocultarSituacao?: boolean; avaliadas?: Set<string>; titulo?: { id: string; texto: string } }) {
   // Com título, a lista toda fica num único card: o título no topo e as inscrições separadas por uma linha
   const tituloNoCard = titulo && <h2 id={titulo.id} className="mb-4 text-lg font-semibold tracking-tight text-stone-900">{titulo.texto}</h2>;
   if (!itens.length) {
@@ -159,8 +143,8 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
   const lista = (
     <ul className={titulo ? "divide-y divide-stone-100" : "space-y-2.5"}>
       {itens.map((i) => (
-        <li key={i.inscricaoId} className={titulo ? "py-4 first:pt-0 last:pb-0" : "cartao !p-4"}>
-          {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mb-2 block text-base font-semibold leading-snug text-stone-900 hover:text-mata-700 hover:underline sm:hidden">{i.titulo}</Link>}
+        <li key={i.inscricaoId} className={titulo ? "py-4 first:pt-0 last:pb-0" : `cartao !p-4 ${historico ? "relative transition-shadow hover:shadow-md" : ""}`}>
+          {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mb-2 block text-base font-semibold leading-snug text-stone-900 transition-colors hover:text-mata-700 after:absolute after:inset-0 after:content-[''] sm:hidden">{i.titulo}</Link>}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3 sm:gap-5">
               <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200 sm:h-28 sm:w-28 sm:rounded-2xl" aria-hidden tabIndex={-1}>
@@ -170,11 +154,11 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
                 )}
               </Link>
               <div className="min-w-0">
-                <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className={`font-semibold text-stone-900 hover:text-mata-700 hover:underline sm:text-xl ${historico ? "hidden sm:inline" : ""}`}>{i.titulo}</Link>
+                <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className={`font-semibold text-stone-900 transition-colors hover:text-mata-700 sm:text-xl ${historico ? "hidden after:absolute after:inset-0 after:content-[''] sm:inline" : ""}`}>{i.titulo}</Link>
                 <p className="mt-0.5 text-sm text-stone-600 sm:mt-1 sm:text-base">{dataPorExtenso(i.data)}</p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs font-medium text-stone-500 sm:mt-1 sm:text-sm">
                   {i.ritualNumero && (historico
-                    ? <Link href={i.url} className="font-semibold tracking-wide text-violet-800 hover:underline">Ritual {formatarIdRitual(i.ritualNumero, null, null)}</Link>
+                    ? <Link href={i.url} className="relative z-10 font-semibold tracking-wide text-violet-800 hover:underline">Ritual {formatarIdRitual(i.ritualNumero, null, null)}</Link>
                     : <span className="font-semibold tracking-wide text-violet-800">Ritual {formatarIdRitual(i.ritualNumero, null, null)}</span>)}
                   {i.ritualNumero && <span aria-hidden>·</span>}
                   <span>{dataCurta(i.data).slice(-4)}</span><span aria-hidden>·</span><span>{i.hora}</span>
@@ -191,7 +175,7 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
               )}
             </div>
           </div>
-          {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mt-3 ml-auto flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold btn-avaliacao sm:w-fit"><Star size={17} strokeWidth={2.4} /> Deixe sua avaliação</Link>}
+          {historico && !avaliadas?.has(i.inscricaoId) && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="relative z-10 mt-3 ml-auto flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold btn-avaliacao sm:w-fit"><Star size={17} strokeWidth={2.4} /> Deixe sua avaliação</Link>}
           {((mostrarPagamento && i.temContribuicao) || (cancelar && i.podeCancelar)) && (
             <div className="mt-3 flex flex-col items-stretch gap-2 text-sm text-stone-500">
               {mostrarPagamento && i.temContribuicao && i.pagamento === "credito" && (
@@ -277,7 +261,7 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
   const LIMITE_CIRCULOS = 40;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* Saldo e créditos num só card: o número, uma unidade por crédito disponível e, embaixo, as ações */}
       <section aria-label="Saldo de créditos" className={`cartao !p-4 sm:!p-6 ${negativo ? "ring-2 ring-red-200" : ""}`}>
         <p className="flex items-baseline gap-2.5">
@@ -314,10 +298,10 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
             <p className="mt-2 text-xs text-red-700">Compre um pacote e fale com a coordenação para regularizar. Seus próximos pacotes não quitam isso sozinhos.</p>
           </div>
         )}
-        {/* Ações: Ceder (secundária) à esquerda e Comprar (principal) à direita; ao abrir um painel, o outro botão sai da linha */}
-        <div className="mt-6 flex flex-wrap gap-2 border-t border-stone-100 pt-5 sm:justify-end [&:has(>[data-painel])>button]:hidden">
+        {/* Ações: no mobile, Comprar (principal) em largura total em cima e Ceder embaixo; no desktop, Ceder à esquerda e Comprar à direita. Ao abrir um painel, o outro botão sai da linha */}
+        <div className="mt-6 grid gap-2.5 border-t border-stone-100 pt-5 sm:flex sm:flex-wrap sm:justify-end [&:has(>[data-painel])>button]:hidden">
           {preferencias.cessaoAtiva && limite > 0 && cediveis.length > 0 && <CederCreditos pacotes={cediveis} limite={limite} permitirRecessao={preferencias.permitirRecessao} destinatariosRecentes={destinatariosRecentes} className="h-11 flex-1 sm:h-10 sm:flex-none" />}
-          <ComprarPacote planos={planos.map((p) => ({ id: p.$id, nome: p.nome, quantidade: p.quantidade, valor: p.valor, descricao: p.descricao, destaque: !!p.destaque }))} chavePix={chavePix} className="h-11 flex-1 sm:h-10 sm:flex-none" />
+          <ComprarPacote planos={planos.map((p) => ({ id: p.$id, nome: p.nome, quantidade: p.quantidade, valor: p.valor, descricao: p.descricao, destaque: !!p.destaque }))} chavePix={chavePix} className="botao-comprar-destaque h-12 max-sm:order-first sm:h-10" />
         </div>
       </section>
 
@@ -328,20 +312,18 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
           <ul className={`grid gap-2 ${pacotes.length === 2 ? "sm:grid-cols-2" : pacotes.length >= 3 ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
             {pacotes.map((p) => (
               <li key={p.$id} className="cartao !p-3 sm:!p-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700"><Package size={18} aria-hidden /></span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-stone-900">{p.nome ?? "Pacote"} <span className="font-normal text-stone-500">· {p.quantidade} {p.quantidade === 1 ? "crédito" : "créditos"}</span></p>
-                      <p className="mt-0.5 text-xs text-stone-500">
-                        {p.valor != null ? `${formatoReal(p.valor)} · ` : ""}{dataHora(p.$createdAt)}
-                        {p.situacao === "pago" && ` · ${p.disponiveis} disponíveis, ${p.utilizados} usados${p.cedidos ? `, ${p.cedidos} cedidos` : ""}`}
-                      </p>
+                <div className="flex items-center gap-3">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700"><Ticket size={26} aria-hidden /></span>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="min-w-0 truncate text-sm font-semibold text-stone-900">{p.nome ?? "Pacote"}</p>
+                      <span className={`chip shrink-0 ${ROTULO_PACOTE[p.situacao].cor}`}>{ROTULO_PACOTE[p.situacao].rotulo}</span>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm">
-                    {p.comprovante_file_id && <BotaoComprovante id={p.comprovante_file_id} />}
-                    <span className={`chip ${ROTULO_PACOTE[p.situacao].cor}`}>{ROTULO_PACOTE[p.situacao].rotulo}</span>
+                    <p className="text-xs text-stone-500">{p.situacao === "pago" ? `${p.disponiveis} disponíveis, ${p.utilizados} usados${p.cedidos ? `, ${p.cedidos} cedidos` : ""}` : `${p.quantidade} ${p.quantidade === 1 ? "crédito" : "créditos"}`}</p>
+                    <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
+                      <p>{p.valor != null ? `${formatoReal(p.valor)} · ` : ""}{dataHora(p.$createdAt)}</p>
+                      {p.comprovante_file_id && <BotaoComprovante id={p.comprovante_file_id} />}
+                    </div>
                   </div>
                 </div>
               </li>

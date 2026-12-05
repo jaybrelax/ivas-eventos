@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { VenusAndMars } from "lucide-react";
+import { Check, VenusAndMars } from "lucide-react";
 import { GENERO_ROTULO, IconeGenero, type Genero } from "./genero";
 
 const OPCOES: { valor: Genero; rotulo: string }[] = [
@@ -23,9 +23,7 @@ export function CampoGenero({ id, inicial }: { id: string; inicial?: Genero | nu
               key={o.valor}
               className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ouro-500 ${
                 on
-                  ? o.valor === "masculino"
-                    ? "border-sky-300 bg-sky-50 text-sky-800"
-                    : "border-rose-300 bg-rose-50 text-rose-800"
+                  ? `genero-ativo genero-${o.valor}`
                   : "border-stone-200 bg-white text-stone-600 hover:border-stone-300"
               }`}
             >
@@ -40,6 +38,7 @@ export function CampoGenero({ id, inicial }: { id: string; inicial?: Genero | nu
               />
               <IconeGenero genero={o.valor} size={17} />
               {o.rotulo}
+              {on && <Check size={15} strokeWidth={3} className="-mr-0.5 shrink-0" aria-hidden />}
             </label>
           );
         })}
