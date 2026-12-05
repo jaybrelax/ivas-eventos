@@ -213,7 +213,7 @@ body {
 
 /* ---------- Formulários ---------- */
 @utility campo {
-  @apply h-10 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition placeholder:text-stone-500 hover:border-stone-300 focus:border-mata-400 focus:ring-4 focus:ring-mata-100 disabled:bg-stone-100 disabled:text-stone-500;
+  @apply h-10 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition placeholder:text-stone-400 hover:border-stone-300 focus:border-mata-400 focus:ring-4 focus:ring-mata-100 disabled:bg-stone-100 disabled:text-stone-500;
 }
 /*
  * Selo de confirmação (estilo Lottie, só SVG + CSS): o halo acende, a roseta entra girando com mola,
@@ -1041,7 +1041,7 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
 }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .campo::placeholder,
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] input::placeholder,
-html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] textarea::placeholder { color: #958ca2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] textarea::placeholder { color: #7a7185 !important; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] input[type="checkbox"],
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] input[type="radio"] { accent-color: #a78bfa; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .hover\:bg-stone-50:hover { background-color: #282231 !important; }

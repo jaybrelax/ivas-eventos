@@ -81,14 +81,15 @@ export async function editarParticipante(userId: string, _: ResultadoEdicao, for
   const nome = String(form.get("nome") ?? "").trim().replace(/\s+/g, " ").slice(0, 128);
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!nome) return { erro: "Informe o nome." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "Informe um e-mail válido." };
+  // O e-mail é opcional: vazio deixa o da conta como está (contas sem e-mail continuam sem).
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "Informe um e-mail válido." };
 
   const { users } = createAdminClient();
   try {
     const conta = await users.get({ userId });
     if (!ehParticipante(conta.labels)) return { erro: "Essa conta não é de participante." };
     if (conta.name !== nome) await users.updateName({ userId, name: nome });
-    if (conta.email.toLowerCase() !== email) {
+    if (email && conta.email.toLowerCase() !== email) {
       // Trocar o e-mail permite tomar a conta (o "esqueci a senha" passa a ir para o novo endereço)
       if (eu.perfil !== "admin") return { erro: "Só o Admin pode trocar o e-mail de um participante." };
       try {

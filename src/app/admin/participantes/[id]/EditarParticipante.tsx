@@ -80,7 +80,7 @@ function Formulario({ userId, dados, podeTrocarEmail, fechar }: { userId: string
             </div>
             <div>
               <label className="rotulo" htmlFor="ed-email">E-mail</label>
-              <input id="ed-email" name="email" type="email" required defaultValue={dados.email} readOnly={!podeTrocarEmail} aria-describedby={podeTrocarEmail ? undefined : "ed-email-ajuda"} className={`campo h-11 ${podeTrocarEmail ? "" : "bg-stone-50 text-stone-500"}`} />
+              <input id="ed-email" name="email" type="email" defaultValue={dados.email} readOnly={!podeTrocarEmail} aria-describedby={podeTrocarEmail ? undefined : "ed-email-ajuda"} className={`campo h-11 ${podeTrocarEmail ? "" : "bg-stone-50 text-stone-500"}`} />
               {!podeTrocarEmail && <p id="ed-email-ajuda" className="mt-1 text-xs text-stone-500">Só o Admin pode trocar o e-mail.</p>}
             </div>
             <div>
