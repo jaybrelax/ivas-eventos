@@ -117,4 +117,16 @@ async function deleteFile(alvo: Alvo): Promise<void> {
   if (!r.ok && r.status !== 404) throw new Error(`R2: falha ao apagar (${r.status}).`);
 }
 
-export const arquivos = { createFile, getFile, getFileView, deleteFile };
+/** Lê um objeto do bucket público por chave completa (ex.: `backgrounds/fundo.png`), para pastas criadas direto no R2. */
+async function getObjetoPublico(chave: string): Promise<{ bytes: ArrayBuffer; tipo: string }> {
+  const partes = chave.split("/");
+  if (partes.some((p) => !p || p === "." || p === ".." || !/^[A-Za-z0-9._ -]{1,128}$/.test(p))) naoEncontrado();
+  const url = `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${process.env.R2_BUCKET_PUBLICO}/${partes.map(encodeURIComponent).join("/")}`;
+  const r = await r2().fetch(url, { method: "GET" });
+  if (r.status === 404) naoEncontrado();
+  if (!r.ok) throw new Error(`R2: falha ao ler (${r.status}).`);
+  const tipo = r.headers.get("content-type");
+  return { bytes: await r.arrayBuffer(), tipo: !tipo || tipo === "application/octet-stream" ? tipoPorNome(chave) : tipo };
+}
+
+export const arquivos = { createFile, getFile, getFileView, deleteFile, getObjetoPublico };
