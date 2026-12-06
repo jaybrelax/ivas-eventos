@@ -20,7 +20,7 @@ import { RodapePublico } from "@/components/publico/RodapePublico";
 import { ProximoRitualCard } from "@/components/publico/ProximoRitualCard";
 import { CancelarParticipacao } from "@/components/publico/CancelarParticipacao";
 import { BotaoComprovante } from "./BotaoComprovante";
-import { CederCreditos, ComprarPacote, type PacoteCedivel } from "./CreditosCliente";
+import { CederCreditos, ComprarPacote, QuitarDebito, QuitarTodosDebitos, type PacoteCedivel } from "./CreditosCliente";
 import { AbasMinhaConta, type AbaMinhaConta } from "./AbasMinhaConta";
 import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
 
@@ -291,12 +291,16 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
         {saldo.debitosLista.length > 0 && (
           <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 ring-1 ring-red-100">
             <p className="font-medium">Você participou sem crédito de:</p>
-            <ul className="mt-1 list-inside list-disc text-red-800">
+            <ul className={saldo.disponiveis > 0 ? "mt-2 space-y-2 text-red-800" : "mt-1 list-inside list-disc text-red-800"}>
               {saldo.debitosLista.map((d) => (
-                <li key={d.inscricaoId}>{d.ritualNumero ? `Ritual ${formatarIdRitual(d.ritualNumero, null, null)}: ` : ""}{d.titulo} · {dataCurta(d.data)}</li>
+                <li key={d.inscricaoId} className={saldo.disponiveis > 0 ? "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5" : undefined}>
+                  <span>{d.ritualNumero ? `Ritual ${formatarIdRitual(d.ritualNumero, null, null)}: ` : ""}{d.titulo} · {dataCurta(d.data)}</span>
+                  {saldo.disponiveis > 0 && <QuitarDebito inscricaoId={d.inscricaoId} />}
+                </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-red-700">Compre um pacote e fale com a coordenação para regularizar. Seus próximos pacotes não quitam isso sozinhos.</p>
+            {saldo.disponiveis > 0 && saldo.debitosLista.length > 1 && <div className="mt-3 flex justify-end"><QuitarTodosDebitos debitos={saldo.debitosLista.length} disponiveis={saldo.disponiveis} /></div>}
+            <p className="mt-2 text-xs text-red-700">{saldo.disponiveis > 0 ? "Use os créditos do seu saldo para quitar." : preferencias.quitarDebitosNaCompra ? "Compre um pacote: ele quita isso automaticamente." : "Compre um pacote para quitar com seus créditos."}</p>
           </div>
         )}
         {/* Ações: no mobile, Comprar (principal) em largura total em cima e Ceder embaixo; no desktop, Ceder à esquerda e Comprar à direita. Ao abrir um painel, o outro botão sai da linha */}

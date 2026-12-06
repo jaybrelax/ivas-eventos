@@ -166,12 +166,19 @@ export async function comprarPacote(usuarioId: string, planoId: string, comprova
   if (abertos.length >= MAX_PACOTES_ABERTOS) {
     return { erro: "Você já tem pacotes aguardando confirmação. Espere a coordenação confirmar o pagamento antes de comprar outro." };
   }
+  // Preferência da coordenação: com comprovante anexado, o pacote já nasce pago e libera os créditos
+  const liberar = !!comprovanteFileId && lerPreferenciasCreditos(await getInstituto()).liberarComComprovante;
   const pacoteId = await criarPacote(
     { usuarioId, planoId: plano.$id, nome: plano.nome, quantidade: plano.quantidade, valor: plano.valor, origem: "participante", criadoPor: usuarioId },
-    "informado", comprovanteFileId,
+    liberar ? "pago" : "informado", comprovanteFileId,
   );
-  // Um movimento só: a compra já nasce com o pagamento informado
-  await registrarMovimento({ acao: "compra", usuario_id: usuarioId, pacote_id: pacoteId, por: usuarioId, observacao: `${plano.nome} · ${plano.quantidade} créditos · pagamento informado` });
+  // Um movimento só: a compra já nasce com o pagamento informado (ou liberado pelo comprovante)
+  await registrarMovimento({ acao: "compra", usuario_id: usuarioId, pacote_id: pacoteId, por: usuarioId, observacao: `${plano.nome} · ${plano.quantidade} créditos · ${liberar ? "liberado automaticamente com comprovante" : "pagamento informado"}` });
+  if (liberar) {
+    await quitarDebitosSePreferido(usuarioId, usuarioId, "quitarDebitosNaCompra");
+    await aplicarEmInscricoesFuturas(usuarioId, usuarioId);
+    return { ok: "Comprovante recebido! Seus créditos já estão disponíveis.", pacoteId };
+  }
   return { ok: "Pagamento informado! Quando a coordenação confirmar, seus créditos ficam disponíveis.", pacoteId };
 }
 
@@ -409,6 +416,31 @@ export async function quitarDebito(porId: string, inscricaoId: string): Promise<
   const r = await consumirCredito(inscricaoId, porId, "quitacao_debito");
   if (r.ok) return { ok: "Débito quitado com um crédito." };
   return { erro: r.semCredito ? "Esta pessoa não tem crédito disponível. Lance um pacote ou confirme a contribuição avulsa." : r.erro };
+}
+
+/** O participante quita um débito dele com 1 crédito disponível do próprio saldo. */
+export async function quitarDebitoProprio(usuarioId: string, inscricaoId: string): Promise<ResultadoCredito> {
+  // Só débito em aberto da própria pessoa (confirmada, ritual já começou, sem crédito nem contribuição resolvida)
+  const emAberto = await debitosEmAberto(usuarioId);
+  if (!emAberto.some((d) => d.inscricaoId === inscricaoId)) return { erro: "Este débito não está mais em aberto." };
+  const r = await consumirCredito(inscricaoId, usuarioId, "quitacao_debito", "Quitado pelo participante");
+  if (r.ok) return { ok: "Débito quitado com 1 crédito." };
+  return { erro: r.semCredito ? "Você não tem crédito disponível. Compre um pacote para quitar." : r.erro };
+}
+
+/** O participante quita todos os débitos que o saldo cobrir, dos mais recentes para os mais antigos. */
+export async function quitarTodosDebitosProprios(usuarioId: string): Promise<ResultadoCredito> {
+  const debitos = await debitosEmAberto(usuarioId);
+  if (!debitos.length) return { erro: "Você não tem débitos em aberto." };
+  let quitados = 0;
+  for (const d of debitos) {
+    const r = await consumirCredito(d.inscricaoId, usuarioId, "quitacao_debito", "Quitado pelo participante");
+    if (!r.ok) break;
+    quitados++;
+  }
+  if (!quitados) return { erro: "Você não tem crédito disponível. Compre um pacote para quitar." };
+  const restantes = debitos.length - quitados;
+  return { ok: `${quitados} ${quitados === 1 ? "débito quitado" : "débitos quitados"}.${restantes ? ` Faltam ${restantes}: compre um pacote para quitar.` : ""}` };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

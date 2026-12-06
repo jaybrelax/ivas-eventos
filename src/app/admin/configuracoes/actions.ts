@@ -32,6 +32,7 @@ export async function salvarPreferenciasCreditos(_: Resultado, form: FormData): 
     permitirRecessao: form.get("permitirRecessao") === "on",
     quitarDebitosNaCompra: form.get("quitarDebitosNaCompra") === "on",
     quitarDebitosAoReceberCessao: form.get("quitarDebitosAoReceberCessao") === "on",
+    liberarComComprovante: form.get("liberarComComprovante") === "on",
   };
   try {
     await createAdminClient().tablesDB.updateRow({ databaseId: DB_ID, tableId: TABLES.instituto, rowId: INSTITUTO_ROW_ID, data: { config_creditos: JSON.stringify(preferencias) } });

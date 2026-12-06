@@ -5,7 +5,7 @@ import { ID } from "node-appwrite";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { exigirSessao } from "@/lib/auth";
 import { COMPROVANTES_BUCKET_ID } from "@/lib/config";
-import { cederCredito, cederCreditos, comprarPacote, usuarioPorEmail, type ResultadoCredito } from "@/lib/creditos";
+import { cederCredito, cederCreditos, comprarPacote, quitarDebitoProprio, quitarTodosDebitosProprios, usuarioPorEmail, type ResultadoCredito } from "@/lib/creditos";
 import { conferirImagem } from "@/lib/imagem";
 import { bloqueado, registrarFalha, textoEspera } from "@/lib/limite-taxa";
 import { arquivos } from "@/lib/arquivos";
@@ -18,6 +18,32 @@ function revalidar() {
   revalidatePath("/minha-conta");
   revalidatePath("/admin/creditos");
   revalidatePath("/admin/eventos", "layout");
+}
+
+/** O participante quita um débito dele com 1 crédito do próprio saldo. */
+export async function quitarDebitoAction(inscricaoId: string): Promise<ResultadoCredito> {
+  const u = await exigirSessao("/minha-conta?aba=creditos");
+  try {
+    const r = await quitarDebitoProprio(u.id, String(inscricaoId));
+    revalidar();
+    return r;
+  } catch (e) {
+    console.error("Quitar débito:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível quitar agora. Tente de novo." };
+  }
+}
+
+/** O participante quita todos os débitos que o saldo cobrir. */
+export async function quitarTodosDebitosAction(): Promise<ResultadoCredito> {
+  const u = await exigirSessao("/minha-conta?aba=creditos");
+  try {
+    const r = await quitarTodosDebitosProprios(u.id);
+    revalidar();
+    return r;
+  } catch (e) {
+    console.error("Quitar débitos:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível quitar agora. Tente de novo." };
+  }
 }
 
 /** O participante compra um pacote do catálogo, informa que pagou (comprovante opcional) e aguarda a coordenação confirmar. */

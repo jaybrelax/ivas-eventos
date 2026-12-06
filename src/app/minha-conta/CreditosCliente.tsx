@@ -6,7 +6,9 @@ import { ArrowLeft, ImagePlus, Package, Send, ShoppingBag, Star, Ticket, Upload,
 import { CartaoPix } from "@/components/publico/CartaoPix";
 import { useImagem } from "@/components/useImagem";
 import type { ChavePix } from "@/lib/types";
-import { cederCreditosAction, comprarPacoteAction, localizarDestinatarioAction } from "./creditos-actions";
+import { BotaoConfirmar } from "@/components/Confirmar";
+import { toast } from "@/components/Toaster";
+import { cederCreditosAction, comprarPacoteAction, localizarDestinatarioAction, quitarDebitoAction, quitarTodosDebitosAction } from "./creditos-actions";
 
 type Resultado = { ok?: string; erro?: string };
 export type PlanoVisivel = { id: string; nome: string; quantidade: number; valor: number; descricao: string | null; destaque?: boolean };
@@ -272,5 +274,39 @@ export function CederCreditos({ pacotes, limite, permitirRecessao, destinatarios
         </div>
       )}
     </div>
+  );
+}
+
+/** Quitar débitos com o próprio saldo: um botão por débito ou "Quitar todos" (vai até onde o saldo der). */
+function useQuitar() {
+  const router = useRouter();
+  const [pendente, iniciar] = useTransition();
+  const rodar = (fn: () => Promise<Resultado>) => iniciar(async () => {
+    const r = await fn();
+    if (r.erro) toast(r.erro, "erro");
+    else if (r.ok) toast(r.ok, "ok");
+    router.refresh();
+  });
+  return { pendente, rodar };
+}
+
+export function QuitarDebito({ inscricaoId }: { inscricaoId: string }) {
+  const { pendente, rodar } = useQuitar();
+  return (
+    <BotaoConfirmar pergunta="Usar 1 crédito para quitar esta participação?" confirmar="Sim, quitar" alinhar="esquerda" disabled={pendente} aoConfirmar={() => rodar(() => quitarDebitoAction(inscricaoId))}
+      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-3 text-xs font-semibold text-red-800 ring-1 ring-red-200 transition hover:bg-red-100 disabled:opacity-60">
+      <Ticket size={13} aria-hidden /> {pendente ? "Quitando…" : "Quitar com 1 crédito"}
+    </BotaoConfirmar>
+  );
+}
+
+export function QuitarTodosDebitos({ debitos, disponiveis }: { debitos: number; disponiveis: number }) {
+  const { pendente, rodar } = useQuitar();
+  const usar = Math.min(debitos, disponiveis);
+  return (
+    <BotaoConfirmar pergunta={`Usar ${usar} ${usar === 1 ? "crédito" : "créditos"} para quitar ${usar === debitos ? "todos os débitos" : `${usar} dos ${debitos} débitos`}?`} confirmar="Sim, quitar" alinhar="esquerda" disabled={pendente} aoConfirmar={() => rodar(quitarTodosDebitosAction)}
+      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-red-700 px-4 text-xs font-semibold text-white transition hover:bg-red-800 disabled:opacity-60">
+      <Ticket size={14} aria-hidden /> {pendente ? "Quitando…" : usar === debitos ? "Quitar todos" : `Quitar ${usar} com meu saldo`}
+    </BotaoConfirmar>
   );
 }
