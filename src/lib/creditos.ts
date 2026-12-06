@@ -113,6 +113,12 @@ type DadosPacote = {
   origem: "participante" | "equipe"; criadoPor: string; observacao?: string | null;
 };
 
+/** Nome registrado do pacote: o nome do pacote + as 3 primeiras letras do mês atual em caixa alta (ex.: "PACK 4 DEZ"). */
+export function nomeRegistradoPacote(nome: string, agora = new Date()): string {
+  const mes = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "America/Sao_Paulo" }).format(agora).replace(".", "").slice(0, 3).toUpperCase();
+  return `${nome.trim()} ${mes}`.slice(0, 80);
+}
+
 /** Cria o pacote e um crédito por unidade. Se algo falha no meio, desfaz tudo (nada fica pela metade). */
 async function criarPacote(d: DadosPacote, situacao: "pendente" | "informado" | "pago", comprovanteFileId: string | null = null) {
   const agora = new Date();
@@ -121,7 +127,7 @@ async function criarPacote(d: DadosPacote, situacao: "pendente" | "informado" | 
   await db().createRow({
     databaseId: DB_ID, tableId: T.pacotes, rowId: pacoteId,
     data: {
-      usuario_id: d.usuarioId, plano_id: d.planoId, nome: d.nome, quantidade: d.quantidade, valor: d.valor,
+      usuario_id: d.usuarioId, plano_id: d.planoId, nome: nomeRegistradoPacote(d.nome, agora), quantidade: d.quantidade, valor: d.valor,
       situacao, origem: d.origem, comprovante_file_id: comprovanteFileId,
       informado_em: situacao === "informado" ? agora.toISOString() : null,
       pago_em: pago ? agora.toISOString() : null, confirmado_por: pago ? d.criadoPor : null,
@@ -172,12 +178,12 @@ export async function comprarPacote(usuarioId: string, planoId: string, comprova
 /** A equipe lança um pacote para alguém (venda feita fora do app). `pago` já libera os créditos. */
 export async function lancarPacote(
   porId: string, usuarioId: string,
-  dados: { planoId: string | null; nome: string; quantidade: number; valor: number | null; observacao?: string | null },
+  dados: { planoId: string | null; nome: string; quantidade: number; valor: number | null; observacao?: string | null; comprovanteFileId?: string | null },
   pago: boolean,
 ): Promise<ResultadoCredito & { pacoteId?: string }> {
   const pacoteId = await criarPacote(
     { usuarioId, planoId: dados.planoId, nome: dados.nome, quantidade: dados.quantidade, valor: dados.valor, origem: "equipe", criadoPor: porId, observacao: dados.observacao },
-    pago ? "pago" : "pendente",
+    pago ? "pago" : "pendente", dados.comprovanteFileId ?? null,
   );
   // Um movimento só: a situação do pagamento vai na observação (sem "pacote_confirmado" no mesmo instante)
   await registrarMovimento({
@@ -535,7 +541,7 @@ export async function listarPacotes(ids?: string[]): Promise<Pacote[]> {
 // Consultas para as telas
 // ---------------------------------------------------------------------------------------------------------------
 
-export type PacoteResumo = Pacote & { disponiveis: number; bloqueados: number; utilizados: number; cedidos: number };
+export type PacoteResumo = Pacote & { disponiveis: number; bloqueados: number; utilizados: number; cedidos: number; /** Sem contar os cedidos (para a barra colorir cada crédito uma vez só). */ disponiveisProprios: number; utilizadosProprios: number };
 
 /** Pacotes (de uma pessoa ou todos), do mais novo ao mais antigo, com a contagem dos créditos de cada um. */
 export async function pacotesComResumo(usuarioId?: string): Promise<PacoteResumo[]> {
@@ -553,9 +559,12 @@ function resumirPacotes(pacotes: Pacote[], creditos: Credito[]): PacoteResumo[] 
   return pacotes.map((p) => {
     const cs = porPacote.get(p.$id) ?? [];
     const conta = (s: Credito["situacao"]) => cs.filter((c) => c.situacao === s).length;
+    const cedido = (c: Credito) => c.situacao !== "cancelado" && c.titular_id !== c.comprador_id;
+    const propriosEm = (s: Credito["situacao"]) => cs.filter((c) => c.situacao === s && !cedido(c)).length;
     return {
       ...p, disponiveis: conta("disponivel"), bloqueados: conta("bloqueado"), utilizados: conta("utilizado"),
-      cedidos: cs.filter((c) => c.situacao !== "cancelado" && c.titular_id !== c.comprador_id).length,
+      disponiveisProprios: propriosEm("disponivel"), utilizadosProprios: propriosEm("utilizado"),
+      cedidos: cs.filter(cedido).length,
     };
   });
 }
@@ -808,6 +817,7 @@ export async function editarPacote(
 export async function excluirPacote(porId: string, pacoteId: string): Promise<ResultadoCredito> {
   const pacote = await lerLinha<Pacote>(T.pacotes, pacoteId);
   if (!pacote) return { erro: "Pacote não encontrado." };
+  if (pacote.situacao === "pago") return { erro: "Pacote pago não pode ser excluído." };
   const creditos = await listarTodos<Credito>(T.creditos, [Query.equal("pacote_id", pacoteId)]);
   const bloqueio = bloqueioCancelarPacote(creditos);
   if (bloqueio) return { erro: bloqueio.replace("antes de cancelar", "antes de excluir") };

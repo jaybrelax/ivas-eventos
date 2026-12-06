@@ -50,22 +50,23 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
   const [qtd, setQtd] = useState(String(quantidade));
   const [sit, setSit] = useState<string>(situacao);
   const [remover, setRemover] = useState(false);
+  const [vendo, setVendo] = useState(false);
   const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
-  const abrir = () => { setQtd(String(quantidade)); setSit(situacao); setRemover(false); setEditando(true); };
+  const abrir = () => { setQtd(String(quantidade)); setSit(situacao); setRemover(false); setVendo(false); setEditando(true); };
   useEffect(() => {
     if (abrirAoCarregar && (Tag === "tr") === window.matchMedia("(min-width: 1024px)").matches) setEditando(true);
   }, [abrirAoCarregar, Tag]);
   useEffect(() => {
     if (!editando) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setEditando(false);
+    const esc = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (vendo) setVendo(false); else setEditando(false); };
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, [editando]);
+  }, [editando, vendo]);
   const editor = editando && createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Editar pacote">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-sm:p-0" role="dialog" aria-modal="true" aria-label="Editar pacote">
       <div className="modal-pacote-backdrop fixed inset-0 bg-stone-950/60" onClick={() => setEditando(false)} />
       <form
-        className="modal-pacote-editor relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md space-y-3 overflow-y-auto rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-2xl"
+        className="modal-pacote-editor relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md space-y-3 overflow-y-auto rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-2xl max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pt-[max(1.25rem,env(safe-area-inset-top))] max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); rodar(async () => { const r = await editarPacoteAction(pacoteId, fd); if (r.ok) setEditando(false); return r; }); }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -119,20 +120,31 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
         </div>
         <div className="space-y-1.5">
           <p className="rotulo">Comprovante de pagamento</p>
-          <label className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-stone-200 bg-stone-50 p-2.5 transition hover:border-mata-300">
-            {local
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={local} alt="Comprovante escolhido" className="h-12 w-12 rounded-lg object-cover" />
-              : <span className="grid h-12 w-12 place-items-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200"><ImagePlus size={18} aria-hidden /></span>}
-            <span className="text-xs text-stone-500">{local ? "Toque para trocar a imagem" : dados.comprovante && !remover ? "Toque para trocar o comprovante atual" : "Toque para anexar o comprovante"}</span>
-            <input type="file" name="comprovante" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { escolher(e.currentTarget, e.target.files?.[0]); if (e.target.files?.[0]) setRemover(false); }} />
-          </label>
+          {dados.comprovante && !remover ? (
+            <div className="flex items-center gap-3 rounded-xl border-2 border-solid comprovante-anexado p-2.5">
+              <button type="button" onClick={() => setVendo(true)} aria-label="Ver comprovante atual" className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-500">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/api/comprovante/${dados.comprovante}`} alt="" className="h-12 w-12 rounded-lg object-cover" />
+              </button>
+              <button type="button" onClick={() => setVendo(true)} className="inline-flex items-center gap-1.5 text-xs font-medium text-mata-700 hover:underline"><FileImage size={14} aria-hidden /> Ver comprovante atual</button>
+            </div>
+          ) : (
+            <label className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-stone-200 bg-stone-50 p-2.5 transition hover:border-mata-300">
+              {local
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={local} alt="Comprovante escolhido" className="h-12 w-12 rounded-lg object-cover" />
+                : <span className="grid h-12 w-12 place-items-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200"><ImagePlus size={18} aria-hidden /></span>}
+              <span className="text-xs text-stone-500">{local ? "Toque para trocar a imagem" : "Toque para anexar o comprovante"}</span>
+              <input type="file" name="comprovante" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
+            </label>
+          )}
           {otimizando && <p className="text-xs text-stone-500">Otimizando a imagem…</p>}
           {erroFoto && <p className="text-xs text-red-700">{erroFoto}</p>}
-          {dados.comprovante && !local && (
+          {dados.comprovante && remover && (
             <p className="flex flex-wrap items-center gap-3 text-xs">
-              <a href={`/api/comprovante/${dados.comprovante}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-mata-700 hover:underline"><FileImage size={13} aria-hidden /> Ver comprovante atual</a>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-stone-600"><input type="checkbox" name="remover_comprovante" checked={remover} onChange={(e) => setRemover(e.target.checked)} className="h-3.5 w-3.5 accent-red-700" /> Remover</label>
+              <input type="hidden" name="remover_comprovante" value="on" />
+              <span className="text-red-700">Comprovante será removido ao salvar.</span>
+              <button type="button" onClick={() => setRemover(false)} className="font-medium text-mata-700 hover:underline">Desfazer</button>
             </p>
           )}
         </div>
@@ -144,15 +156,31 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
           <dd className="font-medium text-stone-800">{detalhes.lancadoPor ? `Lançado por ${detalhes.lancadoPor}` : "Comprado pelo participante"}</dd>
         </dl>
         <div className="flex items-center justify-between gap-2 pt-1">
-          <BotaoConfirmar pergunta="Excluir este pacote e seus créditos? Não dá para desfazer." confirmar="Sim, excluir" acima alinhar="esquerda" aoConfirmar={() => rodar(async () => { const r = await excluirPacoteAction(pacoteId); if (r.ok) setEditando(false); return r; })} disabled={pendente} className="btn-fantasma h-9 px-2.5 text-xs text-red-700">
+          {situacao === "pago" ? <span /> : <BotaoConfirmar pergunta="Excluir este pacote e seus créditos? Não dá para desfazer." confirmar="Sim, excluir" acima alinhar="esquerda" aoConfirmar={() => rodar(async () => { const r = await excluirPacoteAction(pacoteId); if (r.ok) setEditando(false); return r; })} disabled={pendente} className="btn-fantasma h-9 px-2.5 text-xs text-red-700">
             <Trash2 size={14} aria-hidden /> Excluir
-          </BotaoConfirmar>
+          </BotaoConfirmar>}
           <span className="flex gap-2">
             <button type="button" className="btn-secundario h-9" onClick={() => setEditando(false)} disabled={pendente}>Fechar</button>
-            <button type="submit" className="btn-primario h-9" disabled={pendente || otimizando}>{pendente ? "Salvando…" : "Salvar"}</button>
+            <button type="submit" className="btn-primario h-9 min-w-32 max-sm:min-w-40" disabled={pendente || otimizando}>{pendente ? "Salvando…" : "Salvar"}</button>
           </span>
         </div>
       </form>
+      {vendo && dados.comprovante && (
+        <div role="dialog" aria-modal="true" aria-label="Comprovante de pagamento" className="fixed inset-0 z-[60] flex flex-col bg-stone-950/95">
+          <div className="flex justify-end px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
+            <button type="button" onClick={() => setVendo(false)} aria-label="Fechar comprovante" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"><X size={20} aria-hidden /></button>
+          </div>
+          <div className="flex min-h-0 flex-1 items-center justify-center px-3" onClick={() => setVendo(false)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/api/comprovante/${dados.comprovante}`} alt="Comprovante de pagamento" className="max-h-full max-w-full rounded-lg object-contain" onClick={(e) => e.stopPropagation()} />
+          </div>
+          <div className="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <BotaoConfirmar pergunta="Excluir este comprovante? A exclusão vale ao salvar o pacote." confirmar="Sim, excluir" acima alinhar="esquerda" aoConfirmar={() => { setRemover(true); setVendo(false); }} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-white/60 transition hover:bg-white/10 hover:text-red-300">
+              <Trash2 size={13} aria-hidden /> Excluir
+            </BotaoConfirmar>
+          </div>
+        </div>
+      )}
     </div>
     , document.body);
   return (
@@ -210,11 +238,13 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
   const [aberto, setAberto] = useState(false);
   const [plano, setPlano] = useState(planos[0]?.id ?? "personalizado");
   const [pendente, iniciar] = useTransition();
+  const [pago, setPago] = useState(true);
+  const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
   const personalizado = plano === "personalizado";
 
   if (!aberto) {
     return (
-      <button type="button" className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-mata-600 px-5 text-sm font-semibold text-white transition hover:bg-mata-800 active:scale-[0.98]" onClick={() => setAberto(true)}>
+      <button type="button" className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-bold transition active:scale-[0.98] botao-lancar-pacote" onClick={() => setAberto(true)}>
         <Plus size={15} aria-hidden /> Lançar pacote
       </button>
     );
@@ -222,6 +252,7 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
 
   return (
     <form
+      data-lancar-aberto
       className="w-full space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
       onSubmit={(e) => {
         e.preventDefault();
@@ -278,14 +309,33 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
           <input id="lp-obs" name="observacao" maxLength={500} className="campo" placeholder="Ex.: pago em dinheiro no ritual 512" />
         </div>
       </div>
-      <label className="flex cursor-pointer items-center gap-2 text-sm text-stone-700">
-        <input type="checkbox" name="pago" defaultChecked className="h-4 w-4 rounded accent-mata-700" />
-        Pagamento já recebido (libera os créditos agora)
-      </label>
+      {pago && (
+        <div className="space-y-1.5">
+          <p className="rotulo">Comprovante de pagamento (opcional)</p>
+          <label className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-2.5 transition ${local ? "border-solid comprovante-anexado" : "border-dashed border-stone-200 bg-stone-50 hover:border-mata-300"}`}>
+            {local
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={local} alt="Comprovante escolhido" className="h-12 w-12 rounded-lg object-cover" />
+              : <span className="grid h-12 w-12 place-items-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200"><ImagePlus size={18} aria-hidden /></span>}
+            <span className="text-xs text-stone-500">{local ? "Toque para trocar a imagem" : "Toque para anexar o comprovante"}</span>
+            <input type="file" name="comprovante" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
+          </label>
+          {otimizando && <p className="text-xs text-stone-500">Otimizando a imagem…</p>}
+          {erroFoto && <p className="text-xs text-red-700">{erroFoto}</p>}
+        </div>
+      )}
+      <div className="flex items-center gap-3">
+        {pago && <input type="hidden" name="pago" value="on" />}
+        <button type="button" role="switch" aria-checked={pago} aria-labelledby="lp-pago-rotulo" onClick={() => setPago((v) => !v)}
+          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-500 ${pago ? "bg-mata-600" : "bg-stone-300"}`}>
+          <span aria-hidden className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${pago ? "translate-x-5" : ""}`} />
+        </button>
+        <span id="lp-pago-rotulo" className="text-sm text-stone-700">Pagamento já recebido <span className="text-stone-500">(libera os créditos agora)</span></span>
+      </div>
       <p className="ajuda">Sem marcar, o pacote fica aguardando e os créditos só liberam quando você confirmar o pagamento.</p>
       <div className="flex justify-end gap-2">
-        <button type="button" className="btn-secundario h-10" onClick={() => setAberto(false)} disabled={pendente}>Cancelar</button>
-        <button type="submit" className="btn-primario h-10" disabled={pendente}>{pendente ? "Lançando…" : "Lançar pacote"}</button>
+        <button type="button" className="btn-secundario h-10 rounded-full px-5" onClick={() => setAberto(false)} disabled={pendente}>Cancelar</button>
+        <button type="submit" className="h-10 min-w-48 rounded-full px-6 text-sm font-bold transition active:scale-[0.98] disabled:opacity-60 botao-lancar-pacote" disabled={pendente || otimizando}>{pendente ? "Lançando…" : "Lançar pacote"}</button>
       </div>
     </form>
   );

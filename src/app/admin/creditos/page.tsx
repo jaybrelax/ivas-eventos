@@ -107,7 +107,7 @@ function CartoesResumo({ dados }: { dados: Awaited<ReturnType<typeof resumoGeral
   const aguardando = pacotes.filter((p) => p.situacao === "informado" || p.situacao === "pendente");
   const disponiveis = [...saldos.values()].reduce((s, x) => s + x.disponiveis, 0);
   return (
-      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="cartoes-resumo-creditos mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiMeta rotulo="Recebido em pacotes" valor={formatoReal(pagos.reduce((s, p) => s + (p.valor ?? 0), 0))} detalhe="pagamentos confirmados" Icone={Wallet} />
         <KpiMeta rotulo="Aguardando confirmação" valor={aguardando.length} detalhe={formatoReal(aguardando.reduce((s, p) => s + (p.valor ?? 0), 0))} Icone={Clock} />
         <KpiMeta rotulo="Créditos disponíveis" valor={disponiveis} detalhe="para uso em rituais" Icone={Ticket} />
@@ -163,17 +163,17 @@ async function AbaPacotes({ q, pacoteAberto }: { q: string; pacoteAberto: string
             <PacoteClicavel key={p.$id} as="li" abrirAoCarregar={p.$id === pacoteAberto} className="space-y-3 px-4 py-3.5 transition active:bg-[#f5f6f7]" {...propsModal(p, usuarios)}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 text-sm"><Pessoa id={p.usuario_id} usuarios={usuarios} semLink /></div>
-                <span className="shrink-0 text-sm font-semibold text-[#1c1e21] tabular-nums">{p.valor != null ? formatoReal(p.valor) : "—"}</span>
-              </div>
-              <NomePacote p={p} />
-              <IndicadorCreditos p={p} />
-              <div className="flex items-end justify-between gap-3">
-                <div className="flex min-w-0 flex-col items-start gap-2">
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <SituacaoPacote p={p} />
-                  <AcoesPacote pacoteId={p.$id} situacao={p.situacao} />
+                  <span className="text-sm font-semibold text-[#1c1e21] tabular-nums">{p.valor != null ? formatoReal(p.valor) : "—"}</span>
                 </div>
+              </div>
+              <div className="-mt-1.5 flex items-baseline justify-between gap-3">
+                <div className="min-w-0"><NomePacote p={p} /></div>
                 <time dateTime={p.$createdAt} className="shrink-0 text-xs text-[#65676b] tabular-nums">{dataCurta(p.$createdAt.slice(0, 10))}</time>
               </div>
+              <IndicadorCreditos p={p} />
+              <AcoesPacote pacoteId={p.$id} situacao={p.situacao} />
             </PacoteClicavel>
           )) : (
             <li className="px-4 py-10 text-center text-sm text-[#65676b]">{q ? "Nenhum pacote encontrado para “" + q + "”." : "Nenhum pacote ainda."}</li>
@@ -512,9 +512,10 @@ function IndicadorCreditos({ p }: { p: PacoteResumo }) {
   const total = Math.max(p.quantidade, p.disponiveis + p.utilizados + p.bloqueados) || 1;
   // Um segmento por crédito. O consumo anda da direita para a esquerda: disponíveis primeiro (à esquerda),
   // depois aguardando pagamento e vazios, e os usados se acumulam no fim da barra (à direita).
-  const usados = Array.from({ length: p.utilizados }, () => ({ rotulo: "Usado", cor: "credito-usado bg-mata-600" }));
+  const usados = Array.from({ length: p.utilizadosProprios }, () => ({ rotulo: "Usado", cor: "credito-usado bg-mata-600" }));
   const antes = [
-    ...Array.from({ length: p.disponiveis }, () => ({ rotulo: "Disponível", cor: "bg-[#31a24c]" })),
+    ...Array.from({ length: p.disponiveisProprios }, () => ({ rotulo: "Disponível", cor: "bg-[#31a24c]" })),
+    ...Array.from({ length: p.cedidos }, () => ({ rotulo: "Cedido", cor: "credito-cedido" })),
     ...Array.from({ length: p.bloqueados }, () => ({ rotulo: "Aguardando pagamento", cor: "bg-[#f7b928]" })),
   ];
   const vazios = Array.from({ length: Math.max(0, total - antes.length - usados.length) }, () => ({ rotulo: "Sem estado", cor: "bg-[#e4e6eb]" }));
@@ -530,11 +531,11 @@ function IndicadorCreditos({ p }: { p: PacoteResumo }) {
       <div className={"flex h-2 w-full " + (total > 30 ? "gap-px" : "gap-0.5")}>
         {segmentos.map((g, i) => <span key={i} title={"Crédito " + (i + 1) + ": " + g.rotulo} className={(total < 5 ? "h-full w-1/5 shrink-0 " : "h-full min-w-0 flex-1 ") + "rounded-full " + g.cor} />)}
       </div>
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#65676b] tabular-nums">
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#65676b] tabular-nums max-sm:text-sm">
         <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#31a24c]" aria-hidden /><strong className="font-semibold text-[#1c1e21]">{p.disponiveis}</strong> de {total}</span>
         <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full credito-usado bg-mata-600" aria-hidden /><strong className="font-semibold text-[#1c1e21]">{p.utilizados}</strong> {p.utilizados === 1 ? "usado" : "usados"}</span>
         {p.bloqueados > 0 && <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#f7b928]" aria-hidden /><strong className="font-semibold text-[#1c1e21]">{p.bloqueados}</strong> aguardando</span>}
-        {p.cedidos > 0 && <span className="whitespace-nowrap">{p.cedidos} {p.cedidos === 1 ? "cedido" : "cedidos"}</span>}
+        {p.cedidos > 0 && <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full credito-cedido" aria-hidden /><strong className="font-semibold text-[#1c1e21]">{p.cedidos}</strong> {p.cedidos === 1 ? "cedido" : "cedidos"}</span>}
       </p>
     </div>
   );

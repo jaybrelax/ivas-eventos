@@ -26,6 +26,8 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
   const path = usePathname();
   // Eventos e configurações têm navegação própria no mobile.
   const semBarra = path === "/admin/configuracoes" || /^\/admin\/eventos\/(?!novo$)[^/]+(\/editar)?$/.test(path);
+  // Créditos tem barra de abas fixa no rodapé: a aba "Menu" some para não ficar por baixo dela.
+  const semAba = semBarra || path === "/admin/creditos" || path.startsWith("/admin/creditos/");
   const [aberto, setAberto] = useState(false);
   // Mobile: submenu da conta (avatar no canto direito da barra)
   const [contaAberta, setContaAberta] = useState(false);
@@ -221,7 +223,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
         </div>
       </div>
       {/* Mobile: aba fixa no rodapé que abre o menu (encaixe arredondado no centro, com as pontas côncavas) */}
-      {!semBarra && !aberto && (
+      {!semAba && !aberto && (
         <div className="menu-admin pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center md:hidden">
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-mata-950/90 via-mata-950/35 to-transparent" />
           <button
@@ -241,7 +243,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
       )}
       {/* Mobile: menu em tela cheia, itens em grade de 3 colunas (ícone em cima, texto embaixo) */}
       {aberto && (
-        <div ref={dialogo} tabIndex={-1} className="menu-admin menu-admin-tela fixed inset-0 z-50 flex animate-aparecer flex-col overflow-hidden bg-mata-950 text-mata-100 md:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
+        <div ref={dialogo} tabIndex={-1} className="menu-admin menu-admin-tela fixed inset-0 z-50 flex animate-aparecer flex-col overflow-hidden bg-mata-950 text-mata-100 md:hidden" role="dialog" aria-modal="true" aria-label="Menu principal" onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest("a, button, input, select, textarea, label")) setAberto(false); }}>
           <div aria-hidden className="pointer-events-none absolute -top-28 -left-20 h-72 w-72 rounded-full bg-ouro-500/15 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-mata-500/20 blur-3xl" />
 
@@ -253,8 +255,8 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
           </div>
           <div aria-hidden className="relative mx-5 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
-          <nav className="relative flex-1 overflow-y-auto px-4 py-5" aria-label="Navegação do painel">
-            <ul className="grid grid-cols-3 gap-3">
+          <nav className="relative flex flex-1 flex-col overflow-y-auto px-4 py-5" aria-label="Navegação do painel">
+            <ul className="mt-auto grid grid-cols-3 gap-3">
               {grupos.flatMap((g) => g.itens).map((i, n) => {
                 const Icone = ICONES[i.icone];
                 const on = ativo(i.href);

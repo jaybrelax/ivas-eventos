@@ -2752,3 +2752,25 @@ html[data-tema-ivas="escuro"] .genero-ativo svg { color: inherit; }
   color: #ffffff !important;
   box-shadow: none !important;
 }
+
+/* Aba "Menu" do rodapé no escuro: fundo branco, ícone e texto pretos (contraste) */
+html[data-tema-ivas="escuro"] .menu-admin-aba { background-color: #ffffff !important; color: #111111 !important; box-shadow: 0 -6px 18px -6px rgb(0 0 0 / 0.55) !important; }
+html[data-tema-ivas="escuro"] .menu-admin-aba * { color: #111111 !important; }
+html[data-tema-ivas="escuro"] .menu-admin-aba .menu-admin-aba-ponta-esq { background: radial-gradient(circle at 0 0, transparent 1.25rem, #ffffff calc(1.25rem + 0.5px)) !important; }
+html[data-tema-ivas="escuro"] .menu-admin-aba .menu-admin-aba-ponta-dir { background: radial-gradient(circle at 100% 0, transparent 1.25rem, #ffffff calc(1.25rem + 0.5px)) !important; }
+
+/* Card do comprovante com anexo: contorno verde sólido */
+.comprovante-anexado { border-color: #16a34a !important; border-style: solid !important; background-color: rgb(22 163 74 / 0.08) !important; }
+
+/* "Lançar pacote": botão mostarda em destaque (claro e escuro) */
+.botao-lancar-pacote { background-color: var(--color-ouro-400) !important; color: #2a1d05 !important; box-shadow: 0 4px 14px -4px rgb(214 180 94 / 0.55) !important; }
+.botao-lancar-pacote:hover { background-color: var(--color-ouro-300) !important; }
+
+/* Créditos: com o formulário "Lançar pacote" aberto, esconde os cards de estatística e a busca */
+.admin-creditos-page:has([data-lancar-aberto]) :is(.cartoes-resumo-creditos, [role="search"]) { display: none; }
+
+/* Crédito cedido: azul, distinto de disponível (verde) e usado (mostarda), em qualquer tema */
+.credito-cedido { background-color: #38a3e8 !important; }
+html[data-tema-ivas="escuro"] .credito-cedido { background-color: var(--color-ouro-400) !important; }
+/* Escuro: usado em azul (o cedido ficou com o mostarda) */
+html[data-tema-ivas="escuro"] .credito-usado { background-color: #4a5573 !important; }

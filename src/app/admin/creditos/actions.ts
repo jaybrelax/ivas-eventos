@@ -119,7 +119,23 @@ export async function lancarPacoteAction(form: FormData): Promise<ResultadoCredi
     }
     const observacao = String(form.get("observacao") ?? "").trim().slice(0, 500) || null;
     const pago = form.get("pago") === "on";
-    const r = await lancarPacote(por, usuarioId, { planoId: planoId && planoId !== "personalizado" ? planoId : null, nome, quantidade, valor, observacao }, pago);
+    // Comprovante opcional (só faz sentido com o pagamento já recebido)
+    let comprovanteFileId: string | null = null;
+    const arquivo = form.get("comprovante");
+    if (pago && arquivo instanceof File && arquivo.size > 0) {
+      const invalida = conferirImagem(arquivo, "comprovante");
+      if (invalida) return { erro: invalida };
+      try {
+        comprovanteFileId = (await arquivos.createFile({
+          bucketId: COMPROVANTES_BUCKET_ID, fileId: ID.unique(), file: (await arquivoOtimizado(arquivo, arquivo.name, "comprovante")).input,
+        })).$id;
+      } catch (e) {
+        console.error("Comprovante do pacote:", e instanceof Error ? e.message : e);
+        return { erro: "Não foi possível enviar o comprovante. Use PNG, JPG ou WEBP." };
+      }
+    }
+    const r = await lancarPacote(por, usuarioId, { planoId: planoId && planoId !== "personalizado" ? planoId : null, nome, quantidade, valor, observacao, comprovanteFileId }, pago);
+    if (r.erro && comprovanteFileId) await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
     return { ok: r.ok, erro: r.erro };
   });
 }
