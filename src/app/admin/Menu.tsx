@@ -191,29 +191,33 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
             aria-label={`Conta de ${usuario.nome}`}
             aria-haspopup="menu"
             aria-expanded={contaAberta}
-            className="grid h-10 w-10 place-items-center rounded-full transition active:scale-95"
+            className="flex h-10 items-center gap-2.5 rounded-full pl-2 transition active:scale-95"
           >
+            <span className="min-w-0 text-right leading-tight">
+              <span className="block max-w-[8.5rem] truncate text-sm font-semibold text-white">{usuario.nome.trim().split(" ")[0]}</span>
+              <span className="block text-[11px] text-mata-300">{usuario.perfil}</span>
+            </span>
             <Avatar nome={usuario.nome} foto={usuario.foto} perfil={usuario.perfilId} tamanho={32} className="admin-header-avatar ring-white/30" />
           </button>
           {contaAberta && (
             <>
               <button type="button" aria-label="Fechar" className="fixed inset-0 z-40 cursor-default" onClick={() => setContaAberta(false)} />
-              <div role="menu" className="menu-admin absolute top-full right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-white/10 bg-mata-950 p-1.5 shadow-2xl">
-                <div className="px-3 pt-2 pb-2.5">
-                  <p className="truncate text-sm font-semibold text-white">{usuario.nome}</p>
-                  <p className="text-xs text-mata-300">{usuario.perfil}</p>
-                </div>
-                <div className="mx-1 mb-1 h-px bg-white/10" aria-hidden />
+              <div role="menu" className="menu-admin absolute top-full right-0 z-50 mt-1.5 w-60 overflow-hidden rounded-2xl rounded-t-none border border-white/10 bg-mata-950 p-1.5 shadow-2xl">
                 <SeletorTema painel inline />
                 <div className="mx-1 my-1 h-px bg-white/10" aria-hidden />
                 <Link href="/" role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-mata-100 transition hover:bg-white/[0.06]">
-                  <House size={17} className="text-mata-300" /> Home
+                  <House size={17} className="text-mata-300" /> Homepage
                 </Link>
                 <Link href="/admin/perfil" role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-mata-100 transition hover:bg-white/[0.06]">
                   <UserRound size={17} className="text-mata-300" /> Editar perfil
                 </Link>
+                {grupos.some((g) => g.itens.some((i) => i.href === "/admin/configuracoes")) && (
+                  <Link href="/admin/configuracoes" role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-mata-100 transition hover:bg-white/[0.06]">
+                    <Settings size={17} className="text-mata-300" /> Configurações
+                  </Link>
+                )}
                 <form action={sair}>
-                  <button type="submit" role="menuitem" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-mata-100 transition hover:bg-white/[0.06]">
+                  <button type="submit" role="menuitem" className="flex w-full items-center justify-end gap-3 rounded-xl px-3 py-2.5 text-right text-sm font-medium text-mata-100 transition hover:bg-white/[0.06]">
                     <LogOut size={17} className="text-mata-300" /> Sair
                   </button>
                 </form>

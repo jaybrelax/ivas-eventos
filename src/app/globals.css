@@ -2754,10 +2754,10 @@ html[data-tema-ivas="escuro"] .genero-ativo svg { color: inherit; }
 }
 
 /* Aba "Menu" do rodapé no escuro: fundo branco, ícone e texto pretos (contraste) */
-html[data-tema-ivas="escuro"] .menu-admin-aba { background-color: #ffffff !important; color: #111111 !important; box-shadow: 0 -6px 18px -6px rgb(0 0 0 / 0.55) !important; }
+html[data-tema-ivas="escuro"] .menu-admin-aba { background-color: var(--color-ouro-400) !important; color: #111111 !important; box-shadow: 0 -6px 18px -6px rgb(0 0 0 / 0.55) !important; }
 html[data-tema-ivas="escuro"] .menu-admin-aba * { color: #111111 !important; }
-html[data-tema-ivas="escuro"] .menu-admin-aba .menu-admin-aba-ponta-esq { background: radial-gradient(circle at 0 0, transparent 1.25rem, #ffffff calc(1.25rem + 0.5px)) !important; }
-html[data-tema-ivas="escuro"] .menu-admin-aba .menu-admin-aba-ponta-dir { background: radial-gradient(circle at 100% 0, transparent 1.25rem, #ffffff calc(1.25rem + 0.5px)) !important; }
+html[data-tema-ivas="escuro"] .menu-admin-aba .menu-admin-aba-ponta-esq { background: radial-gradient(circle at 0 0, transparent 1.25rem, var(--color-ouro-400) calc(1.25rem + 0.5px)) !important; }
+html[data-tema-ivas="escuro"] .menu-admin-aba .menu-admin-aba-ponta-dir { background: radial-gradient(circle at 100% 0, transparent 1.25rem, var(--color-ouro-400) calc(1.25rem + 0.5px)) !important; }
 
 /* Card do comprovante com anexo: contorno verde sólido */
 .comprovante-anexado { border-color: #16a34a !important; border-style: solid !important; background-color: rgb(22 163 74 / 0.08) !important; }

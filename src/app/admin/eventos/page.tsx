@@ -5,7 +5,7 @@ import { exigir, pode } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { getDadosInstituto, listarEventos } from "@/lib/data";
 import { mapaUsuarios, type ResumoUsuario } from "@/lib/usuarios";
-import { candidaturasDosEventos, temGuarnicao } from "@/lib/guarnicao";
+import { candidaturasDosEventos, ehReuniao, temGuarnicao } from "@/lib/guarnicao";
 import { inscricoesDosEventos } from "@/lib/inscricoes";
 import { compararFirst } from "@/lib/ordenacao-first";
 import { Avatar, iniciais } from "@/components/Avatar";
@@ -54,10 +54,11 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
   };
   for (const c of candidaturas) if (c.situacao === "confirmada") adicionarConfirmado(c.evento_id, c.usuario_id);
   for (const i of inscricoes) if (i.situacao === "confirmada") adicionarConfirmado(i.evento_id, i.usuario_id);
-  const participantesPorEvento = new Map(eventos.map((e) => [
+  const idsParticipantesPorEvento = new Map(eventos.map((e) => [
     e.$id,
-    new Set([...(e.mestres ?? []), ...(e.guardioes ?? []), ...(e.guardioes_escalados_reuniao ?? []), ...(confirmadosPorEvento.get(e.$id) ?? [])]).size,
+    [...new Set([...(e.mestres ?? []), ...(e.guardioes ?? []), ...(e.guardioes_escalados_reuniao ?? []), ...(confirmadosPorEvento.get(e.$id) ?? [])])],
   ]));
+  const participantesPorEvento = new Map([...idsParticipantesPorEvento].map(([id, ids]) => [id, ids.length]));
   const guardioesConfirmadosPorEvento = new Map<string, string[]>();
   for (const c of candidaturas) if (c.situacao === "confirmada") {
     const ids = guardioesConfirmadosPorEvento.get(c.evento_id) ?? [];
@@ -81,12 +82,12 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
     <div className="space-y-8">
       {proximos.length > 0 && (
         <Secao titulo={passados.length ? "Próximos" : undefined} total={proximos.length} direita={contagemMes} rotuloMes={`${p.mesNome} ${p.ano}`}>
-          {proximos.map((e) => <CartaoEvento key={e.$id} e={e} t={tipoPorId.get(e.tipo_id)} endereco={(e.endereco_id ? endPorId.get(e.endereco_id)?.apelido : null) || e.endereco_livre || null} hj={hj} pessoas={pessoas} guardioesConfirmados={guardioesConfirmadosPorEvento.get(e.$id) ?? []} participantes={participantesPorEvento.get(e.$id) ?? 0} />)}
+          {proximos.map((e) => <CartaoEvento key={e.$id} e={e} t={tipoPorId.get(e.tipo_id)} endereco={(e.endereco_id ? endPorId.get(e.endereco_id)?.apelido : null) || e.endereco_livre || null} hj={hj} pessoas={pessoas} guardioesConfirmados={guardioesConfirmadosPorEvento.get(e.$id) ?? []} participantes={participantesPorEvento.get(e.$id) ?? 0} idsParticipantes={idsParticipantesPorEvento.get(e.$id) ?? []} />)}
         </Secao>
       )}
       {passados.length > 0 && (
         <Secao titulo={proximos.length ? "Já aconteceram" : undefined} total={passados.length} direita={proximos.length ? undefined : contagemMes} rotuloMes={proximos.length ? undefined : `${p.mesNome} ${p.ano}`}>
-          {passados.map((e, indice) => <CartaoEvento key={e.$id} e={e} t={tipoPorId.get(e.tipo_id)} endereco={(e.endereco_id ? endPorId.get(e.endereco_id)?.apelido : null) || e.endereco_livre || null} hj={hj} pessoas={pessoas} guardioesConfirmados={guardioesConfirmadosPorEvento.get(e.$id) ?? []} participantes={participantesPorEvento.get(e.$id) ?? 0} passado atenuado={indice > 0} />)}
+          {passados.map((e, indice) => <CartaoEvento key={e.$id} e={e} t={tipoPorId.get(e.tipo_id)} endereco={(e.endereco_id ? endPorId.get(e.endereco_id)?.apelido : null) || e.endereco_livre || null} hj={hj} pessoas={pessoas} guardioesConfirmados={guardioesConfirmadosPorEvento.get(e.$id) ?? []} participantes={participantesPorEvento.get(e.$id) ?? 0} idsParticipantes={idsParticipantesPorEvento.get(e.$id) ?? []} passado atenuado={indice > 0} />)}
         </Secao>
       )}
     </div>
@@ -146,9 +147,10 @@ function Secao({ titulo, total, direita, rotuloMes, children }: { titulo?: strin
   );
 }
 
-function GrupoAvatares({ ids, pessoas, rotulo }: { ids: string[]; pessoas: Map<string, ResumoUsuario>; rotulo: string }) {
+function GrupoAvatares({ ids, pessoas, rotulo, max = 3 }: { ids: string[]; pessoas: Map<string, ResumoUsuario>; rotulo: string; max?: number }) {
   if (!ids.length) return null;
-  const visiveis = ids.slice(0, 3);
+  // Com mais gente que o limite, o último lugar vira "+N" (os avatares mostrados + o "+N" somam `max`)
+  const visiveis = max === 3 ? ids.slice(0, 3) : ids.length > max ? ids.slice(0, max - 1) : ids;
   return (
     <span className="inline-flex shrink-0 items-center -space-x-2" aria-label={`${rotulo}: ${ids.map((id) => pessoas.get(id)?.nome ?? "Usuário indisponível").join(", ")}`}>
       {visiveis.map((id) => {
@@ -164,13 +166,16 @@ function GrupoAvatares({ ids, pessoas, rotulo }: { ids: string[]; pessoas: Map<s
   );
 }
 
-function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioesConfirmados, participantes }: { e: Evento; t?: TipoEvento; endereco: string | null; hj: string; passado?: boolean; atenuado?: boolean; pessoas: Map<string, ResumoUsuario>; guardioesConfirmados: string[]; participantes: number }) {
+function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioesConfirmados, participantes, idsParticipantes }: { e: Evento; t?: TipoEvento; endereco: string | null; hj: string; passado?: boolean; atenuado?: boolean; pessoas: Map<string, ResumoUsuario>; guardioesConfirmados: string[]; participantes: number; idsParticipantes: string[] }) {
   const d = partesData(e.data);
   const mestres = [...new Set(e.mestres ?? [])].sort((a, b) => compararFirst(pessoas.get(a), pessoas.get(b)));
   const guardioes = [...new Set([...(e.guardioes ?? []), ...(e.guardioes_escalados_reuniao ?? []), ...guardioesConfirmados])].filter((id) => !mestres.includes(id));
   const guardioesHomens = guardioes.filter((id) => pessoas.get(id)?.sexo === "masculino").sort((a, b) => compararFirst(pessoas.get(a), pessoas.get(b)));
   const guardias = guardioes.filter((id) => pessoas.get(id)?.sexo === "feminino").sort((a, b) => compararFirst(pessoas.get(a), pessoas.get(b)));
   const guardioesSemGenero = guardioes.filter((id) => !pessoas.get(id)?.sexo);
+  // Reunião: um grupo só com todos os confirmados (sem separar mestres e guardiões), até 10 lugares
+  const reuniao = ehReuniao(t);
+  const todosOrdenados = reuniao ? [...idsParticipantes].sort((a, b) => compararFirst(pessoas.get(a), pessoas.get(b))) : [];
   const cor = t?.cor ?? "#57534e";
   const ehHoje = e.data === hj;
   return (
@@ -206,7 +211,8 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
           <h3 className={`min-w-0 flex-1 line-clamp-2 text-[17px] leading-snug ${passado ? "font-semibold" : "font-bold"} tracking-tight text-stone-900 transition-colors group-hover:text-mata-700 sm:text-[21px]`} title={e.titulo}>{e.titulo}</h3>
         </div>
         {t && !t.conta_como_ritual && endereco && <p className="flex min-w-0 items-center gap-1 text-xs text-stone-500 sm:text-[13px]" title={endereco}><MapPin size={13} className="shrink-0 text-mata-600" aria-hidden /><span className="truncate">{endereco}</span></p>}
-        {(mestres.length > 0 || guardioes.length > 0) && <div className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Equipe do evento">
+        {reuniao && todosOrdenados.length > 0 && <div className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Participantes da reunião"><GrupoAvatares ids={todosOrdenados} pessoas={pessoas} rotulo="Participantes" max={10} /></div>}
+        {!reuniao && (mestres.length > 0 || guardioes.length > 0) && <div className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Equipe do evento">
           {mestres.length > 0 && <span className="inline-flex shrink-0 items-center gap-1"><Crown size={14} className="shrink-0 text-mata-700" aria-label="Mestres" /><GrupoAvatares ids={mestres} pessoas={pessoas} rotulo="Mestres" /></span>}
           {guardioes.length > 0 && <span className="inline-flex shrink-0 items-center gap-1"><Shield size={14} className="shrink-0 text-mata-700" aria-label="Guardiões" /><GrupoAvatares ids={guardioesHomens} pessoas={pessoas} rotulo="Guardiões" />{guardioesHomens.length > 0 && guardias.length > 0 && <span className="w-1" aria-hidden />}<GrupoAvatares ids={guardias} pessoas={pessoas} rotulo="Guardiãs" /><GrupoAvatares ids={guardioesSemGenero} pessoas={pessoas} rotulo="Guardiões sem gênero informado" /></span>}
         </div>}
