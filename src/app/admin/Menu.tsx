@@ -47,7 +47,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
   const dialogo = useRef<HTMLDivElement>(null);
   useDialogo(dialogo, () => setAberto(false), aberto);
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 48rem)");
+    const desktop = window.matchMedia("(min-width: 64rem)");
     const fecharNoDesktop = () => { if (desktop.matches) setAberto(false); };
     desktop.addEventListener("change", fecharNoDesktop);
     return () => desktop.removeEventListener("change", fecharNoDesktop);
@@ -228,7 +228,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
       </div>
       {/* Mobile: aba fixa no rodapé que abre o menu (encaixe arredondado no centro, com as pontas côncavas) */}
       {!semAba && !aberto && (
-        <div className="menu-admin pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center md:hidden">
+        <div className="menu-admin pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center lg:hidden">
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-mata-950/90 via-mata-950/35 to-transparent" />
           <button
             type="button"
@@ -247,7 +247,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
       )}
       {/* Mobile: menu em tela cheia, itens em grade de 3 colunas (ícone em cima, texto embaixo) */}
       {aberto && (
-        <div ref={dialogo} tabIndex={-1} className="menu-admin menu-admin-tela fixed inset-0 z-50 flex animate-aparecer flex-col overflow-hidden bg-mata-950 text-mata-100 md:hidden" role="dialog" aria-modal="true" aria-label="Menu principal" onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest("a, button, input, select, textarea, label")) setAberto(false); }}>
+        <div ref={dialogo} tabIndex={-1} className="menu-admin menu-admin-tela fixed inset-0 z-50 flex animate-aparecer flex-col overflow-hidden bg-mata-950 text-mata-100 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu principal" onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest("a, button, input, select, textarea, label")) setAberto(false); }}>
           <div aria-hidden className="pointer-events-none absolute -top-28 -left-20 h-72 w-72 rounded-full bg-ouro-500/15 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-mata-500/20 blur-3xl" />
 

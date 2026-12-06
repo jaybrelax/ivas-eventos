@@ -91,7 +91,7 @@ export function ParticipantesReuniao({ eventoId, pessoas, disponiveis, podeInclu
               {p.mestre ? <Crown size={11} aria-hidden /> : <Shield size={11} aria-hidden />}
               {p.mestre ? "Mestre" : p.sexo === "feminino" ? "Guardiã" : "Guardião"}
             </span>
-            {(doses[p.id] ?? []).some((d) => d.ml > 0) && <span className="shrink-0 text-xs font-semibold text-amber-700">{(doses[p.id] ?? []).reduce((n, d) => n + d.ml, 0)} ml</span>}
+            {(doses[p.id] ?? []).some((d) => d.ml > 0) && <span className="shrink-0 rounded-lg bg-amber-100 px-2.5 py-1 text-base font-extrabold tabular-nums leading-none text-amber-800 ring-1 ring-amber-300/70">{(doses[p.id] ?? []).reduce((n, d) => n + d.ml, 0)} <span className="text-xs font-bold">ml</span></span>}
           </button>
         </li>)}
       </ul> : <p className="py-6 text-center text-sm text-stone-500">{pessoas.length ? "Ninguém encontrado." : "Ninguém confirmou presença ainda."}</p>}
