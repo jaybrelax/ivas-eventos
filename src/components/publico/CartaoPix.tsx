@@ -11,7 +11,7 @@ const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency"
  * Chave Pix com botão de copiar. Com `valor`, o QR Code e o botão usam o mesmo código Pix com valor.
  * Aparece na janela “Participar” e na compra de pacotes.
  */
-export function CartaoPix({ chave, valor, descricao, exibirChave = true, onFechar }: { chave: ChavePix; valor?: number | null; descricao?: string; exibirChave?: boolean; onFechar?: () => void }) {
+export function CartaoPix({ chave, valor, descricao, exibirChave = true, qrMenor = false, onFechar }: { chave: ChavePix; valor?: number | null; descricao?: string; exibirChave?: boolean; qrMenor?: boolean; onFechar?: () => void }) {
   const [copiado, setCopiado] = useState(false);
   const [qr, setQr] = useState<{ imagem: string; codigo: string } | null>(null);
   const [erroQr, setErroQr] = useState(false);
@@ -51,7 +51,7 @@ export function CartaoPix({ chave, valor, descricao, exibirChave = true, onFecha
         <div className="flex min-w-0 items-center gap-2">
           <span className="cartao-pix-icone grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-mata-700 shadow-sm ring-1 ring-mata-100"><QrCode size={15} aria-hidden /></span>
           {/* Chave e-mail: mostra o próprio endereço no lugar do rótulo do tipo (outros tipos mantêm o rótulo) */}
-          <p className="cartao-pix-titulo min-w-0 truncate text-sm font-semibold text-stone-900" title={chave.tipo === "email" ? chave.chave : undefined}>Pix <span className="cartao-pix-tipo font-normal text-stone-500">· {chave.tipo === "email" ? chave.chave : ROTULO_PIX[chave.tipo] || chave.tipo}</span></p>
+          <p className="cartao-pix-titulo min-w-0 truncate text-sm font-semibold text-stone-900">Pix <span className="cartao-pix-tipo font-normal text-stone-500">· {chave.tipo === "email" ? "E-mail" : ROTULO_PIX[chave.tipo] || chave.tipo}</span></p>
         </div>
         {onFechar ? (
           <button type="button" onClick={onFechar} aria-label="Voltar às opções de contribuição" className="cartao-pix-fechar grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-stone-500 transition hover:bg-black/5 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600">
@@ -72,7 +72,7 @@ export function CartaoPix({ chave, valor, descricao, exibirChave = true, onFecha
           <div className="cartao-pix-qr rounded-xl bg-white p-2.5 shadow-sm ring-1 ring-mata-100">
             {imagemQr ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imagemQr} alt={`QR Code Pix de ${formatoReal(valor)}`} className="h-48 w-48 sm:h-52 sm:w-52" />
+              <img src={imagemQr} alt={`QR Code Pix de ${formatoReal(valor)}`} className={qrMenor ? "h-40 w-40 sm:h-44 sm:w-44" : "h-48 w-48 sm:h-52 sm:w-52"} />
             ) : (
               <div role="status" className="grid h-48 w-48 place-items-center text-center text-xs text-stone-500 sm:h-52 sm:w-52">
                 {erroQr ? "Não foi possível exibir o QR Code. Use o Pix copiar e colar." : "Preparando QR Code…"}

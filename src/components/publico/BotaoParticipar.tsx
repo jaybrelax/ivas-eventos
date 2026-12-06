@@ -482,7 +482,7 @@ function PagamentoBloco({
 
   // Escolha: contribuir agora (Pix), já fiz a contribuição (anexa o comprovante) ou vou contribuir na hora
   if (!abrirForm) {
-    const opcao = "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60";
+    const opcao = "flex w-full cursor-pointer items-center gap-3 rounded-xl border p-2.5 text-left transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60";
     return (
       <div className="publico-pagamento-escolha space-y-3 rounded-2xl bg-gradient-to-br from-ouro-50/60 to-white p-4">
         {cabecalho}
@@ -527,7 +527,7 @@ function PagamentoBloco({
           <>
         <p className="text-xs text-stone-500">Escolha como deseja registrar a contribuição:</p>
 
-        <div className="space-y-2">
+        <div className="space-y-3">
           {pagamentoAtual !== "credito" && creditosDisponiveis > 0 && (
             <button
               type="button"
@@ -539,7 +539,7 @@ function PagamentoBloco({
               })}
               className={`${opcao} publico-aviso-credito border-violet-200 bg-violet-50/70 hover:border-violet-300`}
             >
-              <span className="publico-aviso-credito-icone-wrap relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-600 text-white"><Ticket size={19} className="publico-aviso-credito-icone" aria-hidden /></span>
+              <span className="publico-aviso-credito-icone-wrap relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-violet-600 text-white"><Ticket size={22} className="publico-aviso-credito-icone" aria-hidden /></span>
               <span className="relative z-10 min-w-0 flex-1 text-left">
                 <span className="publico-aviso-credito-titulo block text-sm font-bold text-violet-950">Usar um crédito do seu pacote</span>
                 <span className="publico-aviso-credito-detalhe block text-xs text-violet-800/80">Seu saldo atual: {creditosDisponiveis - 1}.</span>
@@ -557,7 +557,7 @@ function PagamentoBloco({
               })}
               className={`${opcao} border-violet-300 bg-gradient-to-r from-violet-50 via-fuchsia-50 to-amber-50 text-violet-950 hover:border-violet-400`}
             >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-600 text-white shadow-sm"><Gift size={18} aria-hidden /></span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-violet-600 text-white shadow-sm"><Gift size={22} aria-hidden /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold">Usar bônus de aniversário</span>
                 <span className="block text-xs text-violet-800/80">Uma participação especial válida neste mês{bonusAniversario.mesNome ? ` de ${bonusAniversario.mesNome}` : ""}</span>
@@ -566,12 +566,12 @@ function PagamentoBloco({
           )}
           {pagamentoAtual === "credito" && (
             <button type="button" onClick={onContribuicaoConcluida} className={`${opcao} border-violet-200 bg-violet-50/70`}>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-600 text-white"><Ticket size={18} aria-hidden /></span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-violet-600 text-white"><Ticket size={22} aria-hidden /></span>
               <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-violet-950">Manter crédito de pacote</span><span className="block text-xs text-violet-800/80">Este ritual já está confirmado com 1 crédito.</span></span>
             </button>
           )}
           <button type="button" onClick={() => { setNaHoraSelecionada(false); setMostrarPix(true); }} className={`${opcao} border-stone-200 bg-white hover:border-stone-300`}>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-100 text-emerald-700"><QrCode size={18} /></span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-100 text-emerald-700"><QrCode size={22} /></span>
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-stone-900">Contribuir via Pix</span>
@@ -587,7 +587,7 @@ function PagamentoBloco({
             aria-pressed={naHoraSelecionada}
             className={`${opcao} ${naHoraSelecionada ? "border-emerald-500 bg-emerald-50/70" : "border-stone-200 bg-white hover:border-stone-300"}`}
           >
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${naHoraSelecionada ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-700"}`}>{naHoraSelecionada ? <Check size={18} strokeWidth={2.6} /> : <Clock3 size={18} />}</span>
+            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${naHoraSelecionada ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-700"}`}>{naHoraSelecionada ? <Check size={22} strokeWidth={2.6} /> : <Clock3 size={22} />}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-bold text-stone-900">Vou pagar em dinheiro</span>
               <span className="block text-xs text-stone-500">Contribuo no dia do ritual</span>

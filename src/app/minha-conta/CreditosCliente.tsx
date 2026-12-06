@@ -111,7 +111,7 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
           </div>
 
           {chavePix
-            ? <CartaoPix chave={chavePix} valor={plano.valor} descricao={plano.nome} />
+            ? <CartaoPix chave={chavePix} valor={plano.valor} descricao={plano.nome} qrMenor />
             : <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200">A chave Pix ainda não está cadastrada. Fale com a coordenação para pagar.</p>}
 
           <div className="space-y-1.5">
