@@ -22,6 +22,13 @@ export const ROTULO_CREDITO: Record<SituacaoCredito, { rotulo: string; cor: stri
   cancelado: { rotulo: "Cancelado", cor: "bg-stone-100 text-stone-400" },
 };
 
+/** Pacote pago com todos os créditos usados (nenhum disponível nem aguardando): fica inativo e não pode mais ser usado. */
+export function pacoteInativo(p: { situacao: SituacaoPacote; disponiveis: number; bloqueados: number; utilizados: number }) {
+  return p.situacao === "pago" && p.disponiveis === 0 && p.bloqueados === 0 && p.utilizados > 0;
+}
+
+export const ROTULO_PACOTE_INATIVO = { rotulo: "Inativo", cor: "bg-stone-100 text-stone-500" };
+
 export const ROTULO_PACOTE: Record<SituacaoPacote, { rotulo: string; cor: string }> = {
   pendente: { rotulo: "Aguardando pagamento", cor: "bg-yellow-50 text-yellow-800" },
   informado: { rotulo: "Para conferir", cor: "bg-amber-50 text-amber-800" },

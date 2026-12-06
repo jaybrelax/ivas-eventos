@@ -1,9 +1,12 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Clock, FileImage, HandCoins, Heart, Wallet } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, FileImage, HandCoins, Heart, Ticket, Wallet } from "lucide-react";
 import { exigir } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { dataCurta, hoje } from "@/lib/format";
 import { pagamentosDoAno, type ItemPagamento } from "@/lib/pagamentos";
+import { pacotesComResumo } from "@/lib/creditos";
+import { ROTULO_PACOTE } from "@/lib/creditos-rotulos";
+import { mapaUsuarios } from "@/lib/usuarios";
 import type { SituacaoPagamento } from "@/lib/types";
 import { Titulo } from "@/components/Titulo";
 import { Avatar } from "@/components/Avatar";
@@ -43,7 +46,7 @@ function dadosModal(i: ItemPagamento): DadosPagamento {
   };
 }
 
-export default async function Pagamentos({ searchParams }: PageProps<"/admin/pagamentos">) {
+export default async function Financeiro({ searchParams }: PageProps<"/admin/pagamentos">) {
   await exigir(PODE.editarEventos);
   const sp = await searchParams;
   const hj = hoje();
@@ -71,9 +74,22 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
     .map(([id, titulo]) => ({ id, titulo }))
     .sort((a, b) => a.titulo.localeCompare(b.titulo));
 
-  const totalPago = itens.filter((i) => i.pagamento === "pago").reduce((s, i) => s + (i.valor ?? 0), 0);
-  const totalInformado = itens.filter((i) => i.pagamento === "informado").length;
-  const totalPendente = itens.filter((i) => i.pagamento === "pendente").length;
+  // Compras de pacotes de créditos do ano (pagas, informadas ou pendentes), pela data do pagamento ou do lançamento
+  const usuarios = await mapaUsuarios();
+  const dataDoPacote = (p: { pago_em: string | null; informado_em: string | null; $createdAt: string }) =>
+    new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date(p.pago_em ?? p.informado_em ?? p.$createdAt));
+  const mostrarPacotes = !eventoFiltro && (!pagamentoFiltro || ["pago", "informado", "pendente"].includes(pagamentoFiltro));
+  const pacotes = (await pacotesComResumo())
+    .filter((p) => p.situacao !== "cancelado")
+    .map((p) => ({ ...p, data: dataDoPacote(p) }))
+    .filter((p) => Number(p.data.slice(0, 4)) === ano && (!mes || Number(p.data.slice(5, 7)) === mes) && (!pagamentoFiltro || p.situacao === pagamentoFiltro))
+    .sort((a, b) => b.data.localeCompare(a.data));
+  const pacotesVisiveis = mostrarPacotes ? pacotes : [];
+  const valorPacotes = (sit: string) => pacotesVisiveis.filter((p) => p.situacao === sit).reduce((s, p) => s + (p.valor ?? 0), 0);
+
+  const totalPago = itens.filter((i) => i.pagamento === "pago").reduce((s, i) => s + (i.valor ?? 0), 0) + valorPacotes("pago");
+  const totalInformado = itens.filter((i) => i.pagamento === "informado").length + pacotesVisiveis.filter((p) => p.situacao === "informado").length;
+  const totalPendente = itens.filter((i) => i.pagamento === "pendente").length + pacotesVisiveis.filter((p) => p.situacao === "pendente").length;
   const totalIsento = itens.filter((i) => i.pagamento === "isento").length;
 
   const kpis = [
@@ -87,8 +103,8 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
     <>
       <Titulo
         sobre="Relatório"
-        titulo={`Pagamentos de ${ano}`}
-        subtitulo="Contribuições dos participantes nos rituais, por evento e situação."
+        titulo={`Financeiro de ${ano}`}
+        subtitulo="Contribuições nos rituais e compras de pacotes de créditos, por situação."
         acoes={
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 rounded-xl border border-stone-200 bg-white p-1 shadow-sm">
@@ -205,6 +221,42 @@ export default async function Pagamentos({ searchParams }: PageProps<"/admin/pag
           </table>
         </div>
       </section>
+
+      {pacotesVisiveis.length > 0 && (
+        <section className="cartao mt-6 overflow-hidden p-0 sm:p-0">
+          <div className="flex items-center justify-between gap-3 border-b border-stone-100 px-5 py-4 sm:px-6">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-800"><Ticket size={16} className="text-violet-600" aria-hidden /> Compras de pacotes de créditos</h2>
+            <span className="text-xs text-stone-500 tabular-nums">{pacotesVisiveis.length} {pacotesVisiveis.length === 1 ? "pacote" : "pacotes"}</span>
+          </div>
+          <ul className="divide-y divide-stone-100">
+            {pacotesVisiveis.map((p) => {
+              const u = usuarios.get(p.usuario_id);
+              const nome = u?.nome ?? "Participante";
+              const [a, m, d] = p.data.split("-");
+              return (
+                <li key={p.$id} className="flex items-center gap-3 px-4 py-3 sm:px-6">
+                  <Link href={`/admin/participantes/${p.usuario_id}`} className="flex min-w-0 flex-1 items-center gap-2.5 hover:underline">
+                    <Avatar nome={nome} foto={u?.foto ?? null} tamanho={32} className="ring-0" />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-stone-800">{nome}</span>
+                      <span className="block truncate text-xs text-stone-500">{p.nome ?? "Pacote"} · {p.quantidade} {p.quantidade === 1 ? "crédito" : "créditos"} · {d}/{m}/{a}</span>
+                    </span>
+                  </Link>
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <span className={`chip whitespace-nowrap ${ROTULO_PACOTE[p.situacao].cor}`}>{ROTULO_PACOTE[p.situacao].rotulo}</span>
+                    <span className="text-sm font-semibold text-stone-900 tabular-nums">{p.valor != null ? formatoReal(p.valor) : <span className="text-stone-300">—</span>}</span>
+                  </span>
+                  {p.comprovante_file_id && (
+                    <a href={`/api/comprovante/${p.comprovante_file_id}`} target="_blank" rel="noopener noreferrer" title="Abrir o comprovante" aria-label={`Abrir o comprovante de ${nome}`} className="inline-grid h-9 w-9 shrink-0 place-items-center rounded-lg text-mata-700 transition hover:bg-mata-50">
+                      <FileImage size={16} aria-hidden />
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

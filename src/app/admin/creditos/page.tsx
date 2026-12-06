@@ -1,13 +1,14 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { AlertTriangle, Clock, Crown, ListChecks, Shield, Ticket, UserRound, Users, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, BadgeCheck, CircleMinus, Clock, Crown, HandCoins, ListChecks, Send, Shield, SlidersHorizontal, Ticket, Undo2, UserRound, Users, Wallet, XCircle } from "lucide-react";
+import type { AcaoMovimento } from "@/lib/types";
 import { exigir } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import {
   historicoCreditos, listarPacotes, listarPlanos, PAGINA_HISTORICO, resumoGeral, saldosDeTodos, saldosEDebitos, type PacoteResumo,
 } from "@/lib/creditos";
 import { consomeCredito } from "@/lib/creditos-regras";
-import { ROTULO_ACAO, ROTULO_PACOTE } from "@/lib/creditos-rotulos";
+import { pacoteInativo, ROTULO_ACAO, ROTULO_PACOTE, ROTULO_PACOTE_INATIVO } from "@/lib/creditos-rotulos";
 import { listarEventos, listarTipos } from "@/lib/data";
 import { dataCurta } from "@/lib/format";
 import { casaBusca } from "@/lib/busca-texto";
@@ -22,6 +23,25 @@ const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency"
 const dataHora = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
     .format(new Date(iso)).replace(",", " às");
+
+/** Data e hora curtas para o cartão do celular: 05/12/26 20:33. */
+const dataHoraCurta = (iso: string) =>
+  new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })
+    .format(new Date(iso)).replace(",", "");
+
+/** Ícone e cor de cada ação do histórico (cartões do celular e tablet). */
+const ICONE_ACAO: Record<AcaoMovimento, { Icone: typeof Ticket; cor: string }> = {
+  compra: { Icone: Ticket, cor: "bg-violet-100 text-violet-700" },
+  pagamento_informado: { Icone: Clock, cor: "bg-amber-100 text-amber-700" },
+  pacote_confirmado: { Icone: BadgeCheck, cor: "bg-emerald-100 text-emerald-700" },
+  pacote_cancelado: { Icone: XCircle, cor: "bg-red-50 text-red-700" },
+  uso: { Icone: CircleMinus, cor: "bg-sky-100 text-sky-700" },
+  devolucao: { Icone: Undo2, cor: "bg-emerald-100 text-emerald-700" },
+  cessao: { Icone: Send, cor: "bg-indigo-100 text-indigo-700" },
+  cessao_desfeita: { Icone: ArrowRightLeft, cor: "bg-sky-100 text-sky-700" },
+  quitacao_debito: { Icone: HandCoins, cor: "bg-emerald-100 text-emerald-700" },
+  ajuste: { Icone: SlidersHorizontal, cor: "bg-ouro-100 text-ouro-700" },
+};
 
 const CHAVES_ABAS = ["pacotes", "saldos", "debitos", "historico"] as const;
 type Aba = (typeof CHAVES_ABAS)[number];
@@ -43,7 +63,7 @@ export default async function Creditos({ searchParams }: PageProps<"/admin/credi
       {aba === "pacotes" && <AbaPacotes q={q} pacoteAberto={str(sp.pacote)} />}
       {aba === "saldos" && <AbaSaldos negativos={str(sp.negativos) === "1"} agrupar={str(sp.agrupar) === "1"} q={q} />}
       {aba === "debitos" && <AbaDebitos q={q} />}
-      {aba === "historico" && <AbaHistorico q={q} filtros={{ usuario: str(sp.usuario), evento: str(sp.evento), pacote: str(sp.pacote), de: str(sp.de), ate: str(sp.ate) }} paginas={Math.min(10, Math.max(1, Number(str(sp.paginas)) || 1))} />}
+      {aba === "historico" && <AbaHistorico q={q} filtros={{ usuario: str(sp.usuario), evento: str(sp.evento), pacote: str(sp.pacote), acao: str(sp.acao), de: str(sp.de), ate: str(sp.ate) }} paginas={Math.min(10, Math.max(1, Number(str(sp.paginas)) || 1))} />}
     </div>
   );
 }
@@ -86,8 +106,8 @@ function KpiMeta({ rotulo, valor, detalhe, Icone }: { rotulo: string; valor: str
 function SituacaoPacote({ p }: { p: PacoteResumo }) {
   return (
     <span className="inline-flex items-center gap-2 text-sm whitespace-nowrap text-[#1c1e21]">
-      <span className={"h-2 w-2 shrink-0 rounded-full " + (SITUACAO_PACOTE_DOT[p.situacao] ?? "bg-[#8a8d91]")} aria-hidden />
-      {ROTULO_PACOTE[p.situacao].rotulo}
+      <span className={"h-2 w-2 shrink-0 rounded-full " + ((pacoteInativo(p) ? "" : SITUACAO_PACOTE_DOT[p.situacao]) || "bg-[#8a8d91]")} aria-hidden />
+      {(pacoteInativo(p) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[p.situacao]).rotulo}
     </span>
   );
 }
@@ -379,14 +399,14 @@ async function AbaDebitos({ q }: { q: string }) {
   );
 }
 
-async function AbaHistorico({ filtros, paginas, q }: { filtros: { usuario: string; evento: string; pacote: string; de: string; ate: string }; paginas: number; q: string }) {
+async function AbaHistorico({ filtros, paginas, q }: { filtros: { usuario: string; evento: string; pacote: string; acao: string; de: string; ate: string }; paginas: number; q: string }) {
   const limite = PAGINA_HISTORICO * paginas;
   // Leituras leves: só os eventos de ritual (os únicos que usam crédito) e os pacotes sem a contagem de créditos
   const tiposRitual = (await listarTipos()).filter((t) => consomeCredito(t)).map((t) => t.$id);
   // Busca por nome: uma pessoa só vira filtro no banco; várias são filtradas depois, na lista carregada
   const idsBusca = q ? [...(await mapaUsuarios()).values()].filter((u) => casaBusca(q, u.nome)).map((u) => u.id) : null;
   const [movimentosBrutos, pessoas, usuarios, pacotesLista, rituais] = await Promise.all([
-    historicoCreditos({ usuarioId: filtros.usuario || (idsBusca?.length === 1 ? idsBusca[0] : undefined), eventoId: filtros.evento || undefined, pacoteId: filtros.pacote || undefined, de: filtros.de || undefined, ate: filtros.ate || undefined, limite }),
+    historicoCreditos({ usuarioId: filtros.usuario || (idsBusca?.length === 1 ? idsBusca[0] : undefined), eventoId: filtros.evento || undefined, pacoteId: filtros.pacote || undefined, acao: filtros.acao && filtros.acao in ROTULO_ACAO ? filtros.acao : undefined, de: filtros.de || undefined, ate: filtros.ate || undefined, limite }),
     listarTodasAsPessoas(), mapaUsuarios(), listarPacotes(), tiposRitual.length ? listarEventos({ tipos: tiposRitual }) : Promise.resolve([]),
   ]);
   const movimentos = idsBusca ? movimentosBrutos.filter((m) => idsBusca.includes(m.usuario_id) || (!!m.para_usuario && idsBusca.includes(m.para_usuario))) : movimentosBrutos;
@@ -395,6 +415,8 @@ async function AbaHistorico({ filtros, paginas, q }: { filtros: { usuario: strin
   const faltam = [...new Set(movimentos.flatMap((m) => (m.evento_id && !eventos.has(m.evento_id) ? [m.evento_id] : [])))].slice(0, 100);
   if (faltam.length) for (const e of await listarEventos({ ids: faltam })) eventos.set(e.$id, e);
   const pacotes = new Map(pacotesLista.map((p) => [p.$id, p]));
+  // Só quem tem algum pacote entra no filtro de pessoas (usa a lista de pacotes já carregada, sem nova consulta)
+  const comPacote = new Set(pacotesLista.map((p) => p.usuario_id));
   const maisUrl = (() => {
     const p = new URLSearchParams({ aba: "historico", paginas: String(paginas + 1) });
     for (const [k, v] of Object.entries(filtros)) if (v) p.set(k, v);
@@ -431,32 +453,53 @@ async function AbaHistorico({ filtros, paginas, q }: { filtros: { usuario: strin
         abas={<AbasCreditos aba="historico" q={q} />}
         filtros={
           <FiltrosHistorico
-            pessoas={pessoas.map((p) => ({ id: p.id, nome: p.nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))}
-            eventos={rituais.map((e) => ({ id: e.$id, titulo: `${e.titulo} (${dataCurta(e.data)})` })).reverse()}
-            pacotes={pacotesLista.slice(0, 200).map((p) => ({ id: p.$id, titulo: `${nome(p.usuario_id)} · ${p.nome ?? "Pacote"}` }))}
+            pessoas={pessoas.filter((p) => comPacote.has(p.id) || p.id === filtros.usuario).map((p) => ({ id: p.id, nome: p.nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))}
           />
         }
       />
 
-      {/* Celular: um cartão por movimentação (sem rolagem lateral) */}
-      <ul className="divide-y divide-stone-300/80 lg:hidden">
-        {linhas.length ? linhas.map(({ m, evento, pacote, detalhe }) => (
-          <li key={m.$id} className="space-y-2 px-4 py-3">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-              <p className="font-semibold text-stone-900">{ROTULO_ACAO[m.acao]}</p>
-              <time dateTime={m.$createdAt} className="text-xs text-stone-500 tabular-nums">{dataHora(m.$createdAt)}</time>
-            </div>
-            <div className="text-sm"><Pessoa id={m.usuario_id} usuarios={usuarios} /></div>
-            {detalhe && <p className="text-xs break-words text-stone-500">{detalhe}</p>}
-            {(m.evento_id || pacote || m.por) && (
-              <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-lg bg-stone-50 px-3 py-2 text-xs leading-snug [&>dt]:text-stone-500">
-                {m.evento_id && (<><dt className="text-stone-400">Ritual</dt><dd className="min-w-0 break-words text-stone-700"><Link href={`/admin/eventos/${m.evento_id}`} className="hover:text-mata-700 hover:underline">{evento || "Evento removido"}</Link></dd></>)}
-                {pacote && (<><dt className="text-stone-400">Pacote</dt><dd className="min-w-0 break-words text-stone-700">{pacote}</dd></>)}
-                {m.por && (<><dt className="text-stone-400">Feito por</dt><dd className="min-w-0 break-words text-stone-700">{nome(m.por)}</dd></>)}
-              </dl>
-            )}
-          </li>
-        )) : (
+      {/* Celular e tablet: uma linha de atividade por movimentação (ícone da ação, pessoa, contexto e data) */}
+      <ul className="divide-y divide-stone-100 lg:hidden">
+        {linhas.length ? linhas.map(({ m, evento, pacote, detalhe }) => {
+          const { Icone, cor } = ICONE_ACAO[m.acao] ?? ICONE_ACAO.ajuste;
+          const pessoa = usuarios.get(m.usuario_id);
+          const autor = m.por && m.por !== m.usuario_id ? nome(m.por).split(" ")[0] : null;
+          return (
+            <li key={m.$id} className="flex gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+              <span className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-full ${cor}`} aria-hidden><Icone size={17} /></span>
+              <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-x-5">
+                {/* Ação e data (no celular, a data fica na mesma linha, à direita) */}
+                <div className="flex items-start justify-between gap-3 sm:block">
+                  <p className="min-w-0 truncate text-sm font-semibold text-stone-900">{ROTULO_ACAO[m.acao]}</p>
+                  <span className="shrink-0 text-right sm:hidden">
+                    <time dateTime={m.$createdAt} title={dataHora(m.$createdAt)} className="block text-xs text-stone-500 tabular-nums">{dataHoraCurta(m.$createdAt)}</time>
+                    {autor && <span className="block text-xs text-stone-400">por {autor}</span>}
+                  </span>
+                  {detalhe && <p className="mt-0.5 hidden truncate text-xs text-stone-500 sm:block" title={detalhe}>{detalhe}</p>}
+                </div>
+                {/* Pessoa e quem fez */}
+                <div className="mt-1 min-w-0 sm:mt-0">
+                  <Link href={`/admin/participantes/${m.usuario_id}`} className="flex min-w-0 items-center gap-2 hover:underline">
+                    <Avatar nome={pessoa?.nome ?? "Usuário removido"} foto={pessoa?.foto ?? null} tamanho={20} className="creditos-avatar ring-0" />
+                    <span className="min-w-0 truncate text-sm text-stone-700">{nome(m.usuario_id)}</span>
+                  </Link>
+                </div>
+                {/* Pacote, ritual e data (tablet) */}
+                <div className="hidden text-right sm:block">
+                  <time dateTime={m.$createdAt} title={dataHora(m.$createdAt)} className="block text-xs font-medium text-stone-600 tabular-nums">{dataHoraCurta(m.$createdAt)}</time>
+                  {autor && <span className="mt-0.5 block text-xs text-stone-400">por {autor}</span>}
+                </div>
+                {(pacote || m.evento_id || detalhe) && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:col-span-3 sm:mt-2">
+                    {pacote && <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-700"><Ticket size={11} aria-hidden /><span className="truncate">{pacote}</span></span>}
+                    {m.evento_id && <Link href={`/admin/eventos/${m.evento_id}`} className="inline-flex max-w-full items-center rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-700 hover:text-mata-700"><span className="truncate">{evento || "Evento removido"}</span></Link>}
+                    {detalhe && <span className="min-w-0 basis-full text-xs leading-snug text-stone-500 sm:hidden">{detalhe}</span>}
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        }) : (
           <li className="px-4 py-10 text-center text-sm text-stone-400"><ListChecks size={16} className="mr-1 inline" aria-hidden />Nenhuma movimentação para este filtro.</li>
         )}
       </ul>

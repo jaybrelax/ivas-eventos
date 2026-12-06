@@ -7,7 +7,7 @@ import { urlImagem } from "@/lib/links";
 import { creditosESaldo, destinatariosRecentesCessao, historicoCreditos, pacotesComResumo, listarPlanos, saldoDoUsuario, type CreditoItem } from "@/lib/creditos";
 import { resumoBonusAniversario } from "@/lib/bonus-aniversario";
 import { inscricoesAvaliadas } from "@/lib/depoimentos";
-import { ROTULO_ACAO, ROTULO_CREDITO, ROTULO_PACOTE } from "@/lib/creditos-rotulos";
+import { pacoteInativo, ROTULO_ACAO, ROTULO_CREDITO, ROTULO_PACOTE, ROTULO_PACOTE_INATIVO } from "@/lib/creditos-rotulos";
 import { getDadosInstituto, getInstituto, listarEventos } from "@/lib/data";
 import { lerPreferenciasCreditos } from "@/lib/creditos-preferencias";
 import { limiteCessao } from "@/lib/creditos-regras";
@@ -322,7 +322,7 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="min-w-0 truncate text-sm font-semibold text-stone-900">{p.nome ?? "Pacote"}</p>
-                      <span className={`chip shrink-0 ${ROTULO_PACOTE[p.situacao].cor}`}>{ROTULO_PACOTE[p.situacao].rotulo}</span>
+                      <span className={`chip shrink-0 ${(pacoteInativo(p) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[p.situacao]).cor}`}>{(pacoteInativo(p) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[p.situacao]).rotulo}</span>
                     </div>
                     <p className="text-xs text-stone-500">{p.situacao === "pago" ? `${p.disponiveis} disponíveis, ${p.utilizados} usados${p.cedidos ? `, ${p.cedidos} cedidos` : ""}` : `${p.quantidade} ${p.quantidade === 1 ? "crédito" : "créditos"}`}</p>
                     <div className="flex items-center justify-between gap-2 text-xs text-stone-500">

@@ -1,5 +1,6 @@
 "use client";
 
+import { ROTULO_ACAO } from "@/lib/creditos-rotulos";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -349,12 +350,16 @@ export function CabecalhoComFiltros({ abas, filtros }: { abas: ReactNode; filtro
   const router = useRouter();
   const sp = useSearchParams();
   const [aberto, setAberto] = useState(false);
-  const ativos = ["usuario", "evento", "pacote", "de", "ate"].filter((c) => sp.get(c)).length;
+  const ativos = ["usuario", "acao", "de", "ate"].filter((c) => sp.get(c)).length;
   return (
     <>
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-[#dadde1] px-4 py-2 md:py-0">
         <h2 className="text-sm font-semibold text-stone-800 md:hidden">Movimentações</h2>
         {abas}
+        <div className="flex items-center gap-2">
+        {ativos > 0 && (
+          <button type="button" onClick={() => { const p = new URLSearchParams({ aba: "historico" }); const q = sp.get("q"); if (q) p.set("q", q); router.replace(`/admin/creditos?${p}`, { scroll: false }); }} className="btn-fantasma hidden h-9 shrink-0 px-3 text-sm sm:inline-flex">Limpar filtros</button>
+        )}
         <button
           type="button"
           onClick={() => setAberto((v) => !v)}
@@ -365,12 +370,13 @@ export function CabecalhoComFiltros({ abas, filtros }: { abas: ReactNode; filtro
           <SlidersHorizontal size={15} aria-hidden /> Filtros
           {ativos > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-mata-600 px-1.5 text-[11px] font-bold text-white tabular-nums">{ativos}</span>}
         </button>
+        </div>
       </div>
       {aberto && (
         <div id="filtros-historico" className="flex flex-col gap-3 border-b border-[#dadde1] bg-[#f5f6f7] px-4 py-4 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
           {filtros}
           {ativos > 0 && (
-            <button type="button" onClick={() => { const p = new URLSearchParams({ aba: "historico" }); const q = sp.get("q"); if (q) p.set("q", q); router.replace(`/admin/creditos?${p}`, { scroll: false }); }} className="btn-fantasma h-9 shrink-0 px-3 text-sm max-lg:h-11">Limpar filtros</button>
+            <button type="button" onClick={() => { const p = new URLSearchParams({ aba: "historico" }); const q = sp.get("q"); if (q) p.set("q", q); router.replace(`/admin/creditos?${p}`, { scroll: false }); }} className="btn-fantasma h-11 shrink-0 px-3 text-sm sm:hidden">Limpar filtros</button>
           )}
         </div>
       )}
@@ -378,8 +384,8 @@ export function CabecalhoComFiltros({ abas, filtros }: { abas: ReactNode; filtro
   );
 }
 
-/** Filtros do histórico (usuário, ritual, pacote e período), guardados na URL. */
-export function FiltrosHistorico({ pessoas, eventos, pacotes }: { pessoas: PessoaOpcao[]; eventos: { id: string; titulo: string }[]; pacotes: { id: string; titulo: string }[] }) {
+/** Filtros do histórico (pessoa, ação e período), guardados na URL. */
+export function FiltrosHistorico({ pessoas }: { pessoas: PessoaOpcao[] }) {
   const router = useRouter();
   const sp = useSearchParams();
   const [pendente, iniciar] = useTransition();
@@ -392,17 +398,13 @@ export function FiltrosHistorico({ pessoas, eventos, pacotes }: { pessoas: Pesso
   const v = (c: string) => sp.get(c) ?? "";
   return (
     <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center max-sm:[&>select]:h-11 max-sm:[&>select]:text-base">
+      <select value={v("acao")} onChange={(e) => aplicar("acao", e.target.value)} className="campo col-span-2 h-10 w-full text-sm sm:col-span-1 sm:h-9 sm:w-auto sm:max-w-48" aria-label="Filtrar por ação">
+        <option value="">Todas as ações</option>
+        {Object.entries(ROTULO_ACAO).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
+      </select>
       <select value={v("usuario")} onChange={(e) => aplicar("usuario", e.target.value)} className="campo col-span-2 h-10 w-full text-sm sm:col-span-1 sm:h-9 sm:w-auto sm:max-w-48" aria-label="Filtrar por pessoa">
         <option value="">Todas as pessoas</option>
         {pessoas.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
-      </select>
-      <select value={v("evento")} onChange={(e) => aplicar("evento", e.target.value)} className="campo col-span-2 h-10 w-full text-sm sm:col-span-1 sm:h-9 sm:w-auto sm:max-w-48" aria-label="Filtrar por ritual">
-        <option value="">Todos os rituais</option>
-        {eventos.map((e) => <option key={e.id} value={e.id}>{e.titulo}</option>)}
-      </select>
-      <select value={v("pacote")} onChange={(e) => aplicar("pacote", e.target.value)} className="campo col-span-2 h-10 w-full text-sm sm:col-span-1 sm:h-9 sm:w-auto sm:max-w-48" aria-label="Filtrar por pacote">
-        <option value="">Todos os pacotes</option>
-        {pacotes.map((p) => <option key={p.id} value={p.id}>{p.titulo}</option>)}
       </select>
       <label className="min-w-0 text-xs font-medium text-stone-600">De<input type="date" value={v("de")} onChange={(e) => aplicar("de", e.target.value)} className="campo mt-1 h-11 w-full min-w-0 text-base sm:h-9 sm:w-auto sm:text-sm" /></label>
       <label className="min-w-0 text-xs font-medium text-stone-600">Até<input type="date" value={v("ate")} onChange={(e) => aplicar("ate", e.target.value)} className="campo mt-1 h-11 w-full min-w-0 text-base sm:h-9 sm:w-auto sm:text-sm" /></label>

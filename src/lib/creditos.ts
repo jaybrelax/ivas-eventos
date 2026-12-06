@@ -650,20 +650,22 @@ async function montarCreditos(usuarioId: string, meus: Credito[], comprados: Cre
     .sort((a, b) => a.pacote_id.localeCompare(b.pacote_id) || a.numero - b.numero);
 }
 
-export type FiltroHistorico = { usuarioId?: string; eventoId?: string; pacoteId?: string; de?: string; ate?: string; limite?: number };
+export type FiltroHistorico = { usuarioId?: string; eventoId?: string; pacoteId?: string; acao?: string; de?: string; ate?: string; limite?: number };
 
 /** Quantos movimentos o histórico mostra por vez ("Mostrar mais" soma outra página). */
 export const PAGINA_HISTORICO = 100;
 
 /** Histórico dos créditos (RN006), do mais novo ao mais antigo. `de` e `ate` são datas AAAA-MM-DD (horário de Brasília). */
 export async function historicoCreditos(f: FiltroHistorico = {}): Promise<MovimentoCredito[]> {
-  const q = [Query.orderDesc("$createdAt"), Query.limit(Math.min(f.limite ?? 300, 1000))];
+  // `acao` não tem índice no banco: com esse filtro, lê o máximo e filtra aqui
+  const q = [Query.orderDesc("$createdAt"), Query.limit(f.acao ? 1000 : Math.min(f.limite ?? 300, 1000))];
   if (f.usuarioId) q.push(Query.or([Query.equal("usuario_id", f.usuarioId), Query.equal("para_usuario", f.usuarioId)]));
   if (f.eventoId) q.push(Query.equal("evento_id", f.eventoId));
   if (f.pacoteId) q.push(Query.equal("pacote_id", f.pacoteId));
   if (f.de && /^\d{4}-\d{2}-\d{2}$/.test(f.de)) q.push(Query.greaterThanEqual("$createdAt", new Date(`${f.de}T00:00:00-03:00`).toISOString()));
   if (f.ate && /^\d{4}-\d{2}-\d{2}$/.test(f.ate)) q.push(Query.lessThanEqual("$createdAt", new Date(`${f.ate}T23:59:59.999-03:00`).toISOString()));
-  return listar<MovimentoCredito>(T.movimentosCredito, q);
+  const todos = await listar<MovimentoCredito>(T.movimentosCredito, q);
+  return f.acao ? todos.filter((m) => m.acao === f.acao).slice(0, f.limite ?? 300) : todos;
 }
 
 /** Destinatários recentes de cessões feitas pelo titular atual, sem expor a lista geral de contas. */

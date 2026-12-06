@@ -23,7 +23,7 @@ export function GET() {
     shortcuts: [
       { name: "Eventos", url: "/admin/eventos", icons: [{ src: "/icons/admin-192.png", sizes: "192x192", type: "image/png" }] },
       { name: "Participantes", url: "/admin/participantes", icons: [{ src: "/icons/admin-192.png", sizes: "192x192", type: "image/png" }] },
-      { name: "Pagamentos", url: "/admin/pagamentos", icons: [{ src: "/icons/admin-192.png", sizes: "192x192", type: "image/png" }] },
+      { name: "Financeiro", url: "/admin/pagamentos", icons: [{ src: "/icons/admin-192.png", sizes: "192x192", type: "image/png" }] },
     ],
   };
   return new Response(JSON.stringify(manifesto), {

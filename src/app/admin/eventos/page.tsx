@@ -5,7 +5,7 @@ import { exigir, pode } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { getDadosInstituto, listarEventos } from "@/lib/data";
 import { mapaUsuarios, type ResumoUsuario } from "@/lib/usuarios";
-import { candidaturasDosEventos, ehReuniao, temGuarnicao } from "@/lib/guarnicao";
+import { candidaturasDosEventos, comEquipeAutomatica, ehReuniao, registrosDasReunioes, temGuarnicao } from "@/lib/guarnicao";
 import { inscricoesDosEventos } from "@/lib/inscricoes";
 import { compararFirst } from "@/lib/ordenacao-first";
 import { Avatar, iniciais } from "@/components/Avatar";
@@ -43,10 +43,17 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
   const endPorId = new Map(enderecos.map((e) => [e.$id, e]));
   // Guarnição: guardiões confirmados por gênero em cada ritual do mês
   const rituaisDoMes = eventos.filter((e) => temGuarnicao(tipoPorId.get(e.tipo_id)));
-  const [candidaturas, inscricoes] = await Promise.all([
+  const reunioesDoMes = eventos.filter((e) => ehReuniao(tipoPorId.get(e.tipo_id)));
+  const [candidaturas, inscricoes, registrosReunioes] = await Promise.all([
     candidaturasDosEventos(rituaisDoMes.map((e) => e.$id)),
     inscricoesDosEventos(eventos.map((e) => e.$id)),
+    registrosDasReunioes(reunioesDoMes.map((e) => e.$id)),
   ]);
+  // Reunião: confirmados são as presenças registradas mais a equipe escalada que ainda não respondeu (todas as pessoas, mestres e guardiões)
+  const confirmadosReuniao = new Map(reunioesDoMes.map((e) => [
+    e.$id,
+    [...new Set(comEquipeAutomatica(e, registrosReunioes.filter((c) => c.evento_id === e.$id)).filter((c) => c.situacao === "confirmada").map((c) => c.usuario_id))],
+  ]));
   const confirmadosPorEvento = new Map<string, Set<string>>();
   const adicionarConfirmado = (eventoId: string, usuarioId: string) => {
     if (!confirmadosPorEvento.has(eventoId)) confirmadosPorEvento.set(eventoId, new Set());
@@ -56,7 +63,7 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
   for (const i of inscricoes) if (i.situacao === "confirmada") adicionarConfirmado(i.evento_id, i.usuario_id);
   const idsParticipantesPorEvento = new Map(eventos.map((e) => [
     e.$id,
-    [...new Set([...(e.mestres ?? []), ...(e.guardioes ?? []), ...(e.guardioes_escalados_reuniao ?? []), ...(confirmadosPorEvento.get(e.$id) ?? [])])],
+    confirmadosReuniao.get(e.$id) ?? [...new Set([...(e.mestres ?? []), ...(e.guardioes ?? []), ...(e.guardioes_escalados_reuniao ?? []), ...(confirmadosPorEvento.get(e.$id) ?? [])])],
   ]));
   const participantesPorEvento = new Map([...idsParticipantesPorEvento].map(([id, ids]) => [id, ids.length]));
   const guardioesConfirmadosPorEvento = new Map<string, string[]>();

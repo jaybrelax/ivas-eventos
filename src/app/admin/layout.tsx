@@ -55,7 +55,7 @@ export default async function PainelLayout({ children }: LayoutProps<"/">) {
         ...(podeEditarEventos ? [
           { href: "/admin/participantes", rotulo: "Participantes", icone: "participantes" as const },
           { href: "/admin/creditos", rotulo: "Pacotes", icone: "ticket" as const },
-          { href: "/admin/pagamentos", rotulo: "Pagamentos", icone: "receipt" as const },
+          { href: "/admin/pagamentos", rotulo: "Financeiro", icone: "receipt" as const },
           // Gestão da guarnição: só coordenação e admin (o guardião se candidata pela página do evento)
           { href: "/admin/guarnicao", rotulo: "Guarnição", icone: "shield" as const },
         ] : []),
