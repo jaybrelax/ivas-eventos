@@ -27,7 +27,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#111523", ...VIEWPORT_SEM_ZOOM };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Cada área (painel e público) tem o seu tema; o script abaixo escolhe pela rota antes da primeira pintura
+  // Cada área (painel e público) tem o seu tema; o script abaixo escolhe pela rota antes da primeira pintura.
+  // Cadastro (/cadastro e /cadastro/...): sempre Ametista no modo claro.
   const instituto = await getInstituto();
   const temaAdmin = resolverTema(instituto.tema_admin).id;
   const temaPublico = resolverTema(instituto.tema_publico).id;
@@ -38,7 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Bricolage+Grotesque:wght@500;600;700;800&family=Sora:wght@500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet" />
         {/* Menu lateral do painel fino se foi escolhido ou, sem escolha, em tablet (< 1024 px); antes da pintura, no layout raiz (que não re-renderiza no cliente) */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var c=localStorage.getItem("menu-colapsado");if(c==="1"||(c===null&&innerWidth<1024))document.documentElement.dataset.menu="colapsado";var t=localStorage.getItem("ivas-tema-eventos")||"sistema";var p=location.pathname;var g=p.startsWith("/guarnicao")||p==="/cadastro-guarnicao"||p==="/aguardando-aprovacao";var d=t==="escuro"||(t==="sistema"&&matchMedia("(prefers-color-scheme: dark)").matches);if(!g)document.documentElement.dataset.temaIvas=d?"escuro":"claro";document.documentElement.dataset.temaPreferencia=t}catch(e){}try{var h=document.documentElement;h.dataset.tema=location.pathname.startsWith("/admin")?h.dataset.temaAdmin:h.dataset.temaPublico}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{var c=localStorage.getItem("menu-colapsado");if(c==="1"||(c===null&&innerWidth<1024))document.documentElement.dataset.menu="colapsado";var t=localStorage.getItem("ivas-tema-eventos")||"sistema";var p=location.pathname;var g=p.startsWith("/guarnicao")||p==="/cadastro-guarnicao"||p==="/aguardando-aprovacao";var k=p==="/cadastro"||p.startsWith("/cadastro/");var d=!k&&(t==="escuro"||(t==="sistema"&&matchMedia("(prefers-color-scheme: dark)").matches));if(!g)document.documentElement.dataset.temaIvas=d?"escuro":"claro";document.documentElement.dataset.temaPreferencia=t}catch(e){}try{var h=document.documentElement;var q=location.pathname;h.dataset.tema=q==="/cadastro"||q.startsWith("/cadastro/")?"ametista":q.startsWith("/admin")?h.dataset.temaAdmin:h.dataset.temaPublico}catch(e){}` }} />
       </head>
       <body className="min-h-full font-sans">
         {children}

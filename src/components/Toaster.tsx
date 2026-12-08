@@ -23,7 +23,9 @@ export function toast(texto: string, tipo: "erro" | "ok" = "erro") {
 
 /** Marca um campo como inválido (borda vermelha), leva o foco até ele e avisa com um toast. */
 export function avisarCampo(onde: ParentNode, nome: string, mensagem: string) {
-  const el = onde.querySelector<HTMLElement>(`[name="${nome}"]`);
+  let el = onde.querySelector<HTMLElement>(`[name="${nome}"]`);
+  // Campos com valor num input escondido (ex.: data de nascimento) apontam o campo visível
+  if (el instanceof HTMLInputElement && el.type === "hidden") el = onde.querySelector<HTMLElement>(`[data-campo-de="${nome}"]`) ?? el;
   if (el) destacar(el);
   toast(mensagem);
 }

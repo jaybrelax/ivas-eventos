@@ -16,7 +16,7 @@ import { ModalDosagemEquipe } from "./ModalDosagemEquipe";
 
 export type PessoaParticipante = { id: string; nome: string; foto: string | null };
 /** Contato do participante: só vem preenchido para quem gerencia o evento. */
-export type ContatoParticipante = { email: string; telefone: string | null; cidade: string | null; estado: string | null; sexo: Sexo | null; desde: string; cpf: string | null };
+export type ContatoParticipante = { email: string; telefone: string | null; cidade: string | null; estado: string | null; sexo: Sexo | null; desde: string; nascimento: string | null };
 export type ItemParticipanteInscrito = PessoaParticipante & {
   pagamento: SituacaoPagamento; inscricaoId: string; comprovante: string | null;
   inscritoEm: string; valor: number | null; informadoEm: string | null; pagoEm: string | null;

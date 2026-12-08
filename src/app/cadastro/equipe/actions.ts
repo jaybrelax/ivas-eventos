@@ -38,7 +38,6 @@ export async function cadastrar(_: ResultadoCadastro, form: FormData): Promise<R
   if ("erro" in tel) return { erro: tel.erro };
   if (!tel.valor) return { erro: "Informe o telefone (WhatsApp)." };
   const endereco = String(form.get("endereco") ?? "").trim().replace(/\s+/g, " ").slice(0, 255);
-  if (endereco.length < 8) return { erro: "Informe o endereço completo (rua, número, bairro e cidade)." };
   if (!ehUf(String(form.get("estado") ?? ""))) return { erro: "Escolha o estado." };
   if (!String(form.get("cidade") ?? "").trim()) return { erro: "Escolha a cidade." };
 

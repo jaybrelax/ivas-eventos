@@ -72,7 +72,7 @@ export default async function CadastroParticipantePage({ searchParams }: PagePro
       <section className="relative flex flex-col items-center justify-start bg-[#c3cdf6] px-5 pt-[max(61vw,34svh)] pb-8 max-lg:has-[[data-etapa=escolha]]:pt-[max(92vw,50svh)] lg:justify-center lg:bg-white lg:py-12">
         {/* Celular: mesma arte do login, fixa ao fundo enquanto o formulário rola (a logo já faz parte da imagem) */}
         <div aria-hidden className="fixed inset-0 bg-cover bg-top bg-no-repeat lg:hidden" style={{ backgroundImage: "url(/fundo_login_mobile.webp)" }} />
-        <div className="relative w-full max-w-md animate-surgir rounded-3xl bg-white/55 p-5 shadow-elevado ring-1 ring-white/70 backdrop-blur-md lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0 lg:backdrop-blur-none">
+        <div className="cadastro-cartao relative w-full max-w-md animate-surgir rounded-3xl bg-white/55 p-5 shadow-elevado ring-1 ring-white/70 backdrop-blur-md lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0 lg:backdrop-blur-none">
           <div className="mb-8 hidden justify-center lg:flex">
             <MarcaInstituto instituto={instituto} altura={64} fundoClaro />
           </div>

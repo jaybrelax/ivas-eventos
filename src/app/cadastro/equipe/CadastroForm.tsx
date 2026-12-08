@@ -59,8 +59,8 @@ export function CadastroForm({ funcao, loginHref = "/login", cadastroHref = "/ca
         <InputTelefone id="telefone" name="telefone" required className="campo h-11" />
       </div>
       <div>
-        <label className="rotulo" htmlFor="endereco">Endereço</label>
-        <input id="endereco" name="endereco" required minLength={8} maxLength={255} autoComplete="street-address" className="campo h-11" placeholder="Rua, número, bairro e cidade" />
+        <label className="rotulo" htmlFor="endereco">Endereço <span className="font-normal text-stone-500">(opcional)</span></label>
+        <input id="endereco" name="endereco" maxLength={255} autoComplete="street-address" className="campo h-11" placeholder="Rua, número, bairro e cidade" />
       </div>
       <CampoEstadoCidade id="cad" obrigatorio estadoInicial={estadoPadrao} cidadeInicial={cidadePadrao} />
       <CampoGenero id="cad-sexo" />
@@ -75,7 +75,7 @@ export function CadastroForm({ funcao, loginHref = "/login", cadastroHref = "/ca
           <input id="confirmar" name="confirmar" type="password" required minLength={8} autoComplete="new-password" className="campo h-11" placeholder="Repita a senha" />
         </div>
       </div>
-      <button type="submit" className="btn-primario h-11 w-full" disabled={pendente}>
+      <button type="submit" className="btn-primario h-14 w-full text-base" disabled={pendente}>
         {pendente ? <><Carregando /> Enviando…</> : <>Enviar cadastro <ArrowRight size={17} /></>}
       </button>
       <p className="text-center text-sm text-stone-500">

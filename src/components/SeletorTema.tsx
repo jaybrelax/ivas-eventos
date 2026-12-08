@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
+import { ehRotaCadastro } from "./AplicarTema";
 
 type PreferenciaTema = "claro" | "escuro" | "sistema";
 
@@ -16,6 +17,7 @@ function aplicarTema(preferencia: PreferenciaTema) {
   const escuro = preferencia === "escuro" || (preferencia === "sistema" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   const rotaGuarnicao = window.location.pathname.startsWith("/guarnicao") || window.location.pathname === "/cadastro-guarnicao" || window.location.pathname === "/aguardando-aprovacao";
   if (rotaGuarnicao) delete document.documentElement.dataset.temaIvas;
+  else if (ehRotaCadastro(window.location.pathname)) document.documentElement.dataset.temaIvas = "claro";
   else document.documentElement.dataset.temaIvas = escuro ? "escuro" : "claro";
   document.documentElement.dataset.temaPreferencia = preferencia;
 }

@@ -4,7 +4,7 @@ import {
 } from "@/lib/inscricoes";
 import { detalhesDosCreditos, saldosDe } from "@/lib/creditos";
 import { listarTodasAsPessoas, mapaUsuarios } from "@/lib/usuarios";
-import { ocultarCpf } from "@/lib/cpf";
+
 import { lerDoses, lerDosesEquipe } from "@/lib/doses";
 import { bonusAniversarioDisponivel } from "@/lib/bonus-aniversario";
 import { historicoContribuicoes } from "@/lib/historico-inscricoes";
@@ -49,7 +49,7 @@ export async function dadosParticipantes(
         detalhesDosCreditos(inscricoes.flatMap((i) => (i.credito_id ? [i.credito_id] : []))).catch(() => new Map()),
       ])
     : [null, new Map()];
-  // A data de nascimento nunca vai para o navegador: só traduzimos a regra em uma flag para a ação do painel.
+  // A data de nascimento só vai para quem gerencia (ficha de contato). O bônus é calculado no servidor, e o navegador recebe só a flag.
   const bonusPorInscricao = new Map<string, boolean>();
   if (gerenciar && tipo?.conta_como_ritual) {
     const resultados = await Promise.all(inscricoes.map(async (i) => {
@@ -91,7 +91,7 @@ export async function dadosParticipantes(
       })() : null,
       saldoCredito: saldos?.get(i.usuario_id) ? { disponiveis: saldos.get(i.usuario_id)!.disponiveis, debitos: saldos.get(i.usuario_id)!.debitos, saldo: saldos.get(i.usuario_id)!.saldo } : null,
       bonusAniversarioDisponivel: gerenciar ? (bonusPorInscricao.get(i.$id) ?? false) : false,
-      contato: c ? { email: c.email, telefone: c.telefone, cidade: c.cidade, estado: c.estado, sexo: c.sexo, desde: c.criadoEm, cpf: c.cpf ? ocultarCpf(c.cpf) || null : null } : null,
+      contato: c ? { email: c.email, telefone: c.telefone, cidade: c.cidade, estado: c.estado, sexo: c.sexo, desde: c.criadoEm, nascimento: c.dataNascimento } : null,
       doses: verDosagens ? lerDoses(i.doses) : [],
     };
   };

@@ -13,6 +13,7 @@ import type { Genero } from "@/components/genero";
 import { salvarMeusDados } from "./actions";
 import { Cascata } from "@/components/Cascata";
 import { Star } from "lucide-react";
+import { InputNascimento } from "@/components/InputNascimento";
 
 function CampoEndereco({ endereco }: { endereco: string | null }) {
   return (
@@ -77,7 +78,7 @@ export function MeusDadosForm({
       <div className={`grid gap-4 ${compacto ? "grid-cols-2" : "sm:grid-cols-2"}`}>
         <div>
           <label className="rotulo" htmlFor="data_nascimento">Data de nascimento</label>
-          <input id="data_nascimento" name="data_nascimento" type="date" max={new Date().toISOString().slice(0, 10)} defaultValue={dataNascimento ?? ""} className="campo h-11" />
+          <InputNascimento id="data_nascimento" defaultValue={dataNascimento} className="campo h-11" />
         </div>
         <div>
           <label className="rotulo" htmlFor="cpf">CPF</label>

@@ -265,10 +265,10 @@ select.campo {
 }
 /* Campos no estilo Material (ver components/CampoMD): sem moldura própria, a moldura é do grupo. */
 @utility campo-md {
-  @apply block h-7 w-full border-0 bg-transparent p-0 text-[15px] font-medium text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus-visible:outline-none! disabled:text-stone-500;
+  @apply block h-10 w-full border-0 bg-transparent p-0 text-base font-medium text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus-visible:outline-none! disabled:text-stone-500;
 }
 @utility campo-md-area {
-  @apply block min-h-14 w-full resize-none border-0 bg-transparent p-0 pt-0.5 text-[15px] font-medium text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus-visible:outline-none!;
+  @apply block min-h-14 w-full resize-none border-0 bg-transparent p-0 py-1.5 text-base font-medium text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus-visible:outline-none!;
 }
 @utility rotulo {
   @apply mb-1.5 block text-[13px] font-medium text-stone-700;
@@ -836,13 +836,12 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
   --cadastro-campo-borda: #6c6278;
   color-scheme: only dark;
 }
-.cadastro-form .campo-md-grupo {
-  background: var(--cadastro-campo-fundo) !important;
-  color: var(--cadastro-campo-texto) !important;
-  --tw-ring-color: var(--cadastro-campo-borda);
-}
+/* Campos de linha (CampoMD): sem caixa, só a linha de baixo (ver components/CampoMD) */
+.cadastro-form .campo-md-grupo { color: var(--cadastro-campo-texto) !important; }
+.cadastro-form .campo-md-linha { border-color: var(--cadastro-campo-borda); }
+.cadastro-form :is(.campo-md, .campo-md-area) { background-color: transparent !important; }
+.cadastro-form .campo { background-color: var(--cadastro-campo-fundo) !important; }
 .cadastro-form :is(.campo, .campo-md, .campo-md-area) {
-  background-color: var(--cadastro-campo-fundo) !important;
   color: var(--cadastro-campo-texto) !important;
   caret-color: currentColor;
   color-scheme: inherit !important;
@@ -854,8 +853,7 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
   opacity: 1;
 }
 .cadastro-form :is(.campo-md-grupo label, .rotulo) { color: var(--cadastro-campo-secundario) !important; }
-.cadastro-form .campo-md-grupo > span { color: var(--cadastro-campo-secundario); }
-.cadastro-form .campo-md-grupo:focus-within > span { color: white; }
+.cadastro-form .campo-md-grupo:focus-within label { color: var(--color-mata-700) !important; }
 .cadastro-form :is(input, select, textarea):disabled { color: var(--cadastro-campo-secundario) !important; opacity: 1; }
 .cadastro-form option { color: var(--cadastro-campo-texto); background: var(--cadastro-campo-fundo); }
 .cadastro-form :is(input, textarea):autofill {
@@ -881,9 +879,8 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
     --cadastro-campo-secundario: CanvasText;
     --cadastro-campo-borda: CanvasText;
   }
-  .cadastro-form .campo-md-grupo { border: 1px solid CanvasText; }
-  .cadastro-form .campo-md-grupo:focus-within { outline: 2px solid Highlight; }
-  .cadastro-form .campo-md-grupo:focus-within > span { color: CanvasText; }
+  .cadastro-form .campo-md-linha { border-color: CanvasText; }
+  .cadastro-form .campo-md-grupo:focus-within .campo-md-linha { outline: 2px solid Highlight; }
 }
 
 .webhooks-label { color: #57534e; }
@@ -2789,3 +2786,13 @@ html[data-tema-ivas="escuro"] .credito-usado { background-color: #4a5573 !import
 }
 .comprovante-destaque { animation: comprovante-pulso 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .comprovante-destaque { animation: none; } }
+
+/* Cadastro no celular, tema escuro: o vidro do cartão também escurece (os textos do tema escuro são claros). */
+@media (max-width: 1023.98px) {
+  html[data-tema-ivas="escuro"] .cadastro-cartao {
+    background-color: color-mix(in srgb, var(--esc-fundo-2, #171a22) 82%, transparent) !important;
+    --tw-ring-color: rgb(255 255 255 / 0.1) !important;
+  }
+}
+/* Asterisco de campo obrigatório: o vermelho padrão some sobre o campo escuro (3:1); tom claro passa de 7:1. */
+html[data-tema-ivas="escuro"] .cadastro-form .text-red-600 { color: #fca5a5 !important; }

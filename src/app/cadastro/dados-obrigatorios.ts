@@ -1,9 +1,7 @@
 import { validarCpf } from "@/lib/cpf";
 
-/** Endereço, CPF e data de nascimento: obrigatórios para concluir o cadastro de participante. */
+/** CPF e data de nascimento: obrigatórios para concluir o cadastro de participante (o endereço é opcional). */
 export function conferirDadosObrigatorios(form: FormData): string | null {
-  const endereco = String(form.get("endereco") ?? "").trim().replace(/\s+/g, " ");
-  if (endereco.length < 8) return "Informe o endereço completo (rua, número, bairro e cidade).";
   const cpf = String(form.get("cpf") ?? "").replace(/\D/g, "");
   if (!cpf) return "Informe o CPF.";
   if (!validarCpf(cpf)) return "CPF inválido. Confira os números.";

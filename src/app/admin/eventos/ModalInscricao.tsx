@@ -5,7 +5,7 @@ import { createPortal, flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Camera, CalendarClock, CalendarX2, Check, CheckCircle2, ChevronDown, ExternalLink, IdCard, Pencil, FileImage, Hourglass, Lock, Mail, MapPin,
+  Camera, CalendarClock, CalendarDays, CalendarX2, Check, CheckCircle2, ChevronDown, ExternalLink, Pencil, FileImage, Hourglass, Lock, Mail, MapPin,
   Eye, Banknote, Gift, Heart, ImagePlus, GlassWater, MessageCircle, QrCode, Receipt, ShieldCheck, Ticket, Trash2, Undo2, UserRound, X, ZoomIn,
 } from "lucide-react";
 import type { SituacaoInscricao, SituacaoPagamento } from "@/lib/types";
@@ -22,9 +22,9 @@ import type { Dose } from "@/lib/doses";
 import { UFS } from "@/lib/perfil-extra";
 import { gerarPayloadPix } from "@/lib/pix";
 import { lerValor } from "@/lib/pagamento-regras";
-import { mascararCpf } from "@/lib/cpf";
 import type { DadosParticipantes, ItemParticipanteInscrito } from "./Participantes";
 import { AnotacaoInscricao } from "./AnotacaoInscricao";
+import { InputNascimento } from "@/components/InputNascimento";
 
 type Resultado = { ok?: string; erro?: string };
 
@@ -176,7 +176,7 @@ export function ModalInscricao({
   // Os ícones "viajam" da linha para a coluna: View Transitions quando o navegador suporta
   const alternarDados = () => {
     // Recém-incluído, sem nenhum dado: "Exibir dados" já abre o formulário para preencher
-    if (!verDados && dados.gerenciar && c && !c.email && !c.telefone && !c.cidade && !c.estado && !c.cpf) { informar(); return; }
+    if (!verDados && dados.gerenciar && c && !c.email && !c.telefone && !c.cidade && !c.estado && !c.nascimento) { informar(); return; }
     const trocar = () => flushSync(() => setVerDados((v) => !v));
     const doc = document as Document & { startViewTransition?: (fn: () => void) => unknown };
     if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(trocar);
@@ -208,7 +208,7 @@ export function ModalInscricao({
   const contatos = c ? [
     { chave: "whatsapp", ordem: 0, Icone: MessageCircle, rotulo: "WhatsApp", valor: c.telefone, href: whatsapp, externo: true, vazio: "Não informado" },
     { chave: "email", ordem: 1, Icone: Mail, rotulo: "E-mail", valor: c.email || null, href: c.email ? `mailto:${c.email}` : null, externo: false, vazio: "Não informado" },
-    { chave: "cpf", ordem: 2, Icone: IdCard, rotulo: "CPF", valor: c.cpf, href: null, externo: false, vazio: "Não informado" },
+    { chave: "nascimento", ordem: 2, Icone: CalendarDays, rotulo: "Data de nascimento", valor: c.nascimento ? c.nascimento.split("-").reverse().join("/") : null, href: null, externo: false, vazio: "Não informada" },
     { chave: "cidade", ordem: 3, Icone: MapPin, rotulo: "Cidade", valor: local || null, href: null, externo: false, vazio: "Não informada" },
   ] : [];
   const acoesContribuicao = p.historicoContribuicao ?? [];
@@ -355,8 +355,7 @@ export function ModalInscricao({
                                 </select>
                               </span>
                             ) : (
-                              <input name="cpf" inputMode="numeric" maxLength={14} defaultValue="" placeholder={c.cpf ? `${c.cpf} (digite para trocar)` : "Informar CPF"} aria-label="CPF"
-                                onChange={(e) => { e.currentTarget.value = mascararCpf(e.currentTarget.value); }} className={`${CAMPO_INLINE} tabular-nums`} />
+                              <InputNascimento defaultValue={c.nascimento} className={CAMPO_INLINE} compacto />
                             )
                           ) : x.valor && x.href ? (
                             <a href={x.href} {...(x.externo ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="block truncate text-sm font-medium text-stone-800 hover:text-mata-700 hover:underline">{x.valor}</a>

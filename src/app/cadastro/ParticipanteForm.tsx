@@ -14,6 +14,7 @@ import { CampoEstadoCidade } from "@/components/CampoEstadoCidade";
 import { CamposSobreVoce } from "@/components/CamposSobreVoce";
 import { InputCPF } from "@/components/InputCPF";
 import { validarCpf } from "@/lib/cpf";
+import { InputNascimento } from "@/components/InputNascimento";
 
 type Etapa = "escolha" | "dados" | "sobre" | "perfil";
 
@@ -35,6 +36,7 @@ export function ParticipanteForm({
   const pendente = completar ? pendenteGoogle : pendenteSenha;
   const [etapa, setEtapa] = useState<Etapa>(completar ? "dados" : "escolha");
   const [nome, setNome] = useState(nomeInicial ?? "");
+  const [aceito, setAceito] = useState(false);
 
   if (etapa === "escolha")
     return (
@@ -64,6 +66,7 @@ export function ParticipanteForm({
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailOk)) return avisarCampo(alvo, "email", "Informe um e-mail válido.");
           }
           if (!String(f.get("telefone") ?? "").trim()) return avisarCampo(alvo, "telefone", "Informe o WhatsApp.");
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(String(f.get("data_nascimento") ?? ""))) return avisarCampo(alvo, "data_nascimento", "Informe a data de nascimento completa.");
           const cpfOk = String(f.get("cpf") ?? "").replace(/\D/g, "");
           if (cpfOk.length !== 11) return avisarCampo(alvo, "cpf", "Informe o CPF completo.");
           if (!validarCpf(cpfOk)) return avisarCampo(alvo, "cpf", "CPF inválido. Confira os números.");
@@ -75,8 +78,6 @@ export function ParticipanteForm({
           const f = new FormData(alvo);
           if (!String(f.get("estado") ?? "")) return avisarCampo(alvo, "estado", "Escolha o estado.");
           if (!String(f.get("cidade") ?? "").trim()) return avisarCampo(alvo, "cidade", "Escolha a cidade.");
-          if (String(f.get("endereco") ?? "").trim().length < 8) return avisarCampo(alvo, "endereco", "Informe o endereço completo (rua, número, bairro e cidade).");
-          if (!String(f.get("data_nascimento") ?? "")) return avisarCampo(alvo, "data_nascimento", "Informe a data de nascimento.");
           setEtapa("perfil");
           return;
         }
@@ -91,7 +92,7 @@ export function ParticipanteForm({
       <input type="text" name="site" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
       {/* Sem `required` nos campos: as etapas escondidas travariam o envio da etapa atual; a conferência é feita acima e no servidor */}
-      <div hidden={etapa !== "dados"} className="space-y-4">
+      <div hidden={etapa !== "dados"} className="space-y-6">
         <p className="text-xs font-semibold tracking-wider text-mata-700 uppercase">Etapa 1 de 3</p>
         {!completar && (
           <>
@@ -106,14 +107,17 @@ export function ParticipanteForm({
         <CampoMD id="telefone" rotulo="WhatsApp" icone={MessageCircle}>
           <InputTelefone id="telefone" name="telefone" className="campo-md" />
         </CampoMD>
+        <CampoMD id="data_nascimento" rotulo="Data de nascimento" icone={CalendarDays}>
+          <InputNascimento id="data_nascimento" className="campo-md" />
+        </CampoMD>
         <CampoMD id="cpf" rotulo="CPF" icone={IdCard}>
           <InputCPF id="cpf" name="cpf" className="campo-md" />
         </CampoMD>
         <CampoGenero id="cad-sexo" />
-        <button type="submit" className="btn-primario h-11 w-full">Continuar <ArrowRight size={17} /></button>
+        <button type="submit" className="btn-primario h-14 w-full text-base">Continuar <ArrowRight size={17} /></button>
       </div>
 
-      <div hidden={etapa !== "sobre"} className="space-y-4">
+      <div hidden={etapa !== "sobre"} className="space-y-6">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => { setEtapa("dados"); }} className="-ml-1 inline-flex items-center gap-1 text-xs font-medium text-stone-500 hover:text-stone-800">
             <ChevronLeft size={14} /> Voltar
@@ -121,17 +125,14 @@ export function ParticipanteForm({
           <p className="text-xs font-semibold tracking-wider text-mata-700 uppercase">Etapa 2 de 3</p>
         </div>
         <CampoEstadoCidade id="cad" obrigatorio moderno estadoInicial={estadoPadrao} cidadeInicial={cidadePadrao} />
-        <CampoMD id="endereco" rotulo="Endereço" icone={MapPin}>
+        <CampoMD id="endereco" rotulo="Endereço (opcional)" icone={MapPin}>
           <input id="endereco" name="endereco" maxLength={255} autoComplete="street-address" className="campo-md" placeholder="Rua, número, bairro e cidade" />
         </CampoMD>
-        <CampoMD id="data_nascimento" rotulo="Data de nascimento" icone={CalendarDays}>
-          <input id="data_nascimento" name="data_nascimento" type="date" max={new Date().toISOString().slice(0, 10)} className="campo-md" />
-        </CampoMD>
         <CamposSobreVoce id="cad" moderno />
-        <button type="submit" className="btn-primario h-11 w-full">Continuar <ArrowRight size={17} /></button>
+        <button type="submit" className="btn-primario h-14 w-full text-base">Continuar <ArrowRight size={17} /></button>
       </div>
 
-      <div hidden={etapa !== "perfil"} className="space-y-4">
+      <div hidden={etapa !== "perfil"} className="space-y-6">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => { setEtapa("sobre"); }} className="-ml-1 inline-flex items-center gap-1 text-xs font-medium text-stone-500 hover:text-stone-800">
             <ChevronLeft size={14} /> Voltar
@@ -151,16 +152,19 @@ export function ParticipanteForm({
             </CampoMD>
           </div>
         )}
-        <button type="submit" className="btn-primario h-11 w-full" disabled={pendente}>
+        {!completar && (
+          <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-stone-600">
+            <input type="checkbox" name="aceite" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-mata-700" />
+            <span>
+              Li e concordo com os{" "}
+              <a href="/termos" target="_blank" className="font-medium text-mata-700 underline-offset-2 hover:underline">Termos de uso</a> e a{" "}
+              <a href="/privacidade" target="_blank" className="font-medium text-mata-700 underline-offset-2 hover:underline">Política de privacidade</a>.
+            </span>
+          </label>
+        )}
+        <button type="submit" className="btn-primario h-14 w-full text-base" disabled={pendente || (!completar && !aceito)}>
           {pendente ? <><Carregando /> {completar ? "Concluindo…" : "Criando conta…"}</> : <>{completar ? "Concluir cadastro" : "Criar cadastro"} <ArrowRight size={17} /></>}
         </button>
-        {!completar && (
-          <p className="text-center text-xs leading-relaxed text-stone-500">
-            Ao continuar, você concorda com os{" "}
-            <a href="/termos" target="_blank" className="font-medium text-mata-700 underline-offset-2 hover:underline">Termos de uso</a> e a{" "}
-            <a href="/privacidade" target="_blank" className="font-medium text-mata-700 underline-offset-2 hover:underline">Política de privacidade</a>.
-          </p>
-        )}
       </div>
     </form>
   );

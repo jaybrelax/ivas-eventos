@@ -42,6 +42,7 @@ export async function cadastrarParticipante(_: ResultadoCadastro, form: FormData
   if (sexo !== "masculino" && sexo !== "feminino") return { erro: "Escolha o gênero." };
   if (senha.length < 8) return { erro: "A senha precisa de pelo menos 8 caracteres." };
   if (senha !== confirmar) return { erro: "As senhas não conferem." };
+  if (!form.get("aceite")) return { erro: "Aceite os Termos de uso e a Política de privacidade para criar o cadastro." };
   const tel = validarTelefone(String(form.get("telefone") ?? ""));
   if ("erro" in tel) return { erro: tel.erro };
   if (!tel.valor) return { erro: "Informe o telefone (WhatsApp)." };

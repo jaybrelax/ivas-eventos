@@ -14,6 +14,7 @@ import { CamposSobreVoce } from "@/components/CamposSobreVoce";
 import { mascararCpf } from "@/lib/cpf";
 import { mascararTelefone } from "@/lib/telefone";
 import { rotuloExperiencia, UFS, type Experiencia } from "@/lib/perfil-extra";
+import { InputNascimento } from "@/components/InputNascimento";
 
 type Props = {
   nome: string; email: string; telefone: string | null; foto: string | null; perfil: string; funcao: string; sexo: string | null;
@@ -75,7 +76,7 @@ export function PerfilForm(p: Props) {
         </div>
         <div>
           <label className="rotulo" htmlFor="pf-nasc">Data de nascimento</label>
-          <input id="pf-nasc" name="data_nascimento" type="date" max={new Date().toISOString().slice(0, 10)} defaultValue={p.dataNascimento ?? ""} className="campo" />
+          <InputNascimento id="pf-nasc" defaultValue={p.dataNascimento} className="campo" />
         </div>
       </div>
 

@@ -54,7 +54,7 @@ export function CampoEstadoCidade({
 
   if (moderno)
     return (
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <CampoMD id={`${id}-estado`} rotulo="Estado" icone={MapPinned} obrigatorio={obrigatorio}>
           <select
             id={`${id}-estado`}

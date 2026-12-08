@@ -1,27 +1,23 @@
 import type { LucideIcon } from "lucide-react";
 
 /**
- * Campo no estilo Material, versão refinada: o ícone fica num bloco arredondado à esquerda (acende no foco),
- * com o rótulo pequeno e o valor ao lado. Use `campo-md` (ou `campo-md-area`) no input, select ou textarea.
- * `topo`: alinha o ícone ao topo, para campos de texto de várias linhas.
+ * Campo de linha (estilo Material): sem caixa. O ícone fica ao lado do rótulo e o campo tem só uma linha embaixo,
+ * que engrossa e ganha a cor de destaque no foco. Use `campo-md` (ou `campo-md-area`) no input, select ou textarea.
+ * `topo` é aceito por compatibilidade (o rótulo já fica sempre acima).
  */
 export function CampoMD({
-  id, rotulo, icone: Icone, obrigatorio = false, topo = false, children,
+  id, rotulo, icone: Icone, obrigatorio = false, children,
 }: { id: string; rotulo: string; icone: LucideIcon; obrigatorio?: boolean; topo?: boolean; children: React.ReactNode }) {
   return (
-    <div
-      className={`campo-md-grupo group flex gap-3 rounded-2xl bg-white/35 p-2 pr-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-stone-900/10 backdrop-blur-sm transition duration-200 hover:bg-white/50 hover:ring-stone-900/20 focus-within:bg-white/60 focus-within:shadow-[0_0_0_4px_var(--color-mata-100)] focus-within:ring-2 focus-within:ring-mata-600 ${
-        topo ? "items-start" : "items-center"
-      }`}
-    >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-stone-900/5 text-stone-500 transition duration-200 group-focus-within:bg-mata-600 group-focus-within:text-white">
-        <Icone size={19} aria-hidden />
-      </span>
-      <div className="min-w-0 flex-1">
-        <label htmlFor={id} className="block text-[11px] leading-4 font-semibold tracking-wide text-stone-500 transition group-focus-within:text-mata-700">
-          {rotulo}{obrigatorio && <span className="text-red-600"> *</span>}
-        </label>
+    <div className="campo-md-grupo group">
+      <label htmlFor={id} className="flex items-center gap-1.5 text-xs leading-4 font-semibold tracking-wide text-stone-500 transition-colors group-focus-within:text-mata-700">
+        <Icone size={15} className="shrink-0" aria-hidden />
+        <span>{rotulo}{obrigatorio && <span className="text-red-600"> *</span>}</span>
+      </label>
+      <div className="campo-md-linha relative mt-1.5 rounded-t-xl border-b border-stone-300 bg-mata-700/[0.06] px-3 transition-[background-color,border-color,box-shadow] duration-200 group-hover:border-stone-400 group-hover:bg-mata-700/[0.09] group-focus-within:bg-white/90 group-focus-within:shadow-[0_8px_18px_-10px_rgb(85_52_127/0.45)]">
         {children}
+        {/* Linha de destaque: cresce do centro quando o campo está ativo */}
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 rounded-full origin-center scale-x-0 bg-mata-600 transition-transform duration-200 group-focus-within:scale-x-100" />
       </div>
     </div>
   );

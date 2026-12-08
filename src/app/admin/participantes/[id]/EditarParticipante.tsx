@@ -12,6 +12,7 @@ import { CamposSobreVoce } from "@/components/CamposSobreVoce";
 import type { Genero } from "@/components/genero";
 import type { Experiencia } from "@/lib/perfil-extra";
 import { editarParticipante } from "../actions";
+import { InputNascimento } from "@/components/InputNascimento";
 
 export type DadosEdicao = {
   nome: string; email: string; telefone: string | null; sexo: Genero | null;
@@ -103,7 +104,7 @@ function Formulario({ userId, dados, podeTrocarEmail, fechar }: { userId: string
             </div>
             <div>
               <label className="rotulo" htmlFor="ed-nasc">Data de nascimento</label>
-              <input id="ed-nasc" name="data_nascimento" type="date" max={new Date().toISOString().slice(0, 10)} defaultValue={dados.dataNascimento ?? ""} className="campo h-11" />
+              <InputNascimento id="ed-nasc" defaultValue={dados.dataNascimento} className="campo h-11" />
             </div>
             <div>
               <label className="rotulo" htmlFor="ed-endereco">Endereço</label>

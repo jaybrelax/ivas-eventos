@@ -215,7 +215,7 @@ export async function informarDadosAction(eventoId: string, usuarioId: string, f
   const contato = new FormData();
   for (const k of ["telefone", "estado", "cidade"]) contato.set(k, String(form.get(k) ?? ""));
   // CPF já cadastrado não volta para o navegador: campo vazio mantém o atual
-  if (String(form.get("cpf") ?? "").trim()) contato.set("cpf", String(form.get("cpf")));
+  if (form.has("data_nascimento")) contato.set("data_nascimento", String(form.get("data_nascimento") ?? ""));
   const r = await salvarContato(usuarioId, contato);
   if (r.erro) return { erro: r.erro };
   revalidar(eventoId);
