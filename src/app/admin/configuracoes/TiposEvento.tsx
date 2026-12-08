@@ -18,6 +18,8 @@ export type TipoItem = {
   ativo: boolean;
   aberto_publico?: boolean | null;
   fechado_guardioes?: boolean | null;
+  /** Reunião: debita 1 crédito de quem participar (padrão do tipo). Ligado quando não definido. */
+  contribuicao_reuniao?: boolean | null;
 };
 
 const CORES = ["#7c3aed", "#4f46e5", "#2563eb", "#0891b2", "#16a34a", "#ca8a04", "#ea580c", "#dc2626", "#db2777", "#57534e"];
@@ -217,6 +219,21 @@ function PainelTipo({ tipo, usos, onFechar }: { tipo: TipoItem | null; usos: num
             </div>
             <p className="ajuda">As duas opções se excluem: ligar uma desliga a outra.</p>
           </div>
+
+          {acesso === "guardioes" ? (
+            <div>
+              <span className="rotulo">Contribuição na reunião</span>
+              <Interruptor
+                nome="contribuicao_reuniao"
+                titulo="Debitar 1 crédito de quem participar"
+                texto="Padrão das reuniões deste tipo. Mestres e guardiões escalados na reunião não são debitados. Cada reunião pode mudar essa escolha."
+                inicial={tipo?.contribuicao_reuniao ?? true}
+              />
+            </div>
+          ) : (
+            // Fora de reunião o campo não aparece, mas o valor guardado não pode virar "desligado" ao salvar
+            (tipo?.contribuicao_reuniao ?? true) && <input type="hidden" name="contribuicao_reuniao" value="on" />
+          )}
 
           <div className="mt-auto flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
             {tipo ? (

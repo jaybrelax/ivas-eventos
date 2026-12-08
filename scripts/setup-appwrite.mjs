@@ -91,7 +91,7 @@ const TABELAS = {
     nome: "Tipos de evento",
     colunas: [
       v("nome", 60, { required: true }), v("slug", 60, { required: true }), v("cor", 9), v("icone", 30),
-      b("conta_como_ritual"), b("ativo", true), b("aberto_publico", true), b("fechado_guardioes"), i("ordem", { xdefault: 0 }), t("descricao"),
+      b("conta_como_ritual"), b("ativo", true), b("aberto_publico", true), b("fechado_guardioes"), b("contribuicao_reuniao", true), i("ordem", { xdefault: 0 }), t("descricao"),
     ],
     indices: [["ux_tipo_slug", "unique", ["slug"]]],
   },
@@ -105,7 +105,7 @@ const TABELAS = {
     colunas: [
       v("titulo", 80, { required: true }), t("descricao"), v("data", 10, { required: true }), v("hora_inicio", 5, { required: true }),
       v("endereco_id", 36), v("endereco_livre", 255), v("tipo_id", 36, { required: true }), ids("tags"),
-      b("destaque"), v("capa_file_id", 36), v("cor_capa", 9), b("mostrar_banner", true), ids("mestres"), ids("guardioes"), ids("guardioes_escalados_reuniao"),
+      b("destaque"), v("capa_file_id", 36), v("cor_capa", 9), b("mostrar_banner", true), ids("mestres"), ids("guardioes"), ids("guardioes_escalados_reuniao"), ["boolean", "exige_contribuicao", {}],
       i("ritual_numero_geral", { min: 1 }), i("ritual_ano", { min: 2000 }), i("ritual_numero_ano", { min: 1 }),
       v("criado_por", 36), v("atualizado_por", 36),
       // Guarnição: vagas de guardiões (♂) e guardiãs (♀) e se aceita candidaturas
@@ -132,6 +132,8 @@ const TABELAS = {
       i("ordem", { min: 0 }), v("alterado_por", 36),
       // Reuniões: texto da justificativa de ausência
       t("justificativa"),
+      // Reuniões que exigem contribuição: crédito usado na presença e dispensa da contribuição
+      v("credito_id", 64), b("contribuicao_dispensada"),
     ],
     indices: [
       ["ux_candidatura", "unique", ["evento_id", "usuario_id"]],

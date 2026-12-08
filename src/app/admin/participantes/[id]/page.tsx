@@ -184,7 +184,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                             <Link href={`/admin/eventos/${d.eventoId}`} className="block text-sm font-semibold leading-snug text-red-900 hover:underline">{d.titulo}</Link>
                             <p className="mt-0.5 text-xs tabular-nums text-red-700">{dataCurta(d.data)}</p>
                           </div>
-                          <div className="self-end sm:shrink-0 sm:self-auto"><QuitarDebito inscricaoId={d.inscricaoId} temCredito={credito.saldo.disponiveis > 0} /></div>
+                          <div className="self-end sm:shrink-0 sm:self-auto"><QuitarDebito inscricaoId={d.inscricaoId} temCredito={credito.saldo.disponiveis > 0} origem={d.origem} /></div>
                         </li>
                       ))}
                     </ul>
@@ -280,7 +280,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
 
             <section className="cartao overflow-hidden p-0 sm:p-0">
               <div className="border-b border-stone-100 px-5 py-4 sm:px-6">
-                <h2 className="cartao-titulo">Inscrições e pagamentos</h2>
+                <h2 className="cartao-titulo">Inscrições e contribuições</h2>
                 <p className="cartao-sub">Toque numa participação para ver a contribuição, o comprovante e as ações.</p>
               </div>
               <InscricoesDoParticipante itens={itens} pessoa={{ id, nome, foto: p.foto_file_id }} anotacoesPorInscricao={anotacoesPorInscricao} historicoContribuicoes={trilhaContribuicoes} valorContribuicao={instituto.valor_contribuicao ?? null} podeIsentar={eu.perfil === "admin"} chavePix={pix.find((c) => c.padrao) ?? pix[0] ?? null} saldoCredito={credito ? { disponiveis: credito.saldo.disponiveis, debitos: credito.saldo.debitos, saldo: credito.saldo.saldo } : null} />

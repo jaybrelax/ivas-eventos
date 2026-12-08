@@ -71,6 +71,8 @@ export type TipoEvento = {
   conta_como_ritual: boolean; ativo: boolean;
   /** Qualquer pessoa pode se inscrever. */ aberto_publico: boolean;
   /** Só guardiões logados podem se inscrever. */ fechado_guardioes: boolean; ordem: number;
+  /** Reunião: debita 1 crédito de quem participar (padrão do tipo; cada reunião pode mudar). Padrão: ligado. */
+  contribuicao_reuniao?: boolean | null;
 };
 
 /** Tag de evento: o texto dela complementa a descrição de todos os eventos que a usam. */
@@ -95,6 +97,8 @@ export type Evento = {
   guardioes: string[] | null; // preenchido pela guarnição (candidaturas confirmadas)
   /** Guardiões escalados para uma reunião; `guardioes` registra quem foi guardião do dia. */
   guardioes_escalados_reuniao?: string[] | null;
+  /** Reunião: debita 1 crédito de quem participar. null = segue o padrão do tipo. */
+  exige_contribuicao?: boolean | null;
   /** Doses da equipe, por pessoa (JSON, ver src/lib/doses.ts). */
   doses_equipe?: string | null;
   vagas_guardioes: number | null; // vagas masculinas (padrão 2)
@@ -164,6 +168,10 @@ export type Candidatura = {
   ordem: number;
   /** Texto da justificativa de ausência (reuniões). */
   justificativa?: string | null;
+  /** Reunião: crédito usado nesta presença. */
+  credito_id?: string | null;
+  /** Reunião: a coordenação dispensou esta pessoa da contribuição. */
+  contribuicao_dispensada?: boolean | null;
   alterado_por: string | null;
   $createdAt: string;
   $updatedAt: string;
@@ -250,6 +258,8 @@ export type Credito = {
   cedido_em: string | null;
   evento_id: string | null;
   inscricao_id: string | null;
+  /** Presença de reunião em que o crédito foi usado. */
+  candidatura_id?: string | null;
   utilizado_em: string | null;
   /** Trava atômica do consumo: 1 = livre, 0 = em uso (ver consumirCredito). */
   trava?: number | null;
@@ -270,6 +280,7 @@ export type MovimentoCredito = {
   pacote_id: string | null;
   evento_id: string | null;
   inscricao_id: string | null;
+  candidatura_id?: string | null;
   de_usuario: string | null;
   para_usuario: string | null;
   por: string;

@@ -46,6 +46,31 @@ export function ehDebito(i: InscricaoParaCredito, consome: boolean, inicioMs: nu
   return consome && inicioMs <= agoraMs && podeReceberCredito(i);
 }
 
+type TipoDeReuniao = { fechado_guardioes: boolean; contribuicao_reuniao?: boolean | null };
+type PresencaParaCredito = { situacao: string; credito_id?: string | null; contribuicao_dispensada?: boolean | null };
+
+/**
+ * Reunião que debita 1 crédito de quem participa: vale o switch do próprio evento e, sem ele, o padrão do tipo
+ * (ligado quando o tipo não definiu). Só o tipo de reunião (fechado aos guardiões) entra nessa regra.
+ */
+export function exigeContribuicaoReuniao(tipo: TipoDeReuniao | null | undefined, evento: { exige_contribuicao?: boolean | null }): boolean {
+  if (!tipo?.fechado_guardioes) return false;
+  return evento.exige_contribuicao ?? tipo.contribuicao_reuniao ?? true;
+}
+
+/**
+ * A presença na reunião pode receber crédito: está confirmada, ainda sem crédito, a coordenação não dispensou
+ * e a pessoa não é da equipe escalada (mestres e guardiões escalados não são obrigados a contribuir).
+ */
+export function presencaPodeReceberCredito(p: PresencaParaCredito, equipeEscalada: boolean): boolean {
+  return p.situacao === "confirmada" && !p.credito_id && !p.contribuicao_dispensada && !equipeEscalada;
+}
+
+/** Débito de presença: a reunião exige contribuição, já começou e a presença pode receber crédito. */
+export function ehDebitoPresenca(p: PresencaParaCredito, ctx: { equipeEscalada: boolean; exige: boolean; inicioMs: number; agoraMs: number }): boolean {
+  return ctx.exige && ctx.inicioMs <= ctx.agoraMs && presencaPodeReceberCredito(p, ctx.equipeEscalada);
+}
+
 export type SaldoCredito = {
   disponiveis: number;
   /** Créditos de pacote ainda não pago (RN008): não entram no saldo. */

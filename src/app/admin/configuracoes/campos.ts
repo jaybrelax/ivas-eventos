@@ -76,6 +76,7 @@ export const CAMPOS = {
       { nome: "ativo", rotulo: "Ativo", tipo: "checkbox" },
       { nome: "aberto_publico", rotulo: "Aberto ao público", tipo: "checkbox" },
       { nome: "fechado_guardioes", rotulo: "Fechado para guardiões", tipo: "checkbox" },
+      { nome: "contribuicao_reuniao", rotulo: "Reunião: debitar crédito", tipo: "checkbox" },
     ],
   },
   tags: {

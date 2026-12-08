@@ -21,10 +21,10 @@ function revalidar() {
 }
 
 /** O participante quita um débito dele com 1 crédito do próprio saldo. */
-export async function quitarDebitoAction(inscricaoId: string): Promise<ResultadoCredito> {
+export async function quitarDebitoAction(inscricaoId: string, origem: "inscricao" | "candidatura" = "inscricao"): Promise<ResultadoCredito> {
   const u = await exigirSessao("/minha-conta?aba=creditos");
   try {
-    const r = await quitarDebitoProprio(u.id, String(inscricaoId));
+    const r = await quitarDebitoProprio(u.id, String(inscricaoId), origem === "candidatura" ? "candidatura" : "inscricao");
     revalidar();
     return r;
   } catch (e) {

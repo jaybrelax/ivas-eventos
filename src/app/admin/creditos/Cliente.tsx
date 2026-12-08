@@ -14,7 +14,7 @@ import { toast } from "@/components/Toaster";
 import { Carregando } from "@/components/ui";
 import { csvCampo } from "@/lib/csv";
 import {
-  confirmarPacoteAction, editarPacoteAction, excluirPacoteAction, lancarPacoteAction, quitarDebitoAction,
+  confirmarPacoteAction, dispensarDebitoReuniaoAction, editarPacoteAction, excluirPacoteAction, lancarPacoteAction, quitarDebitoAction,
 } from "./actions";
 
 type Resultado = { ok?: string; erro?: string };
@@ -215,18 +215,32 @@ export function AcoesPacote({ pacoteId, situacao }: { pacoteId: string; situacao
 }
 
 /** Usa um crédito da própria pessoa para quitar um débito. */
-export function QuitarDebito({ inscricaoId, temCredito }: { inscricaoId: string; temCredito: boolean }) {
+export function QuitarDebito({ inscricaoId, temCredito, origem = "inscricao" }: { inscricaoId: string; temCredito: boolean; origem?: "inscricao" | "candidatura" }) {
   const { pendente, rodar } = useAcao();
   return (
-    <button
-      type="button"
-      disabled={pendente || !temCredito}
-      title={temCredito ? undefined : "A pessoa não tem crédito disponível: lance um pacote primeiro"}
-      onClick={() => rodar(() => quitarDebitoAction(inscricaoId))}
-      className="btn-secundario h-8 px-3 text-xs"
-    >
-      {pendente ? <Carregando /> : <Ticket size={15} className="shrink-0" aria-hidden />} Quitar com crédito
-    </button>
+    <>
+      <button
+        type="button"
+        disabled={pendente || !temCredito}
+        title={temCredito ? undefined : "A pessoa não tem crédito disponível: lance um pacote primeiro"}
+        onClick={() => rodar(() => quitarDebitoAction(inscricaoId, origem))}
+        className="btn-secundario h-8 px-3 text-xs"
+      >
+        {pendente ? <Carregando /> : <Ticket size={15} className="shrink-0" aria-hidden />} Quitar com crédito
+      </button>
+      {origem === "candidatura" && (
+        // Reunião: a coordenação pode dispensar a pessoa da contribuição, sem gastar crédito
+        <button
+          type="button"
+          disabled={pendente}
+          title="Dispensa a pessoa da contribuição desta reunião, sem gastar crédito"
+          onClick={() => rodar(() => dispensarDebitoReuniaoAction(inscricaoId))}
+          className="btn-fantasma ml-1.5 h-8 px-3 text-xs"
+        >
+          Dispensar
+        </button>
+      )}
+    </>
   );
 }
 

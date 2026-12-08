@@ -52,7 +52,7 @@ export const TABELAS_CREDITOS = {
       // Fila do mais antigo para o mais novo (momento da confirmação do pacote + número)
       f("ordem"),
       v("cedido_de", 36), dt("cedido_em"),
-      v("evento_id", 36), v("inscricao_id", 36), dt("utilizado_em"),
+      v("evento_id", 36), v("inscricao_id", 36), v("candidatura_id", 36), dt("utilizado_em"),
       // Trava atômica do consumo: 1 = livre, 0 = em uso. Quem consome faz decrementRowColumn(min 0):
       // o Appwrite recusa a segunda tentativa, então o mesmo crédito nunca é usado duas vezes.
       i("trava", { min: 0, max: 1, xdefault: 1 }),
@@ -69,7 +69,7 @@ export const TABELAS_CREDITOS = {
     nome: "Movimentos de crédito",
     colunas: [
       en("acao", ACOES_MOVIMENTO, "compra"),
-      v("usuario_id", 36, { required: true }), v("credito_id", 36), v("pacote_id", 36), v("evento_id", 36), v("inscricao_id", 36),
+      v("usuario_id", 36, { required: true }), v("credito_id", 36), v("pacote_id", 36), v("evento_id", 36), v("inscricao_id", 36), v("candidatura_id", 36),
       v("de_usuario", 36), v("para_usuario", 36), v("por", 36, { required: true }), v("observacao", 500),
     ],
     indices: [

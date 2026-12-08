@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { CalendarDays, Check, ChevronDown, FileText, Flame, Hash, Maximize2, Sparkles, SquarePen, Tags, X, ImagePlus, Megaphone, Shield, Star, Trash2, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, FileText, Flame, Hash, Maximize2, Sparkles, SquarePen, Tags, X, ImagePlus, Megaphone, Shield, Star, Ticket, Trash2, Users, type LucideIcon } from "lucide-react";
 import "./evento-form.css";
 import { IconeGenero } from "@/components/genero";
 import { IconeTipo } from "@/components/IconeTipo";
@@ -308,6 +308,19 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
           {tipo?.fechado_guardioes && (
             <Bloco titulo="Guardiões da reunião" sub="Equipe escalada para esta reunião. Os escolhidos entram como confirmados automaticamente." icone={Shield}>
               <EscolhaEquipe funcao="guardiao" equipe={equipe} inicial={[...new Set([...(evento?.guardioes_escalados_reuniao ?? []), ...(evento?.guardioes ?? [])])]} campo="guardioes_escalados_reuniao" todaEquipe />
+            </Bloco>
+          )}
+
+          {tipo?.fechado_guardioes && (
+            <Bloco titulo="Contribuição da reunião" sub="Quem participar gasta 1 crédito. Mestres e guardiões escalados nesta reunião não são debitados." icone={Ticket}>
+              {/* A chave nasce pré-marcada com o padrão do tipo (ligado, se o tipo não definiu) */}
+              <label key={tipo.$id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 bg-white p-3.5">
+                <input type="checkbox" name="exige_contribuicao" defaultChecked={evento?.exige_contribuicao ?? tipo.contribuicao_reuniao ?? true} className="mt-0.5 h-5 w-5 shrink-0 accent-mata-700" />
+                <span>
+                  <span className="block text-sm font-semibold text-stone-900">Debitar 1 crédito de quem participar</span>
+                  <span className="mt-0.5 block text-xs text-stone-500">O débito aparece quando a reunião começa e é quitado com um crédito do participante.</span>
+                </span>
+              </label>
             </Bloco>
           )}
 

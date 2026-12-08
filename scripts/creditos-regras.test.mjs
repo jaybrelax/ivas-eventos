@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  bloqueioCancelarPacote, bloqueioCessao, calcularSaldo, consomeCredito, ehDebito, escolherCredito, lerQuantidade,
+  bloqueioCancelarPacote, bloqueioCessao, ehDebitoPresenca, exigeContribuicaoReuniao, presencaPodeReceberCredito, calcularSaldo, consomeCredito, ehDebito, escolherCredito, lerQuantidade,
   limiteCessao, ordemDeUso, ordemDoCredito, podeReceberCredito, rotuloCredito, transicaoPacote, QUANTIDADE_MAXIMA,
 } from "../src/lib/creditos-regras.ts";
 
@@ -155,4 +155,33 @@ test("edição manual do pacote", async () => {
   assert.deepEqual(creditosParaRemover(cs, 4), { remover: [] });
   assert.deepEqual(creditosParaRemover(cs, 2).remover.map((x) => x.numero), [3, 2]);
   assert.ok("erro" in creditosParaRemover(cs, 1));
+});
+
+const reuniao = { fechado_guardioes: true };
+test("reunião: o switch do evento vale; sem ele, o padrão do tipo; sem nada, ligado", () => {
+  assert.equal(exigeContribuicaoReuniao(reuniao, {}), true, "padrão ligado");
+  assert.equal(exigeContribuicaoReuniao({ ...reuniao, contribuicao_reuniao: false }, {}), false, "tipo desligado");
+  assert.equal(exigeContribuicaoReuniao({ ...reuniao, contribuicao_reuniao: false }, { exige_contribuicao: true }), true, "evento liga");
+  assert.equal(exigeContribuicaoReuniao(reuniao, { exige_contribuicao: false }), false, "evento desliga");
+  assert.equal(exigeContribuicaoReuniao({ fechado_guardioes: false }, { exige_contribuicao: true }), false, "só tipo de reunião");
+  assert.equal(exigeContribuicaoReuniao(null, {}), false);
+});
+
+test("presença: só confirmada, sem crédito, não dispensada e fora da equipe escalada recebe crédito", () => {
+  const ok = { situacao: "confirmada" };
+  assert.equal(presencaPodeReceberCredito(ok, false), true);
+  assert.equal(presencaPodeReceberCredito(ok, true), false, "equipe escalada é isenta");
+  for (const situacao of ["justificada", "cancelada", "removida", "espera"]) assert.equal(presencaPodeReceberCredito({ situacao }, false), false, situacao);
+  assert.equal(presencaPodeReceberCredito({ ...ok, credito_id: "c1" }, false), false, "já tem crédito");
+  assert.equal(presencaPodeReceberCredito({ ...ok, contribuicao_dispensada: true }, false), false, "dispensada");
+});
+
+test("débito de presença: precisa exigir, ter começado e poder receber crédito", () => {
+  const base = { equipeEscalada: false, exige: true, inicioMs: 1000, agoraMs: 2000 };
+  const p = { situacao: "confirmada" };
+  assert.equal(ehDebitoPresenca(p, base), true);
+  assert.equal(ehDebitoPresenca(p, { ...base, agoraMs: 500 }), false, "reunião ainda não começou");
+  assert.equal(ehDebitoPresenca(p, { ...base, exige: false }), false, "switch desligado ou reunião antiga");
+  assert.equal(ehDebitoPresenca(p, { ...base, equipeEscalada: true }), false, "equipe escalada");
+  assert.equal(ehDebitoPresenca({ ...p, credito_id: "c1" }, base), false, "já quitado");
 });

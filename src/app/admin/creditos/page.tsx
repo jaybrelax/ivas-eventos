@@ -5,7 +5,7 @@ import type { AcaoMovimento } from "@/lib/types";
 import { exigir } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import {
-  historicoCreditos, listarPacotes, listarPlanos, PAGINA_HISTORICO, resumoGeral, saldosDeTodos, saldosEDebitos, type PacoteResumo,
+  historicoCreditos, listarPacotes, listarPlanos, PAGINA_HISTORICO, resumoGeral, rotulosDosCreditos, saldosDeTodos, saldosEDebitos, type PacoteResumo,
 } from "@/lib/creditos";
 import { consomeCredito } from "@/lib/creditos-regras";
 import { pacoteInativo, ROTULO_ACAO, ROTULO_PACOTE, ROTULO_PACOTE_INATIVO } from "@/lib/creditos-rotulos";
@@ -344,7 +344,7 @@ async function AbaDebitos({ q }: { q: string }) {
   return (
     <>
       <p className="mb-4 max-w-3xl text-sm leading-relaxed text-stone-500">
-        Participações sem crédito ou contribuição resolvida em rituais já iniciados. Use um crédito disponível ou abra o ritual para resolver a contribuição.
+        Participações sem crédito ou contribuição resolvida em rituais e reuniões já iniciados. Use um crédito disponível ou abra o evento para resolver a contribuição (na reunião, a coordenação também pode dispensar).
       </p>
       <div className="mb-3"><BuscaCreditos className="w-full sm:max-w-sm" /></div>
       <section className="cartao overflow-hidden p-0 sm:p-0">
@@ -357,8 +357,8 @@ async function AbaDebitos({ q }: { q: string }) {
               <div className="text-sm"><Pessoa id={d.usuarioId} usuarios={usuarios} /></div>
               <Link href={`/admin/eventos/${d.eventoId}`} className="block rounded-lg bg-stone-50 px-3 py-2 text-sm font-medium leading-snug text-stone-800 hover:bg-stone-100">Ritual{d.ritualNumero != null ? ` Nº ${d.ritualNumero}` : ""} · {d.titulo}<span className="mt-0.5 block text-xs font-normal text-stone-500">{dataCurta(d.data)} · Ver ritual →</span></Link>
               <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0 space-y-1 text-xs leading-snug"><p className="font-medium text-amber-800">{d.pagamento === "na_hora" ? "Contribuição na hora" : "Contribuição pendente"}</p><p className="text-stone-600">{disp} {disp === 1 ? "crédito disponível" : "créditos disponíveis"}</p></div>
-                <div className="shrink-0 [&>button]:min-h-11 [&>button]:px-3.5 [&>button]:text-xs"><QuitarDebito inscricaoId={d.inscricaoId} temCredito={disp > 0} /></div>
+                <div className="min-w-0 space-y-1 text-xs leading-snug"><p className="font-medium text-amber-800">{d.origem === "candidatura" ? "Reunião: contribuição pendente" : d.pagamento === "na_hora" ? "Contribuição na hora" : "Contribuição pendente"}</p><p className="text-stone-600">{disp} {disp === 1 ? "crédito disponível" : "créditos disponíveis"}</p></div>
+                <div className="shrink-0 [&>button]:min-h-11 [&>button]:px-3.5 [&>button]:text-xs"><QuitarDebito inscricaoId={d.inscricaoId} temCredito={disp > 0} origem={d.origem} /></div>
               </div>
             </li>;
           }) : <li className="px-4 py-10 text-center text-sm text-stone-500">{q ? "Nenhum débito encontrado." : "Nenhuma participação em débito."}</li>}
@@ -383,9 +383,9 @@ async function AbaDebitos({ q }: { q: string }) {
                     <td className="px-5 py-2.5 sm:px-6"><Pessoa id={d.usuarioId} usuarios={usuarios} /></td>
                     <td className="px-3 py-2.5"><Link href={`/admin/eventos/${d.eventoId}`} className="text-stone-700 hover:text-mata-700 hover:underline">{d.titulo}</Link></td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-stone-500 tabular-nums">{dataCurta(d.data)}</td>
-                    <td className="px-3 py-2.5 text-stone-500">{d.pagamento === "na_hora" ? "Na hora" : "Pendente"}</td>
+                    <td className="px-3 py-2.5 text-stone-500">{d.origem === "candidatura" ? "Reunião" : d.pagamento === "na_hora" ? "Na hora" : "Pendente"}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{disp}</td>
-                    <td className="px-5 py-2.5 text-right sm:px-6"><QuitarDebito inscricaoId={d.inscricaoId} temCredito={disp > 0} /></td>
+                    <td className="px-5 py-2.5 text-right sm:px-6"><QuitarDebito inscricaoId={d.inscricaoId} temCredito={disp > 0} origem={d.origem} /></td>
                   </tr>
                 );
               }) : (
@@ -402,7 +402,7 @@ async function AbaDebitos({ q }: { q: string }) {
 async function AbaHistorico({ filtros, paginas, q }: { filtros: { usuario: string; evento: string; pacote: string; acao: string; de: string; ate: string }; paginas: number; q: string }) {
   const limite = PAGINA_HISTORICO * paginas;
   // Leituras leves: só os eventos de ritual (os únicos que usam crédito) e os pacotes sem a contagem de créditos
-  const tiposRitual = (await listarTipos()).filter((t) => consomeCredito(t)).map((t) => t.$id);
+  const tiposRitual = (await listarTipos()).filter((t) => consomeCredito(t) || t.fechado_guardioes).map((t) => t.$id);
   // Busca por nome: uma pessoa só vira filtro no banco; várias são filtradas depois, na lista carregada
   const idsBusca = q ? [...(await mapaUsuarios()).values()].filter((u) => casaBusca(q, u.nome)).map((u) => u.id) : null;
   const [movimentosBrutos, pessoas, usuarios, pacotesLista, rituais] = await Promise.all([
@@ -426,11 +426,14 @@ async function AbaHistorico({ filtros, paginas, q }: { filtros: { usuario: strin
   const temMais = movimentosBrutos.length >= limite && paginas < 10;
 
   const nome = (id: string | null) => (id ? (usuarios.get(id)?.nome ?? "Usuário removido") : "");
+  // Número do crédito dentro do pacote (ex.: 1/5) de cada operação que mexeu em um crédito
+  const rotulosCredito = await rotulosDosCreditos(movimentos.flatMap((m) => (m.credito_id ? [m.credito_id] : []))).catch(() => new Map<string, string>());
   const linhas = movimentos.map((m) => {
     const e = m.evento_id ? eventos.get(m.evento_id) : undefined;
     const p = m.pacote_id ? pacotes.get(m.pacote_id) : undefined;
+    const rotuloCredito = m.credito_id ? rotulosCredito.get(m.credito_id) : undefined;
     return {
-      m, evento: e ? `${e.titulo} (${dataCurta(e.data)})` : "", pacote: p ? `${p.nome ?? "Pacote"} (${p.quantidade})` : "",
+      m, evento: e ? `${e.titulo} (${dataCurta(e.data)})` : "", pacote: (p ? `${p.nome ?? "Pacote"} (${p.quantidade})` : "") + (rotuloCredito ? `${p ? " · " : ""}crédito ${rotuloCredito}` : ""),
       detalhe: [m.acao === "cessao" ? `${nome(m.de_usuario)} → ${nome(m.para_usuario)}` : "", m.observacao ?? ""].filter(Boolean).join(" · "),
     };
   });

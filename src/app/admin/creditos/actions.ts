@@ -7,7 +7,7 @@ import { conferirImagem } from "@/lib/imagem";
 import { exigir } from "@/lib/auth";
 import { COMPROVANTES_BUCKET_ID, PODE } from "@/lib/config";
 import {
-  cancelarPacote, confirmarPacote, editarPacote, excluirPacote, lancarPacote, listarPlanos, quitarDebito, type ResultadoCredito,
+  cancelarPacote, confirmarPacote, dispensarContribuicaoReuniao, editarPacote, excluirPacote, lancarPacote, listarPlanos, quitarDebito, type ResultadoCredito,
 } from "@/lib/creditos";
 import type { SituacaoPacote } from "@/lib/types";
 import { lerQuantidade } from "@/lib/creditos-regras";
@@ -85,8 +85,13 @@ export async function excluirPacoteAction(pacoteId: string) {
 }
 
 /** Quita um débito (ritual que a pessoa já frequentou) com um crédito dela. */
-export async function quitarDebitoAction(inscricaoId: string) {
-  return executar((por) => quitarDebito(por, String(inscricaoId)));
+export async function quitarDebitoAction(inscricaoId: string, origem: "inscricao" | "candidatura" = "inscricao") {
+  return executar((por) => quitarDebito(por, String(inscricaoId), origem === "candidatura" ? "candidatura" : "inscricao"));
+}
+
+/** Reunião: a coordenação dispensa a pessoa da contribuição (o débito some, nenhum crédito é gasto). */
+export async function dispensarDebitoReuniaoAction(candidaturaId: string) {
+  return executar((por) => dispensarContribuicaoReuniao(por, String(candidaturaId)));
 }
 
 /** Lança um pacote para uma pessoa (venda feita fora do app). Marcado como pago, já libera os créditos. */

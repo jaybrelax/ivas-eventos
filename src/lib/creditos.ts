@@ -5,15 +5,15 @@ import { AppwriteException, ID, Query } from "node-appwrite";
 import { createAdminClient } from "./appwrite";
 import { COMPROVANTES_BUCKET_ID, DB_ID, TABLES } from "./config";
 import {
-  bloqueioCancelarPacote, bloqueioCessao, bloqueioEditarSituacao, calcularSaldo, consomeCredito, creditosParaRemover, ehDebito, ordemDeUso,
+  bloqueioCancelarPacote, bloqueioCessao, bloqueioEditarSituacao, calcularSaldo, consomeCredito, creditosParaRemover, ehDebito, ehDebitoPresenca, exigeContribuicaoReuniao, ordemDeUso,
   limiteCessao, ordemDoCredito, podeReceberCredito, rotuloCredito, situacaoDoCredito, transicaoPacote, travaOrfa, type SaldoCredito,
 } from "./creditos-regras";
 import { getInstituto, listar, listarEventos, listarTipos, simples } from "./data";
 import { lerPreferenciasCreditos } from "./creditos-preferencias";
-import { inicioDe } from "./guarnicao";
+import { guardioesDaReuniao, inicioDe } from "./guarnicao";
 import { arquivos } from "./arquivos";
 import type {
-  AcaoMovimento, Credito, Evento, Inscricao, MovimentoCredito, Pacote, PlanoPacote, SituacaoPagamento, TipoEvento,
+  AcaoMovimento, Candidatura, Credito, Evento, Inscricao, MovimentoCredito, Pacote, PlanoPacote, SituacaoPagamento, TipoEvento,
 } from "./types";
 
 /**
@@ -65,7 +65,7 @@ async function listarTodos<R extends { $id: string }>(tableId: string, queries: 
 let avisado = false;
 type NovoMovimento = {
   acao: AcaoMovimento; usuario_id: string; por: string;
-  credito_id?: string | null; pacote_id?: string | null; evento_id?: string | null; inscricao_id?: string | null;
+  credito_id?: string | null; pacote_id?: string | null; evento_id?: string | null; inscricao_id?: string | null; candidatura_id?: string | null;
   de_usuario?: string | null; para_usuario?: string | null; observacao?: string | null;
 };
 /** Histórico auditável (RN006). Nunca derruba a ação principal. */
@@ -261,18 +261,20 @@ async function soltar(creditoId: string) {
   await gravar(T.creditos, creditoId, { trava: 1 });
 }
 
-/**
- * Gasta o crédito disponível mais antigo do dono da inscrição. A inscrição precisa estar confirmada, sem crédito e
- * com a contribuição avulsa ainda em aberto (pendente ou "na hora"). Também serve para quitar um débito de um ritual
- * passado (`acao = "quitacao_debito"`).
- */
-export async function consumirCredito(inscricaoId: string, porId: string, acao: "uso" | "quitacao_debito" = "uso", observacao: string | null = null): Promise<ResultadoConsumo> {
-  const insc = await lerLinha<Inscricao>(T.inscricoes, inscricaoId);
-  if (!insc) return { ok: false, erro: "Inscrição não encontrada." };
-  if (!podeReceberCredito(insc)) return { ok: false, erro: "Esta inscrição não pode receber crédito agora." };
+/** Onde o crédito é gasto: uma inscrição de ritual ou a presença numa reunião. */
+type AlvoCredito = {
+  tipo: "inscricao" | "candidatura"; id: string; usuarioId: string; eventoId: string;
+  /** Grava o crédito no registro (inscrição ou presença). */
+  gravarCredito: (creditoId: string) => Promise<void>;
+  /** Lê o crédito que o registro está usando agora. */
+  creditoGravado: () => Promise<string | null>;
+};
 
-  const candidatos = ordemDeUso(await listarTodos<Credito>(T.creditos, [Query.equal("titular_id", insc.usuario_id), Query.equal("situacao", "disponivel")]));
-  const liberar = { situacao: "disponivel", evento_id: null, inscricao_id: null, utilizado_em: null, trava: 1 };
+/** Núcleo do consumo: FIFO, trava atômica, desfaz se o registro não gravar e confere se outra chamada não gravou por cima. */
+async function consumirCreditoPara(alvo: AlvoCredito, porId: string, acao: "uso" | "quitacao_debito", observacao: string | null): Promise<ResultadoConsumo> {
+  const ligacao = alvo.tipo === "inscricao" ? { inscricao_id: alvo.id } : { candidatura_id: alvo.id };
+  const candidatos = ordemDeUso(await listarTodos<Credito>(T.creditos, [Query.equal("titular_id", alvo.usuarioId), Query.equal("situacao", "disponivel")]));
+  const liberar = { situacao: "disponivel", evento_id: null, inscricao_id: null, ...(alvo.tipo === "candidatura" ? { candidatura_id: null } : {}), utilizado_em: null, trava: 1 };
   let tentativas = 0;
   for (const c of candidatos) {
     if (++tentativas > 8) break;
@@ -282,10 +284,10 @@ export async function consumirCredito(inscricaoId: string, porId: string, acao: 
     try {
       // Com a trava em mãos, confere que o crédito continua disponível e do mesmo dono (pode ter sido cedido agora há pouco)
       const atual = await lerLinha<Credito>(T.creditos, c.$id);
-      if (!atual || atual.situacao !== "disponivel" || atual.titular_id !== insc.usuario_id) { await soltar(c.$id); continue; }
-      await gravar(T.creditos, c.$id, { situacao: "utilizado", evento_id: insc.evento_id, inscricao_id: insc.$id, utilizado_em: new Date().toISOString() });
+      if (!atual || atual.situacao !== "disponivel" || atual.titular_id !== alvo.usuarioId) { await soltar(c.$id); continue; }
+      await gravar(T.creditos, c.$id, { situacao: "utilizado", evento_id: alvo.eventoId, ...ligacao, utilizado_em: new Date().toISOString() });
       try {
-        await gravar(T.inscricoes, insc.$id, { pagamento: "credito", valor: 0, credito_id: c.$id, pago_em: null, alterado_por: porId });
+        await alvo.gravarCredito(c.$id);
       } catch (e) {
         await gravar(T.creditos, c.$id, liberar).catch(() => {});
         throw e;
@@ -294,19 +296,90 @@ export async function consumirCredito(inscricaoId: string, porId: string, acao: 
       await soltar(c.$id).catch(() => {});
       throw e;
     }
-    // Duas chamadas ao mesmo tempo para a mesma inscrição: a última gravação vence; a outra devolve o crédito dela
-    const gravada = await lerLinha<Inscricao>(T.inscricoes, insc.$id);
-    if (gravada?.credito_id !== c.$id) {
+    // Duas chamadas ao mesmo tempo para o mesmo registro: a última gravação vence; a outra devolve o crédito dela
+    if ((await alvo.creditoGravado()) !== c.$id) {
       await gravar(T.creditos, c.$id, liberar);
-      return { ok: false, erro: "Esta inscrição já está usando um crédito." };
+      return { ok: false, erro: alvo.tipo === "inscricao" ? "Esta inscrição já está usando um crédito." : "Esta presença já está usando um crédito." };
     }
-    // O uso fica só em movimentos_credito (com inscrição e evento): não duplica em historico_inscricoes
+    // O uso fica só em movimentos_credito (com inscrição/presença e evento): não duplica em historico_inscricoes
     await registrarMovimento({
-      acao, usuario_id: insc.usuario_id, credito_id: c.$id, pacote_id: c.pacote_id, evento_id: insc.evento_id, inscricao_id: insc.$id, por: porId, observacao,
+      acao, usuario_id: alvo.usuarioId, credito_id: c.$id, pacote_id: c.pacote_id, evento_id: alvo.eventoId, ...ligacao, por: porId, observacao,
     });
     return { ok: true, creditoId: c.$id, rotulo: String(c.numero) };
   }
   return { ok: false, erro: "Sem crédito disponível.", semCredito: true };
+}
+
+/**
+ * Gasta o crédito disponível mais antigo do dono da inscrição. A inscrição precisa estar confirmada, sem crédito e
+ * com a contribuição avulsa ainda em aberto (pendente ou "na hora"). Também serve para quitar um débito de um ritual
+ * passado (`acao = "quitacao_debito"`).
+ */
+export async function consumirCredito(inscricaoId: string, porId: string, acao: "uso" | "quitacao_debito" = "uso", observacao: string | null = null): Promise<ResultadoConsumo> {
+  const insc = await lerLinha<Inscricao>(T.inscricoes, inscricaoId);
+  if (!insc) return { ok: false, erro: "Inscrição não encontrada." };
+  if (!podeReceberCredito(insc)) return { ok: false, erro: "Esta inscrição não pode receber crédito agora." };
+  return consumirCreditoPara({
+    tipo: "inscricao", id: insc.$id, usuarioId: insc.usuario_id, eventoId: insc.evento_id,
+    gravarCredito: (creditoId) => gravar(T.inscricoes, insc.$id, { pagamento: "credito", valor: 0, credito_id: creditoId, pago_em: null, alterado_por: porId }),
+    creditoGravado: async () => (await lerLinha<Inscricao>(T.inscricoes, insc.$id))?.credito_id ?? null,
+  }, porId, acao, observacao);
+}
+
+/** Quem é da equipe escalada da reunião (mestres e guardiões escalados): não é obrigado a contribuir. */
+function equipeDaReuniao(evento: Pick<Evento, "mestres" | "guardioes" | "guardioes_escalados_reuniao">): Set<string> {
+  return new Set([...(evento.mestres ?? []), ...guardioesDaReuniao(evento)]);
+}
+
+/**
+ * Gasta um crédito do dono da presença numa reunião (débito de presença). A reunião precisa exigir contribuição, já ter
+ * começado, a presença estar confirmada e sem crédito, e a pessoa não ser da equipe escalada.
+ */
+export async function consumirCreditoPresenca(candidaturaId: string, porId: string, acao: "uso" | "quitacao_debito" = "quitacao_debito", observacao: string | null = null): Promise<ResultadoConsumo> {
+  const cand = await lerLinha<Candidatura>(T.candidaturas, candidaturaId);
+  if (!cand) return { ok: false, erro: "Presença não encontrada." };
+  const { eventoPorId, tipoPorId } = await eventosETipos([cand.evento_id]);
+  const evento = eventoPorId.get(cand.evento_id);
+  if (!evento) return { ok: false, erro: "Evento não encontrado." };
+  const pode = ehDebitoPresenca(cand, {
+    equipeEscalada: equipeDaReuniao(evento).has(cand.usuario_id), exige: exigeContribuicaoReuniao(tipoPorId.get(evento.tipo_id), evento),
+    inicioMs: inicioDe(evento).getTime(), agoraMs: Date.now(),
+  });
+  if (!pode) return { ok: false, erro: "Esta presença não pode receber crédito agora." };
+  return consumirCreditoPara({
+    tipo: "candidatura", id: cand.$id, usuarioId: cand.usuario_id, eventoId: cand.evento_id,
+    gravarCredito: (creditoId) => gravar(T.candidaturas, cand.$id, { credito_id: creditoId, alterado_por: porId }),
+    creditoGravado: async () => (await lerLinha<Candidatura>(T.candidaturas, cand.$id))?.credito_id ?? null,
+  }, porId, acao, observacao);
+}
+
+/** Devolve o crédito de uma presença de reunião (cancelou, foi retirada ou a reunião mudou). */
+export async function devolverCreditoPresenca(
+  cand: Pick<Candidatura, "$id" | "usuario_id" | "evento_id" | "credito_id">, porId: string, observacao: string | null = null,
+): Promise<boolean> {
+  if (!cand.credito_id) return false;
+  const credito = await lerLinha<Credito>(T.creditos, cand.credito_id);
+  if (credito && credito.situacao === "utilizado" && credito.candidatura_id === cand.$id) {
+    await gravar(T.creditos, credito.$id, { situacao: "disponivel", evento_id: null, inscricao_id: null, candidatura_id: null, utilizado_em: null, trava: 1 });
+  }
+  await gravar(T.candidaturas, cand.$id, { credito_id: null, alterado_por: porId });
+  await registrarMovimento({
+    acao: "devolucao", usuario_id: cand.usuario_id, credito_id: cand.credito_id, pacote_id: credito?.pacote_id ?? null,
+    evento_id: cand.evento_id, candidatura_id: cand.$id, por: porId, observacao,
+  });
+  return true;
+}
+
+/** A coordenação dispensa a pessoa de contribuir nesta reunião: o débito some e nenhum crédito é gasto. */
+export async function dispensarContribuicaoReuniao(porId: string, candidaturaId: string): Promise<ResultadoCredito> {
+  const cand = await lerLinha<Candidatura>(T.candidaturas, candidaturaId);
+  if (!cand) return { erro: "Presença não encontrada." };
+  if (cand.credito_id) return { erro: "Esta presença já usou um crédito." };
+  await gravar(T.candidaturas, cand.$id, { contribuicao_dispensada: true, alterado_por: porId });
+  await registrarMovimento({
+    acao: "ajuste", usuario_id: cand.usuario_id, evento_id: cand.evento_id, candidatura_id: cand.$id, por: porId, observacao: "Contribuição da reunião dispensada",
+  });
+  return { ok: "Contribuição dispensada." };
 }
 
 /**
@@ -333,10 +406,10 @@ export async function devolverCredito(
 export async function devolverCreditosDoEvento(eventoId: string, porId: string): Promise<number> {
   const usados = await listarTodos<Credito>(T.creditos, [Query.equal("evento_id", eventoId), Query.equal("situacao", "utilizado")]);
   for (const c of usados) {
-    await gravar(T.creditos, c.$id, { situacao: "disponivel", evento_id: null, inscricao_id: null, utilizado_em: null, trava: 1 });
+    await gravar(T.creditos, c.$id, { situacao: "disponivel", evento_id: null, inscricao_id: null, ...(c.candidatura_id ? { candidatura_id: null } : {}), utilizado_em: null, trava: 1 });
     await registrarMovimento({
       acao: "devolucao", usuario_id: c.titular_id, credito_id: c.$id, pacote_id: c.pacote_id, evento_id: eventoId, inscricao_id: c.inscricao_id,
-      por: porId, observacao: "Evento excluído",
+      ...(c.candidatura_id ? { candidatura_id: c.candidatura_id } : {}), por: porId, observacao: "Evento excluído",
     });
   }
   return usados.length;
@@ -377,7 +450,7 @@ async function quitarDebitosSePreferido(
   if (!preferencias[preferencia]) return;
   const debitos = await debitosEmAberto(usuarioId);
   for (const debito of debitos) {
-    const resultado = await quitarDebito(porId, debito.inscricaoId);
+    const resultado = await quitarDebito(porId, debito.inscricaoId, debito.origem);
     if (resultado.erro) break;
   }
 }
@@ -411,19 +484,24 @@ export async function usarCreditoNaInscricao(porId: string, inscricaoId: string,
   return { erro: r.semCredito ? "Esta pessoa não tem crédito de pacote disponível." : r.erro };
 }
 
-/** Quita um débito (ritual que a pessoa já frequentou) gastando um crédito dela. */
-export async function quitarDebito(porId: string, inscricaoId: string): Promise<ResultadoCredito> {
-  const r = await consumirCredito(inscricaoId, porId, "quitacao_debito");
+/** Gasta um crédito para quitar um débito, conforme a origem (inscrição de ritual ou presença de reunião). */
+function consumirParaDebito(origem: OrigemDebito, id: string, porId: string, observacao: string | null = null) {
+  return origem === "candidatura" ? consumirCreditoPresenca(id, porId, "quitacao_debito", observacao) : consumirCredito(id, porId, "quitacao_debito", observacao);
+}
+
+/** Quita um débito (ritual ou reunião que a pessoa já frequentou) gastando um crédito dela. */
+export async function quitarDebito(porId: string, inscricaoId: string, origem: OrigemDebito = "inscricao"): Promise<ResultadoCredito> {
+  const r = await consumirParaDebito(origem, inscricaoId, porId);
   if (r.ok) return { ok: "Débito quitado com um crédito." };
   return { erro: r.semCredito ? "Esta pessoa não tem crédito disponível. Lance um pacote ou confirme a contribuição avulsa." : r.erro };
 }
 
 /** O participante quita um débito dele com 1 crédito disponível do próprio saldo. */
-export async function quitarDebitoProprio(usuarioId: string, inscricaoId: string): Promise<ResultadoCredito> {
+export async function quitarDebitoProprio(usuarioId: string, inscricaoId: string, origem: OrigemDebito = "inscricao"): Promise<ResultadoCredito> {
   // Só débito em aberto da própria pessoa (confirmada, ritual já começou, sem crédito nem contribuição resolvida)
   const emAberto = await debitosEmAberto(usuarioId);
   if (!emAberto.some((d) => d.inscricaoId === inscricaoId)) return { erro: "Este débito não está mais em aberto." };
-  const r = await consumirCredito(inscricaoId, usuarioId, "quitacao_debito", "Quitado pelo participante");
+  const r = await consumirParaDebito(origem, inscricaoId, usuarioId, "Quitado pelo participante");
   if (r.ok) return { ok: "Débito quitado com 1 crédito." };
   return { erro: r.semCredito ? "Você não tem crédito disponível. Compre um pacote para quitar." : r.erro };
 }
@@ -434,7 +512,7 @@ export async function quitarTodosDebitosProprios(usuarioId: string): Promise<Res
   if (!debitos.length) return { erro: "Você não tem débitos em aberto." };
   let quitados = 0;
   for (const d of debitos) {
-    const r = await consumirCredito(d.inscricaoId, usuarioId, "quitacao_debito", "Quitado pelo participante");
+    const r = await consumirParaDebito(d.origem, d.inscricaoId, usuarioId, "Quitado pelo participante");
     if (!r.ok) break;
     quitados++;
   }
@@ -447,15 +525,51 @@ export async function quitarTodosDebitosProprios(usuarioId: string): Promise<Res
 // Saldo e débitos
 // ---------------------------------------------------------------------------------------------------------------
 
+/** De onde vem o débito: inscrição num ritual ou presença numa reunião (nesse caso `inscricaoId` guarda o id da presença). */
+export type OrigemDebito = "inscricao" | "candidatura";
+
 export type DebitoItem = {
   inscricaoId: string; usuarioId: string; eventoId: string; titulo: string; data: string; hora: string;
-  ritualNumero: number | null; pagamento: SituacaoPagamento;
+  ritualNumero: number | null; pagamento: SituacaoPagamento; origem: OrigemDebito;
 };
 
-/** Débitos em aberto (de uma pessoa ou de todas): inscrição confirmada em ritual que já começou, sem crédito nem contribuição resolvida. */
+/**
+ * Débitos em aberto (de uma pessoa ou de todas): inscrição confirmada em ritual que já começou, sem crédito nem contribuição
+ * resolvida, e presença confirmada em reunião que exige contribuição e já começou (fora da equipe escalada).
+ */
 export async function debitosEmAberto(usuarioIds?: string | string[]): Promise<DebitoItem[]> {
   const ids = usuarioIds === undefined ? null : [usuarioIds].flat();
   if (ids && !ids.length) return [];
+  const [rituais, reunioes] = await Promise.all([debitosDeInscricao(ids), debitosDePresenca(ids)]);
+  return [...rituais, ...reunioes].sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
+}
+
+/** Débitos de presença nas reuniões que exigem contribuição. Derivados na leitura, como os dos rituais. */
+async function debitosDePresenca(ids: string[] | null): Promise<DebitoItem[]> {
+  const tipos = await tiposDaRequisicao();
+  const tiposReuniao = tipos.filter((t) => t.fechado_guardioes);
+  if (!tiposReuniao.length) return [];
+  const agora = Date.now();
+  const tipoPorId = new Map(tipos.map((t) => [t.$id, t]));
+  const exigem = (await listarEventos({ tipos: tiposReuniao.map((t) => t.$id) }))
+    .filter((e) => inicioDe(e).getTime() <= agora && exigeContribuicaoReuniao(tipoPorId.get(e.tipo_id), e));
+  if (!exigem.length) return [];
+  const eventoPorId = new Map(exigem.map((e) => [e.$id, e]));
+  const donos = ids ? new Set(ids) : null;
+  const eventoIds = exigem.map((e) => e.$id);
+  const candidatas: Candidatura[] = [];
+  for (let i = 0; i < eventoIds.length; i += 100) {
+    candidatas.push(...(await listarTodos<Candidatura>(T.candidaturas, [Query.equal("evento_id", eventoIds.slice(i, i + 100)), Query.equal("situacao", "confirmada")])));
+  }
+  return candidatas.flatMap((c): DebitoItem[] => {
+    const e = eventoPorId.get(c.evento_id);
+    if (!e || (donos && !donos.has(c.usuario_id))) return [];
+    if (!ehDebitoPresenca(c, { equipeEscalada: equipeDaReuniao(e).has(c.usuario_id), exige: true, inicioMs: inicioDe(e).getTime(), agoraMs: agora })) return [];
+    return [{ inscricaoId: c.$id, usuarioId: c.usuario_id, eventoId: e.$id, titulo: e.titulo, data: e.data, hora: e.hora_inicio, ritualNumero: null, pagamento: "pendente", origem: "candidatura" }];
+  });
+}
+
+async function debitosDeInscricao(ids: string[] | null): Promise<DebitoItem[]> {
   const candidatas: Inscricao[] = [];
   for (let i = 0; i < (ids?.length ?? 1); i += 100) {
     candidatas.push(...(await listarTodos<Inscricao>(T.inscricoes, [
@@ -472,7 +586,7 @@ export async function debitosEmAberto(usuarioIds?: string | string[]): Promise<D
       if (!e || !ehDebito(i, consomeCredito(tipo), inicioDe(e).getTime(), agora)) return [];
       return [{
         inscricaoId: i.$id, usuarioId: i.usuario_id, eventoId: e.$id, titulo: e.titulo, data: e.data, hora: e.hora_inicio,
-        ritualNumero: tipo?.conta_como_ritual ? e.ritual_numero_geral : null, pagamento: i.pagamento,
+        ritualNumero: tipo?.conta_como_ritual ? e.ritual_numero_geral : null, pagamento: i.pagamento, origem: "inscricao",
       }];
     })
     .sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));

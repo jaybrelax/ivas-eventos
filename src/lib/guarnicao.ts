@@ -436,6 +436,11 @@ async function sairDaReuniao(evento: Pick<Evento, "$id" | "mestres" | "guardioes
   if (existente) {
     if (existente.situacao !== "confirmada") return false;
     await tablesDB.updateRow({ ...base, rowId: existente.$id, data: { situacao, alterado_por: alteradoPor } });
+    // Quem já tinha gasto crédito nesta reunião (RN007): o crédito volta ao sair. Import tardio: creditos.ts importa este arquivo.
+    if (existente.credito_id) {
+      const { devolverCreditoPresenca } = await import("./creditos");
+      await devolverCreditoPresenca({ $id: existente.$id, usuario_id: usuarioId, evento_id: evento.$id, credito_id: existente.credito_id }, alteradoPor, "Saiu da reunião").catch((e) => console.error("Devolver crédito da reunião:", e instanceof Error ? e.message : e));
+    }
     await tirarDosGuardioesDoDia(evento, usuarioId);
     return true;
   }

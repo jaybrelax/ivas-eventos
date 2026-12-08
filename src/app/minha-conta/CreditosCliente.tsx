@@ -290,10 +290,10 @@ function useQuitar() {
   return { pendente, rodar };
 }
 
-export function QuitarDebito({ inscricaoId }: { inscricaoId: string }) {
+export function QuitarDebito({ inscricaoId, origem = "inscricao" }: { inscricaoId: string; origem?: "inscricao" | "candidatura" }) {
   const { pendente, rodar } = useQuitar();
   return (
-    <BotaoConfirmar pergunta="Usar 1 crédito para quitar esta participação?" confirmar="Sim, quitar" alinhar="esquerda" disabled={pendente} aoConfirmar={() => rodar(() => quitarDebitoAction(inscricaoId))}
+    <BotaoConfirmar pergunta="Usar 1 crédito para quitar esta participação?" confirmar="Sim, quitar" alinhar="esquerda" disabled={pendente} aoConfirmar={() => rodar(() => quitarDebitoAction(inscricaoId, origem))}
       className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-white px-3 text-xs font-semibold text-red-800 ring-1 ring-red-200 transition hover:bg-red-100 disabled:opacity-60">
       <Ticket size={13} aria-hidden /> {pendente ? "Quitando…" : "Quitar com 1 crédito"}
     </BotaoConfirmar>

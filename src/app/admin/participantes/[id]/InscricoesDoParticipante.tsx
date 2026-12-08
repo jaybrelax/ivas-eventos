@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, StickyNote } from "lucide-react";
 import type { ItemInscricao } from "@/lib/inscricoes";
 import { dataCurta, formatarIdRitual } from "@/lib/format";
 import { urlImagem } from "@/lib/links";
@@ -73,6 +73,13 @@ export function InscricoesDoParticipante({
                   <span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span>
                   {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </span>
+                {/* Anotação feita para esta pessoa nesta participação, quando existir */}
+                {anotacoesPorInscricao[i.inscricaoId]?.trim() && (
+                  <span className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50/70 px-2.5 py-1.5 text-xs leading-snug text-stone-700 ring-1 ring-amber-100">
+                    <StickyNote size={13} className="mt-px shrink-0 text-amber-600" aria-hidden />
+                    <span className="line-clamp-3 whitespace-pre-line">{anotacoesPorInscricao[i.inscricaoId]}</span>
+                  </span>
+                )}
               </span>
               <ChevronRight size={18} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600" />
             </button>

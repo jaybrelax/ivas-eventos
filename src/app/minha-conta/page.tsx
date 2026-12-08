@@ -4,7 +4,7 @@ import { Gift, History, Package, Receipt, Ticket } from "lucide-react";
 import { Star } from "lucide-react";
 import { exigirSessao } from "@/lib/auth";
 import { urlImagem } from "@/lib/links";
-import { creditosESaldo, destinatariosRecentesCessao, historicoCreditos, pacotesComResumo, listarPlanos, saldoDoUsuario, type CreditoItem } from "@/lib/creditos";
+import { creditosESaldo, destinatariosRecentesCessao, historicoCreditos, pacotesComResumo, listarPlanos, rotulosDosCreditos, saldoDoUsuario, type CreditoItem } from "@/lib/creditos";
 import { resumoBonusAniversario } from "@/lib/bonus-aniversario";
 import { inscricoesAvaliadas } from "@/lib/depoimentos";
 import { pacoteInativo, ROTULO_ACAO, ROTULO_CREDITO, ROTULO_PACOTE, ROTULO_PACOTE_INATIVO } from "@/lib/creditos-rotulos";
@@ -235,6 +235,8 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
   const nome = (id: string | null) => (id ? (usuarios.get(id)?.nome ?? "Outra pessoa") : "");
   const eventoIds = [...new Set(movimentos.flatMap((m) => (m.evento_id ? [m.evento_id] : [])))];
   const eventos = new Map((eventoIds.length ? await listarEventos({ ids: eventoIds.slice(0, 100) }) : []).map((e) => [e.$id, e]));
+  // Número do crédito dentro do pacote (ex.: 1/5) de cada operação
+  const rotulosCredito = await rotulosDosCreditos(movimentos.flatMap((m) => (m.credito_id ? [m.credito_id] : []))).catch(() => new Map<string, string>());
   const negativo = saldo.saldo < 0;
   // Créditos agrupados por pacote; as preferências definem se recebidos podem ser cedidos novamente.
   const grupos = new Map<string, { id: string; nome: string; disponiveis: number; usados: number; aguardando: number; cedidos: number; recebidos: number; cediveis: number }>();
@@ -295,7 +297,7 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
               {saldo.debitosLista.map((d) => (
                 <li key={d.inscricaoId} className={saldo.disponiveis > 0 ? "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5" : undefined}>
                   <span>{d.ritualNumero ? `Ritual ${formatarIdRitual(d.ritualNumero, null, null)}: ` : ""}{d.titulo} · {dataCurta(d.data)}</span>
-                  {saldo.disponiveis > 0 && <QuitarDebito inscricaoId={d.inscricaoId} />}
+                  {saldo.disponiveis > 0 && <QuitarDebito inscricaoId={d.inscricaoId} origem={d.origem} />}
                 </li>
               ))}
             </ul>
@@ -346,7 +348,8 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
               // Na cessão, a outra pessoa aparece com uma miniatura do avatar antes do nome
               const outroId = m.acao === "cessao" ? (m.de_usuario === usuarioId ? m.para_usuario : m.de_usuario) : null;
               const outro = outroId ? usuarios.get(outroId) : undefined;
-              const detalhe = [e?.titulo, m.observacao].filter(Boolean).join(" · ");
+              const rotuloCredito = m.credito_id ? rotulosCredito.get(m.credito_id) : undefined;
+              const detalhe = [rotuloCredito ? `Crédito ${rotuloCredito}` : "", e?.titulo, m.observacao].filter(Boolean).join(" · ");
               return (
                 <li key={m.$id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <Ticket size={16} className="mt-0.5 shrink-0 text-mata-600" aria-hidden />
