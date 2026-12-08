@@ -5,6 +5,7 @@
 //
 // Colunas:
 //   tipos_evento.contribuicao_reuniao   boolean, padrão true   (padrão das reuniões do tipo)
+//   tipos_evento.contribuicao_ritual    boolean, padrão true   (rituais com guarnição debitam 1 crédito)
 //   eventos.exige_contribuicao          boolean, sem padrão     (null = segue o tipo)
 //   candidaturas.credito_id             string(64)              (crédito usado na presença)
 //   candidaturas.contribuicao_dispensada boolean, padrão false  (coordenação dispensou a pessoa)
@@ -24,6 +25,7 @@ const checar = process.argv.includes("--check");
 
 const COLUNAS = [
   { tabela: "tipos_evento", chave: "contribuicao_reuniao", criar: (b) => db.createBooleanColumn({ ...b, key: "contribuicao_reuniao", required: false, xdefault: true }) },
+  { tabela: "tipos_evento", chave: "contribuicao_ritual", criar: (b) => db.createBooleanColumn({ ...b, key: "contribuicao_ritual", required: false, xdefault: true }) },
   { tabela: "eventos", chave: "exige_contribuicao", criar: (b) => db.createBooleanColumn({ ...b, key: "exige_contribuicao", required: false }) },
   { tabela: "candidaturas", chave: "credito_id", criar: (b) => db.createStringColumn({ ...b, key: "credito_id", size: 64, required: false }) },
   { tabela: "candidaturas", chave: "contribuicao_dispensada", criar: (b) => db.createBooleanColumn({ ...b, key: "contribuicao_dispensada", required: false, xdefault: false }) },

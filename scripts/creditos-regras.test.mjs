@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  bloqueioCancelarPacote, bloqueioCessao, ehDebitoPresenca, exigeContribuicaoReuniao, presencaPodeReceberCredito, calcularSaldo, consomeCredito, ehDebito, escolherCredito, lerQuantidade,
+  bloqueioCancelarPacote, bloqueioCessao, ehDebitoPresenca, exigeContribuicaoReuniao, presencaPodeReceberCredito, calcularSaldo, consomeCredito, debitaCreditoRitual, ehDebito, escolherCredito, lerQuantidade,
   limiteCessao, ordemDeUso, ordemDoCredito, podeReceberCredito, rotuloCredito, transicaoPacote, QUANTIDADE_MAXIMA,
 } from "../src/lib/creditos-regras.ts";
 
@@ -27,6 +27,10 @@ test("só ritual aberto ao público consome crédito", () => {
   assert.equal(consomeCredito({ ...ritual, conta_como_ritual: false }), false);
   assert.equal(consomeCredito({ ...ritual, aberto_publico: false }), false);
   assert.equal(consomeCredito({ ...ritual, fechado_guardioes: true }), false);
+  assert.equal(debitaCreditoRitual(ritual), true);
+  assert.equal(debitaCreditoRitual({ ...ritual, contribuicao_ritual: null }), true);
+  assert.equal(debitaCreditoRitual({ ...ritual, contribuicao_ritual: false }), false);
+  assert.equal(debitaCreditoRitual({ ...ritual, conta_como_ritual: false, contribuicao_ritual: true }), false);
   assert.equal(consomeCredito(undefined), false);
 });
 

@@ -342,3 +342,12 @@ html[data-tema="floresta"][data-tema-ivas="escuro"] .cartao-experiencia {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), var(--shadow-cartao);
 }
 html[data-tema="floresta"][data-tema-ivas="escuro"] .cartao-experiencia img { --tw-ring-color: rgb(159 208 199 / 0.35); }
+
+/* Bônus de aniversário: mantém o lilás da identidade do bônus (o lilás no crédito é do pacote) */
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-aniversario {
+  background-color: rgb(168 85 247 / 0.22) !important;
+  color: #f0e1ff !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-aniversario svg {
+  color: #e9c8ff !important;
+}

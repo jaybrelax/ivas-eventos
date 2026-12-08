@@ -1177,6 +1177,13 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
   background-color: rgb(198 138 49 / 0.18) !important;
   color: #f2c97c !important;
 }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-aniversario {
+  background-color: rgb(168 85 247 / 0.22) !important;
+  color: #f0e1ff !important;
+}
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-aniversario svg {
+  color: #e9c8ff !important;
+}
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-avatar,
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .lista-presenca-evento .avatar-presenca-sem-aro {
   --tw-ring-shadow: 0 0 transparent !important;
@@ -2774,3 +2781,11 @@ html[data-tema-ivas="escuro"] .menu-admin-aba .menu-admin-aba-ponta-dir { backgr
 html[data-tema-ivas="escuro"] .credito-cedido { background-color: var(--color-ouro-400) !important; }
 /* Escuro: usado em azul (o cedido ficou com o mostarda) */
 html[data-tema-ivas="escuro"] .credito-usado { background-color: #4a5573 !important; }
+
+/* Compra de pacote: chama atenção para o comprovante depois de copiar o Pix */
+@keyframes comprovante-pulso {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(139 92 246 / 0.45); }
+  50% { box-shadow: 0 0 0 8px rgb(139 92 246 / 0); }
+}
+.comprovante-destaque { animation: comprovante-pulso 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .comprovante-destaque { animation: none; } }

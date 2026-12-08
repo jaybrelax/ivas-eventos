@@ -441,9 +441,9 @@ async function AbaHistorico({ filtros, paginas, q }: { filtros: { usuario: strin
   return (
     <>
       {/* Busca à esquerda e Exportar CSV à direita, fora e acima do cartão */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <BuscaCreditos className="w-full sm:max-w-sm sm:flex-1" />
-        <div className="max-lg:w-full max-lg:[&>button]:w-full">
+      <div className="mb-3 flex items-center justify-between gap-2 sm:flex-wrap sm:gap-3">
+        <BuscaCreditos className="min-w-0 flex-1 sm:max-w-sm sm:flex-1" />
+        <div className="shrink-0">
         <ExportarHistoricoCsv
           nomeArquivo="historico-creditos.csv"
           cabecalho={["Data", "Ação", "Pessoa", "Ritual", "Pacote", "Feito por", "Detalhe"]}

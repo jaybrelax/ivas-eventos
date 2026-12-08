@@ -33,6 +33,10 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
   const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
   const plano = planos.find((p) => p.id === planoId) ?? null;
   const painelRef = useRef<HTMLDivElement>(null);
+  const comprovanteRef = useRef<HTMLDivElement>(null);
+  // Depois de copiar o Pix, destaca o comprovante para a pessoa lembrar de voltar e anexar
+  const [lembrarComprovante, setLembrarComprovante] = useState(false);
+  const destacarComprovante = lembrarComprovante && !local;
 
   // Ao abrir a escolha de pacotes, rola a página até o painel inteiro ficar visível
   useEffect(() => {
@@ -52,7 +56,7 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
     );
   }
 
-  const fechar = () => { setAberto(false); setPlanoId(null); };
+  const fechar = () => { setAberto(false); setPlanoId(null); setLembrarComprovante(false); };
 
   return (
     <div ref={painelRef} data-painel className="scroll-mt-24 w-full basis-full space-y-4">
@@ -111,17 +115,17 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
           </div>
 
           {chavePix
-            ? <CartaoPix chave={chavePix} valor={plano.valor} descricao={plano.nome} qrMenor />
+            ? <CartaoPix chave={chavePix} valor={plano.valor} descricao={plano.nome} qrMenor onCopiado={() => { setLembrarComprovante(true); setTimeout(() => comprovanteRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); }} />
             : <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200">A chave Pix ainda não está cadastrada. Fale com a coordenação para pagar.</p>}
 
-          <div className="space-y-1.5">
-            <p className="text-xs font-medium text-stone-600">Comprovante (opcional)</p>
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-stone-200 bg-stone-50 p-3 transition hover:border-mata-300">
+          <div ref={comprovanteRef} className="scroll-mt-24 space-y-1.5">
+            <p className={`text-xs font-medium ${destacarComprovante ? "text-violet-700" : "text-stone-600"}`}>{destacarComprovante ? "Pix copiado! Agora anexe o comprovante" : "Comprovante (opcional)"}</p>
+            <label className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed p-3 transition ${destacarComprovante ? "comprovante-destaque border-violet-500 bg-violet-50 ring-4 ring-violet-500/25" : "border-stone-200 bg-stone-50 hover:border-mata-300"}`}>
               {local
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={local} alt="Comprovante escolhido" className="h-14 w-14 rounded-lg object-cover" />
-                : <span className="grid h-14 w-14 place-items-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200"><ImagePlus size={20} /></span>}
-              <span className="text-xs text-stone-500">{local ? "Toque para trocar a imagem" : "Toque para enviar a imagem do comprovante"}</span>
+                ? <img src={local} alt="Comprovante escolhido" className="size-14 shrink-0 rounded-lg object-cover" />
+                : <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200"><ImagePlus size={20} /></span>}
+              <span className={`text-xs ${destacarComprovante ? "font-semibold text-violet-700" : "text-stone-500"}`}>{local ? "Toque para trocar a imagem" : destacarComprovante ? "Já pagou? Toque aqui, anexe o comprovante e finalize para concluir seu pedido" : "Toque para enviar a imagem do comprovante"}</span>
               <input type="file" name="comprovante" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
             </label>
             {otimizando && <p className="text-xs text-stone-500">Otimizando a imagem…</p>}
@@ -139,7 +143,7 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
             <p className="mt-1.5 text-amber-800">Os créditos ficam disponíveis assim que a coordenação confirmar o pagamento.</p>
           </div>
           <div className="flex gap-2">
-            <button type="button" className="btn-secundario flex-1" onClick={() => setPlanoId(null)} disabled={pendente}><ArrowLeft size={15} aria-hidden /> Voltar</button>
+            <button type="button" className="btn-secundario flex-1" onClick={() => { setPlanoId(null); setLembrarComprovante(false); }} disabled={pendente}><ArrowLeft size={15} aria-hidden /> Voltar</button>
             <button type="submit" disabled={pendente || otimizando || !!msg?.ok} className="btn flex-1 bg-violet-600 text-white hover:bg-violet-700">
               {pendente ? <><Upload size={15} className="animate-pulse" aria-hidden /> Enviando…</> : "Finalizar"}
             </button>

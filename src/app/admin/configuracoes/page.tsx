@@ -111,7 +111,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
                 scroll={false}
                 aria-current={ativa ? "page" : undefined}
                 className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap transition ${
-                  ativa ? "bg-white text-stone-900 shadow-sm ring-1 ring-stone-200" : "text-stone-600 hover:bg-white/70 hover:text-stone-900"
+                  ativa ? "bg-white text-stone-900 shadow-sm ring-1 ring-stone-200" : "text-stone-600 hover:bg-stone-900/5 hover:text-stone-900"
                 }`}
               >
                 <Icone size={16} className={ativa ? "text-mata-600" : "text-stone-400"} />

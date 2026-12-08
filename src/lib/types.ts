@@ -73,6 +73,8 @@ export type TipoEvento = {
   /** Só guardiões logados podem se inscrever. */ fechado_guardioes: boolean; ordem: number;
   /** Reunião: debita 1 crédito de quem participar (padrão do tipo; cada reunião pode mudar). Padrão: ligado. */
   contribuicao_reuniao?: boolean | null;
+  /** Ritual com guarnição: debita 1 crédito de quem participa (padrão do tipo). Ligado quando não definido. */
+  contribuicao_ritual?: boolean | null;
 };
 
 /** Tag de evento: o texto dela complementa a descrição de todos os eventos que a usam. */

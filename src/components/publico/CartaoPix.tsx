@@ -11,7 +11,7 @@ const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency"
  * Chave Pix com botão de copiar. Com `valor`, o QR Code e o botão usam o mesmo código Pix com valor.
  * Aparece na janela “Participar” e na compra de pacotes.
  */
-export function CartaoPix({ chave, valor, descricao, exibirChave = true, qrMenor = false, onFechar }: { chave: ChavePix; valor?: number | null; descricao?: string; exibirChave?: boolean; qrMenor?: boolean; onFechar?: () => void }) {
+export function CartaoPix({ chave, valor, descricao, exibirChave = true, qrMenor = false, onFechar, onCopiado }: { chave: ChavePix; valor?: number | null; descricao?: string; exibirChave?: boolean; qrMenor?: boolean; onFechar?: () => void; onCopiado?: () => void }) {
   const [copiado, setCopiado] = useState(false);
   const [qr, setQr] = useState<{ imagem: string; codigo: string } | null>(null);
   const [erroQr, setErroQr] = useState(false);
@@ -41,6 +41,7 @@ export function CartaoPix({ chave, valor, descricao, exibirChave = true, qrMenor
     try {
       await navigator.clipboard.writeText(textoCopiar);
       setCopiado(true);
+      onCopiado?.();
       setTimeout(() => setCopiado(false), 2500);
     } catch { /* sem permissão: o texto continua selecionável */ }
   };

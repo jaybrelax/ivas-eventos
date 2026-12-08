@@ -20,6 +20,8 @@ export type TipoItem = {
   fechado_guardioes?: boolean | null;
   /** Reunião: debita 1 crédito de quem participar (padrão do tipo). Ligado quando não definido. */
   contribuicao_reuniao?: boolean | null;
+  /** Ritual com guarnição: debita 1 crédito de quem participa (padrão do tipo). Ligado quando não definido. */
+  contribuicao_ritual?: boolean | null;
 };
 
 const CORES = ["#7c3aed", "#4f46e5", "#2563eb", "#0891b2", "#16a34a", "#ca8a04", "#ea580c", "#dc2626", "#db2777", "#57534e"];
@@ -113,6 +115,8 @@ function PainelTipo({ tipo, usos, onFechar }: { tipo: TipoItem | null; usos: num
     tipo ? (tipo.fechado_guardioes ? "guardioes" : tipo.aberto_publico === false ? null : "publico") : "publico",
   );
   const [nome, setNome] = useState(tipo?.nome ?? "");
+  // Controlado: o bloco de contribuição do ritual depende de “Conta como ritual”
+  const [ritual, setRitual] = useState(tipo?.conta_como_ritual ?? false);
   const [cor, setCor] = useState(tipo?.cor ?? CORES[0]);
   const [icone, setIcone] = useState(tipo?.icone ?? "flame");
   const [erroExcluir, setErroExcluir] = useState<string>();
@@ -195,7 +199,7 @@ function PainelTipo({ tipo, usos, onFechar }: { tipo: TipoItem | null; usos: num
           </div>
 
           <div className="space-y-2.5">
-            <Interruptor nome="conta_como_ritual" titulo="Conta como ritual" texto="Entra na numeração automática e tem guarnição." inicial={tipo?.conta_como_ritual ?? false} />
+            <Interruptor nome="conta_como_ritual" titulo="Conta como ritual" texto="Entra na numeração automática e tem guarnição." checked={ritual} aoMudar={setRitual} />
             <Interruptor nome="ativo" titulo="Ativo" texto="Desligado, o tipo some da escolha em eventos novos." inicial={tipo?.ativo ?? true} />
           </div>
 
@@ -219,6 +223,18 @@ function PainelTipo({ tipo, usos, onFechar }: { tipo: TipoItem | null; usos: num
             </div>
             <p className="ajuda">As duas opções se excluem: ligar uma desliga a outra.</p>
           </div>
+
+          {ritual && acesso === "publico" ? (
+            <div>
+              <span className="rotulo">Contribuição no ritual</span>
+              <Interruptor
+                nome="contribuicao_ritual"
+                titulo="Debitar 1 crédito de quem participar"
+                texto="Rituais com guarnição: quem se inscreve gasta 1 crédito. Desligado, a inscrição não debita nem gasta crédito."
+                inicial={tipo?.contribuicao_ritual ?? true}
+              />
+            </div>
+          ) : (tipo?.contribuicao_ritual ?? true) ? <input type="hidden" name="contribuicao_ritual" value="on" /> : null}
 
           {acesso === "guardioes" ? (
             <div>

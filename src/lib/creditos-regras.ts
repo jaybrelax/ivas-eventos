@@ -18,13 +18,18 @@ export function limiteCessao(saldo: number): number {
   return Number.isFinite(saldo) ? Math.max(0, Math.floor(saldo / 2)) : 0;
 }
 
-type TipoParaCredito = { conta_como_ritual: boolean; aberto_publico: boolean; fechado_guardioes: boolean };
+type TipoParaCredito = { conta_como_ritual: boolean; aberto_publico: boolean; fechado_guardioes: boolean; contribuicao_ritual?: boolean | null };
 type InscricaoParaCredito = { situacao: SituacaoInscricao; pagamento: SituacaoPagamento; credito_id?: string | null };
 type CreditoOrdenavel = { situacao: SituacaoCredito; ordem: number | null; numero: number; $createdAt?: string };
 
 /** O evento consome crédito: é ritual (conta como ritual) e aceita inscrição de participantes. */
 export function consomeCredito(tipo: TipoParaCredito | null | undefined): boolean {
   return !!tipo && tipo.conta_como_ritual && tipo.aberto_publico && !tipo.fechado_guardioes;
+}
+
+/** Ritual com guarnição que debita 1 crédito de quem participa. Ligado quando o tipo não definiu. */
+export function debitaCreditoRitual(tipo: TipoParaCredito | null | undefined): boolean {
+  return consomeCredito(tipo) && (tipo!.contribuicao_ritual ?? true);
 }
 
 /**

@@ -5,7 +5,7 @@ import { AppwriteException, ID, Query } from "node-appwrite";
 import { createAdminClient } from "./appwrite";
 import { COMPROVANTES_BUCKET_ID, DB_ID, TABLES } from "./config";
 import {
-  bloqueioCancelarPacote, bloqueioCessao, bloqueioEditarSituacao, calcularSaldo, consomeCredito, creditosParaRemover, ehDebito, ehDebitoPresenca, exigeContribuicaoReuniao, ordemDeUso,
+  bloqueioCancelarPacote, bloqueioCessao, bloqueioEditarSituacao, calcularSaldo, consomeCredito, creditosParaRemover, debitaCreditoRitual, ehDebito, ehDebitoPresenca, exigeContribuicaoReuniao, ordemDeUso,
   limiteCessao, ordemDoCredito, podeReceberCredito, rotuloCredito, situacaoDoCredito, transicaoPacote, travaOrfa, type SaldoCredito,
 } from "./creditos-regras";
 import { getInstituto, listar, listarEventos, listarTipos, simples } from "./data";
@@ -429,7 +429,7 @@ export async function aplicarEmInscricoesFuturas(usuarioId: string, porId: strin
   const futuras = abertas
     .flatMap((i) => {
       const e = eventoPorId.get(i.evento_id);
-      return e && consomeCredito(tipoPorId.get(e.tipo_id)) && inicioDe(e).getTime() > Date.now() ? [{ i, inicio: inicioDe(e).getTime() }] : [];
+      return e && debitaCreditoRitual(tipoPorId.get(e.tipo_id)) && inicioDe(e).getTime() > Date.now() ? [{ i, inicio: inicioDe(e).getTime() }] : [];
     })
     .sort((a, b) => a.inicio - b.inicio);
   let aplicados = 0;
@@ -583,7 +583,7 @@ async function debitosDeInscricao(ids: string[] | null): Promise<DebitoItem[]> {
     .flatMap((i): DebitoItem[] => {
       const e = eventoPorId.get(i.evento_id);
       const tipo = e ? tipoPorId.get(e.tipo_id) : undefined;
-      if (!e || !ehDebito(i, consomeCredito(tipo), inicioDe(e).getTime(), agora)) return [];
+      if (!e || !ehDebito(i, debitaCreditoRitual(tipo), inicioDe(e).getTime(), agora)) return [];
       return [{
         inscricaoId: i.$id, usuarioId: i.usuario_id, eventoId: e.$id, titulo: e.titulo, data: e.data, hora: e.hora_inicio,
         ritualNumero: tipo?.conta_como_ritual ? e.ritual_numero_geral : null, pagamento: i.pagamento, origem: "inscricao",

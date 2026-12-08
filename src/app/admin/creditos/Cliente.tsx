@@ -439,8 +439,9 @@ export function ExportarHistoricoCsv({ cabecalho, linhas, nomeArquivo }: { cabec
     URL.revokeObjectURL(url);
   };
   return (
-    <button type="button" onClick={exportar} disabled={!linhas.length} className="btn-secundario h-9 px-3 text-sm">
-      <Download size={15} aria-hidden /> Exportar CSV
+    // Celular: ícone quadrado ao lado da busca (mesma altura); a partir de sm mostra o texto
+    <button type="button" onClick={exportar} disabled={!linhas.length} aria-label="Exportar CSV" title="Exportar CSV" className="btn-secundario h-11 w-11 shrink-0 px-0 text-sm sm:h-9 sm:w-auto sm:px-3">
+      <Download size={15} aria-hidden /> <span className="hidden sm:inline">Exportar CSV</span>
     </button>
   );
 }

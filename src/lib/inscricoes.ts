@@ -4,7 +4,7 @@ import { createAdminClient } from "./appwrite";
 import { COMPROVANTES_BUCKET_ID, DB_ID, TABLES } from "./config";
 import { consumirCredito, devolverCredito } from "./creditos";
 import { deveAguardarEscolhaDoBonus, devolverBonusAniversario } from "./bonus-aniversario";
-import { consomeCredito } from "./creditos-regras";
+import { debitaCreditoRitual } from "./creditos-regras";
 import { getEvento, listar, listarEventos, listarTipos } from "./data";
 import { hoje } from "./format";
 import { HORAS_LIMITE_CANCELAMENTO, inicioDe, prazoCancelamento } from "./guarnicao";
@@ -166,7 +166,7 @@ async function ajustarCreditos(eventoId: string, promovidas: Inscricao[], rebaix
     const evento = await getEvento(eventoId);
     if (!evento) return;
     const tipo = (await listarTipos()).find((t) => t.$id === evento.tipo_id);
-    if (!consomeCredito(tipo)) return;
+    if (!debitaCreditoRitual(tipo)) return;
     for (const insc of rebaixadas) if (insc.credito_id) await devolverCredito(insc, alteradoPor ?? insc.usuario_id);
     for (const insc of promovidas) {
       // No mês do aniversário, a pessoa escolhe entre o bônus e o pacote no modal.
