@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Gift, StickyNote } from "lucide-react";
+import { ChevronRight, Gift, StickyNote, Ticket } from "lucide-react";
 import type { ItemInscricao } from "@/lib/inscricoes";
 import type { PresencaReuniao } from "@/lib/guarnicao";
 import { dataCurta, formatarIdRitual } from "@/lib/format";
@@ -50,7 +50,10 @@ export function InscricoesDoParticipante({
   // Guarda só o id: depois de cada ação o modal mostra os dados atualizados da página
   const [aberta, setAberta] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok?: string; erro?: string }>();
+  // Mostra as 5 participações mais recentes; "Carregar mais" revela de 5 em 5
+  const [limite, setLimite] = useState(5);
   const atual = itens.find((i) => i.inscricaoId === aberta);
+  const total = itens.length + reunioes.length;
 
   if (!itens.length && !reunioes.length) return <p className="px-5 py-10 text-center text-sm text-stone-400 sm:px-6">Nenhuma inscrição ainda.</p>;
 
@@ -61,7 +64,7 @@ export function InscricoesDoParticipante({
         {[
           ...itens.map((i) => ({ tipo: "inscricao" as const, ordem: i.data + i.hora, i })),
           ...reunioes.map((r) => ({ tipo: "reuniao" as const, ordem: r.data + r.hora, r })),
-        ].sort((a, b) => b.ordem.localeCompare(a.ordem)).map((x) => x.tipo === "reuniao" ? (
+        ].sort((a, b) => b.ordem.localeCompare(a.ordem)).slice(0, limite).map((x) => x.tipo === "reuniao" ? (
           <li key={`reuniao-${x.r.candidaturaId}`}>
             <Link
               href={`/admin/eventos/${x.r.eventoId}`}
@@ -79,7 +82,7 @@ export function InscricoesDoParticipante({
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   {x.r.reuniao && <span className="chip tag-reuniao-ficha bg-sky-50 text-sky-800">Reunião</span>}
                   <span className={`chip ${x.r.papel ? "tag-equipe-ficha bg-sky-50 text-sky-800" : x.r.situacao === "espera" ? "bg-amber-50 text-amber-700" : "bg-mata-100 text-mata-800"}`}>{x.r.papel === "mestre" ? "Mestre" : x.r.papel === "guardiao" ? "Guardião" : x.r.situacao === "espera" ? "Lista de espera" : "Presença"}</span>
-                  {CONTRIBUICAO_REUNIAO[x.r.contribuicao] && <span className={`chip ${CONTRIBUICAO_REUNIAO[x.r.contribuicao]!.cor}`}>{CONTRIBUICAO_REUNIAO[x.r.contribuicao]!.rotulo}</span>}
+                  {CONTRIBUICAO_REUNIAO[x.r.contribuicao] && <span className={`chip gap-1 ${CONTRIBUICAO_REUNIAO[x.r.contribuicao]!.cor}`}>{x.r.contribuicao === "credito" && <Ticket size={11} strokeWidth={2.3} className="shrink-0" aria-hidden />}{CONTRIBUICAO_REUNIAO[x.r.contribuicao]!.rotulo}</span>}
                 </span>
               </span>
               <ChevronRight size={18} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600" />
@@ -90,8 +93,9 @@ export function InscricoesDoParticipante({
             <button
               type="button"
               onClick={() => { setMsg(undefined); setAberta(i.inscricaoId); }}
-              className="group flex w-full items-center gap-3.5 rounded-2xl border border-stone-200/80 bg-white p-2.5 pr-3 text-left transition hover:border-mata-200 hover:bg-mata-50/40 hover:shadow-sm"
+              className="group block w-full rounded-2xl border border-stone-200/80 bg-white p-2.5 pr-3 text-left transition hover:border-mata-200 hover:bg-mata-50/40 hover:shadow-sm"
             >
+              <span className="flex items-center gap-3.5">
               {/* Miniatura quadrada da capa, na versão reduzida */}
               <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200">
                 {i.capa && (
@@ -110,19 +114,27 @@ export function InscricoesDoParticipante({
                   <span className={`chip ${i.papel && i.situacao === "confirmada" ? "tag-equipe-ficha bg-sky-50 text-sky-800" : SITUACAO[i.situacao].cor}`}>{i.papel && i.situacao === "confirmada" ? (i.papel === "mestre" ? "Mestre" : "Guardião") : SITUACAO[i.situacao].rotulo}</span>
                   {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${i.pagamento === "aniversario" ? "tag-bonus-ficha" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{i.pagamento === "aniversario" && <Gift size={11} strokeWidth={2.3} className="shrink-0" aria-hidden />}{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </span>
-                {/* Anotação feita para esta pessoa nesta participação, quando existir */}
-                {anotacoesPorInscricao[i.inscricaoId]?.trim() && (
-                  <span className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50/70 px-2.5 py-1.5 text-xs leading-snug text-stone-700 ring-1 ring-amber-100">
-                    <StickyNote size={13} className="mt-px shrink-0 text-amber-600" aria-hidden />
-                    <span className="line-clamp-3 whitespace-pre-line">{anotacoesPorInscricao[i.inscricaoId]}</span>
-                  </span>
-                )}
               </span>
               <ChevronRight size={18} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600" />
+              </span>
+              {/* Anotação feita para esta pessoa nesta participação: abaixo da capa, na largura toda, só com divisor */}
+              {anotacoesPorInscricao[i.inscricaoId]?.trim() && (
+                <span className="mt-2.5 flex items-start gap-2 border-t border-stone-200/80 px-0.5 pt-2.5 text-xs leading-snug text-stone-600">
+                  <StickyNote size={13} className="mt-px shrink-0 text-amber-600" aria-hidden />
+                  <span className="line-clamp-3 whitespace-pre-line">{anotacoesPorInscricao[i.inscricaoId]}</span>
+                </span>
+              )}
             </button>
           </li>
         ))(x.i))}
       </ul>
+      {total > limite && (
+        <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+          <button type="button" onClick={() => setLimite((l) => l + 5)} className="btn-secundario h-10 w-full justify-center text-sm">
+            Carregar mais <span className="tabular-nums text-stone-500">({Math.min(5, total - limite)} de {total - limite} restantes)</span>
+          </button>
+        </div>
+      )}
 
       {atual && (
         <ModalInscricao

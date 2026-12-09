@@ -75,7 +75,7 @@ function PainelPacote({ item, aoFechar, aoFecharCompleto }: { item: Plano | null
 
   return createPortal(<div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-pacote">
     <div className="gaveta-fundo fixed inset-0 bg-stone-950/60" onClick={fechar} aria-hidden />
-    <div className="gaveta-direita absolute inset-y-0 right-0 z-10 flex h-full w-full max-w-md flex-col overflow-hidden border border-stone-200 bg-white text-stone-900 shadow-2xl sm:rounded-l-2xl max-sm:border-0">
+    <div className="gaveta-direita absolute inset-y-0 right-0 z-10 flex h-full w-full max-w-md flex-col overflow-hidden border border-stone-200 bg-white text-stone-900 shadow-2xl max-sm:border-0">
       <header className="flex shrink-0 items-center gap-3 border-b border-stone-100 px-5 py-4">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-mata-50 text-mata-700"><Package size={21} aria-hidden /></span>
         <div className="min-w-0 flex-1"><h2 id="titulo-modal-pacote" className="cartao-titulo">{item ? "Editar pacote" : "Novo pacote"}</h2><p className="truncate text-sm text-stone-500">{item?.nome ?? "Configure um pacote de créditos"}</p></div>
@@ -97,7 +97,7 @@ function PainelPacote({ item, aoFechar, aoFecharCompleto }: { item: Plano | null
           <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-stone-200 px-3 py-2.5"><input type="checkbox" name="destaque" defaultChecked={item?.destaque ?? false} className="mt-0.5 h-5 w-5 accent-mata-700" /><span><span className="block text-sm font-medium text-stone-800">Destaque</span><span className="block text-xs text-stone-500">O card do pacote ganha um destaque especial na hora da compra.</span></span></label>
         </div>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-white px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-stone-100 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           {item ? <BotaoConfirmar pergunta={`Excluir ${item.nome}?`} acima alinhar="esquerda" disabled={excluindo || salvando} title="Excluir pacote" aoConfirmar={() => iniciarExclusao(async () => { try { const resultado = await excluirItem("planosPacote", item.$id); if (resultado?.erro) setErroExcluir(resultado.erro); else fechar(); } catch { setErroExcluir("Não foi possível excluir o pacote."); } })} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-red-700 hover:bg-red-50"><Trash2 size={16} aria-hidden /> Excluir</BotaoConfirmar> : <span />}
           <div className="flex gap-2"><button type="button" onClick={fechar} className="btn-secundario min-h-11">Cancelar</button><button type="submit" disabled={salvando || excluindo} className="btn-primario min-h-11">{salvando ? "Salvando…" : item ? "Salvar alterações" : "Criar pacote"}</button></div>
         </div>

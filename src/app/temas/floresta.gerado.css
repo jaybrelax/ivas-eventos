@@ -1690,3 +1690,11 @@ html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .tag-equipe-ficha {
   color: #a9cdff !important;
   box-shadow: inset 0 0 0 1px rgb(125 183 255 / 0.35) !important;
 }
+@media (min-width: 1024px) {
+  html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .gaveta-lancar {
+    background: var(--esc-fundo-2) !important;
+    border-color: var(--esc-borda) !important;
+  }
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-rodape,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .gaveta-lancar > div:last-child { border-color: var(--esc-borda) !important; }

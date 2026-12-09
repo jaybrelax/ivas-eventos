@@ -319,7 +319,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
             <section className="cartao overflow-hidden p-0 sm:p-0">
               <div className="border-b border-stone-100 px-5 py-4 sm:px-6">
                 <h2 className="cartao-titulo">Inscrições e contribuições</h2>
-                <p className="cartao-sub">Toque numa participação para ver a contribuição, o comprovante e as ações.</p>
+                <p className="cartao-sub">Últimas 5 participações. Toque numa para ver a contribuição, o comprovante e as ações.</p>
               </div>
               <InscricoesDoParticipante itens={itens} reunioes={[...reunioes, ...naEquipe]} pessoa={{ id, nome, foto: p.foto_file_id }} anotacoesPorInscricao={anotacoesPorInscricao} historicoContribuicoes={trilhaContribuicoes} valorContribuicao={instituto.valor_contribuicao ?? null} podeIsentar={eu.perfil === "admin"} chavePix={pix.find((c) => c.padrao) ?? pix[0] ?? null} saldoCredito={credito ? { disponiveis: credito.saldo.disponiveis, debitos: credito.saldo.debitos, saldo: credito.saldo.saldo } : null} />
             </section>

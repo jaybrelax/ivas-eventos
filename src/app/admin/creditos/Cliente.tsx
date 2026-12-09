@@ -128,7 +128,7 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Editar pacote">
       <div className="modal-pacote-backdrop gaveta-fundo fixed inset-0 bg-stone-950/60" onClick={() => setEditando(false)} />
       <form
-        className="modal-pacote-editor gaveta-direita absolute inset-y-0 right-0 z-10 flex h-full w-full max-w-md flex-col overflow-hidden rounded-l-2xl border border-stone-200 bg-white text-left shadow-2xl max-sm:max-w-none max-sm:rounded-none max-sm:border-0"
+        className="modal-pacote-editor gaveta-direita absolute inset-y-0 right-0 z-10 flex h-full w-full max-w-md flex-col overflow-hidden border border-stone-200 bg-white text-left shadow-2xl max-sm:max-w-none max-sm:border-0"
         onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); rodar(async () => { const r = await editarPacoteAction(pacoteId, fd); if (r.ok) setEditando(false); return r; }); }}
       >
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-5 max-sm:pt-[max(1.25rem,env(safe-area-inset-top))]">
@@ -220,7 +220,7 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
         </dl>
         <HistoricoConsumo pacoteId={pacoteId} />
         </div>
-        <div className="modal-pacote-rodape flex shrink-0 items-center justify-between gap-2 border-t border-stone-100 bg-white px-5 py-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="modal-pacote-rodape flex shrink-0 items-center justify-between gap-2 border-t border-stone-100 px-5 py-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {situacao === "pago" ? <span /> : <BotaoConfirmar pergunta="Excluir este pacote e seus créditos? Não dá para desfazer." confirmar="Sim, excluir" acima alinhar="esquerda" aoConfirmar={() => rodar(async () => { const r = await excluirPacoteAction(pacoteId); if (r.ok) setEditando(false); return r; })} disabled={pendente} className="btn-fantasma h-9 px-2.5 text-xs text-red-700">
             <Trash2 size={14} aria-hidden /> Excluir
           </BotaoConfirmar>}
@@ -342,7 +342,7 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
     <div className="gaveta-fundo fixed inset-0 z-40 hidden bg-stone-950/60 lg:block" onClick={() => setAberto(false)} aria-hidden />
     <form
       data-lancar-aberto
-      className="w-full rounded-2xl border border-stone-200 bg-white shadow-sm lg:gaveta-direita-lg lg:fixed lg:inset-y-0 lg:right-0 lg:z-50 lg:flex lg:max-w-md lg:flex-col lg:overflow-hidden lg:rounded-none lg:rounded-l-2xl lg:border-0 lg:shadow-2xl"
+      className="gaveta-lancar w-full rounded-2xl border border-stone-200 bg-white shadow-sm lg:gaveta-direita-lg lg:fixed lg:inset-y-0 lg:right-0 lg:z-50 lg:flex lg:max-w-md lg:flex-col lg:overflow-hidden lg:rounded-none lg:border-0 lg:shadow-2xl"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -424,7 +424,7 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
       </div>
       <p className="ajuda">Sem marcar, o pacote fica aguardando e os créditos só liberam quando você confirmar o pagamento.</p>
       </div>
-      <div className="flex justify-end gap-2 px-4 pb-4 lg:shrink-0 lg:border-t lg:border-stone-100 lg:bg-white lg:px-5 lg:py-3.5">
+      <div className="flex justify-end gap-2 px-4 pb-4 lg:shrink-0 lg:border-t lg:border-stone-100 lg:px-5 lg:py-3.5">
         <button type="button" className="btn-secundario h-10 rounded-full px-5" onClick={() => setAberto(false)} disabled={pendente}>Cancelar</button>
         <button type="submit" className="h-10 min-w-48 rounded-full px-6 text-sm font-bold transition active:scale-[0.98] disabled:opacity-60 botao-lancar-pacote" disabled={pendente || otimizando}>{pendente ? "Lançando…" : "Lançar pacote"}</button>
       </div>

@@ -50,8 +50,10 @@ export default async function Participantes({ searchParams }: PageProps<"/admin/
 
   const linhas: LinhaPessoa[] = pessoas.map((p) => {
     const r = resumo.get(p.id);
-    // Uma etiqueta só: Mestre ou Guardião; senão o perfil de acesso da equipe; senão Participante
-    const etiqueta = p.funcao !== "nenhuma"
+    // Uma etiqueta só: Desativado (conta desativada); senão Mestre ou Guardião; senão o perfil de acesso da equipe; senão Participante
+    const etiqueta = !p.ativo
+      ? { rotulo: "Desativado", cor: "bg-red-50 text-red-700 ring-red-200" }
+      : p.funcao !== "nenhuma"
       ? { rotulo: ROTULO_FUNCAO[p.funcao], cor: COR_FUNCAO[p.funcao] }
       : p.perfil
         ? { rotulo: PERFIS.find((x) => x.id === p.perfil)?.nome ?? p.perfil, cor: COR_PERFIL[p.perfil] }

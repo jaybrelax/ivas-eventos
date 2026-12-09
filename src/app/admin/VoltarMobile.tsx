@@ -14,6 +14,9 @@ export function VoltarMobile() {
   // Gestão do ritual (e a edição dele) já têm o próprio "Voltar" no cabeçalho: não duplica
   if (/^\/admin\/eventos\/[^/]+(\/editar)?\/?$/.test(caminho) && !/^\/admin\/eventos\/(novo)\/?$/.test(caminho)) return null;
 
+  // Páginas com o botão circular de voltar ao lado do título (ficha do participante): não duplica
+  if (/^\/admin\/participantes\/[^/]+\/?$/.test(caminho)) return null;
+
   const voltar = () => {
     if (window.history.length > 1) { router.back(); return; }
     const partes = caminho.split("/").filter(Boolean);

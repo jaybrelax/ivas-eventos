@@ -95,7 +95,7 @@ export function GerenciarCreditos({
       {aberto && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Créditos de ${nome}`}>
           <div className="gaveta-fundo fixed inset-0 bg-stone-950/60" onClick={fechar} />
-          <div className="gaveta-direita absolute inset-y-0 right-0 z-10 flex w-full max-w-md flex-col gap-4 overflow-y-auto bg-white p-5 shadow-2xl sm:rounded-l-2xl">
+          <div className="gaveta-direita absolute inset-y-0 right-0 z-10 flex w-full max-w-md flex-col gap-4 overflow-y-auto bg-white p-5 shadow-2xl">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold text-stone-900">Créditos de {nome}</h3>

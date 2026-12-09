@@ -2879,3 +2879,13 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
   color: #a9cdff !important;
   box-shadow: inset 0 0 0 1px rgb(125 183 255 / 0.35) !important;
 }
+
+/* Gaveta "Lançar pacote" (desktop, escuro): mesmo fundo das outras gavetas; rodapé fixo na cor do painel */
+@media (min-width: 1024px) {
+  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .gaveta-lancar {
+    background: var(--esc-fundo-2) !important;
+    border-color: var(--esc-borda) !important;
+  }
+}
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-rodape,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .gaveta-lancar > div:last-child { border-color: var(--esc-borda) !important; }
