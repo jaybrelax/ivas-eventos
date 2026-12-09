@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ImagePlus, Package, Send, ShoppingBag, Star, Ticket, Upload, X } from "lucide-react";
 import { CartaoPix } from "@/components/publico/CartaoPix";
 import { useImagem } from "@/components/useImagem";
+import { ACEITA_COMPROVANTE } from "@/lib/imagem";
 import type { ChavePix } from "@/lib/types";
 import { BotaoConfirmar } from "@/components/Confirmar";
 import { toast } from "@/components/Toaster";
@@ -30,7 +31,7 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
   const [planoId, setPlanoId] = useState<string | null>(null);
   const [msg, setMsg] = useState<Resultado>();
   const [pendente, iniciar] = useTransition();
-  const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
+  const { local, erro: erroFoto, otimizando, convertendoPdf, escolher } = useImagem("comprovante");
   const plano = planos.find((p) => p.id === planoId) ?? null;
   const painelRef = useRef<HTMLDivElement>(null);
   const comprovanteRef = useRef<HTMLDivElement>(null);
@@ -125,10 +126,10 @@ export function ComprarPacote({ planos, chavePix, className = "" }: { planos: Pl
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={local} alt="Comprovante escolhido" className="size-14 shrink-0 rounded-lg object-cover" />
                 : <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200"><ImagePlus size={20} /></span>}
-              <span className={`text-xs ${destacarComprovante ? "font-semibold text-violet-700" : "text-stone-500"}`}>{local ? "Toque para trocar a imagem" : destacarComprovante ? "Já pagou? Toque aqui, anexe o comprovante e finalize para concluir seu pedido" : "Toque para enviar a imagem do comprovante"}</span>
-              <input type="file" name="comprovante" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
+              <span className={`text-xs ${destacarComprovante ? "font-semibold text-violet-700" : "text-stone-500"}`}>{local ? "Toque para trocar a imagem" : destacarComprovante ? "Já pagou? Toque aqui, anexe o comprovante e finalize para concluir seu pedido" : "Toque para enviar foto, print ou PDF do comprovante"}</span>
+              <input type="file" name="comprovante" accept={ACEITA_COMPROVANTE} className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
             </label>
-            {otimizando && <p className="text-xs text-stone-500">Otimizando a imagem…</p>}
+            {otimizando && <p className="text-xs text-stone-500">{convertendoPdf ? "Convertendo o PDF…" : "Otimizando a imagem…"}</p>}
             {erroFoto && <p className="text-xs text-red-700">{erroFoto}</p>}
           </div>
 

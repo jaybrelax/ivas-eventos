@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ticket, X } from "lucide-react";
+import { SlidersHorizontal, Ticket, X } from "lucide-react";
 import Link from "next/link";
 import { pacoteInativo, ROTULO_PACOTE, ROTULO_PACOTE_INATIVO } from "@/lib/creditos-rotulos";
 import { IndicadorCreditos } from "@/components/IndicadorCreditos";
@@ -58,8 +58,8 @@ const data = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "Amer
  * no app dela (Minha conta). A equipe não cede nem devolve créditos.
  */
 export function GerenciarCreditos({
-  nome, creditos, pacotes,
-}: { pessoaId: string; nome: string; creditos: CreditoVisual[]; pessoas?: PessoaVisual[]; pacotes: PacoteVisual[] }) {
+  nome, creditos, pacotes, children,
+}: { pessoaId: string; nome: string; creditos: CreditoVisual[]; pessoas?: PessoaVisual[]; pacotes: PacoteVisual[]; children: React.ReactNode }) {
   const [aberto, setAberto] = useState(false);
 
   useEffect(() => {
@@ -77,9 +77,20 @@ export function GerenciarCreditos({
 
   return (
     <>
-      <button type="button" className="btn-secundario h-10 text-sm" onClick={() => setAberto(true)}>
-        <Ticket size={16} aria-hidden /> Gerenciar créditos <span className="rounded-full bg-stone-100 px-2 text-xs font-semibold tabular-nums text-stone-700">{creditos.length}</span>
-      </button>
+      {/* O cartão inteiro abre a gaveta; o ícone no canto avisa que dá para gerenciar */}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`Gerenciar créditos de ${nome}`}
+        onClick={() => setAberto(true)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAberto(true); } }}
+        className="credito-resumo-card group relative cursor-pointer rounded-xl border border-stone-200 bg-stone-50/60 p-3 pr-12 transition hover:border-mata-300 hover:bg-stone-900/5 active:bg-stone-900/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-500"
+      >
+        {children}
+        <span className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-lg bg-stone-900/5 text-stone-600 transition group-hover:bg-mata-600 group-hover:text-white" aria-hidden>
+          <SlidersHorizontal size={16} />
+        </span>
+      </div>
 
       {aberto && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Créditos de ${nome}`}>

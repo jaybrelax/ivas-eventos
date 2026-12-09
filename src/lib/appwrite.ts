@@ -11,10 +11,23 @@ function env(name: string) {
   return v;
 }
 
-// Um só pool de conexões para o processo (sobrevive ao HMR do dev): reaproveita as conexões
-// TLS e limita quantas abrem ao mesmo tempo quando uma página dispara várias consultas.
+// Não há driver SQL nem PgBouncer aqui: o app fala HTTPS com o Appwrite, e quem mantém o pool
+// com o MariaDB é o próprio servidor do Appwrite (limites reais: max_connections e workers, lá).
+// Do lado da Vercel, um só pool HTTP por instância (sobrevive ao HMR do dev e ao reuso da função):
+// reaproveita as conexões TLS e limita quantas abrem ao mesmo tempo quando uma página dispara várias consultas.
+// Tempos limite generosos: um Appwrite travado libera a conexão em vez de prender o pool até a função morrer.
 const g = globalThis as typeof globalThis & { __appwriteAgent?: Agent };
-const agente = (g.__appwriteAgent ??= new Agent({ connections: 6, keepAliveTimeout: 10_000 }));
+const agente = (g.__appwriteAgent ??= new Agent({
+  connections: Number(process.env.APPWRITE_MAX_CONEXOES) || 6, // simultâneas por instância; o excedente espera na fila
+  keepAliveTimeout: 10_000, // conexão ociosa fecha em 10 s
+  keepAliveMaxTimeout: 30_000, // nem o servidor segura uma ociosa por mais de 30 s
+  connect: { timeout: 10_000 },
+  headersTimeout: 60_000, // resposta começa em até 60 s
+  bodyTimeout: 120_000, // e não fica parada mais de 120 s
+}));
+
+// Tempo esgotado: o servidor está lento, não fora. Repetir só triplicaria a carga e o tempo de espera.
+const TEMPO_ESGOTADO = new Set(["UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT"]);
 
 // Falhas antes de a conexão existir: o pedido não chegou ao servidor, repetir é seguro em qualquer método.
 const ERROS_DE_CONEXAO = new Set([
@@ -35,6 +48,7 @@ function codigos(e: unknown): string[] {
 /** Só erros de rede (o "fetch failed" do undici); AppwriteException (4xx/5xx) nunca é repetida. */
 function podeRepetir(e: unknown, method: string) {
   if (!(e instanceof TypeError) || e.message !== "fetch failed") return false;
+  if (codigos(e).some((c) => TEMPO_ESGOTADO.has(c))) return false;
   // GET é idempotente: repete também conexão derrubada no meio (ECONNRESET, socket fechado).
   return method.toUpperCase() === "GET" || codigos(e).some((c) => ERROS_DE_CONEXAO.has(c));
 }

@@ -6,7 +6,7 @@ import { exigir } from "@/lib/auth";
 import { PERFIS, PODE } from "@/lib/config";
 import { ocultarCpf } from "@/lib/cpf";
 import { creditosESaldo, listarPlanos, pacotesComResumo } from "@/lib/creditos";
-import { pacoteInativo, ROTULO_CREDITO, ROTULO_PACOTE, ROTULO_PACOTE_INATIVO } from "@/lib/creditos-rotulos";
+import { pacoteInativo, ROTULO_CREDITO, ROTULO_PACOTE } from "@/lib/creditos-rotulos";
 import { getDadosInstituto } from "@/lib/data";
 import { dataCurta } from "@/lib/format";
 import { inscricoesComEventos, inscricoesDe } from "@/lib/inscricoes";
@@ -200,33 +200,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                     .sort((a, b) => ["disponivel", "bloqueado", "cedido", "utilizado"].indexOf(a.chave) - ["disponivel", "bloqueado", "cedido", "utilizado"].indexOf(b.chave));
                   const mostradas = bolinhas.slice(0, 40);
                   return (
-                    <div className="credito-resumo-card rounded-xl border border-stone-200 bg-stone-50/60 p-3">
-                    <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className={`text-3xl leading-none font-bold tabular-nums ${credito.saldo.saldo < 0 ? "text-red-700" : "text-mata-800"}`}>{credito.saldo.saldo}</span>
-                      <span className="text-sm font-semibold text-stone-700">{credito.saldo.saldo === 1 ? "crédito de saldo" : "créditos de saldo"}</span>
-                      <span className="text-xs text-stone-500">
-                        {credito.saldo.disponiveis} disponíveis
-                        {credito.saldo.bloqueados > 0 && ` · ${credito.saldo.bloqueados} aguardando pagamento`}
-                        {credito.saldo.debitos > 0 && ` · ${credito.saldo.debitos} sem crédito`}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5" role="img" aria-label={`${credito.saldo.disponiveis} créditos disponíveis de ${credito.creditosAtivos.length}`}>
-                      {mostradas.map((b, i) => (
-                    <span key={i} title={b.rotulo} className={`credito-bolinha ${b.classe} grid h-6 w-6 place-items-center rounded-full`}>
-                      <Ticket size={13} aria-hidden />
-                    </span>
-                  ))}
-                      {bolinhas.length > mostradas.length && <span className="text-xs font-semibold text-stone-500">+{bolinhas.length - mostradas.length}</span>}
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-stone-600" aria-label="Legenda dos créditos">
-                      {[["disponivel", "Disponível"], ...(bolinhas.some((b) => b.chave === "bloqueado") ? [["bloqueado", "Aguardando pagamento"]] : []), ["cedido", "Cedido"], ["utilizado", "Usado"]].map(([estado, rotulo]) => <span key={estado} className="inline-flex items-center gap-1.5"><span className={`credito-bolinha ${estado} h-2.5 w-2.5 rounded-full`} aria-hidden />{rotulo}</span>)}
-                    </div>
-                    </div>
-                  );
-                })()}
-
-                {credito.creditos.length > 0 && (
-                  <GerenciarCreditos
+                    <GerenciarCreditos
                 pessoaId={id}
                 nome={nome}
                 pacotes={credito.pacotesAtivos.map((x) => ({
@@ -252,23 +226,51 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                   titularNome: credito.usuarios.get(c.titular_id)?.nome ?? null,
                   detalhe: c.situacao === "utilizado" && c.evento ? `Usado em ${c.evento.titulo}` : (c.pacoteNome ?? "Pacote"),
                 }))}
-              />
-                )}
+              >
+                    <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className={`text-3xl leading-none font-bold tabular-nums ${credito.saldo.saldo < 0 ? "text-red-700" : "text-mata-800"}`}>{credito.saldo.saldo}</span>
+                      <span className="text-sm font-semibold text-stone-700">{credito.saldo.saldo === 1 ? "crédito de saldo" : "créditos de saldo"}</span>
+                      <span className="text-xs text-stone-500">
+                        {credito.saldo.disponiveis} disponíveis
+                        {credito.saldo.bloqueados > 0 && ` · ${credito.saldo.bloqueados} aguardando pagamento`}
+                        {credito.saldo.debitos > 0 && ` · ${credito.saldo.debitos} sem crédito`}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5" role="img" aria-label={`${credito.saldo.disponiveis} créditos disponíveis de ${credito.creditosAtivos.length}`}>
+                      {mostradas.map((b, i) => (
+                    <span key={i} title={b.rotulo} className={`credito-bolinha ${b.classe} grid h-6 w-6 place-items-center rounded-full`}>
+                      <Ticket size={13} aria-hidden />
+                    </span>
+                  ))}
+                      {bolinhas.length > mostradas.length && <span className="text-xs font-semibold text-stone-500">+{bolinhas.length - mostradas.length}</span>}
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-stone-600" aria-label="Legenda dos créditos">
+                      {[["disponivel", "Disponível"], ...(bolinhas.some((b) => b.chave === "bloqueado") ? [["bloqueado", "Aguardando pagamento"]] : []), ["cedido", "Cedido"], ["utilizado", "Usado"]].map(([estado, rotulo]) => <span key={estado} className="inline-flex items-center gap-1.5"><span className={`credito-bolinha ${estado} h-2.5 w-2.5 rounded-full`} aria-hidden />{rotulo}</span>)}
+                    </div>
+                    </GerenciarCreditos>
+                  );
+                })()}
 
-                {credito.pacotesAtivos.length > 0 && (
-                  <div className="space-y-1.5 text-xs text-stone-500">
-                    <p>Pacotes:</p>
-                    <ul className="space-y-1">
-                      {credito.pacotesAtivos.map((x) => (
-                        <li key={x.$id} className="flex flex-wrap items-center gap-2">
-                          <span>{x.nome ?? "Pacote"} ({x.quantidade})</span>
-                          <span className={`chip ${(pacoteInativo(x) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[x.situacao]).cor}`}>{(pacoteInativo(x) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[x.situacao]).rotulo}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link href="/admin/creditos" className="inline-block font-medium text-mata-700 hover:underline">Gerenciar em Créditos</Link>
-                  </div>
-                )}
+
+                {credito.pacotesAtivos.length > 0 && (() => {
+                  const vigentes = credito.pacotesAtivos.filter((x) => x.situacao !== "cancelado" && !pacoteInativo(x));
+                  return (
+                    <div className="space-y-1.5 text-xs text-stone-500">
+                      <p>Pacotes ativos:</p>
+                      {vigentes.length > 0 ? (
+                        <ul className="space-y-1">
+                          {vigentes.map((x) => (
+                            <li key={x.$id} className="flex flex-wrap items-center gap-2">
+                              <span>{x.nome ?? "Pacote"} ({x.quantidade})</span>
+                              <span className={`chip ${ROTULO_PACOTE[x.situacao].cor}`}>{ROTULO_PACOTE[x.situacao].rotulo}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p className="text-stone-400">Nenhum pacote ativo.</p>}
+                      <Link href={`/admin/creditos?q=${encodeURIComponent(nome)}`} className="inline-block font-medium text-mata-700 hover:underline">Gerenciar em Créditos</Link>
+                    </div>
+                  );
+                })()}
                 {!credito.creditos.length && !credito.saldo.debitosLista.length && <p className="text-sm text-stone-400">Esta pessoa ainda não tem créditos.</p>}
               </section>
             )}

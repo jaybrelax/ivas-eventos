@@ -8,6 +8,7 @@ import { ArrowUpRight, Check, Download, FileImage, ImagePlus, Package, Plus, Sen
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { useImagem } from "@/components/useImagem";
+import { ACEITA_COMPROVANTE } from "@/lib/imagem";
 import { BuscaPessoa } from "@/components/BuscaPessoa";
 import { BotaoConfirmar } from "@/components/Confirmar";
 import { toast } from "@/components/Toaster";
@@ -52,7 +53,7 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
   const [sit, setSit] = useState<string>(situacao);
   const [remover, setRemover] = useState(false);
   const [vendo, setVendo] = useState(false);
-  const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
+  const { local, erro: erroFoto, otimizando, convertendoPdf, escolher } = useImagem("comprovante");
   const abrir = () => { setQtd(String(quantidade)); setSit(situacao); setRemover(false); setVendo(false); setEditando(true); };
   useEffect(() => {
     if (abrirAoCarregar && (Tag === "tr") === window.matchMedia("(min-width: 1024px)").matches) setEditando(true);
@@ -64,10 +65,10 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
     return () => window.removeEventListener("keydown", esc);
   }, [editando, vendo]);
   const editor = editando && createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-sm:p-0" role="dialog" aria-modal="true" aria-label="Editar pacote">
-      <div className="modal-pacote-backdrop fixed inset-0 bg-stone-950/60" onClick={() => setEditando(false)} />
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Editar pacote">
+      <div className="modal-pacote-backdrop gaveta-fundo fixed inset-0 bg-stone-950/60" onClick={() => setEditando(false)} />
       <form
-        className="modal-pacote-editor relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md space-y-3 overflow-y-auto rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-2xl max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pt-[max(1.25rem,env(safe-area-inset-top))] max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="modal-pacote-editor gaveta-direita absolute inset-y-0 right-0 z-10 h-full w-full max-w-md space-y-3 overflow-y-auto rounded-l-2xl border border-stone-200 bg-white p-5 text-left shadow-2xl max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pt-[max(1.25rem,env(safe-area-inset-top))] max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); rodar(async () => { const r = await editarPacoteAction(pacoteId, fd); if (r.ok) setEditando(false); return r; }); }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -135,11 +136,11 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={local} alt="Comprovante escolhido" className="h-12 w-12 rounded-lg object-cover" />
                 : <span className="grid h-12 w-12 place-items-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200"><ImagePlus size={18} aria-hidden /></span>}
-              <span className="text-xs text-stone-500">{local ? "Toque para trocar a imagem" : "Toque para anexar o comprovante"}</span>
-              <input type="file" name="comprovante" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
+              <span className="text-xs text-stone-500">{local ? "Toque para trocar a imagem" : "Toque para anexar foto, print ou PDF"}</span>
+              <input type="file" name="comprovante" accept={ACEITA_COMPROVANTE} className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
             </label>
           )}
-          {otimizando && <p className="text-xs text-stone-500">Otimizando a imagem…</p>}
+          {otimizando && <p className="text-xs text-stone-500">{convertendoPdf ? "Convertendo o PDF…" : "Otimizando a imagem…"}</p>}
           {erroFoto && <p className="text-xs text-red-700">{erroFoto}</p>}
           {dados.comprovante && remover && (
             <p className="flex flex-wrap items-center gap-3 text-xs">
@@ -254,7 +255,7 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
   const [plano, setPlano] = useState(planos[0]?.id ?? "personalizado");
   const [pendente, iniciar] = useTransition();
   const [pago, setPago] = useState(true);
-  const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
+  const { local, erro: erroFoto, otimizando, convertendoPdf, escolher } = useImagem("comprovante");
   const personalizado = plano === "personalizado";
 
   useEffect(() => {
@@ -342,10 +343,10 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={local} alt="Comprovante escolhido" className="h-12 w-12 rounded-lg object-cover" />
               : <span className="grid h-12 w-12 place-items-center rounded-lg bg-white text-stone-400 ring-1 ring-stone-200"><ImagePlus size={18} aria-hidden /></span>}
-            <span className="text-xs text-stone-500">{local ? "Toque para trocar a imagem" : "Toque para anexar o comprovante"}</span>
-            <input type="file" name="comprovante" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
+            <span className="text-xs text-stone-500">{local ? "Toque para trocar a imagem" : "Toque para anexar foto, print ou PDF"}</span>
+            <input type="file" name="comprovante" accept={ACEITA_COMPROVANTE} className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
           </label>
-          {otimizando && <p className="text-xs text-stone-500">Otimizando a imagem…</p>}
+          {otimizando && <p className="text-xs text-stone-500">{convertendoPdf ? "Convertendo o PDF…" : "Otimizando a imagem…"}</p>}
           {erroFoto && <p className="text-xs text-red-700">{erroFoto}</p>}
         </div>
       )}

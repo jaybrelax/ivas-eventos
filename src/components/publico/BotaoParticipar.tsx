@@ -11,6 +11,7 @@ import { CartaoPix } from "./CartaoPix";
 import { anexarComprovanteAction, confirmarParticipacaoAction, contribuirNaHoraAction, informarPagamentoAction, usarBonusAniversarioAction, usarCreditoDoParticipanteAction } from "@/app/eventos/inscricao-actions";
 import type { ChavePix, SituacaoPagamento } from "@/lib/types";
 import { useImagem } from "@/components/useImagem";
+import { ACEITA_COMPROVANTE } from "@/lib/imagem";
 import { BotaoGoogle } from "@/components/BotaoGoogle";
 import { urlImagem } from "@/lib/links";
 
@@ -467,7 +468,7 @@ function PagamentoBloco({
   const [msg, setMsg] = useState<{ ok?: string; erro?: string }>();
   const [mostrarPix, setMostrarPix] = useState(false);
   const [naHoraSelecionada, setNaHoraSelecionada] = useState(pagamentoAtual === "na_hora");
-  const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
+  const { local, erro: erroFoto, otimizando, convertendoPdf, escolher } = useImagem("comprovante");
   const podeAnexar = !temComprovante && ["pendente", "informado", "na_hora"].includes(pagamentoAtual);
 
   const cabecalho = (
@@ -656,9 +657,9 @@ function PagamentoBloco({
               <span className="text-xs text-stone-500">Toque aqui para escolher a imagem</span>
             </>
           )}
-          <input type="file" name="comprovante" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
+          <input type="file" name="comprovante" accept={ACEITA_COMPROVANTE} className="sr-only" onChange={(e) => escolher(e.currentTarget, e.target.files?.[0])} />
         </label>
-        {otimizando && <p className="text-xs text-stone-500">Otimizando a imagem…</p>}
+        {otimizando && <p className="text-xs text-stone-500">{convertendoPdf ? "Convertendo o PDF…" : "Otimizando a imagem…"}</p>}
         {erroFoto && <p className="text-xs text-red-700">{erroFoto}</p>}
         {msg?.erro && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 ring-1 ring-red-200">{msg.erro}</p>}
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { colocarNoInput, otimizarImagem, type UsoImagem } from "@/lib/imagem";
+import { colocarNoInput, ehPdf, otimizarImagem, type UsoImagem } from "@/lib/imagem";
 
 const AGUARDE = "Aguarde a imagem terminar de ser otimizada.";
 
@@ -14,6 +14,7 @@ export function useImagem(uso: UsoImagem) {
   const [local, setLocal] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [otimizando, setOtimizando] = useState(false);
+  const [pdf, setPdf] = useState(false);
   const vez = useRef(0);
   useEffect(() => () => { if (local) URL.revokeObjectURL(local); }, [local]);
 
@@ -27,13 +28,19 @@ export function useImagem(uso: UsoImagem) {
       return;
     }
     if (input.files?.[0] !== f) colocarNoInput(input, f);
-    setLocal(URL.createObjectURL(f));
+    // PDF não tem prévia em <img>: a prévia aparece quando ele virar imagem
+    const ePdf = ehPdf(f);
+    setPdf(ePdf);
+    setLocal(ePdf ? null : URL.createObjectURL(f));
     setOtimizando(true);
     input.setCustomValidity(AGUARDE);
     const atual = () => minha === vez.current && input.files?.[0] === f;
     try {
       const pronto = await otimizarImagem(f, uso);
-      if (atual() && pronto !== f) colocarNoInput(input, pronto);
+      if (atual()) {
+        if (ePdf) setLocal(URL.createObjectURL(pronto));
+        if (pronto !== f) colocarNoInput(input, pronto);
+      }
     } catch (e) {
       if (atual()) {
         colocarNoInput(input, null);
@@ -57,7 +64,8 @@ export function useImagem(uso: UsoImagem) {
     setLocal(null);
     setErro(null);
     setOtimizando(false);
+    setPdf(false);
   }
 
-  return { local, erro, otimizando, escolher, limpar };
+  return { local, erro, otimizando, convertendoPdf: otimizando && pdf, escolher, limpar };
 }

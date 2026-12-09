@@ -6,6 +6,8 @@
  * envio e o servidor confere de novo os mesmos limites, mantendo cada envio abaixo de ~4 MB.
  */
 
+import { ehPdf, pdfParaCanvas } from "./pdf-para-imagem";
+
 const MB = 1024 * 1024;
 
 /** Lado maior (px) e tamanho máximo do arquivo já reduzido, por uso. */
@@ -28,6 +30,10 @@ export const ENTRADA_MAX = 25 * MB;
 
 const RASTER = ["image/png", "image/jpeg", "image/webp"];
 
+/** O comprovante também aceita PDF (convertido em imagem no navegador antes do envio). */
+export const ACEITA_COMPROVANTE = "image/png,image/jpeg,image/webp,application/pdf";
+export { ehPdf };
+
 export function formatarMB(bytes: number) {
   return `${(bytes / MB).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
 }
@@ -35,7 +41,7 @@ export function formatarMB(bytes: number) {
 /** Validação no servidor; devolve a mensagem de erro ou null. */
 export function conferirImagem(arquivo: File, uso: UsoImagem): string | null {
   const svg = uso === "logo" && arquivo.type === "image/svg+xml";
-  if (!svg && !RASTER.includes(arquivo.type)) return `A imagem precisa ser PNG, JPG ou WEBP${uso === "logo" ? " (ou SVG)" : ""}.`;
+  if (!svg && !RASTER.includes(arquivo.type)) return `A imagem precisa ser PNG, JPG ou WEBP${uso === "logo" ? " (ou SVG)" : ""}${uso === "comprovante" ? "; PDF é convertido ao anexar, tente de novo" : ""}.`;
   const max = LIMITES_IMAGEM[uso].maxBytes;
   if (arquivo.size > max) return `A imagem ficou com ${formatarMB(arquivo.size)}; o máximo é ${formatarMB(max)}.`;
   return null;
@@ -57,20 +63,29 @@ export async function otimizarImagem(arquivo: File, uso: UsoImagem): Promise<Fil
     if (arquivo.size > maxBytes) throw new Error(`O SVG pode ter no máximo ${formatarMB(maxBytes)}.`);
     return arquivo;
   }
-  if (!arquivo.type.startsWith("image/")) throw new Error("Escolha uma imagem PNG, JPG ou WEBP.");
-  if (arquivo.size > ENTRADA_MAX) throw new Error(`A imagem pode ter no máximo ${formatarMB(ENTRADA_MAX)}.`);
+  const pdf = uso === "comprovante" && ehPdf(arquivo);
+  if (!pdf && !arquivo.type.startsWith("image/")) throw new Error(uso === "comprovante" ? "Escolha uma imagem (PNG, JPG, WEBP) ou um PDF." : "Escolha uma imagem PNG, JPG ou WEBP.");
+  if (arquivo.size > ENTRADA_MAX) throw new Error(`${pdf ? "O PDF" : "A imagem"} pode ter no máximo ${formatarMB(ENTRADA_MAX)}.`);
 
-  let bmp: ImageBitmap;
-  try {
-    bmp = await createImageBitmap(arquivo);
-  } catch {
-    throw new Error("Não foi possível ler a imagem. Use PNG, JPG ou WEBP.");
+  // PDF vira um canvas (páginas empilhadas) e segue o mesmo caminho da imagem
+  let bmp: ImageBitmap | HTMLCanvasElement;
+  if (pdf) {
+    bmp = await pdfParaCanvas(arquivo);
+  } else {
+    try {
+      bmp = await createImageBitmap(arquivo);
+    } catch {
+      throw new Error("Não foi possível ler a imagem. Use PNG, JPG ou WEBP.");
+    }
   }
   try {
-    const escala = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+    // PDF (páginas empilhadas, bem altas): limita pela largura para o texto continuar legível
+    const escala = pdf
+      ? Math.min(1, 1240 / bmp.width, 4800 / bmp.height)
+      : Math.min(1, lado / Math.max(bmp.width, bmp.height));
     // Já pequena e leve: manda como está.
     // Só WEBP já pequeno passa direto; PNG e JPEG são sempre convertidos (bem mais leves em WEBP).
-    if (escala === 1 && arquivo.size <= maxBytes && arquivo.type === "image/webp") return arquivo;
+    if (!pdf && escala === 1 && arquivo.size <= maxBytes && arquivo.type === "image/webp") return arquivo;
 
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bmp.width * escala);
@@ -96,7 +111,7 @@ export async function otimizarImagem(arquivo: File, uso: UsoImagem): Promise<Fil
     }
     throw new Error(`Não foi possível deixar a imagem abaixo de ${formatarMB(maxBytes)}. Tente outra.`);
   } finally {
-    bmp.close();
+    if (!pdf) (bmp as ImageBitmap).close();
   }
 }
 
