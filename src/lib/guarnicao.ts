@@ -9,6 +9,8 @@ import { enviarPush } from "./push";
 import { concordar } from "./genero";
 import { sinalizarMudanca } from "./tempo-real";
 import { mapaUsuarios } from "./usuarios";
+import { exigeContribuicaoReuniao } from "./creditos-regras";
+import { hoje } from "./format";
 import type { Candidatura, Evento, Sexo, TipoEvento } from "./types";
 
 /**
@@ -130,6 +132,42 @@ async function semReunioes(cands: Candidatura[]) {
     for (const e of await listarEventos({ ids: ids.slice(i, i + 100) })) if (fechados.has(e.tipo_id)) reunioes.add(e.$id);
   }
   return cands.filter((c) => !reunioes.has(c.evento_id));
+}
+
+/** Presença de uma pessoa numa reunião, para a ficha dela. */
+export type PresencaReuniao = {
+  candidaturaId: string; eventoId: string; titulo: string; capa: string | null; data: string; hora: string; passado: boolean;
+  situacao: "confirmada" | "espera";
+  /** Como ficou a contribuição: crédito usado, dispensada, equipe (isenta), a pagar (débito) ou sem exigência. */
+  contribuicao: "credito" | "dispensada" | "equipe" | "pendente" | "nao_exige";
+};
+
+/** Presenças da pessoa em reuniões (tipos fechados a guardiões), da mais recente à mais antiga. */
+export async function presencasEmReunioes(usuarioId: string): Promise<PresencaReuniao[]> {
+  const cands = await listar<Candidatura>(TABLES.candidaturas, [Query.equal("usuario_id", usuarioId), Query.equal("situacao", [...ATIVAS])]);
+  if (!cands.length) return [];
+  const { tipos } = await getDadosInstituto();
+  const tipoPorId = new Map(tipos.map((t) => [t.$id, t]));
+  const ids = [...new Set(cands.map((c) => c.evento_id))];
+  const eventos: Evento[] = [];
+  for (let i = 0; i < ids.length; i += 100) eventos.push(...(await listarEventos({ ids: ids.slice(i, i + 100) })));
+  const eventoPorId = new Map(eventos.map((e) => [e.$id, e]));
+  const hj = hoje();
+  const agora = Date.now();
+  return cands
+    .flatMap((c): PresencaReuniao[] => {
+      const e = eventoPorId.get(c.evento_id);
+      const tipo = e ? tipoPorId.get(e.tipo_id) : undefined;
+      if (!e || !ehReuniao(tipo)) return [];
+      const equipe = (e.mestres ?? []).includes(usuarioId) || guardioesDaReuniao(e).includes(usuarioId);
+      const exige = exigeContribuicaoReuniao(tipo, e);
+      const contribuicao: PresencaReuniao["contribuicao"] = c.credito_id ? "credito" : c.contribuicao_dispensada ? "dispensada" : equipe ? "equipe" : !exige ? "nao_exige" : "pendente";
+      return [{
+        candidaturaId: c.$id, eventoId: e.$id, titulo: e.titulo, capa: e.capa_file_id, data: e.data, hora: e.hora_inicio,
+        passado: e.data < hj, situacao: c.situacao as "confirmada" | "espera", contribuicao,
+      }];
+    })
+    .sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
 }
 
 /** Candidaturas confirmadas de um usuário em rituais (o histórico de participações). */

@@ -10,6 +10,7 @@ import { pacoteInativo, ROTULO_CREDITO, ROTULO_PACOTE } from "@/lib/creditos-rot
 import { getDadosInstituto } from "@/lib/data";
 import { dataCurta } from "@/lib/format";
 import { inscricoesComEventos, inscricoesDe } from "@/lib/inscricoes";
+import { presencasEmReunioes } from "@/lib/guarnicao";
 import { ehParticipante, listarTodasAsPessoas, mapaUsuarios, perfilDosLabels, prefsDe } from "@/lib/usuarios";
 import { Titulo } from "@/components/Titulo";
 import { BotaoVoltar } from "@/components/BotaoVoltar";
@@ -42,7 +43,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
     : [];
   const mescladas = Array.isArray(bruto.contas_mescladas) ? (bruto.contas_mescladas as { nome?: string; em?: string }[]) : [];
 
-  const [itens, { instituto, pix }, usuarios, inscricoesParaAnotacoes] = await Promise.all([inscricoesComEventos(id), getDadosInstituto(), mapaUsuarios(), inscricoesDe(id)]);
+  const [itens, { instituto, pix }, usuarios, inscricoesParaAnotacoes, reunioes] = await Promise.all([inscricoesComEventos(id), getDadosInstituto(), mapaUsuarios(), inscricoesDe(id), presencasEmReunioes(id).catch(() => [])]);
   // Anotações internas só são enviadas ao navegador nesta ficha administrativa.
   const anotacoesPorInscricao = Object.fromEntries(inscricoesParaAnotacoes.map((i) => [i.$id, i.anotacao ?? null]));
   const trilhaContribuicoes = await historicoContribuicoes({ usuarioId: id }, usuarios);
@@ -318,7 +319,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                 <h2 className="cartao-titulo">Inscrições e contribuições</h2>
                 <p className="cartao-sub">Toque numa participação para ver a contribuição, o comprovante e as ações.</p>
               </div>
-              <InscricoesDoParticipante itens={itens} pessoa={{ id, nome, foto: p.foto_file_id }} anotacoesPorInscricao={anotacoesPorInscricao} historicoContribuicoes={trilhaContribuicoes} valorContribuicao={instituto.valor_contribuicao ?? null} podeIsentar={eu.perfil === "admin"} chavePix={pix.find((c) => c.padrao) ?? pix[0] ?? null} saldoCredito={credito ? { disponiveis: credito.saldo.disponiveis, debitos: credito.saldo.debitos, saldo: credito.saldo.saldo } : null} />
+              <InscricoesDoParticipante itens={itens} reunioes={reunioes} pessoa={{ id, nome, foto: p.foto_file_id }} anotacoesPorInscricao={anotacoesPorInscricao} historicoContribuicoes={trilhaContribuicoes} valorContribuicao={instituto.valor_contribuicao ?? null} podeIsentar={eu.perfil === "admin"} chavePix={pix.find((c) => c.padrao) ?? pix[0] ?? null} saldoCredito={credito ? { disponiveis: credito.saldo.disponiveis, debitos: credito.saldo.debitos, saldo: credito.saldo.saldo } : null} />
             </section>
           </div>
         </div>

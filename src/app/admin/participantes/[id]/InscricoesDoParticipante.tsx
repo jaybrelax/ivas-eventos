@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ChevronRight, StickyNote } from "lucide-react";
 import type { ItemInscricao } from "@/lib/inscricoes";
+import type { PresencaReuniao } from "@/lib/guarnicao";
 import { dataCurta, formatarIdRitual } from "@/lib/format";
 import { urlImagem } from "@/lib/links";
 import { Aviso } from "@/components/ui";
@@ -28,12 +30,20 @@ const PAGAMENTO: Record<ItemInscricao["pagamento"], { rotulo: string; cor: strin
   aniversario: { rotulo: "Bônus de aniversário", cor: "bg-fuchsia-50 text-fuchsia-800" },
 };
 
+const CONTRIBUICAO_REUNIAO: Record<PresencaReuniao["contribuicao"], { rotulo: string; cor: string } | null> = {
+  credito: { rotulo: "Crédito usado", cor: "bg-violet-50 text-violet-700" },
+  dispensada: { rotulo: "Dispensado", cor: "bg-violet-100 text-violet-800" },
+  equipe: { rotulo: "Equipe · isento", cor: "bg-violet-100 text-violet-800" },
+  pendente: { rotulo: "Sem crédito", cor: "bg-stone-100 text-stone-600" },
+  nao_exige: null,
+};
+
 /** Inscrições da ficha do participante: card com a miniatura do evento; ao tocar, abre o modal da participação. */
 export function InscricoesDoParticipante({
-  itens, pessoa, anotacoesPorInscricao, historicoContribuicoes, valorContribuicao, podeIsentar = false, saldoCredito = null, chavePix = null,
+  itens, reunioes = [], pessoa, anotacoesPorInscricao, historicoContribuicoes, valorContribuicao, podeIsentar = false, saldoCredito = null, chavePix = null,
 }: {
   /** Chave Pix padrão, para o QR Code ao confirmar um Pix. */ chavePix?: ChavePix | null;
-  itens: ItemInscricao[]; pessoa: PessoaParticipante; anotacoesPorInscricao: Record<string, string | null>; historicoContribuicoes: Record<string, HistoricoContribuicao[]>; valorContribuicao: number | null;
+  itens: ItemInscricao[]; /** Presenças em reuniões (cards que levam à página da reunião). */ reunioes?: PresencaReuniao[]; pessoa: PessoaParticipante; anotacoesPorInscricao: Record<string, string | null>; historicoContribuicoes: Record<string, HistoricoContribuicao[]>; valorContribuicao: number | null;
   /** Admin: pode isentar a contribuição. */ podeIsentar?: boolean;
   /** Saldo de créditos da pessoa: habilita a forma "Pacote" ao confirmar. */ saldoCredito?: { disponiveis: number; debitos: number; saldo: number } | null;
 }) {
@@ -42,13 +52,40 @@ export function InscricoesDoParticipante({
   const [msg, setMsg] = useState<{ ok?: string; erro?: string }>();
   const atual = itens.find((i) => i.inscricaoId === aberta);
 
-  if (!itens.length) return <p className="px-5 py-10 text-center text-sm text-stone-400 sm:px-6">Nenhuma inscrição ainda.</p>;
+  if (!itens.length && !reunioes.length) return <p className="px-5 py-10 text-center text-sm text-stone-400 sm:px-6">Nenhuma inscrição ainda.</p>;
 
   return (
     <>
       {msg && <div className="px-5 pt-4 sm:px-6"><Aviso tipo={msg.erro ? "erro" : "ok"}>{msg.erro ?? msg.ok}</Aviso></div>}
       <ul className="grid gap-2.5 p-4 sm:p-5">
-        {itens.map((i) => (
+        {[
+          ...itens.map((i) => ({ tipo: "inscricao" as const, ordem: i.data + i.hora, i })),
+          ...reunioes.map((r) => ({ tipo: "reuniao" as const, ordem: r.data + r.hora, r })),
+        ].sort((a, b) => b.ordem.localeCompare(a.ordem)).map((x) => x.tipo === "reuniao" ? (
+          <li key={`reuniao-${x.r.candidaturaId}`}>
+            <Link
+              href={`/admin/eventos/${x.r.eventoId}`}
+              className="group flex w-full items-center gap-3.5 rounded-2xl border border-stone-200/80 bg-white p-2.5 pr-3 text-left transition hover:border-mata-200 hover:bg-mata-50/40 hover:shadow-sm"
+            >
+              <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200">
+                {x.r.capa && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={urlImagem(x.r.capa, 160)} width={64} height={64} loading="lazy" decoding="async" alt="" className="h-full w-full object-cover" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-sm font-semibold text-stone-900">{x.r.titulo}</span>
+                <span className="mt-0.5 block text-xs text-stone-500">{dataCurta(x.r.data)} às {x.r.hora}{x.r.passado ? " · realizada" : ""}</span>
+                <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span className="chip bg-sky-50 text-sky-800">Reunião</span>
+                  <span className={`chip ${x.r.situacao === "espera" ? "bg-amber-50 text-amber-700" : "bg-mata-100 text-mata-800"}`}>{x.r.situacao === "espera" ? "Lista de espera" : "Presença"}</span>
+                  {CONTRIBUICAO_REUNIAO[x.r.contribuicao] && <span className={`chip ${CONTRIBUICAO_REUNIAO[x.r.contribuicao]!.cor}`}>{CONTRIBUICAO_REUNIAO[x.r.contribuicao]!.rotulo}</span>}
+                </span>
+              </span>
+              <ChevronRight size={18} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600" />
+            </Link>
+          </li>
+        ) : ((i) => (
           <li key={i.inscricaoId}>
             <button
               type="button"
@@ -71,7 +108,7 @@ export function InscricoesDoParticipante({
                 </span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span>
-                  {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
+                  {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${i.pagamento === "aniversario" ? "tag-bonus-ficha" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </span>
                 {/* Anotação feita para esta pessoa nesta participação, quando existir */}
                 {anotacoesPorInscricao[i.inscricaoId]?.trim() && (
@@ -84,7 +121,7 @@ export function InscricoesDoParticipante({
               <ChevronRight size={18} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600" />
             </button>
           </li>
-        ))}
+        ))(x.i))}
       </ul>
 
       {atual && (
