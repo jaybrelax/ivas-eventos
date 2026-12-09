@@ -4,7 +4,7 @@ import { createAdminClient } from "./appwrite";
 import { COMPROVANTES_BUCKET_ID, DB_ID, TABLES } from "./config";
 import { consumirCredito, devolverCredito } from "./creditos";
 import { deveAguardarEscolhaDoBonus, devolverBonusAniversario } from "./bonus-aniversario";
-import { debitaCreditoRitual } from "./creditos-regras";
+import { debitaCreditoRitual, equipeEscaladaNoRitual } from "./creditos-regras";
 import { getEvento, listar, listarEventos, listarTipos } from "./data";
 import { hoje } from "./format";
 import { HORAS_LIMITE_CANCELAMENTO, inicioDe, prazoCancelamento } from "./guarnicao";
@@ -235,6 +235,9 @@ export async function inscrever(evento: Evento, tipo: TipoEvento | undefined, us
   if (!aceitaParticipantes(tipo)) return { erro: "Este evento não está aberto para inscrição pública." };
   if (evento.candidaturas_abertas === false) return { erro: "As inscrições deste evento estão fechadas." };
   if (inicioDe(evento).getTime() <= Date.now()) return { erro: "Este evento já começou." };
+  // Equipe escalada não se inscreve como participante: já está no ritual e não paga participação
+  const escalado = equipeEscaladaNoRitual(evento, usuarioId);
+  if (escalado) return { erro: `Você já está escalado neste ritual como ${escalado === "mestre" ? "mestre" : "guardião"}. Não precisa se inscrever nem pagar participação.` };
   const r = await entrarNaFila(evento.$id, usuarioId, usuarioId, "inscricao");
   if (r.jaEstava) return { erro: "Você já está inscrito neste evento." };
   await reorganizarInscricoes(evento, usuarioId, usarCredito ? undefined : usuarioId);

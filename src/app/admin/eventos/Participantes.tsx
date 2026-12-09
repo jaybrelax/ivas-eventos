@@ -106,7 +106,26 @@ export const AcoesListaContexto = createContext<{ abrirFiltro?: () => void; cham
  * branco ao pêssego e o líquido marrom-escuro subindo na proporção dos ml (0 a 70, copo cheio).
  * Só o número, em branco, no rodapé do copo.
  */
-function ChipsDose({ doses, pagamentoNaHora = false }: { doses: Dose[]; pagamentoNaHora?: boolean }) {
+/** Líquido do copo. Na dose recém-registrada nasce vazio e sobe devagar até o nível (uma vez por registro). */
+function LiquidoCopo({ pct, animar }: { pct: number; animar: boolean }) {
+  const [altura, setAltura] = useState(animar ? 0 : pct);
+  useEffect(() => {
+    if (!animar) { setAltura(pct); return; }
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduzido) { setAltura(pct); return; }
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setAltura(pct)); });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  }, [pct, animar]);
+  return (
+    <span
+      className="dose-copo-liquido absolute inset-x-0 bottom-0 bg-[#51270f] transition-[height] duration-500 ease-out motion-reduce:transition-none"
+      style={{ height: `${altura}%`, ...(animar ? { transitionDuration: "1400ms", transitionTimingFunction: "cubic-bezier(0.25, 0.8, 0.25, 1)" } : {}) }}
+    />
+  );
+}
+
+function ChipsDose({ doses, animar = null, pagamentoNaHora = false }: { doses: Dose[]; animar?: { n: number; tick: number } | null; pagamentoNaHora?: boolean }) {
   const lista = doses.filter((d) => d.ml > 0);
   if (!lista.length && !pagamentoNaHora) return null;
   return (
@@ -117,11 +136,11 @@ function ChipsDose({ doses, pagamentoNaHora = false }: { doses: Dose[]; pagament
         return <Fragment key={d.n}>
           {pagamentoNaHora && d.n === 2 && <TagNaHora />}
           <span
-            className="copo-dose-consumo relative block h-9 w-[26px] overflow-hidden rounded-t-[3px] rounded-b-[8px] border border-[#c9c9c9] bg-gradient-to-b from-[#fbf8f6] to-[#d8a994]"
+            className={`copo-dose-consumo ${animar?.n === d.n ? "copo-dose-novo" : ""} relative block h-9 w-[26px] overflow-hidden rounded-t-[3px] rounded-b-[8px] border border-[#c9c9c9] bg-gradient-to-b from-[#fbf8f6] to-[#d8a994]`}
             title={`${d.n}ª dose: ${d.ml} ml`}
             aria-label={`${d.n}ª dose: ${d.ml} ml`}
           >
-            <span className="dose-copo-liquido absolute inset-x-0 bottom-0 bg-[#51270f] transition-[height] duration-500 ease-out motion-reduce:transition-none" style={{ height: `${pct}%` }} />
+            <LiquidoCopo key={animar?.n === d.n ? animar.tick : "fixo"} pct={pct} animar={animar?.n === d.n} />
             <span aria-hidden className="dose-copo-valor absolute inset-x-0 bottom-[2px] text-center text-[13px] leading-none font-semibold tabular-nums text-white">{d.ml}</span>
           </span>
           {pagamentoNaHora && d.n === 1 && !lista.some((dose) => dose.n === 2) && <TagNaHora />}
@@ -229,6 +248,24 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   // Modal da inscrição: guarda só o id, para mostrar sempre os dados atualizados depois de cada ação
   const [aberta, setAberta] = useState<string | null>(null);
   const [equipeAberta, setEquipeAberta] = useState<string | null>(null);
+  // Dose registrada: os modais fecham e o copo da pessoa sobe até o nível registrado. Os ml aparecem na hora
+  // (antes de a página recarregar); o valor local só vale enquanto os dados do servidor são os mesmos de antes.
+  const [animarDose, setAnimarDose] = useState<{ chave: string; n: number; tick: number } | null>(null);
+  const [dosesLocais, setDosesLocais] = useState<Record<string, { base: string; doses: Dose[] }>>({});
+  const registrarDose = (chave: string, dosesAtuais: Dose[] | undefined, novas: Dose[], n: number) => {
+    setDosesLocais((m) => ({ ...m, [chave]: { base: JSON.stringify(dosesAtuais ?? []), doses: novas } }));
+    setAnimarDose({ chave, n, tick: Date.now() });
+    setAberta(null);
+    setEquipeAberta(null);
+    setRecemCriado(null);
+  };
+  const dosesDaLinha = (chave: string, doses: Dose[] | undefined) => {
+    const local = dosesLocais[chave];
+    return {
+      doses: local && local.base === JSON.stringify(doses ?? []) ? local.doses : (doses ?? []),
+      animar: animarDose?.chave === chave ? animarDose : null,
+    };
+  };
   // Chamada: presença marcada por pessoa, guardada só neste aparelho (localStorage), por evento
   const [chamadaAtiva, setChamadaAtiva] = useState(false);
   const [presentes, setPresentes] = useState<Set<string>>(new Set());
@@ -462,7 +499,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
           <ul className="space-y-2 md:space-y-1">
             {/* Equipe primeiro (guardiões, guardiãs, mestres); a tag identifica a função e o cartão mantém o tom dos participantes. */}
             {equipeOrdenada.map((x) => x.p ? (
-              <Linha key={x.id} p={x.p} novo={destacado === x.p.id} papel={x.papel} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(x.id)} presente={presentes.has(x.id)} abrir={() => (ehMarcavel(x.id) ? marcar(x.id) : setAberta(x.p!.inscricaoId))} />
+              <Linha key={x.id} p={x.p} {...dosesDaLinha(x.id, x.p.doses)} novo={destacado === x.p.id} papel={x.papel} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(x.id)} presente={presentes.has(x.id)} abrir={() => (ehMarcavel(x.id) ? marcar(x.id) : setAberta(x.p!.inscricaoId))} />
             ) : (
               <li key={`equipe-${x.id}`}>
                 {dados.gerenciar && !financeiro ? (
@@ -471,9 +508,9 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
                     <Avatar nome={x.nome} foto={x.foto} tamanho={32} className={`avatar-presenca ${chamadaAtiva && presentes.has(x.id) ? "ring-[3px]! ring-emerald-500! ring-offset-1" : "avatar-presenca-sem-aro ring-0"}`} />
                     <span className="flex min-w-0 flex-1 items-center gap-1.5">
                       <span className="truncate text-sm font-medium text-stone-800">{x.nome}</span>
-                      <SeloPapel papel={x.papel} sexo={sexoDe.get(x.id)} soIcone={(dados.dosesEquipe?.[x.id] ?? []).some((d) => d.ml > 0)} />
+                      <SeloPapel papel={x.papel} sexo={sexoDe.get(x.id)} soIcone={dosesDaLinha(x.id, dados.dosesEquipe?.[x.id]).doses.some((d) => d.ml > 0)} />
                     </span>
-                    <ChipsDose doses={dados.dosesEquipe?.[x.id] ?? []} />
+                    <ChipsDose {...dosesDaLinha(x.id, dados.dosesEquipe?.[x.id])} />
                     {chamadaAtiva ? null : <ChevronRight size={16} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600 max-md:hidden" />}
                   </button>
                 ) : (
@@ -491,7 +528,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
               <li aria-hidden className="px-1.5 pt-3 pb-1 text-xs font-semibold tracking-wider text-stone-400 uppercase">Participantes <span className="tabular-nums">({confirmados.filter((p) => !papelDe.has(p.id)).length})</span></li>
             )}
             {confirmados.filter((p) => !papelDe.has(p.id)).map((p) => (
-              <Linha key={p.id} p={p} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
+              <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
             ))}
           </ul>
         ) : (
@@ -526,7 +563,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
             </p>
             <ol className="space-y-1">
               {espera.map(({ p, pos }) => (
-                <Linha key={p.id} p={p} novo={destacado === p.id} papel={papelDe.get(p.id)} guardiao={ehGuardiao.has(p.id)} posicao={pos} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} abrir={() => setAberta(p.inscricaoId)} />
+                <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} papel={papelDe.get(p.id)} guardiao={ehGuardiao.has(p.id)} posicao={pos} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} abrir={() => setAberta(p.inscricaoId)} />
               ))}
             </ol>
           </div>
@@ -549,6 +586,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
             contato={m.papel === "guardiao" ? m.contato ?? null : null}
             inicial={dados.dosesEquipe?.[m.id] ?? []}
             fechar={() => setEquipeAberta(null)}
+            aoRegistrarDose={(d, n) => registrarDose(m.id, dados.dosesEquipe?.[m.id], d, n)}
           />
         ) : null;
       })()}
@@ -562,6 +600,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
           abrirEditando={recemCriado === atual.id}
           fechar={() => { setAberta(null); setRecemCriado(null); }}
           aoCancelar={(r) => { setAberta(null); setMsg(r); }}
+          aoRegistrarDose={(d, n) => registrarDose(atual.id, atual.doses, d, n)}
         />
       )}
     </section>
@@ -662,8 +701,9 @@ function ValorContribuicao({ p, esperado }: { p: ItemParticipanteInscrito; esper
 }
 
 function Linha({
-  p, papel, guardiao = false, posicao, temContribuicao: comContribuicao, gerenciar, abrir, chamada = false, presente = false, financeiro = false, esperado = null, novo = false,
+  p, papel, guardiao = false, posicao, temContribuicao: comContribuicao, gerenciar, abrir, chamada = false, presente = false, financeiro = false, esperado = null, novo = false, doses, animar = null,
 }: {
+  /** Doses que a linha mostra (inclui a que acabou de ser registrada) e a dose a animar. */ doses?: Dose[]; animar?: { n: number; tick: number } | null;
   p: ItemParticipanteInscrito; papel?: MembroLista["papel"]; guardiao?: boolean; posicao?: number; temContribuicao: boolean; gerenciar: boolean; abrir: () => void; novo?: boolean;
   /** Chamada ativa: a linha vira marcador de presença. */ chamada?: boolean; presente?: boolean;
   /** Aba Financeiro: a contribuição no lugar das doses. */ financeiro?: boolean; /** Valor previsto, para quem ainda não pagou. */ esperado?: number | null;
@@ -672,8 +712,9 @@ function Linha({
   const temContribuicao = comContribuicao && gerenciar;
   const pg = PAGAMENTO[p.pagamento];
   const conferir = temContribuicao && p.pagamento === "informado";
-  const temDose = gerenciar && !financeiro && (p.doses ?? []).some((d) => d.ml > 0);
-  const duasDosesConsumidas = (p.doses ?? []).filter((d) => d.ml > 0).length >= 2;
+  const dosesLinha = doses ?? p.doses ?? [];
+  const temDose = gerenciar && !financeiro && dosesLinha.some((d) => d.ml > 0);
+  const duasDosesConsumidas = dosesLinha.filter((d) => d.ml > 0).length >= 2;
   const mostrarTagPresenca = temContribuicao && !financeiro && !duasDosesConsumidas;
   const pagamentoOk = p.pagamento === "pago" || p.pagamento === "credito" || p.pagamento === "aniversario" || p.pagamento === "isento";
   const confirmadoComPacote = p.pagamento === "credito" || (p.pagamento === "pago" && (p.usouPacote || p.forma === "pacote"));
@@ -728,7 +769,7 @@ function Linha({
               <Gift size={11} strokeWidth={2.3} aria-hidden />Bônus
             </span>
           )}
-      {gerenciar && !financeiro && <ChipsDose doses={p.doses ?? []} pagamentoNaHora={mostrarTagPresenca && p.pagamento === "na_hora"} />}
+      {gerenciar && !financeiro && <ChipsDose doses={dosesLinha} animar={animar} pagamentoNaHora={mostrarTagPresenca && p.pagamento === "na_hora"} />}
       {/* A situação da contribuição só aparece na aba Financeiro: o valor na ponta direita */}
       {financeiro && temContribuicao && <ValorContribuicao p={p} esperado={esperado} />}
     </>

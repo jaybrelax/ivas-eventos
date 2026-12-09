@@ -124,7 +124,7 @@ export type EventoDoModal = { titulo: string; quando: string; capa: string | nul
  * comprovante anexado) e o cancelamento da participação.
  */
 export function ModalInscricao({
-  p, situacaoInscricao, posicaoEspera, dados, evento, podeCancelar = true, financeiro = false, abrirEditando = false, fechar, aoCancelar,
+  p, situacaoInscricao, posicaoEspera, dados, evento, podeCancelar = true, financeiro = false, abrirEditando = false, fechar, aoCancelar, aoRegistrarDose,
 }: {
   p: ItemParticipanteInscrito;
   /** Sem valor: confirmada, ou lista de espera se houver `posicaoEspera`. */
@@ -143,6 +143,8 @@ export function ModalInscricao({
   fechar: () => void;
   /** Depois de cancelar, o modal fecha e o aviso aparece na página. */
   aoCancelar: (r: Resultado) => void;
+  /** Ao registrar uma dose: a lista fecha o modal e anima o copo da pessoa. */
+  aoRegistrarDose?: (doses: Dose[], n: Dose["n"]) => void;
 }) {
   const [msg, setMsg] = useState<Resultado>();
   const [pendente, iniciar] = useTransition();
@@ -403,7 +405,7 @@ export function ModalInscricao({
 
           {/* Dosagem: ml de cada dose consumida (só quem gerencia, pela lista do evento) */}
           {dados.gerenciar && !evento && !financeiro && inscricao !== "cancelada" && (
-              <div className="modal-dosagem-cabecalho"><Dosagem salvarDoses={(l, b) => salvarDosesAction(dados.eventoId, p.inscricaoId, l, b)} inicial={p.doses ?? []} aoSalvar={setMsg} aoMudarDoses={setDosesTela} controlesRef={doseControles} onEditorChange={setDoseAberta} /></div>
+              <div className="modal-dosagem-cabecalho"><Dosagem salvarDoses={(l, b) => salvarDosesAction(dados.eventoId, p.inscricaoId, l, b)} inicial={p.doses ?? []} aoSalvar={setMsg} aoMudarDoses={setDosesTela} aoRegistrar={aoRegistrarDose} controlesRef={doseControles} onEditorChange={setDoseAberta} /></div>
           )}
 
           {/* 1° VEZ: ativador da primeira vez da pessoa em um ritual (aparece como tag na lista).

@@ -66,6 +66,8 @@ type Props = {
   creditos?: { disponiveis: number; saldo: number } | null;
   /** Bônus anual disponível para este ritual no mês do aniversário. */
   bonusAniversario?: { disponivel: boolean; mesNome: string | null } | null;
+  /** O usuário já está escalado neste ritual (mestre ou guardião): não se inscreve e não paga participação. */
+  escalado?: "mestre" | "guardiao" | null;
 };
 
 let reivindicado: string | null = null;
@@ -99,6 +101,7 @@ export function BotaoParticipar({
   valorContribuicao,
   creditos = null,
   bonusAniversario = null,
+  escalado = null,
 }: Props) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
@@ -173,6 +176,21 @@ export function BotaoParticipar({
   const miniaturaId = etapa === "resultado" ? fotoLocal ?? capaEvento : capaEvento ?? fotoLocal;
   const miniaturaAlt = miniaturaId === fotoLocal ? "Foto do local" : "Capa do evento";
   const IconeBotao = minhaInscricao?.situacao === "confirmada" ? CheckCircle2 : minhaInscricao?.situacao === "espera" ? Hourglass : CalendarCheck;
+
+  // Já escalado no ritual: em vez de "Participar", mostra que está na equipe (sem inscrição e sem cobrança)
+  if (escalado && !minhaInscricao) {
+    const funcao = escalado === "mestre" ? "mestre" : "guardião";
+    return (
+      <div
+        role="status"
+        title="Você faz parte da equipe deste ritual e não paga participação."
+        className={`inline-flex cursor-default items-center justify-center font-semibold text-white select-none bg-violet-700 ${estilosBotao} ${className}`}
+      >
+        <CheckCircle2 size={variante === "sticky" ? 17 : 19} strokeWidth={2.2} className="shrink-0" aria-hidden />
+        <span className="whitespace-nowrap">{variante === "sticky" ? "Escalado" : `Você está escalado como ${funcao}`}</span>
+      </div>
+    );
+  }
 
   return (
     <>

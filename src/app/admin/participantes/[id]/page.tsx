@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Clock, History, IdCard, Mail, MessageCircle, Wallet, Ticket } from "lucide-react";
+import { Clock, History, IdCard, Mail, MessageCircle, Wallet, Ticket } from "lucide-react";
 import { createAdminClient } from "@/lib/appwrite";
 import { exigir } from "@/lib/auth";
 import { PERFIS, PODE } from "@/lib/config";
@@ -12,6 +12,7 @@ import { dataCurta } from "@/lib/format";
 import { inscricoesComEventos, inscricoesDe } from "@/lib/inscricoes";
 import { ehParticipante, listarTodasAsPessoas, mapaUsuarios, perfilDosLabels, prefsDe } from "@/lib/usuarios";
 import { Titulo } from "@/components/Titulo";
+import { BotaoVoltar } from "@/components/BotaoVoltar";
 import { Avatar } from "@/components/Avatar";
 import { EditarParticipante } from "./EditarParticipante";
 import { FichaCompleta } from "./FichaCompleta";
@@ -57,7 +58,10 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
     .catch(() => null);
   const historico = itens.filter((i) => i.passado && i.situacao === "confirmada");
   const comContribuicao = itens.filter((i) => i.temContribuicao);
-  const totalPago = comContribuicao.filter((i) => i.pagamento === "pago").reduce((s, i) => s + (i.valor ?? 0), 0);
+  // Total contribuído = participações avulsas pagas (as quitadas com crédito de pacote não contam, o pacote já entrou) + pacotes comprados e pagos
+  const totalAvulsas = comContribuicao.filter((i) => i.pagamento === "pago" && i.forma !== "pacote").reduce((s, i) => s + (i.valor ?? 0), 0);
+  const totalPacotes = (credito?.pacotes ?? []).filter((x) => x.situacao === "pago").reduce((s, x) => s + (x.valor ?? 0), 0);
+  const totalPago = totalAvulsas + totalPacotes;
   const emAberto = comContribuicao.filter((i) => i.pagamento === "pendente" || i.pagamento === "informado" || i.pagamento === "na_hora").length;
 
   const whatsapp = p.telefone ? `https://wa.me/${(p.telefone.replace(/\D/g, "").startsWith("55") ? "" : "55") + p.telefone.replace(/\D/g, "")}` : null;
@@ -116,10 +120,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
 
   return (
     <>
-      <Link href="/admin/participantes" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-800">
-        <ChevronLeft size={15} /> Participantes
-      </Link>
-      <Titulo sobre={perfilEquipe ? "Equipe" : "Participante"} titulo="Ficha do participante" />
+      <Titulo voltar={<BotaoVoltar fallback="/admin/participantes" />} sobre={perfilEquipe ? "Equipe" : "Participante"} titulo="Ficha do participante" />
 
       <div className="ficha-participante space-y-6">
         {/* Duas colunas independentes: à esquerda ficha + créditos; à direita indicadores + inscrições. Expandir a ficha só empurra os créditos. */}
@@ -148,7 +149,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                     </li>
                     <li className="flex items-center gap-2 text-stone-700">
                       <Mail size={15} className="shrink-0 text-stone-400" />
-                      <a href={`mailto:${conta.email}`} className="truncate hover:text-mata-700 hover:underline">{conta.email}</a>
+                      <a href={`mailto:${conta.email}`} title={conta.email} className="email-fade min-w-0 truncate hover:text-mata-700 hover:underline">{conta.email}</a>
                     </li>
                     <li className="flex items-center gap-2 text-stone-700">
                       <IdCard size={15} className="shrink-0 text-stone-400" />

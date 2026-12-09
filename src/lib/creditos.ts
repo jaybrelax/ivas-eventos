@@ -5,7 +5,7 @@ import { AppwriteException, ID, Query } from "node-appwrite";
 import { createAdminClient } from "./appwrite";
 import { COMPROVANTES_BUCKET_ID, DB_ID, TABLES } from "./config";
 import {
-  bloqueioCancelarPacote, bloqueioCessao, bloqueioEditarSituacao, calcularSaldo, consomeCredito, creditosParaRemover, debitaCreditoRitual, ehDebito, ehDebitoPresenca, exigeContribuicaoReuniao, ordemDeUso,
+  bloqueioCancelarPacote, bloqueioCessao, bloqueioEditarSituacao, calcularSaldo, consomeCredito, creditosParaRemover, debitaCreditoRitual, ehDebito, equipeEscaladaNoRitual, ehDebitoPresenca, exigeContribuicaoReuniao, ordemDeUso,
   limiteCessao, ordemDoCredito, podeReceberCredito, rotuloCredito, situacaoDoCredito, transicaoPacote, travaOrfa, type SaldoCredito,
 } from "./creditos-regras";
 import { getInstituto, listar, listarEventos, listarTipos, simples } from "./data";
@@ -319,6 +319,10 @@ export async function consumirCredito(inscricaoId: string, porId: string, acao: 
   const insc = await lerLinha<Inscricao>(T.inscricoes, inscricaoId);
   if (!insc) return { ok: false, erro: "Inscrição não encontrada." };
   if (!podeReceberCredito(insc)) return { ok: false, erro: "Esta inscrição não pode receber crédito agora." };
+  // Mestre/guardião escalado é isento: não gasta crédito
+  const { eventoPorId } = await eventosETipos([insc.evento_id]);
+  const evento = eventoPorId.get(insc.evento_id);
+  if (evento && equipeEscaladaNoRitual(evento, insc.usuario_id)) return { ok: false, erro: "Mestre ou guardião escalado neste ritual é isento: não gasta crédito." };
   return consumirCreditoPara({
     tipo: "inscricao", id: insc.$id, usuarioId: insc.usuario_id, eventoId: insc.evento_id,
     gravarCredito: (creditoId) => gravar(T.inscricoes, insc.$id, { pagamento: "credito", valor: 0, credito_id: creditoId, pago_em: null, alterado_por: porId }),
@@ -429,7 +433,7 @@ export async function aplicarEmInscricoesFuturas(usuarioId: string, porId: strin
   const futuras = abertas
     .flatMap((i) => {
       const e = eventoPorId.get(i.evento_id);
-      return e && debitaCreditoRitual(tipoPorId.get(e.tipo_id)) && inicioDe(e).getTime() > Date.now() ? [{ i, inicio: inicioDe(e).getTime() }] : [];
+      return e && debitaCreditoRitual(tipoPorId.get(e.tipo_id)) && !equipeEscaladaNoRitual(e, i.usuario_id) && inicioDe(e).getTime() > Date.now() ? [{ i, inicio: inicioDe(e).getTime() }] : [];
     })
     .sort((a, b) => a.inicio - b.inicio);
   let aplicados = 0;
@@ -583,7 +587,8 @@ async function debitosDeInscricao(ids: string[] | null): Promise<DebitoItem[]> {
     .flatMap((i): DebitoItem[] => {
       const e = eventoPorId.get(i.evento_id);
       const tipo = e ? tipoPorId.get(e.tipo_id) : undefined;
-      if (!e || !ehDebito(i, debitaCreditoRitual(tipo), inicioDe(e).getTime(), agora)) return [];
+      // Mestre/guardião escalado no ritual é isento: não vira débito
+      if (!e || equipeEscaladaNoRitual(e, i.usuario_id) || !ehDebito(i, debitaCreditoRitual(tipo), inicioDe(e).getTime(), agora)) return [];
       return [{
         inscricaoId: i.$id, usuarioId: i.usuario_id, eventoId: e.$id, titulo: e.titulo, data: e.data, hora: e.hora_inicio,
         ritualNumero: tipo?.conta_como_ritual ? e.ritual_numero_geral : null, pagamento: i.pagamento, origem: "inscricao",

@@ -27,6 +27,16 @@ export function consomeCredito(tipo: TipoParaCredito | null | undefined): boolea
   return !!tipo && tipo.conta_como_ritual && tipo.aberto_publico && !tipo.fechado_guardioes;
 }
 
+/**
+ * Mestre ou guardião escalado no ritual: faz parte da equipe, então não paga participação (nem crédito, nem contribuição).
+ * `mestres` são os escalados pela coordenação; `guardioes` vêm da guarnição (candidaturas confirmadas).
+ */
+export function equipeEscaladaNoRitual(evento: { mestres?: string[] | null; guardioes?: string[] | null }, usuarioId: string): "mestre" | "guardiao" | null {
+  if (evento.mestres?.includes(usuarioId)) return "mestre";
+  if (evento.guardioes?.includes(usuarioId)) return "guardiao";
+  return null;
+}
+
 /** Ritual com guarnição que debita 1 crédito de quem participa. Ligado quando o tipo não definiu. */
 export function debitaCreditoRitual(tipo: TipoParaCredito | null | undefined): boolean {
   return consomeCredito(tipo) && (tipo!.contribuicao_ritual ?? true);

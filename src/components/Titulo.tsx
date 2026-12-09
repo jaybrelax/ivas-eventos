@@ -8,6 +8,7 @@ export function Titulo({
   acoes,
   sobre,
   subtituloClassName = "",
+  voltar,
 }: {
   titulo: string;
   subtitulo?: ReactNode;
@@ -16,13 +17,18 @@ export function Titulo({
   sobre?: ReactNode;
   /** Classes extras do subtítulo (ex.: `hidden sm:block` para esconder no celular). */
   subtituloClassName?: string;
+  /** Botão de voltar (circular) à esquerda do título. */
+  voltar?: ReactNode;
 }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-      <div className="min-w-0">
+      <div className={`min-w-0 ${voltar ? "flex items-center gap-3" : ""}`}>
+        {voltar}
+        <div className="min-w-0">
         {sobre && typeof sobre !== "string" && <div className="mb-1.5 text-xs font-semibold tracking-[0.14em] text-ouro-700 uppercase">{sobre}</div>}
         <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-stone-900 sm:text-[30px]">{titulo}</h1>
         {subtitulo && <p className={`mt-1.5 max-w-2xl text-sm text-stone-500 ${subtituloClassName}`}>{subtitulo}</p>}
+        </div>
       </div>
       {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
     </header>

@@ -44,12 +44,14 @@ function completar(doses: Dose[]): Dose[] {
  * dose abre o copo grande, que se enche (slider vertical, arrastar no copo ou −/+). Salvar atualiza a
  * tela na hora e grava em segundo plano, em fila (sem perder a última versão) e com novas tentativas.
  */
-export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controlesRef, onEditorChange }: {
+export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, aoRegistrar, controlesRef, onEditorChange }: {
   /** Grava a lista (ação da inscrição ou da equipe). `base` é a versão do banco em que a edição partiu. */
   salvarDoses: (doses: Dose[], base: Dose[]) => Promise<ResultadoDoses>;
   inicial: Dose[]; aoSalvar: (r: Resultado) => void;
   /** Doses que a tela mostra (inclusive as ainda gravando), para a linha do tempo do modal. */
   aoMudarDoses?: (doses: Dose[]) => void;
+  /** Uma dose foi registrada (nova ou alterada, com ml > 0): quem abriu o modal pode fechá-lo e animar o copo na lista. `n` é a dose registrada. */
+  aoRegistrar?: (doses: Dose[], n: Dose["n"]) => void;
   controlesRef?: Ref<ControlesDosagem>;
   onEditorChange?: (aberta: boolean) => void;
 }) {
@@ -177,6 +179,9 @@ export function Dosagem({ salvarDoses, inicial, aoSalvar, aoMudarDoses, controle
     setRascunho(lista);
     setAberta(null);
     void enviar(lista);
+    // A dose que mudou para um valor maior que zero (a mais recente, se mais de uma)
+    const registrada = [...lista].reverse().find((d) => d.ml > 0 && antes.get(d.n)?.ml !== d.ml);
+    if (registrada) aoRegistrar?.(lista, registrada.n);
   }
   function cancelar() {
     setRascunho(salvas);

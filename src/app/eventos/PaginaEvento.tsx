@@ -7,6 +7,7 @@ import { listarEquipe } from "@/lib/usuarios";
 import { getUsuario, pode } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { saldoDoUsuario } from "@/lib/creditos";
+import { equipeEscaladaNoRitual } from "@/lib/creditos-regras";
 import { bonusAniversarioDisponivel } from "@/lib/bonus-aniversario";
 import {
   aceitaParticipantes, HORAS_LIMITE_CANCELAMENTO, inicioDe, inscricoesDoEvento,
@@ -205,6 +206,8 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
     valorContribuicao: instituto.valor_contribuicao,
     creditos: saldoCreditos ? { disponiveis: saldoCreditos.disponiveis, saldo: saldoCreditos.saldo } : null,
     bonusAniversario: bonusAniversario.disponivel ? { disponivel: true, mesNome: bonusAniversario.mesNome } : null,
+    // Mestre/guardião escalado neste ritual: o botão mostra "escalado" e não há cobrança
+    escalado: ritual && usuario ? equipeEscaladaNoRitual(evento, usuario.id) : null,
   };
   const temContribuicao = ritual && !!instituto.info_contribuicao?.trim();
 

@@ -12,8 +12,9 @@ import { salvarDosesEquipeAction } from "./participantes-actions";
 import type { ContatoEquipe } from "./Participantes";
 
 /** Modal de dosagem de quem é da equipe do ritual (sem inscrição): só o card Dosagem. */
-export function ModalDosagemEquipe({ eventoId, pessoa, rotulo, inicial, fechar, contato = null }: {
+export function ModalDosagemEquipe({ eventoId, pessoa, rotulo, inicial, fechar, contato = null, aoRegistrarDose }: {
   eventoId: string; pessoa: { id: string; nome: string; foto: string | null }; rotulo: string; inicial: Dose[]; fechar: () => void;
+  /** Ao registrar uma dose: a lista fecha o modal e anima o copo da pessoa. */ aoRegistrarDose?: (doses: Dose[], n: Dose["n"]) => void;
   /** Card de informações (só guardiões e quem gerencia). */ contato?: ContatoEquipe | null;
 }) {
   // Informações do guardião: sempre começam ocultas; o botão mostra o conteúdo
@@ -82,7 +83,7 @@ export function ModalDosagemEquipe({ eventoId, pessoa, rotulo, inicial, fechar, 
             </section>
           )}
           <div className="modal-dosagem-cabecalho">
-            <Dosagem salvarDoses={(l, b) => salvarDosesEquipeAction(eventoId, pessoa.id, l, b)} inicial={inicial} aoSalvar={() => {}} controlesRef={doseControles} onEditorChange={setDoseAberta} />
+            <Dosagem salvarDoses={(l, b) => salvarDosesEquipeAction(eventoId, pessoa.id, l, b)} inicial={inicial} aoSalvar={() => {}} aoRegistrar={aoRegistrarDose} controlesRef={doseControles} onEditorChange={setDoseAberta} />
           </div>
         </div>
         {doseAberta && (

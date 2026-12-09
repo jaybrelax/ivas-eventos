@@ -11,6 +11,8 @@ export function VoltarMobile() {
   const caminho = usePathname();
   const router = useRouter();
   if (caminho === "/admin" || caminho === "/admin/") return null;
+  // Gestão do ritual (e a edição dele) já têm o próprio "Voltar" no cabeçalho: não duplica
+  if (/^\/admin\/eventos\/[^/]+(\/editar)?\/?$/.test(caminho) && !/^\/admin\/eventos\/(novo)\/?$/.test(caminho)) return null;
 
   const voltar = () => {
     if (window.history.length > 1) { router.back(); return; }
