@@ -835,15 +835,26 @@ html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-pai
   box-shadow: none !important;
 }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista {
-  background: #22242b !important;
-  border: 0 !important;
+  /* fundo neutro com leve tom vermelho e borda fina: alerta sem virar um bloco pesado */
+  background: rgba(239, 98, 108, 0.06) !important;
+  border: 1px solid rgba(239, 98, 108, 0.2) !important;
   box-shadow: none !important;
   --tw-ring-shadow: 0 0 transparent !important;
 }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha:hover,
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha:focus-visible { background: rgba(255, 255, 255, 0.035) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha .chip { --tw-ring-color: transparent !important; box-shadow: none !important; font-weight: 600; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha .tom-mestre { background: rgba(94, 200, 178, 0.14) !important; color: #9fe3d3 !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha .tom-guardiao { background: rgba(120, 180, 255, 0.14) !important; color: #b5d4ff !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha .tom-admin { background: rgba(110, 210, 140, 0.14) !important; color: #a8ebbd !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha .tom-coordenador { background: rgba(240, 180, 80, 0.15) !important; color: #f6cf8c !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha .tom-normal { background: rgba(255, 255, 255, 0.07) !important; color: #d6cfbe !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .usuario-linha .text-stone-500 { color: #9ca1ae !important; }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-item {
-  background: var(--esc-superficie) !important;
-  border: 0 !important;
+  background: transparent !important;
 }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-divisores > :not(:last-child) { border-color: rgba(255, 255, 255, 0.07) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .bg-red-100 { background: rgba(239, 98, 108, 0.18) !important; }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-900 { color: #f4dddf !important; }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-700 { color: #c3bba7 !important; }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-800 { color: #f0c6cb !important; }
@@ -1306,12 +1317,10 @@ html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-even
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .lista-presenca-evento .linha-guardiao-presenca:hover {
   background-color: rgb(59 130 246 / 0.16) !important;
 }
-html:where([data-tema="floresta"]) .credito-bolinha.disponivel { background-color: #60b8ae;
-}
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-resumo-card { background-color: #171a24; border-color: #2c3243; }
-html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.utilizado { background-color: #206f58; color: #dcfff0; }
-html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.cedido { background-color: #2c638d; color: #e0f2ff; }
-html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.disponivel { background-color: #5baba2; color: #f0f9f7; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.utilizado { background-color: #474a52; color: #e0dbcf; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.cedido { background-color: #c8962a; color: #241700; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.disponivel { background-color: #2a8c5c; color: #e8fff1; }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.bloqueado { background-color: #65502b; color: #ffe5a8; }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .credito-bolinha.cancelado { background-color: #34373f; color: #ccc5b2; }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .editor-descricao {

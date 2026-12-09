@@ -7,13 +7,14 @@ import { conferirImagem } from "@/lib/imagem";
 import { exigir } from "@/lib/auth";
 import { COMPROVANTES_BUCKET_ID, PODE } from "@/lib/config";
 import {
-  cancelarPacote, confirmarPacote, dispensarContribuicaoReuniao, editarPacote, excluirPacote, lancarPacote, listarPlanos, quitarDebito, type ResultadoCredito,
+  cancelarPacote, confirmarPacote, consumoDoPacote, dispensarContribuicaoReuniao, editarPacote, excluirPacote, lancarPacote, listarPlanos, quitarDebito, type ResultadoCredito,
 } from "@/lib/creditos";
 import type { SituacaoPacote } from "@/lib/types";
 import { lerQuantidade } from "@/lib/creditos-regras";
 import { createAdminClient } from "@/lib/appwrite";
 import { lerValor } from "@/lib/pagamento-regras";
 import { arquivos } from "@/lib/arquivos";
+import { mapaUsuarios } from "@/lib/usuarios";
 
 function revalidar() {
   revalidatePath("/admin/creditos");
@@ -143,4 +144,25 @@ export async function lancarPacoteAction(form: FormData): Promise<ResultadoCredi
     if (r.erro && comprovanteFileId) await arquivos.deleteFile({ bucketId: COMPROVANTES_BUCKET_ID, fileId: comprovanteFileId }).catch(() => {});
     return { ok: r.ok, erro: r.erro };
   });
+}
+
+export type PassoConsumo = { quando: string; acao: string; evento: { id: string; titulo: string; data: string } | null; por: string; de: string | null; para: string | null; observacao: string | null };
+export type CreditoConsumo = { id: string; rotulo: string; situacao: "bloqueado" | "disponivel" | "utilizado"; titular: string; passos: PassoConsumo[] };
+
+/** Histórico de consumo de cada crédito do pacote, carregado quando o modal do pacote abre. */
+export async function consumoDoPacoteAction(pacoteId: string): Promise<{ creditos?: CreditoConsumo[]; erro?: string }> {
+  await exigir(PODE.editarEventos);
+  try {
+    const [lista, usuarios] = await Promise.all([consumoDoPacote(String(pacoteId)), mapaUsuarios()]);
+    const nome = (id: string | null) => (id ? (usuarios.get(id)?.nome ?? "Usuário removido") : null);
+    return {
+      creditos: lista.map((c) => ({
+        id: c.id, rotulo: c.rotulo, situacao: c.situacao as CreditoConsumo["situacao"], titular: nome(c.titularId) ?? "Usuário removido",
+        passos: c.passos.map((p) => ({ quando: p.quando, acao: p.acao, evento: p.evento, por: nome(p.porId) ?? "", de: nome(p.deId), para: nome(p.paraId), observacao: p.observacao })),
+      })),
+    };
+  } catch (e) {
+    console.error("Consumo do pacote:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível carregar o histórico." };
+  }
 }

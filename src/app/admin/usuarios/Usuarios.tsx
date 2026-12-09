@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { Flame, KeyRound, Mail, MoreVertical, Phone, ShieldCheck, SquarePen, Trash2, User, UserPlus, X, type LucideIcon } from "lucide-react";
+import { Flame, KeyRound, Mail, MoreVertical, Phone, ShieldCheck, SquarePen, Trash2, User, UserPlus, VenusAndMars, X, type LucideIcon } from "lucide-react";
 import { criarUsuario, excluirUsuario, redefinirSenha, salvarDadosPessoais } from "./actions";
 import { PERFIS, type Perfil } from "@/lib/config";
 import { Aviso, BotaoEnviar, Carregando } from "@/components/ui";
@@ -24,11 +24,11 @@ type U = {
 
 const FUNCAO_ROTULO = { mestre: "Mestre", guardiao: "Guardião", nenhuma: "" } as const;
 /** Cores das etiquetas: cada função e cada perfil com a sua (tons suaves). */
-const COR_FUNCAO = { mestre: "bg-mata-50 text-mata-700 ring-mata-200", guardiao: "bg-sky-50 text-sky-700 ring-sky-200", nenhuma: "" } as const;
+const COR_FUNCAO = { mestre: "tom-mestre bg-mata-50 text-mata-700 ring-mata-200", guardiao: "tom-guardiao bg-sky-50 text-sky-700 ring-sky-200", nenhuma: "" } as const;
 const COR_PERFIL: Record<Perfil, string> = {
-  admin: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  coordenador: "bg-orange-50 text-orange-700 ring-orange-200",
-  normal: "bg-stone-100 text-stone-600 ring-stone-200",
+  admin: "tom-admin bg-emerald-50 text-emerald-700 ring-emerald-200",
+  coordenador: "tom-coordenador bg-orange-50 text-orange-700 ring-orange-200",
+  normal: "tom-normal bg-stone-100 text-stone-600 ring-stone-200",
 };
 
 /** Rótulo de campo com ícone. */
@@ -109,9 +109,24 @@ export function LinhaUsuario({ u, souEu }: { u: U; souEu: boolean }) {
   const [modal, setModal] = useState<"editar" | "senha" | null>(null);
   const rodar = (fn: () => Promise<{ ok?: string; erro?: string }>) => iniciar(async () => setMsg(await fn()));
   const perfil = PERFIS.find((p) => p.id === u.perfil)?.nome ?? "Sem perfil";
+  const editar = () => { setMsg(undefined); setModal("editar"); };
 
   return (
-    <li className="px-4 py-3.5 transition hover:bg-stone-50/60 sm:px-6">
+    <li
+      className="usuario-linha cursor-pointer px-4 py-3.5 transition hover:bg-stone-50/60 focus-visible:bg-stone-50/60 focus-visible:outline-none sm:px-6"
+      tabIndex={0}
+      aria-label={`Editar dados de ${u.nome}`}
+      // A linha toda abre a edição. Cliques em links/botões da linha, e nos painéis em portal
+      // (o evento do React atravessa o portal, mas o nó não está dentro da linha), ficam de fora.
+      onClick={(e) => {
+        const alvo = e.target as HTMLElement;
+        if (modal || !e.currentTarget.contains(alvo) || alvo.closest("a, button, input, select, textarea, label")) return;
+        editar();
+      }}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); editar(); }
+      }}
+    >
       <div className="flex items-start gap-3 sm:items-center sm:gap-4">
         <Avatar nome={u.nome} foto={u.foto} perfil={u.perfil} tamanho={44} className="shrink-0" />
         <div className="min-w-0 flex-1">
@@ -145,7 +160,7 @@ export function LinhaUsuario({ u, souEu }: { u: U; souEu: boolean }) {
             nome={u.nome}
             telefone={u.telefone}
             disabled={pendente}
-            aoEditar={() => { setMsg(undefined); setModal("editar"); }}
+            aoEditar={editar}
             aoSenha={() => { setMsg(undefined); setModal("senha"); }}
           />
         </div>
@@ -356,7 +371,12 @@ function EditarDados({ u, souEu, aoSalvar, aoExcluir }: { u: U; souEu: boolean; 
         </div>
         {souEu && <p className="ajuda -mt-2 sm:col-span-2">Você não pode tirar o seu próprio acesso de Admin.</p>}
         <div className="sm:col-span-2">
-          <CampoGenero id={`ed-${u.id}-sexo`} inicial={u.sexo} />
+          <Rot icone={VenusAndMars} htmlFor={`ed-sexo-${u.id}`}>Gênero</Rot>
+          <select id={`ed-sexo-${u.id}`} name="sexo" defaultValue={u.sexo ?? ""} className="campo">
+            <option value="">Não informado</option>
+            <option value="feminino">{GENERO_ROTULO.feminino}</option>
+            <option value="masculino">{GENERO_ROTULO.masculino}</option>
+          </select>
         </div>
       </div>
       {(u.funcaoRitual === "guardiao" || (u.participacoes?.length ?? 0) > 0) && (
@@ -399,10 +419,9 @@ function PainelEdicao({ u, onFechar, children }: { u: U; onFechar: () => void; c
       <button type="button" aria-label="Fechar" className="absolute inset-0 bg-mata-950/40 backdrop-blur-[2px]" onClick={onFechar} />
       <aside className="absolute inset-y-0 right-0 flex w-full max-w-lg animate-surgir flex-col bg-white shadow-elevado">
         <div className="flex items-center gap-3 border-b border-stone-100 px-5 py-4">
-          <Avatar nome={u.nome} foto={u.foto} perfil={u.perfil} tamanho={40} />
           <div className="min-w-0 flex-1">
             <h2 className="cartao-titulo truncate">Editar usuário</h2>
-            <p className="truncate text-sm text-stone-500">{u.email}</p>
+            <p className="truncate text-sm text-stone-500">{u.nome}</p>
           </div>
           <button type="button" onClick={onFechar} className="btn-icone h-9 w-9" aria-label="Fechar"><X size={18} /></button>
         </div>

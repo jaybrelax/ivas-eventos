@@ -13,7 +13,7 @@ import { lerPreferenciasCreditos } from "./creditos-preferencias";
 import { guardioesDaReuniao, inicioDe } from "./guarnicao";
 import { arquivos } from "./arquivos";
 import type {
-  AcaoMovimento, Candidatura, Credito, Evento, Inscricao, MovimentoCredito, Pacote, PlanoPacote, SituacaoPagamento, TipoEvento,
+  AcaoMovimento, Candidatura, Credito, Evento, Inscricao, MovimentoCredito, Pacote, PlanoPacote, SituacaoCredito, SituacaoPagamento, TipoEvento,
 } from "./types";
 
 /**
@@ -781,6 +781,42 @@ export async function historicoCreditos(f: FiltroHistorico = {}): Promise<Movime
   if (f.ate && /^\d{4}-\d{2}-\d{2}$/.test(f.ate)) q.push(Query.lessThanEqual("$createdAt", new Date(`${f.ate}T23:59:59.999-03:00`).toISOString()));
   const todos = await listar<MovimentoCredito>(T.movimentosCredito, q);
   return f.acao ? todos.filter((m) => m.acao === f.acao).slice(0, f.limite ?? 300) : todos;
+}
+
+export type ConsumoDoCredito = {
+  id: string;
+  rotulo: string;
+  situacao: SituacaoCredito;
+  titularId: string;
+  /** Do mais antigo ao mais novo: uso, devolução, cessão etc. deste crédito. */
+  passos: { quando: string; acao: AcaoMovimento; evento: { id: string; titulo: string; data: string } | null; porId: string; deId: string | null; paraId: string | null; observacao: string | null }[];
+};
+
+/** Histórico de consumo de cada crédito de um pacote (uso em ritual, devolução, cessão), para o modal do pacote. */
+export async function consumoDoPacote(pacoteId: string): Promise<ConsumoDoCredito[]> {
+  const [creditos, pacotes, movimentos] = await Promise.all([
+    listarTodos<Credito>(T.creditos, [Query.equal("pacote_id", pacoteId)]),
+    listarPacotes([pacoteId]),
+    historicoCreditos({ pacoteId, limite: 1000 }),
+  ]);
+  const ativos = creditos.filter((c) => c.situacao !== "cancelado").sort((a, b) => a.numero - b.numero);
+  if (!ativos.length) return [];
+  const total = pacotes[0]?.quantidade ?? Math.max(...ativos.map((c) => c.numero));
+  const { eventoPorId } = await eventosETipos(movimentos.flatMap((m) => (m.credito_id && m.evento_id ? [m.evento_id] : [])));
+  const relevantes: AcaoMovimento[] = ["uso", "quitacao_debito", "devolucao", "cessao", "cessao_desfeita", "ajuste"];
+  return ativos.map((c) => ({
+    id: c.$id,
+    rotulo: rotuloCredito(c.numero, total),
+    situacao: c.situacao,
+    titularId: c.titular_id,
+    passos: movimentos
+      .filter((m) => m.credito_id === c.$id && relevantes.includes(m.acao))
+      .sort((a, b) => a.$createdAt.localeCompare(b.$createdAt))
+      .map((m) => {
+        const e = m.evento_id ? eventoPorId.get(m.evento_id) : undefined;
+        return { quando: m.$createdAt, acao: m.acao, evento: e ? { id: e.$id, titulo: e.titulo, data: e.data } : null, porId: m.por, deId: m.de_usuario, paraId: m.para_usuario, observacao: m.observacao };
+      }),
+  }));
 }
 
 /** Destinatários recentes de cessões feitas pelo titular atual, sem expor a lista geral de contas. */

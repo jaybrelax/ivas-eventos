@@ -1632,15 +1632,27 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
   box-shadow: none !important;
 }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista {
-  background: #29222b !important;
-  border: 0 !important;
+  /* fundo neutro com leve tom vermelho e borda fina: alerta sem virar um bloco pesado */
+  background: rgba(239, 98, 108, 0.06) !important;
+  border: 1px solid rgba(239, 98, 108, 0.2) !important;
   box-shadow: none !important;
   --tw-ring-shadow: 0 0 transparent !important;
 }
+/* Equipe (lista de usuários) no escuro: etiquetas preenchidas em tom suave, sem contorno; linha com hover discreto */
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha:hover,
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha:focus-visible { background: rgba(255, 255, 255, 0.035) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha .chip { --tw-ring-color: transparent !important; box-shadow: none !important; font-weight: 600; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha .tom-mestre { background: rgba(94, 200, 178, 0.14) !important; color: #9fe3d3 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha .tom-guardiao { background: rgba(120, 180, 255, 0.14) !important; color: #b5d4ff !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha .tom-admin { background: rgba(110, 210, 140, 0.14) !important; color: #a8ebbd !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha .tom-coordenador { background: rgba(240, 180, 80, 0.15) !important; color: #f6cf8c !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha .tom-normal { background: rgba(255, 255, 255, 0.07) !important; color: #c9c2d2 !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .usuario-linha .text-stone-500 { color: #a39cae !important; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-item {
-  background: var(--esc-superficie) !important;
-  border: 0 !important;
+  background: transparent !important;
 }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-divisores > :not(:last-child) { border-color: rgba(255, 255, 255, 0.07) !important; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .bg-red-100 { background: rgba(239, 98, 108, 0.18) !important; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-900 { color: #f4dddf !important; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-700 { color: #bdadb8 !important; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .debito-participante-lista .text-red-800 { color: #f0c6cb !important; }

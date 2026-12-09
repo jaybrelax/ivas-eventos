@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarCheck, ChevronLeft, Clock, History, IdCard, Mail, MessageCircle, Wallet, Ticket } from "lucide-react";
+import { ChevronLeft, Clock, History, IdCard, Mail, MessageCircle, Wallet, Ticket } from "lucide-react";
 import { createAdminClient } from "@/lib/appwrite";
 import { exigir } from "@/lib/auth";
 import { PERFIS, PODE } from "@/lib/config";
@@ -55,7 +55,6 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
       return { saldo, creditos, creditosAtivos: creditos.filter((c) => !aposentados.has(c.pacote_id)), pacotes, pacotesAtivos: pacotes.filter((p) => !aposentados.has(p.$id)), planos, pessoas, usuarios };
     })
     .catch(() => null);
-  const proximos = itens.filter((i) => !i.passado);
   const historico = itens.filter((i) => i.passado && i.situacao === "confirmada");
   const comContribuicao = itens.filter((i) => i.temContribuicao);
   const totalPago = comContribuicao.filter((i) => i.pagamento === "pago").reduce((s, i) => s + (i.valor ?? 0), 0);
@@ -77,12 +76,43 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
     ["Expectativas", p.expectativas, true],
   ];
 
-  const kpis = [
+  const saldoCreditos = credito?.saldo.saldo ?? 0;
+  const kpis: { rotulo: string; valor: string | number; Icone: typeof History; cor: string; destino?: string; negativo?: boolean }[] = [
     { rotulo: "Rituais participados", valor: historico.length, Icone: History, cor: "bg-mata-50 text-mata-600" },
-    { rotulo: "Próximos", valor: proximos.length, Icone: CalendarCheck, cor: "bg-sky-50 text-sky-600" },
+    // Saldo de créditos (positivo ou negativo); o card leva para a seção de créditos
+    { rotulo: "Saldo de créditos", valor: saldoCreditos > 0 ? `+${saldoCreditos}` : String(saldoCreditos), Icone: Ticket, cor: saldoCreditos < 0 ? "bg-red-50 text-red-600" : "bg-sky-50 text-sky-600", destino: credito ? "#creditos" : undefined, negativo: saldoCreditos < 0 },
     { rotulo: "Pagamentos em aberto", valor: emAberto, Icone: Clock, cor: "bg-amber-50 text-amber-600" },
     { rotulo: "Total contribuído", valor: formatoReal(totalPago), Icone: Wallet, cor: "bg-emerald-50 text-emerald-600" },
   ];
+
+  // Celular: número acima do rótulo, à esquerda do ícone. Computador: cards em coluna, como antes.
+  const cardsKpi = (celular: boolean) => (
+    <div className={celular ? "grid grid-cols-2 gap-3 lg:hidden" : "hidden grid-cols-2 gap-3 lg:grid"}>
+      {kpis.map(({ rotulo, valor, Icone, cor, destino, negativo }) => {
+        const miolo = celular ? (
+          <>
+            <div className="min-w-0">
+              <p className={`text-xl leading-tight font-semibold tracking-tight tabular-nums ${negativo ? "text-red-700" : "text-stone-900"}`}>{valor}</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-stone-500">{rotulo}</p>
+            </div>
+            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${cor}`}><Icone size={17} /></span>
+          </>
+        ) : (
+          <>
+            <span className={`grid h-9 w-9 place-items-center rounded-xl ${cor}`}><Icone size={17} /></span>
+            <p className="text-[13px] text-stone-500">{rotulo}</p>
+            <p className={`text-xl font-semibold tracking-tight tabular-nums ${negativo ? "text-red-700" : "text-stone-900"}`}>{valor}</p>
+          </>
+        );
+        const classe = celular ? "cartao flex items-center justify-between gap-2 p-4" : "cartao flex flex-col items-start gap-2 p-4";
+        return destino ? (
+          <a key={rotulo} href={destino} className={`${classe} transition active:scale-[0.98] hover:border-stone-300`}>{miolo}</a>
+        ) : (
+          <div key={rotulo} className={classe}>{miolo}</div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <>
@@ -157,8 +187,10 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
               </FichaCompleta>
             </section>
 
+            {cardsKpi(true)}
+
             {credito && (
-              <section className="cartao space-y-4">
+              <section id="creditos" className="cartao scroll-mt-20 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="cartao-titulo">Créditos</h2>
@@ -171,14 +203,14 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                 </div>
 
                 {credito.saldo.debitosLista.length > 0 && (
-                  <div className="debito-participante-lista rounded-xl bg-red-50 p-3.5 ring-1 ring-red-100 sm:p-4">
-                    <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="debito-participante-lista rounded-xl bg-red-50 px-3.5 pt-3.5 pb-1 ring-1 ring-red-100 sm:px-4 sm:pt-4">
+                    <div className="mb-1 flex items-center justify-between gap-3">
                       <p className="text-sm font-semibold text-red-900">Participações sem crédito</p>
                       <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-800">{credito.saldo.debitosLista.length}</span>
                     </div>
-                    <ul className="space-y-2">
+                    <ul className="debito-participante-divisores divide-y divide-red-200/70">
                       {credito.saldo.debitosLista.map((d) => (
-                        <li key={d.inscricaoId} className="debito-participante-item flex flex-col gap-2.5 rounded-xl bg-white/70 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <li key={d.inscricaoId} className="debito-participante-item flex flex-col gap-2.5 py-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0">
                             <Link href={`/admin/eventos/${d.eventoId}`} className="block text-sm font-semibold leading-snug text-red-900 hover:underline">{d.titulo}</Link>
                             <p className="mt-0.5 text-xs tabular-nums text-red-700">{dataCurta(d.data)}</p>
@@ -278,15 +310,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
             <AnotacaoInscricao usuarioId={id} inicial={typeof bruto.anotacao_interna === "string" ? bruto.anotacao_interna : null} />
           </div>
           <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-3">
-              {kpis.map(({ rotulo, valor, Icone, cor }) => (
-                <div key={rotulo} className="cartao flex flex-col items-start gap-2 p-4">
-                  <span className={`grid h-9 w-9 place-items-center rounded-xl ${cor}`}><Icone size={17} /></span>
-                  <p className="text-[13px] text-stone-500">{rotulo}</p>
-                  <p className="text-xl font-semibold tracking-tight text-stone-900 tabular-nums">{valor}</p>
-                </div>
-              ))}
-            </div>
+            {cardsKpi(false)}
 
             <section className="cartao overflow-hidden p-0 sm:p-0">
               <div className="border-b border-stone-100 px-5 py-4 sm:px-6">

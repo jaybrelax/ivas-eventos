@@ -15,7 +15,8 @@ import { toast } from "@/components/Toaster";
 import { Carregando } from "@/components/ui";
 import { csvCampo } from "@/lib/csv";
 import {
-  confirmarPacoteAction, dispensarDebitoReuniaoAction, editarPacoteAction, excluirPacoteAction, lancarPacoteAction, quitarDebitoAction,
+  confirmarPacoteAction, consumoDoPacoteAction, dispensarDebitoReuniaoAction, editarPacoteAction, excluirPacoteAction, lancarPacoteAction, quitarDebitoAction,
+  type CreditoConsumo,
 } from "./actions";
 
 type Resultado = { ok?: string; erro?: string };
@@ -32,6 +33,65 @@ function useAcao() {
       router.refresh();
     });
   return { pendente, rodar };
+}
+
+const dataHoraCurta = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+const dataDia = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
+
+/** Rodapé do modal do pacote: o que aconteceu com cada crédito (usado em qual ritual, devolvido, cedido). Carrega ao abrir. */
+function HistoricoConsumo({ pacoteId }: { pacoteId: string }) {
+  const [dados, setDados] = useState<{ creditos?: CreditoConsumo[]; erro?: string } | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    consumoDoPacoteAction(pacoteId).then((r) => vivo && setDados(r)).catch(() => vivo && setDados({ erro: "Não foi possível carregar o histórico." }));
+    return () => { vivo = false; };
+  }, [pacoteId]);
+  const texto = (a: string, p: CreditoConsumo["passos"][number]) => {
+    const ritual = p.evento ? `${p.evento.titulo} (${dataDia(p.evento.data)})` : null;
+    if (a === "uso") return ritual ? `Usado em ${ritual}` : "Usado";
+    if (a === "quitacao_debito") return ritual ? `Quitou a participação em ${ritual}` : "Quitou um débito";
+    if (a === "devolucao") return ritual ? `Devolvido de ${ritual}` : "Devolvido";
+    if (a === "cessao") return `Cedido${p.de && p.para ? `: ${p.de} → ${p.para}` : ""}`;
+    if (a === "cessao_desfeita") return "Cessão desfeita";
+    return p.observacao ? `Ajuste: ${p.observacao}` : "Ajuste";
+  };
+  return (
+    <section className="historico-consumo space-y-2 border-t border-stone-200 pt-4" aria-label="Histórico de consumo dos créditos">
+      <h4 className="flex items-center gap-1.5 text-sm font-semibold text-stone-900"><Ticket size={15} className="text-mata-600" aria-hidden /> Histórico de consumo</h4>
+      {!dados ? (
+        <p className="flex items-center gap-2 text-xs text-stone-500"><Carregando /> Carregando…</p>
+      ) : dados.erro ? (
+        <p className="text-xs text-red-700">{dados.erro}</p>
+      ) : !dados.creditos?.length ? (
+        <p className="text-xs text-stone-500">Este pacote ainda não tem créditos liberados.</p>
+      ) : (
+        <ol className="historico-consumo-lista divide-y divide-stone-100 rounded-xl border border-stone-200">
+          {dados.creditos.map((c) => (
+            <li key={c.id} className="flex gap-3 px-3 py-2.5">
+              <span className={`credito-bolinha ${c.situacao === "utilizado" ? "utilizado" : c.situacao === "bloqueado" ? "bloqueado" : "disponivel"} mt-0.5 grid h-6 min-w-6 shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-bold tabular-nums`}>{c.rotulo.split("/")[0]}</span>
+              <div className="min-w-0 flex-1 text-xs">
+                <p className="font-semibold text-stone-800">
+                  Crédito {c.rotulo} <span className="font-normal text-stone-500">· {c.situacao === "utilizado" ? "usado" : c.situacao === "bloqueado" ? "aguardando pagamento" : "disponível"}</span>
+                </p>
+                {c.passos.length ? (
+                  <ul className="mt-1 space-y-1">
+                    {c.passos.map((p, i) => (
+                      <li key={i} className="leading-snug text-stone-600">
+                        <span className="break-words">{texto(p.acao, p)}</span>
+                        <span className="block text-[11px] text-stone-400 tabular-nums">{dataHoraCurta(p.quando)}{p.por ? ` · por ${p.por}` : ""}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-0.5 text-stone-400">{c.situacao === "disponivel" ? "Ainda não usado." : "Sem movimentações."}</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
 }
 
 /** Confirmar ou cancelar um pacote na lista da equipe. */
@@ -166,6 +226,7 @@ export function PacoteClicavel({ as: Tag, className, children, pacoteId, situaca
             <button type="submit" className="btn-primario h-9 min-w-32 max-sm:min-w-40" disabled={pendente || otimizando}>{pendente ? "Salvando…" : "Salvar"}</button>
           </span>
         </div>
+        <HistoricoConsumo pacoteId={pacoteId} />
       </form>
       {vendo && dados.comprovante && (
         <div role="dialog" aria-modal="true" aria-label="Comprovante de pagamento" className="fixed inset-0 z-[60] flex flex-col bg-stone-950/95">
