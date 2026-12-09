@@ -188,15 +188,15 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
               type="button"
               onClick={() => setFiltro(filtro === f ? "todos" : f)}
               aria-pressed={ativo}
-              className={`cartao group flex flex-col items-start gap-2.5 p-4 text-left transition hover:-translate-y-px hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${ativo ? "ring-2 ring-mata-500" : ""}`}
+              className={`cartao group flex items-center gap-3 p-3.5 text-left transition hover:-translate-y-px hover:shadow-md sm:gap-4 sm:p-5 ${ativo ? "ring-2 ring-mata-500" : ""}`}
             >
               <span className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-xl ${cor}`}>
                 <Icone size={20} />
                 {destaque && <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-white" />}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[13px] text-stone-500">{rotulo}</span>
-                <span className="block text-2xl font-semibold tracking-tight text-stone-900 tabular-nums">{contagem[f]}</span>
+                <span className="block text-2xl leading-none font-semibold tracking-tight text-stone-900 tabular-nums">{contagem[f]}</span>
+                <span className="mt-1 block text-xs leading-tight text-stone-500 sm:truncate sm:text-[13px]">{rotulo}</span>
               </span>
             </button>
           );
@@ -314,15 +314,15 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
             {/* Celular: cartões */}
             <ul className="divide-y divide-stone-100 border-t border-stone-100 md:hidden">
               {visiveis.map((p) => (
-                <li key={p.id} className="flex items-center gap-3 px-4 py-3">
+                <li key={p.id} className="relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-stone-900/5 active:bg-stone-900/10">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <Link href={`/admin/participantes/${p.id}`} aria-label={`Ficha de ${p.nome}`}><Avatar nome={p.nome} foto={p.foto} tamanho={40} className="participante-avatar ring-0" /></Link>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
-                        <Link href={`/admin/participantes/${p.id}`} className="truncate font-semibold text-stone-900">{p.nome}</Link>
+                        <Link href={`/admin/participantes/${p.id}`} className="truncate font-semibold text-stone-900 after:absolute after:inset-0 after:content-['']">{p.nome}</Link>
                         <span className={`chip participante-tag shrink-0 px-1.5 py-0 text-[10px] ring-1 ring-inset ${p.etiqueta.cor}`}>{p.etiqueta.rotulo}</span>
                       </span>
-                      <ContatoWhatsApp p={p} />
+                      <span className="relative z-10 block w-fit max-w-full"><ContatoWhatsApp p={p} /></span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-stone-500">
                         <span className="tabular-nums">{p.participou} {p.participou === 1 ? "ritual" : "rituais"}</span>
                         {p.proximos > 0 && <span className="text-emerald-700 tabular-nums">{p.proximos} próximo{p.proximos > 1 ? "s" : ""}</span>}
@@ -330,7 +330,7 @@ export function TabelaPessoas({ pessoas, admin, filtroInicial, ordemInicial, bus
                       </span>
                     </span>
                   </div>
-                  <MenuParticipante userId={p.id} nome={p.nome} admin={admin} equipe={p.equipe} />
+                  <div className="relative z-10"><MenuParticipante userId={p.id} nome={p.nome} admin={admin} equipe={p.equipe} /></div>
                 </li>
               ))}
             </ul>

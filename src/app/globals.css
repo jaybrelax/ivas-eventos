@@ -179,6 +179,16 @@ body {
   }
 }
 
+/* Gaveta lateral (créditos na ficha): desliza da direita; o fundo escurece com fade. */
+@keyframes gaveta-direita {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.gaveta-direita { animation: gaveta-direita 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (min-width: 1024px) { .gaveta-direita-lg { animation: gaveta-direita 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; } }
+.gaveta-fundo { animation: aparecer 0.25s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .gaveta-direita, .gaveta-direita-lg, .gaveta-fundo { animation: none; } }
+
 /* Entrada do modal de inscrição: o painel sobe como uma folha, sem animar layout ou aplicar blur ao conteúdo. */
 @keyframes modal-inscricao-subir {
   from { opacity: 0; transform: translate3d(0, 32px, 0); }
@@ -2772,7 +2782,10 @@ html[data-tema-ivas="escuro"] .menu-admin-aba .menu-admin-aba-ponta-dir { backgr
 .botao-lancar-pacote:hover { background-color: var(--color-ouro-300) !important; }
 
 /* Créditos: com o formulário "Lançar pacote" aberto, esconde os cards de estatística e a busca */
-.admin-creditos-page:has([data-lancar-aberto]) :is(.cartoes-resumo-creditos, [role="search"]) { display: none; }
+/* (só no celular: no desktop o formulário é uma gaveta lateral e a página continua visível) */
+@media (max-width: 1023px) {
+  .admin-creditos-page:has([data-lancar-aberto]) :is(.cartoes-resumo-creditos, [role="search"]) { display: none; }
+}
 
 /* Crédito cedido: azul, distinto de disponível (verde) e usado (mostarda), em qualquer tema */
 .credito-cedido { background-color: #38a3e8 !important; }

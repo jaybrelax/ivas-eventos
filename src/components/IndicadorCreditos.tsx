@@ -31,11 +31,11 @@ export function IndicadorCreditos({ p }: { p: ResumoBarra }) {
       <div className={"flex h-2 w-full " + (total > 30 ? "gap-px" : "gap-0.5")}>
         {segmentos.map((g, i) => <span key={i} title={"Crédito " + (i + 1) + ": " + g.rotulo} className={(total < 5 ? "h-full w-1/5 shrink-0 " : "h-full min-w-0 flex-1 ") + "rounded-full " + g.cor} />)}
       </div>
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#65676b] tabular-nums max-sm:text-sm">
-        <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#31a24c]" aria-hidden /><strong className="font-semibold text-[#1c1e21]">{p.disponiveis}</strong> de {total}</span>
-        <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full credito-usado bg-mata-600" aria-hidden /><strong className="font-semibold text-[#1c1e21]">{p.utilizados}</strong> {p.utilizados === 1 ? "usado" : "usados"}</span>
-        {p.bloqueados > 0 && <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#f7b928]" aria-hidden /><strong className="font-semibold text-[#1c1e21]">{p.bloqueados}</strong> aguardando</span>}
-        {p.cedidos > 0 && <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full credito-cedido" aria-hidden /><strong className="font-semibold text-[#1c1e21]">{p.cedidos}</strong> {p.cedidos === 1 ? "cedido" : "cedidos"}</span>}
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-medium text-stone-700 tabular-nums max-sm:text-sm">
+        <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#31a24c]" aria-hidden /><strong className="text-sm font-bold text-stone-900">{p.disponiveis}</strong> de {total}</span>
+        <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full credito-usado bg-mata-600" aria-hidden /><strong className="text-sm font-bold text-stone-900">{p.utilizados}</strong> {p.utilizados === 1 ? "usado" : "usados"}</span>
+        {p.bloqueados > 0 && <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#f7b928]" aria-hidden /><strong className="text-sm font-bold text-stone-900">{p.bloqueados}</strong> aguardando</span>}
+        {p.cedidos > 0 && <span className="whitespace-nowrap"><span className="mr-1 inline-block h-2 w-2 rounded-full credito-cedido" aria-hidden /><strong className="text-sm font-bold text-stone-900">{p.cedidos}</strong> {p.cedidos === 1 ? "cedido" : "cedidos"}</span>}
       </p>
     </div>
   );

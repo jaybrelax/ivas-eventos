@@ -6,7 +6,7 @@ import { exigir } from "@/lib/auth";
 import { PERFIS, PODE } from "@/lib/config";
 import { ocultarCpf } from "@/lib/cpf";
 import { creditosESaldo, listarPlanos, pacotesComResumo } from "@/lib/creditos";
-import { ROTULO_CREDITO, ROTULO_PACOTE } from "@/lib/creditos-rotulos";
+import { pacoteInativo, ROTULO_CREDITO, ROTULO_PACOTE, ROTULO_PACOTE_INATIVO } from "@/lib/creditos-rotulos";
 import { getDadosInstituto } from "@/lib/data";
 import { dataCurta } from "@/lib/format";
 import { inscricoesComEventos, inscricoesDe } from "@/lib/inscricoes";
@@ -48,7 +48,12 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
   // Créditos: se o banco dos créditos ainda não existe, a ficha segue sem o cartão
   // creditosESaldo lê os créditos da pessoa uma vez só (antes: uma leitura para o saldo e outra para a lista)
   const credito = await Promise.all([creditosESaldo(id), pacotesComResumo(id), listarPlanos(true), listarTodasAsPessoas(), mapaUsuarios()])
-    .then(([{ saldo, creditos }, pacotes, planos, pessoas, usuarios]) => ({ saldo, creditos, pacotes, planos, pessoas, usuarios }))
+    .then(([{ saldo, creditos }, pacotes, planos, pessoas, usuarios]) => {
+      // Pacote inativo (sem crédito disponível) há mais de 30 dias não aparece na ficha nem entra na contagem das unidades de crédito
+      const limite = new Date().getTime() - 30 * 24 * 60 * 60 * 1000;
+      const aposentados = new Set(pacotes.filter((p) => pacoteInativo(p) && creditos.filter((c) => c.pacote_id === p.$id).every((c) => new Date(c.$updatedAt).getTime() < limite)).map((p) => p.$id));
+      return { saldo, creditos, creditosAtivos: creditos.filter((c) => !aposentados.has(c.pacote_id)), pacotes, pacotesAtivos: pacotes.filter((p) => !aposentados.has(p.$id)), planos, pessoas, usuarios };
+    })
     .catch(() => null);
   const proximos = itens.filter((i) => !i.passado);
   const historico = itens.filter((i) => i.passado && i.situacao === "confirmada");
@@ -157,12 +162,6 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="cartao-titulo">Créditos</h2>
-                    <p className="cartao-sub">
-                      Saldo <strong className={credito.saldo.saldo < 0 ? "text-red-700" : "text-mata-800"}>{credito.saldo.saldo}</strong>
-                      {" "}· {credito.saldo.disponiveis} disponíveis
-                      {credito.saldo.bloqueados > 0 && ` · ${credito.saldo.bloqueados} aguardando pagamento`}
-                      {credito.saldo.debitos > 0 && ` · ${credito.saldo.debitos} sem crédito`}
-                    </p>
                   </div>
                   <LancarPacote
                     pessoaFixa={{ id, nome }}
@@ -193,7 +192,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
 
                 {credito.creditos.length > 0 && (() => {
                   // Uma bolinha por crédito, disponíveis primeiro: disponível = verde, cedido = mostarda, usado = neutro, aguardando pagamento = âmbar claro
-                  const bolinhas = [...credito.creditos]
+                  const bolinhas = [...credito.creditosAtivos]
                     .map((c) => (c.cedidoParaOutro ? { chave: "cedido", rotulo: "Cedido", classe: "cedido" }
                       : c.situacao === "disponivel" ? { chave: "disponivel", rotulo: "Disponível", classe: "disponivel" }
                       : c.situacao === "utilizado" ? { chave: "utilizado", rotulo: "Utilizado", classe: "utilizado" }
@@ -202,7 +201,16 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                   const mostradas = bolinhas.slice(0, 40);
                   return (
                     <div className="credito-resumo-card rounded-xl border border-stone-200 bg-stone-50/60 p-3">
-                    <div className="flex flex-wrap items-center gap-1.5" role="img" aria-label={`${credito.saldo.disponiveis} créditos disponíveis de ${credito.creditos.length}`}>
+                    <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className={`text-3xl leading-none font-bold tabular-nums ${credito.saldo.saldo < 0 ? "text-red-700" : "text-mata-800"}`}>{credito.saldo.saldo}</span>
+                      <span className="text-sm font-semibold text-stone-700">{credito.saldo.saldo === 1 ? "crédito de saldo" : "créditos de saldo"}</span>
+                      <span className="text-xs text-stone-500">
+                        {credito.saldo.disponiveis} disponíveis
+                        {credito.saldo.bloqueados > 0 && ` · ${credito.saldo.bloqueados} aguardando pagamento`}
+                        {credito.saldo.debitos > 0 && ` · ${credito.saldo.debitos} sem crédito`}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5" role="img" aria-label={`${credito.saldo.disponiveis} créditos disponíveis de ${credito.creditosAtivos.length}`}>
                       {mostradas.map((b, i) => (
                     <span key={i} title={b.rotulo} className={`credito-bolinha ${b.classe} grid h-6 w-6 place-items-center rounded-full`}>
                       <Ticket size={13} aria-hidden />
@@ -221,7 +229,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                   <GerenciarCreditos
                 pessoaId={id}
                 nome={nome}
-                pacotes={credito.pacotes.map((x) => ({
+                pacotes={credito.pacotesAtivos.map((x) => ({
                   id: x.$id,
                   nome: x.nome ?? "Pacote",
                   quantidade: x.quantidade,
@@ -236,7 +244,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                   cedidos: x.cedidos,
                 }))}
                 pessoas={credito.pessoas.map((x) => ({ id: x.id, nome: x.nome, foto: x.foto })).sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR"))}
-                creditos={credito.creditos.map((c) => ({
+                creditos={credito.creditosAtivos.map((c) => ({
                   id: c.$id,
                   rotulo: c.rotulo,
                   situacao: c.situacao,
@@ -247,14 +255,14 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
               />
                 )}
 
-                {credito.pacotes.length > 0 && (
+                {credito.pacotesAtivos.length > 0 && (
                   <div className="space-y-1.5 text-xs text-stone-500">
                     <p>Pacotes:</p>
                     <ul className="space-y-1">
-                      {credito.pacotes.map((x) => (
+                      {credito.pacotesAtivos.map((x) => (
                         <li key={x.$id} className="flex flex-wrap items-center gap-2">
                           <span>{x.nome ?? "Pacote"} ({x.quantidade})</span>
-                          <span className={`chip ${ROTULO_PACOTE[x.situacao].cor}`}>{ROTULO_PACOTE[x.situacao].rotulo}</span>
+                          <span className={`chip ${(pacoteInativo(x) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[x.situacao]).cor}`}>{(pacoteInativo(x) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[x.situacao]).rotulo}</span>
                         </li>
                       ))}
                     </ul>

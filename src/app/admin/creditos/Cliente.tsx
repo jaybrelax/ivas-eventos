@@ -257,6 +257,13 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
   const { local, erro: erroFoto, otimizando, escolher } = useImagem("comprovante");
   const personalizado = plano === "personalizado";
 
+  useEffect(() => {
+    if (!aberto) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [aberto]);
+
   if (!aberto) {
     return (
       <button type="button" className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-bold transition active:scale-[0.98] botao-lancar-pacote" onClick={() => setAberto(true)}>
@@ -266,9 +273,12 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
   }
 
   return (
+    <>
+    {/* No desktop o formulário vira uma gaveta à direita (no celular continua no próprio cartão) */}
+    <div className="gaveta-fundo fixed inset-0 z-40 hidden bg-stone-950/60 lg:block" onClick={() => setAberto(false)} aria-hidden />
     <form
       data-lancar-aberto
-      className="w-full space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
+      className="w-full space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:gaveta-direita-lg lg:fixed lg:inset-y-0 lg:right-0 lg:z-50 lg:max-w-md lg:space-y-4 lg:overflow-y-auto lg:rounded-none lg:rounded-l-2xl lg:border-0 lg:p-5 lg:shadow-2xl"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -353,6 +363,7 @@ export function LancarPacote({ planos, pessoas, pessoaFixa }: { planos: PlanoOpc
         <button type="submit" className="h-10 min-w-48 rounded-full px-6 text-sm font-bold transition active:scale-[0.98] disabled:opacity-60 botao-lancar-pacote" disabled={pendente || otimizando}>{pendente ? "Lançando…" : "Lançar pacote"}</button>
       </div>
     </form>
+    </>
   );
 }
 
