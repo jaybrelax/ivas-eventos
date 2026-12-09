@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, StickyNote } from "lucide-react";
+import { ChevronRight, Gift, StickyNote } from "lucide-react";
 import type { ItemInscricao } from "@/lib/inscricoes";
 import type { PresencaReuniao } from "@/lib/guarnicao";
 import { dataCurta, formatarIdRitual } from "@/lib/format";
@@ -74,11 +74,11 @@ export function InscricoesDoParticipante({
                 )}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-sm font-semibold text-stone-900">{x.r.titulo}</span>
+                <span className="line-clamp-2 text-sm font-semibold text-stone-900">{x.r.ritualNumero ? `${formatarIdRitual(x.r.ritualNumero, null, null)} — ` : ""}{x.r.titulo}</span>
                 <span className="mt-0.5 block text-xs text-stone-500">{dataCurta(x.r.data)} às {x.r.hora}{x.r.passado ? " · realizada" : ""}</span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className="chip bg-sky-50 text-sky-800">Reunião</span>
-                  <span className={`chip ${x.r.situacao === "espera" ? "bg-amber-50 text-amber-700" : "bg-mata-100 text-mata-800"}`}>{x.r.situacao === "espera" ? "Lista de espera" : "Presença"}</span>
+                  {x.r.reuniao && <span className="chip tag-reuniao-ficha bg-sky-50 text-sky-800">Reunião</span>}
+                  <span className={`chip ${x.r.papel ? "tag-equipe-ficha bg-sky-50 text-sky-800" : x.r.situacao === "espera" ? "bg-amber-50 text-amber-700" : "bg-mata-100 text-mata-800"}`}>{x.r.papel === "mestre" ? "Mestre" : x.r.papel === "guardiao" ? "Guardião" : x.r.situacao === "espera" ? "Lista de espera" : "Presença"}</span>
                   {CONTRIBUICAO_REUNIAO[x.r.contribuicao] && <span className={`chip ${CONTRIBUICAO_REUNIAO[x.r.contribuicao]!.cor}`}>{CONTRIBUICAO_REUNIAO[x.r.contribuicao]!.rotulo}</span>}
                 </span>
               </span>
@@ -107,8 +107,8 @@ export function InscricoesDoParticipante({
                   {dataCurta(i.data)} às {i.hora}{i.passado ? " · realizado" : ""}
                 </span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span>
-                  {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${i.pagamento === "aniversario" ? "tag-bonus-ficha" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
+                  <span className={`chip ${i.papel && i.situacao === "confirmada" ? "tag-equipe-ficha bg-sky-50 text-sky-800" : SITUACAO[i.situacao].cor}`}>{i.papel && i.situacao === "confirmada" ? (i.papel === "mestre" ? "Mestre" : "Guardião") : SITUACAO[i.situacao].rotulo}</span>
+                  {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${i.pagamento === "aniversario" ? "tag-bonus-ficha" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{i.pagamento === "aniversario" && <Gift size={11} strokeWidth={2.3} className="shrink-0" aria-hidden />}{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </span>
                 {/* Anotação feita para esta pessoa nesta participação, quando existir */}
                 {anotacoesPorInscricao[i.inscricaoId]?.trim() && (

@@ -2867,3 +2867,15 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
   box-shadow: 0 0 0 1px rgb(240 171 252 / 0.45), 0 2px 10px rgb(176 72 154 / 0.35) !important;
 }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .tag-bonus-ficha svg { color: #ffd9ff !important; }
+
+/* Ficha do participante (escuro): tags de reunião e de função na equipe */
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .tag-reuniao-ficha {
+  background: rgb(56 189 248 / 0.16) !important;
+  color: #8fd8fb !important;
+  box-shadow: inset 0 0 0 1px rgb(56 189 248 / 0.35) !important;
+}
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .tag-equipe-ficha {
+  background: rgb(125 183 255 / 0.16) !important;
+  color: #a9cdff !important;
+  box-shadow: inset 0 0 0 1px rgb(125 183 255 / 0.35) !important;
+}

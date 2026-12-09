@@ -140,7 +140,44 @@ export type PresencaReuniao = {
   situacao: "confirmada" | "espera";
   /** Como ficou a contribuição: crédito usado, dispensada, equipe (isenta), a pagar (débito) ou sem exigência. */
   contribuicao: "credito" | "dispensada" | "equipe" | "pendente" | "nao_exige";
+  /** Função da pessoa no evento, quando é da equipe (mestre ou guardião). */
+  papel: "mestre" | "guardiao" | null;
+  /** Reunião (tipo fechado a guardiões) ou ritual. */
+  reuniao: boolean;
+  ritualNumero: number | null;
 };
+
+function papelNoEvento(e: Evento, usuarioId: string): "mestre" | "guardiao" | null {
+  if ((e.mestres ?? []).includes(usuarioId)) return "mestre";
+  if (guardioesDaReuniao(e).includes(usuarioId)) return "guardiao";
+  return null;
+}
+
+/** Eventos em que a pessoa foi da equipe (mestre ou guardião) e que não estão em `jaListados`, para a ficha dela. */
+export async function participacoesNaEquipe(usuarioId: string, jaListados: Set<string>): Promise<PresencaReuniao[]> {
+  const campos = ["mestres", "guardioes", "guardioes_escalados_reuniao"] as const;
+  let eventos: Evento[];
+  try {
+    const partes = await Promise.all(campos.map((c) => listar<Evento>(TABLES.eventos, [Query.contains(c, [usuarioId])])));
+    eventos = [...new Map(partes.flat().map((e) => [e.$id, e])).values()];
+  } catch {
+    // Sem índice para busca em lista: varre os eventos e filtra aqui
+    eventos = (await listarEventos()).filter((e) => papelNoEvento(e, usuarioId));
+  }
+  const { tipos } = await getDadosInstituto();
+  const tipoPorId = new Map(tipos.map((t) => [t.$id, t]));
+  const hj = hoje();
+  return eventos.flatMap((e): PresencaReuniao[] => {
+    const papel = papelNoEvento(e, usuarioId);
+    if (!papel || jaListados.has(e.$id)) return [];
+    const tipo = tipoPorId.get(e.tipo_id);
+    return [{
+      candidaturaId: `equipe-${e.$id}`, eventoId: e.$id, titulo: e.titulo, capa: e.capa_file_id, data: e.data, hora: e.hora_inicio,
+      passado: e.data < hj, situacao: "confirmada", contribuicao: "equipe", papel, reuniao: ehReuniao(tipo),
+      ritualNumero: tipo?.conta_como_ritual ? e.ritual_numero_geral : null,
+    }];
+  });
+}
 
 /** Presenças da pessoa em reuniões (tipos fechados a guardiões), da mais recente à mais antiga. */
 export async function presencasEmReunioes(usuarioId: string): Promise<PresencaReuniao[]> {
@@ -165,6 +202,7 @@ export async function presencasEmReunioes(usuarioId: string): Promise<PresencaRe
       return [{
         candidaturaId: c.$id, eventoId: e.$id, titulo: e.titulo, capa: e.capa_file_id, data: e.data, hora: e.hora_inicio,
         passado: e.data < hj, situacao: c.situacao as "confirmada" | "espera", contribuicao,
+        papel: papelNoEvento(e, usuarioId), reuniao: true, ritualNumero: null,
       }];
     })
     .sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));

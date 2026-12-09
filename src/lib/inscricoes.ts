@@ -90,6 +90,8 @@ export type ItemInscricao = {
   informadoEm: string | null;
   pagoEm: string | null;
   temContribuicao: boolean;
+  /** Mestre ou guardião escalado neste evento (no lugar de "participante"). */
+  papel?: "mestre" | "guardiao" | null;
   passado: boolean;
   /** A própria pessoa ainda pode cancelar: dentro do prazo e sem contribuição confirmada. */
   podeCancelar: boolean;
@@ -126,6 +128,7 @@ export async function inscricoesComEventos(usuarioId: string): Promise<ItemInscr
         informadoEm: i.informado_em,
         pagoEm: i.pago_em,
         temContribuicao: !!tipo?.conta_como_ritual,
+        papel: equipeEscaladaNoRitual(e, usuarioId),
         passado: e.data < hj,
         podeCancelar: i.pagamento !== "pago" && Date.now() <= prazoCancelamento(e).getTime(),
         url: urlPublicaEvento(e, tipo),
