@@ -2889,3 +2889,13 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
 }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .modal-pacote-rodape,
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .gaveta-lancar > div:last-child { border-color: var(--esc-borda) !important; }
+
+/* Botão "Aplicar bônus de aniversário" (escuro): legível, no mesmo tom das tags de bônus */
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-bonus-aniversario {
+  background: linear-gradient(135deg, #8d3fa8, #b0489a) !important;
+  color: #fff4ff !important;
+  --tw-ring-color: rgb(240 171 252 / 0.45) !important;
+  box-shadow: 0 2px 10px rgb(176 72 154 / 0.3) !important;
+}
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-bonus-aniversario:hover:not(:disabled) { filter: brightness(1.1); }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-bonus-aniversario svg { color: #ffd9ff !important; }

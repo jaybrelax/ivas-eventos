@@ -549,7 +549,7 @@ export function ModalInscricao({
                         type="button"
                         disabled={pendente}
                         onClick={() => rodar(() => bonificarAniversarioAction(dados.eventoId, p.inscricaoId))}
-                        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-fuchsia-100/90 px-4 text-sm font-semibold text-fuchsia-800 ring-1 ring-fuchsia-200 transition hover:bg-fuchsia-200/80 hover:ring-fuchsia-300 active:scale-[0.99] disabled:opacity-60"
+                        className="botao-bonus-aniversario mx-auto mt-3 flex min-h-11 w-full max-w-[18rem] items-center justify-center gap-2 rounded-xl bg-fuchsia-100/90 px-4 text-sm font-semibold text-fuchsia-800 ring-1 ring-fuchsia-200 transition hover:bg-fuchsia-200/80 hover:ring-fuchsia-300 active:scale-[0.99] disabled:opacity-60"
                         title="Aplica o benefício anual sem lançar contribuição ou consumir pacote"
                       >
                         <Gift size={16} aria-hidden /> Aplicar bônus de aniversário

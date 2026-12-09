@@ -25,6 +25,8 @@ export type DadosPagamento = {
   informadoEm: string | null;
   pagoEm: string | null;
   comprovante: string | null;
+  /** Pagamento com crédito: de onde ele veio. */
+  origemCredito?: string | null;
 };
 
 /**
@@ -49,6 +51,7 @@ export function LinhaPagamento({ as: Tag, className, children, dados }: { as: "t
     ["Tipo", dados.tipoNome || "—"],
     ["Inscrição", dados.situacaoInscricao],
     ["Valor", dados.valor ?? "—"],
+    ...(dados.origemCredito ? [["Origem do crédito", dados.origemCredito] as [string, ReactNode]] : []),
     ...(dados.informadoEm ? [["Informado em", dados.informadoEm] as [string, ReactNode]] : []),
     ...(dados.pagoEm ? [["Contribuído em", dados.pagoEm] as [string, ReactNode]] : []),
   ];

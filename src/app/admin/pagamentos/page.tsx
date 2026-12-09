@@ -42,7 +42,7 @@ function dadosModal(i: ItemPagamento): DadosPagamento {
     pagamento: i.pagamento, pagamentoRotulo: PAGAMENTO[i.pagamento].rotulo, pagamentoCor: PAGAMENTO[i.pagamento].cor,
     valor: i.valor != null ? formatoReal(i.valor) : null,
     informadoEm: i.informadoEm ? dataHora(i.informadoEm) : null, pagoEm: i.pagoEm ? dataHora(i.pagoEm) : null,
-    comprovante: i.comprovante,
+    comprovante: i.comprovante, origemCredito: i.origemCredito,
   };
 }
 

@@ -1698,3 +1698,11 @@ html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .tag-equipe-ficha {
 }
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-pacote-rodape,
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .gaveta-lancar > div:last-child { border-color: var(--esc-borda) !important; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-bonus-aniversario {
+  background: linear-gradient(135deg, #53948c, #5c9c95) !important;
+  color: #f7fcfb !important;
+  --tw-ring-color: rgb(194 229 222 / 0.45) !important;
+  box-shadow: 0 2px 10px rgb(92 156 149 / 0.3) !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-bonus-aniversario:hover:not(:disabled) { filter: brightness(1.1); }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-bonus-aniversario svg { color: #e4f4f1 !important; }
