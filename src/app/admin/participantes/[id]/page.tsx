@@ -192,13 +192,13 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                 )}
 
                 {credito.creditos.length > 0 && (() => {
-                  // Uma bolinha por crédito: disponível = verde, usado = cinza, cedido = azul, aguardando pagamento = âmbar vazado
+                  // Uma bolinha por crédito, disponíveis primeiro: disponível = verde, cedido = mostarda, usado = neutro, aguardando pagamento = âmbar claro
                   const bolinhas = [...credito.creditos]
                     .map((c) => (c.cedidoParaOutro ? { chave: "cedido", rotulo: "Cedido", classe: "cedido" }
                       : c.situacao === "disponivel" ? { chave: "disponivel", rotulo: "Disponível", classe: "disponivel" }
                       : c.situacao === "utilizado" ? { chave: "utilizado", rotulo: "Utilizado", classe: "utilizado" }
                       : { chave: "bloqueado", rotulo: "Aguardando pagamento", classe: "bloqueado" }))
-                    .sort((a, b) => ["utilizado", "cedido", "disponivel", "bloqueado"].indexOf(a.chave) - ["utilizado", "cedido", "disponivel", "bloqueado"].indexOf(b.chave));
+                    .sort((a, b) => ["disponivel", "bloqueado", "cedido", "utilizado"].indexOf(a.chave) - ["disponivel", "bloqueado", "cedido", "utilizado"].indexOf(b.chave));
                   const mostradas = bolinhas.slice(0, 40);
                   return (
                     <div className="credito-resumo-card rounded-xl border border-stone-200 bg-stone-50/60 p-3">
@@ -211,7 +211,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                       {bolinhas.length > mostradas.length && <span className="text-xs font-semibold text-stone-500">+{bolinhas.length - mostradas.length}</span>}
                     </div>
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-stone-600" aria-label="Legenda dos créditos">
-                      {[["utilizado", "Usado"], ["cedido", "Cedido"], ["disponivel", "Disponível"], ...(bolinhas.some((b) => b.chave === "bloqueado") ? [["bloqueado", "Aguardando pagamento"]] : [])].map(([estado, rotulo]) => <span key={estado} className="inline-flex items-center gap-1.5"><span className={`credito-bolinha ${estado} h-2.5 w-2.5 rounded-full`} aria-hidden />{rotulo}</span>)}
+                      {[["disponivel", "Disponível"], ...(bolinhas.some((b) => b.chave === "bloqueado") ? [["bloqueado", "Aguardando pagamento"]] : []), ["cedido", "Cedido"], ["utilizado", "Usado"]].map(([estado, rotulo]) => <span key={estado} className="inline-flex items-center gap-1.5"><span className={`credito-bolinha ${estado} h-2.5 w-2.5 rounded-full`} aria-hidden />{rotulo}</span>)}
                     </div>
                     </div>
                   );

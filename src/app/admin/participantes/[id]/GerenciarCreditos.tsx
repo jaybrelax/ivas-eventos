@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { Ticket, X } from "lucide-react";
 import Link from "next/link";
-import { ROTULO_PACOTE } from "@/lib/creditos-rotulos";
+import { pacoteInativo, ROTULO_PACOTE, ROTULO_PACOTE_INATIVO } from "@/lib/creditos-rotulos";
+import { IndicadorCreditos } from "@/components/IndicadorCreditos";
 
 export type CreditoVisual = {
   id: string;
@@ -32,7 +33,7 @@ export type PacoteVisual = {
   cedidos: number;
 };
 
-/** Cor de cada crédito, igual às bolinhas da ficha: violeta disponível, verde usado, âmbar aguardando, azul cedido. */
+/** Cor de cada crédito, igual às bolinhas da ficha: verde disponível, neutro usado, âmbar aguardando, mostarda cedido. */
 const ESTILO: Record<CreditoVisual["situacao"], string> = {
   disponivel: "disponivel",
   utilizado: "utilizado",
@@ -46,6 +47,8 @@ const ROTULO: Record<CreditoVisual["situacao"], string> = {
   cancelado: "Cancelado",
 };
 
+/** Disponíveis primeiro, depois aguardando pagamento, cedidos e usados. */
+const ORDEM = ["disponivel", "bloqueado", "cedido", "utilizado", "cancelado"];
 const estiloDe = (c: CreditoVisual) => (c.cedidoParaOutro ? "cedido" : ESTILO[c.situacao]);
 const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const data = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
@@ -94,7 +97,7 @@ export function GerenciarCreditos({
 
             <div className="credito-resumo-card rounded-xl border border-stone-200 bg-stone-50/60 p-3" role="group" aria-label="Créditos">
             <div className="flex flex-wrap gap-2.5">
-              {creditos.map((c) => (
+              {[...creditos].sort((a, b) => ORDEM.indexOf(estiloDe(a)) - ORDEM.indexOf(estiloDe(b))).map((c) => (
                 <span
                   key={c.id}
                   title={`Crédito ${c.rotulo} · ${c.detalhe} · ${c.cedidoParaOutro ? `cedido para ${c.titularNome ?? "outra pessoa"}` : ROTULO[c.situacao]}`}
@@ -105,7 +108,7 @@ export function GerenciarCreditos({
               ))}
             </div>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-stone-600" aria-label="Legenda dos créditos">
-              {[["utilizado", "Usado"], ["cedido", "Cedido"], ["disponivel", "Disponível"], ...(creditos.some((c) => c.situacao === "bloqueado") ? [["bloqueado", "Aguardando pagamento"]] : [])].map(([estado, rotulo]) => <span key={estado} className="inline-flex items-center gap-1.5"><span className={`credito-bolinha ${estado} h-2.5 w-2.5 rounded-full`} aria-hidden />{rotulo}</span>)}
+              {[["disponivel", "Disponível"], ...(creditos.some((c) => c.situacao === "bloqueado") ? [["bloqueado", "Aguardando pagamento"]] : []), ["cedido", "Cedido"], ["utilizado", "Usado"]].map(([estado, rotulo]) => <span key={estado} className="inline-flex items-center gap-1.5"><span className={`credito-bolinha ${estado} h-2.5 w-2.5 rounded-full`} aria-hidden />{rotulo}</span>)}
             </div>
             </div>
 
@@ -117,17 +120,13 @@ export function GerenciarCreditos({
                       <p className="text-sm font-semibold text-stone-900">
                         {p.nome} <span className="font-normal text-stone-500">· {p.quantidade} {p.quantidade === 1 ? "crédito" : "créditos"}</span>
                       </p>
-                      <span className={`chip ${ROTULO_PACOTE[p.situacao].cor}`}>{ROTULO_PACOTE[p.situacao].rotulo}</span>
+                      <span className={`chip ${(pacoteInativo(p) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[p.situacao]).cor}`}>{(pacoteInativo(p) ? ROTULO_PACOTE_INATIVO : ROTULO_PACOTE[p.situacao]).rotulo}</span>
                     </div>
                     {p.descricao && <p className="mt-1 text-xs text-stone-600">{p.descricao}</p>}
                     <p className="mt-1.5 text-xs text-stone-500 tabular-nums">
                       {p.valor != null ? formatoReal(p.valor) : "Sem valor (cortesia)"} · {p.origem === "equipe" ? "lançado pela equipe" : "comprado pelo app"} · {data(p.criadoEm)}
                     </p>
-                    <p className="mt-1 text-xs text-stone-500 tabular-nums">
-                      {p.disponiveis} disponíveis · {p.utilizados} usados
-                      {p.bloqueados ? ` · ${p.bloqueados} aguardando` : ""}
-                      {p.cedidos ? ` · ${p.cedidos} cedidos` : ""}
-                    </p>
+                    <div className="mt-2"><IndicadorCreditos p={p} /></div>
                   </Link>
                 ))}
               </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Gift, History, Package, Receipt, Ticket } from "lucide-react";
+import { ChevronRight, ClipboardList, Gift, History, Package, Receipt, Ticket } from "lucide-react";
 import { Star } from "lucide-react";
 import { exigirSessao } from "@/lib/auth";
 import { urlImagem } from "@/lib/links";
@@ -44,6 +44,17 @@ const SITUACAO: Record<ItemInscricao["situacao"], { rotulo: string; cor: string 
 
 const formatoReal = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+/** Dados que o cadastro de participante pede; o que faltar aparece no aviso "Complete seu cadastro". */
+function dadosFaltando(u: Awaited<ReturnType<typeof exigirSessao>>): string[] {
+  const falta: string[] = [];
+  if (!u.telefone) falta.push("WhatsApp");
+  if (!u.dataNascimento) falta.push("data de nascimento");
+  if (!u.cpf) falta.push("CPF");
+  if (!u.estado || !u.cidade) falta.push("estado e cidade");
+  if (!u.sexo) falta.push("gênero");
+  return falta;
+}
+
 export default async function MinhaContaPage({ searchParams }: PageProps<"/minha-conta">) {
   const u = await exigirSessao("/minha-conta");
   const sp = await searchParams;
@@ -61,6 +72,8 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
     aba === "proximos" ? resumoBonusAniversario(u).catch(() => null) : Promise.resolve(null),
   ]);
   const saldo = conta?.saldo ?? null;
+  // Só para participantes: a equipe tem outro cadastro
+  const faltando = u.tipo === "participante" ? dadosFaltando(u) : [];
 
   const proximos = itens.filter((i) => !i.passado && i.situacao !== "cancelada")
     .sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
@@ -79,6 +92,17 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
         </header>
 
         <AbasMinhaConta aba={aba} />
+
+        {faltando.length > 0 && (
+          <Link href="/minha-conta/dados" className="group mb-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 transition hover:bg-amber-100/70 sm:p-5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500 text-white"><ClipboardList size={20} aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold text-amber-950">Complete seu cadastro</span>
+              <span className="mt-0.5 block text-sm text-amber-900">Faltam: {faltando.join(", ")}. Leva menos de um minuto.</span>
+            </span>
+            <ChevronRight size={18} className="mt-3 shrink-0 text-amber-700 transition group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+        )}
 
         {aba === "proximos" && saldo && saldo.saldo < 0 && (
           <Link href="/minha-conta?aba=creditos" className="mb-4 block rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200 transition hover:bg-red-100/70">

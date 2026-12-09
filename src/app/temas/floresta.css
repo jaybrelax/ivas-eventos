@@ -351,3 +351,10 @@ html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-pai
 html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .modal-inscricao-painel .modal-status-aniversario svg {
   color: #e9c8ff !important;
 }
+/* Créditos na ficha: disponível = verde, cedido = mostarda, usado = neutro (vence as regras copiadas do Ametista). */
+html[data-tema="floresta"] .credito-bolinha.disponivel { background-color: #3f9d6b; color: #fff; }
+html[data-tema="floresta"] .credito-bolinha.cedido { background-color: #d9a21b; color: #3a2800; }
+html[data-tema="floresta"] .credito-bolinha.utilizado { background-color: #7d786b; color: #fff; }
+html[data-tema="floresta"][data-tema-ivas="escuro"] .credito-bolinha.disponivel { background-color: #2f8a5f; color: #e8fff1; }
+html[data-tema="floresta"][data-tema-ivas="escuro"] .credito-bolinha.cedido { background-color: #c8962a; color: #241700; }
+html[data-tema="floresta"][data-tema-ivas="escuro"] .credito-bolinha.utilizado { background-color: #4a4a44; color: #d8d4c6; }

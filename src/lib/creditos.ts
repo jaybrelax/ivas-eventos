@@ -704,11 +704,12 @@ function resumirPacotes(pacotes: Pacote[], creditos: Credito[]): PacoteResumo[] 
   for (const c of creditos) porPacote.set(c.pacote_id, [...(porPacote.get(c.pacote_id) ?? []), c]);
   return pacotes.map((p) => {
     const cs = porPacote.get(p.$id) ?? [];
-    const conta = (s: Credito["situacao"]) => cs.filter((c) => c.situacao === s).length;
+    // Cada crédito conta uma vez só: os que foram cedidos a outra pessoa entram em `cedidos` e saem de disponíveis/usados/aguardando
+    // (o que a outra pessoa faz com eles não muda mais o pacote de quem comprou).
     const cedido = (c: Credito) => c.situacao !== "cancelado" && c.titular_id !== c.comprador_id;
     const propriosEm = (s: Credito["situacao"]) => cs.filter((c) => c.situacao === s && !cedido(c)).length;
     return {
-      ...p, disponiveis: conta("disponivel"), bloqueados: conta("bloqueado"), utilizados: conta("utilizado"),
+      ...p, disponiveis: propriosEm("disponivel"), bloqueados: propriosEm("bloqueado"), utilizados: propriosEm("utilizado"),
       disponiveisProprios: propriosEm("disponivel"), utilizadosProprios: propriosEm("utilizado"),
       cedidos: cs.filter(cedido).length,
     };

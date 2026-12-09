@@ -2146,15 +2146,16 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
   background-color: rgb(59 130 246 / 0.16) !important;
 }
 /* Créditos: a mesma legenda na ficha e no modal, com superfícies calmas no tema escuro. */
-.credito-bolinha.utilizado { background-color: #17855f; color: #fff; }
-.credito-bolinha.cedido { background-color: #327aaa; color: #fff; }
-.credito-bolinha.disponivel { background-color: #7442d6; color: #fff; }
+/* Disponível = verde, cedido = mostarda, usado = neutro (os três temas, claro e escuro). */
+.credito-bolinha.utilizado { background-color: #78716c; color: #fff; }
+.credito-bolinha.cedido { background-color: #d9a21b; color: #3a2800; }
+.credito-bolinha.disponivel { background-color: #1f9d57; color: #fff; }
 .credito-bolinha.bloqueado { background-color: #f7e5b2; color: #8a5815; }
 .credito-bolinha.cancelado { background-color: #d6d3d1; color: #57534e; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-resumo-card { background-color: #1b1724; border-color: #342c43; }
-html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.utilizado { background-color: #206f58; color: #dcfff0; }
-html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.cedido { background-color: #2c638d; color: #e0f2ff; }
-html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.disponivel { background-color: #7242c4; color: #f4eaff; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.utilizado { background-color: #4a4752; color: #d6d2dd; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.cedido { background-color: #c8962a; color: #241700; }
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.disponivel { background-color: #2a8c5c; color: #e8fff1; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.bloqueado { background-color: #65502b; color: #ffe5a8; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .credito-bolinha.cancelado { background-color: #39343f; color: #beb7c7; }
 

@@ -112,7 +112,7 @@ export async function GET(req: NextRequest) {
     }
 
     const contaAtual = await users.get({ userId });
-    const prefs = (contaAtual.prefs ?? {}) as { guarnicao_situacao?: string; guarnicao_solicitacao?: boolean; cadastro_guarnicao_incompleto?: boolean; guarnicao_cargo_removido?: boolean; funcao_ritual?: string };
+    const prefs = (contaAtual.prefs ?? {}) as { guarnicao_situacao?: string; guarnicao_solicitacao?: boolean; cadastro_guarnicao_incompleto?: boolean; guarnicao_cargo_removido?: boolean; funcao_ritual?: string; telefone?: string };
     // Pedido de acesso à Guarnição ainda não aprovado pela coordenação
     if (prefs.guarnicao_situacao === "pendente" && prefs.guarnicao_solicitacao === true)
       return NextResponse.redirect(new URL("/aguardando-aprovacao", publica));
@@ -141,11 +141,13 @@ export async function GET(req: NextRequest) {
     const telaCompletar = estado.origem === "cadastro" ? "/cadastro" : "/minha-conta/dados";
     const destinoLogin = destinoAposLogin(perfilAcesso, next);
     const nextAposCadastro = next && destinoLogin === next ? next : null;
+    // Participante que já tem conta mas ficou sem WhatsApp (largou o cadastro no meio): volta a completar
+    const semWhatsapp = !doApp && !contaNova && (perfilAcesso === null || perfilAcesso === "normal") && !String(prefs.telefone ?? "").trim();
     const destino = doApp
       ? contaNova || prefs.cadastro_guarnicao_incompleto === true || semAcessoGuarnicao
         ? `/cadastro-guarnicao?completar=1&next=${encodeURIComponent(next ?? "/guarnicao")}`
         : (next ?? "/guarnicao")
-      : contaNova
+      : contaNova || semWhatsapp
         ? `${telaCompletar}?completar=1${nextAposCadastro ? `&next=${encodeURIComponent(nextAposCadastro)}` : ""}`
         : destinoLogin;
     return NextResponse.redirect(new URL(destino, publica));
