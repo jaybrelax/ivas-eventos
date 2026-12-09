@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/appwrite";
 import { exigir } from "@/lib/auth";
 import { PERFIS, PODE } from "@/lib/config";
 import { ocultarCpf } from "@/lib/cpf";
-import { creditosESaldo, listarPlanos, pacotesComResumo } from "@/lib/creditos";
+import { creditosESaldo, detalhesDosCreditos, listarPlanos, pacotesComResumo } from "@/lib/creditos";
 import { pacoteInativo, ROTULO_CREDITO, ROTULO_PACOTE } from "@/lib/creditos-rotulos";
 import { getDadosInstituto } from "@/lib/data";
 import { dataCurta } from "@/lib/format";
@@ -46,6 +46,15 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
   const [itens, { instituto, pix }, usuarios, inscricoesParaAnotacoes, reunioes] = await Promise.all([inscricoesComEventos(id), getDadosInstituto(), mapaUsuarios(), inscricoesDe(id), presencasEmReunioes(id).catch(() => [])]);
   const idsListados = new Set([...itens.map((i) => i.eventoId), ...reunioes.map((r) => r.eventoId)]);
   const naEquipe = await participacoesNaEquipe(id, idsListados).catch(() => []);
+  // Origem dos créditos usados nas reuniões (pacote e quem comprou/cedeu), para o modal da presença
+  const detalhesCreditoReuniao = await detalhesDosCreditos(reunioes.flatMap((r) => (r.creditoId ? [r.creditoId] : []))).catch(() => new Map());
+  const origemCreditoReuniao: Record<string, { rotulo: string; pacote: string; pessoa: string }> = {};
+  for (const [creditoId, d] of detalhesCreditoReuniao) {
+    origemCreditoReuniao[creditoId] = {
+      rotulo: d.rotulo, pacote: d.pacoteNome,
+      pessoa: d.recebidoDe ? `Recebido de ${usuarios.get(d.recebidoDe)?.nome ?? "outra pessoa"}` : d.compradorId !== id ? `Comprado originalmente por ${usuarios.get(d.compradorId)?.nome ?? "outra pessoa"}` : "Pacote comprado",
+    };
+  }
   // Anotações internas só são enviadas ao navegador nesta ficha administrativa.
   const anotacoesPorInscricao = Object.fromEntries(inscricoesParaAnotacoes.map((i) => [i.$id, i.anotacao ?? null]));
   const trilhaContribuicoes = await historicoContribuicoes({ usuarioId: id }, usuarios);
@@ -321,7 +330,7 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                 <h2 className="cartao-titulo">Inscrições e contribuições</h2>
                 <p className="cartao-sub">Últimas 5 participações. Toque numa para ver a contribuição, o comprovante e as ações.</p>
               </div>
-              <InscricoesDoParticipante itens={itens} reunioes={[...reunioes, ...naEquipe]} pessoa={{ id, nome, foto: p.foto_file_id }} anotacoesPorInscricao={anotacoesPorInscricao} historicoContribuicoes={trilhaContribuicoes} valorContribuicao={instituto.valor_contribuicao ?? null} podeIsentar={eu.perfil === "admin"} chavePix={pix.find((c) => c.padrao) ?? pix[0] ?? null} saldoCredito={credito ? { disponiveis: credito.saldo.disponiveis, debitos: credito.saldo.debitos, saldo: credito.saldo.saldo } : null} />
+              <InscricoesDoParticipante itens={itens} reunioes={[...reunioes, ...naEquipe]} origemCreditoReuniao={origemCreditoReuniao} pessoa={{ id, nome, foto: p.foto_file_id }} anotacoesPorInscricao={anotacoesPorInscricao} historicoContribuicoes={trilhaContribuicoes} valorContribuicao={instituto.valor_contribuicao ?? null} podeIsentar={eu.perfil === "admin"} chavePix={pix.find((c) => c.padrao) ?? pix[0] ?? null} saldoCredito={credito ? { disponiveis: credito.saldo.disponiveis, debitos: credito.saldo.debitos, saldo: credito.saldo.saldo } : null} />
             </section>
           </div>
         </div>

@@ -140,6 +140,8 @@ export type PresencaReuniao = {
   situacao: "confirmada" | "espera";
   /** Como ficou a contribuição: crédito usado, dispensada, equipe (isenta), a pagar (débito) ou sem exigência. */
   contribuicao: "credito" | "dispensada" | "equipe" | "pendente" | "nao_exige";
+  /** Crédito usado na presença (para mostrar a origem dele). */
+  creditoId?: string | null;
   /** Função da pessoa no evento, quando é da equipe (mestre ou guardião). */
   papel: "mestre" | "guardiao" | null;
   /** Reunião (tipo fechado a guardiões) ou ritual. */
@@ -201,7 +203,7 @@ export async function presencasEmReunioes(usuarioId: string): Promise<PresencaRe
       const contribuicao: PresencaReuniao["contribuicao"] = c.credito_id ? "credito" : c.contribuicao_dispensada ? "dispensada" : equipe ? "equipe" : !exige ? "nao_exige" : "pendente";
       return [{
         candidaturaId: c.$id, eventoId: e.$id, titulo: e.titulo, capa: e.capa_file_id, data: e.data, hora: e.hora_inicio,
-        passado: e.data < hj, situacao: c.situacao as "confirmada" | "espera", contribuicao,
+        passado: e.data < hj, situacao: c.situacao as "confirmada" | "espera", contribuicao, creditoId: c.credito_id ?? null,
         papel: papelNoEvento(e, usuarioId), reuniao: true, ritualNumero: null,
       }];
     })

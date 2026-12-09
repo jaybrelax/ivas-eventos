@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Gift, StickyNote, Ticket } from "lucide-react";
+import { CalendarClock, ChevronRight, ExternalLink, Gift, StickyNote, Ticket, X } from "lucide-react";
 import type { ItemInscricao } from "@/lib/inscricoes";
 import type { PresencaReuniao } from "@/lib/guarnicao";
 import { dataCurta, formatarIdRitual } from "@/lib/format";
@@ -40,10 +40,11 @@ const CONTRIBUICAO_REUNIAO: Record<PresencaReuniao["contribuicao"], { rotulo: st
 
 /** Inscrições da ficha do participante: card com a miniatura do evento; ao tocar, abre o modal da participação. */
 export function InscricoesDoParticipante({
-  itens, reunioes = [], pessoa, anotacoesPorInscricao, historicoContribuicoes, valorContribuicao, podeIsentar = false, saldoCredito = null, chavePix = null,
+  itens, reunioes = [], origemCreditoReuniao = {}, pessoa, anotacoesPorInscricao, historicoContribuicoes, valorContribuicao, podeIsentar = false, saldoCredito = null, chavePix = null,
 }: {
   /** Chave Pix padrão, para o QR Code ao confirmar um Pix. */ chavePix?: ChavePix | null;
-  itens: ItemInscricao[]; /** Presenças em reuniões (cards que levam à página da reunião). */ reunioes?: PresencaReuniao[]; pessoa: PessoaParticipante; anotacoesPorInscricao: Record<string, string | null>; historicoContribuicoes: Record<string, HistoricoContribuicao[]>; valorContribuicao: number | null;
+  itens: ItemInscricao[]; /** Presenças em reuniões: quem não é da equipe abre o modal da presença; a equipe leva à página da reunião. */ reunioes?: PresencaReuniao[];
+  /** Origem de cada crédito usado nas reuniões (por id do crédito). */ origemCreditoReuniao?: Record<string, { rotulo: string; pacote: string; pessoa: string }>; pessoa: PessoaParticipante; anotacoesPorInscricao: Record<string, string | null>; historicoContribuicoes: Record<string, HistoricoContribuicao[]>; valorContribuicao: number | null;
   /** Admin: pode isentar a contribuição. */ podeIsentar?: boolean;
   /** Saldo de créditos da pessoa: habilita a forma "Pacote" ao confirmar. */ saldoCredito?: { disponiveis: number; debitos: number; saldo: number } | null;
 }) {
@@ -52,7 +53,9 @@ export function InscricoesDoParticipante({
   const [msg, setMsg] = useState<{ ok?: string; erro?: string }>();
   // Mostra as 5 participações mais recentes; "Carregar mais" revela de 5 em 5
   const [limite, setLimite] = useState(5);
+  const [reuniaoAberta, setReuniaoAberta] = useState<string | null>(null);
   const atual = itens.find((i) => i.inscricaoId === aberta);
+  const reuniaoAtual = reunioes.find((r) => r.candidaturaId === reuniaoAberta);
   const total = itens.length + reunioes.length;
 
   if (!itens.length && !reunioes.length) return <p className="px-5 py-10 text-center text-sm text-stone-400 sm:px-6">Nenhuma inscrição ainda.</p>;
@@ -66,10 +69,7 @@ export function InscricoesDoParticipante({
           ...reunioes.map((r) => ({ tipo: "reuniao" as const, ordem: r.data + r.hora, r })),
         ].sort((a, b) => b.ordem.localeCompare(a.ordem)).slice(0, limite).map((x) => x.tipo === "reuniao" ? (
           <li key={`reuniao-${x.r.candidaturaId}`}>
-            <Link
-              href={`/admin/eventos/${x.r.eventoId}`}
-              className="group flex w-full items-center gap-3.5 rounded-2xl border border-stone-200/80 bg-white p-2.5 pr-3 text-left transition hover:border-mata-200 hover:bg-mata-50/40 hover:shadow-sm"
-            >
+            <CartaoReuniao r={x.r} aoAbrir={() => { setMsg(undefined); setReuniaoAberta(x.r.candidaturaId); }}>
               <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200">
                 {x.r.capa && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -86,7 +86,7 @@ export function InscricoesDoParticipante({
                 </span>
               </span>
               <ChevronRight size={18} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600" />
-            </Link>
+            </CartaoReuniao>
           </li>
         ) : ((i) => (
           <li key={i.inscricaoId}>
@@ -136,6 +136,8 @@ export function InscricoesDoParticipante({
         </div>
       )}
 
+      {reuniaoAtual && <ModalPresencaReuniao r={reuniaoAtual} origem={reuniaoAtual.creditoId ? origemCreditoReuniao[reuniaoAtual.creditoId] ?? null : null} fechar={() => setReuniaoAberta(null)} />}
+
       {atual && (
         <ModalInscricao
           p={{
@@ -161,5 +163,77 @@ export function InscricoesDoParticipante({
         />
       )}
     </>
+  );
+}
+
+const CLASSE_CARTAO_REUNIAO = "group flex w-full items-center gap-3.5 rounded-2xl border border-stone-200/80 bg-white p-2.5 pr-3 text-left transition hover:border-mata-200 hover:bg-mata-50/40 hover:shadow-sm";
+
+/** Card de uma reunião no histórico: quem participou como público abre o modal da presença; a equipe vai à página do evento. */
+function CartaoReuniao({ r, aoAbrir, children }: { r: PresencaReuniao; aoAbrir: () => void; children: React.ReactNode }) {
+  if (r.papel) return <Link href={`/admin/eventos/${r.eventoId}`} className={CLASSE_CARTAO_REUNIAO}>{children}</Link>;
+  return <button type="button" onClick={aoAbrir} className={CLASSE_CARTAO_REUNIAO}>{children}</button>;
+}
+
+/** Modal da presença numa reunião (como o da participação num ritual): situação, contribuição e origem do crédito usado. */
+function ModalPresencaReuniao({ r, origem, fechar }: { r: PresencaReuniao; origem: { rotulo: string; pacote: string; pessoa: string } | null; fechar: () => void }) {
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(); };
+    document.addEventListener("keydown", aoTeclar);
+    return () => document.removeEventListener("keydown", aoTeclar);
+  }, [fechar]);
+  const contribuicao = CONTRIBUICAO_REUNIAO[r.contribuicao];
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`Presença em ${r.titulo}`} className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+      <div className="modal-inscricao-fundo fixed inset-0 bg-stone-950/60" onClick={fechar} />
+      <div className="modal-inscricao-painel relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-stone-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl">
+        <header className="relative shrink-0 border-b border-stone-100 bg-gradient-to-b from-mata-50/80 to-white px-5 pt-5 pb-4 sm:px-6">
+          <button type="button" onClick={fechar} className="absolute top-4 right-4 grid h-8 w-8 place-items-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-700" aria-label="Fechar"><X size={17} /></button>
+          <Link href={`/admin/eventos/${r.eventoId}`} title="Abrir o evento no painel" className="group flex items-center gap-3.5 pr-8">
+            <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200 transition group-hover:ring-mata-300">
+              {r.capa && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={urlImagem(r.capa, 160)} width={56} height={56} decoding="async" alt="" className="h-full w-full object-cover" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="flex items-center gap-1 text-[11px] font-semibold tracking-wider text-mata-600 uppercase">Participação <ExternalLink size={11} className="transition group-hover:translate-x-0.5" /></p>
+              <h3 className="line-clamp-2 text-base leading-snug font-semibold text-stone-900 group-hover:text-mata-700">{r.titulo}</h3>
+              <p className="mt-0.5 text-xs text-stone-500">{dataCurta(r.data)} às {r.hora}{r.passado ? " · realizada" : ""}</p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                {r.reuniao && <span className="chip tag-reuniao-ficha bg-sky-50 text-sky-800">Reunião</span>}
+                <span className={`chip ${r.situacao === "espera" ? "bg-amber-50 text-amber-700" : "bg-mata-100 text-mata-800"}`}>{r.situacao === "espera" ? "Lista de espera" : "Presença"}</span>
+              </div>
+            </div>
+          </Link>
+        </header>
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+          <section>
+            <h4 className="mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">Contribuição</h4>
+            <div className="rounded-2xl border border-stone-200/80 p-3.5 text-sm">
+              {contribuicao ? (
+                <span className={`chip gap-1 ${contribuicao.cor}`}>{r.contribuicao === "credito" && <Ticket size={11} strokeWidth={2.3} className="shrink-0" aria-hidden />}{contribuicao.rotulo}</span>
+              ) : (
+                <p className="text-stone-600">Esta reunião não exige contribuição.</p>
+              )}
+              {r.contribuicao === "credito" && (
+                <div className="modal-credito-origem mt-2.5 border-t border-stone-200/60 pt-2.5 text-xs text-stone-600">
+                  {origem ? (
+                    <>
+                      <p><span className="font-medium">Origem do crédito:</span> <span className="text-stone-500">{origem.pacote} · {origem.rotulo}</span></p>
+                      <p className="mt-0.5 text-stone-500">{origem.pessoa}</p>
+                    </>
+                  ) : <p className="text-stone-500">Origem do crédito indisponível.</p>}
+                </div>
+              )}
+              {r.contribuicao === "pendente" && <p className="mt-2 text-xs text-stone-500">Débito em aberto: será quitado quando a pessoa tiver crédito.</p>}
+            </div>
+          </section>
+          <section>
+            <h4 className="mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">Presença</h4>
+            <p className="flex items-center gap-2 rounded-2xl border border-stone-200/80 px-3.5 py-3 text-sm text-stone-700"><CalendarClock size={15} className="shrink-0 text-stone-400" aria-hidden />{dataCurta(r.data)} às {r.hora}</p>
+          </section>
+        </div>
+      </div>
+    </div>
   );
 }
