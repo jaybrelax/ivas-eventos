@@ -23,7 +23,7 @@ function aplicarTema(preferencia: PreferenciaTema) {
 }
 
 /** Seletor de aparência compartilhado entre a área pública e o painel Eventos. */
-export function SeletorTema({ compacto = false, painel = false, lateral = false, inline = false }: { compacto?: boolean; painel?: boolean; lateral?: boolean; inline?: boolean }) {
+export function SeletorTema({ compacto = false, painel = false, lateral = false, inline = false, abaixo = false, rotuloAoLado = false }: { compacto?: boolean; painel?: boolean; lateral?: boolean; inline?: boolean; /** Abre a lista para baixo (quando o botão fica no topo de um painel). */ abaixo?: boolean; /** Escreve "Aparência" à esquerda do botão (e tira o título da lista). */ rotuloAoLado?: boolean }) {
   const [preferencia, setPreferencia] = useState<PreferenciaTema>("sistema");
   const [aberto, setAberto] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -71,7 +71,8 @@ export function SeletorTema({ compacto = false, painel = false, lateral = false,
   const Selecionado = OPCOES.find((opcao) => opcao.id === preferencia)?.Icone ?? Monitor;
 
   return (
-    <div ref={ref} className="seletor-tema relative">
+    <div ref={ref} className={`seletor-tema relative ${rotuloAoLado ? "flex items-center gap-2" : ""}`}>
+      {rotuloAoLado && <span aria-hidden className={`text-xs font-medium ${painel ? "text-mata-200" : "text-stone-600"}`}>Aparência</span>}
       <button
         type="button"
         onClick={() => setAberto((valor) => !valor)}
@@ -89,8 +90,8 @@ export function SeletorTema({ compacto = false, painel = false, lateral = false,
       {aberto && (
         <div role={inline ? "group" : "dialog"} aria-label="Escolher aparência" className={inline
           ? `seletor-tema-inline-menu mt-1.5 w-full animate-surgir rounded-xl border p-1.5 ${painel ? "border-white/10 bg-white/[0.04]" : "border-stone-200 bg-stone-50"}`
-          : `absolute z-[70] w-48 animate-surgir rounded-2xl border p-1.5 shadow-elevado ${lateral ? "right-full top-0 mr-2" : "right-0 bottom-full mb-2"} ${painel ? "border-white/10 bg-mata-950" : "border-stone-200 bg-white"}`}>
-          {!inline && <p className={`px-3 pt-2 pb-1 text-xs font-semibold tracking-wide uppercase ${painel ? "text-mata-300" : "text-stone-500"}`}>Aparência</p>}
+          : `absolute z-[70] w-48 animate-surgir rounded-2xl border p-1.5 shadow-elevado ${lateral ? "right-full top-0 mr-2" : abaixo ? "right-0 top-full mt-2" : "right-0 bottom-full mb-2"} ${painel ? "border-white/10 bg-mata-950" : "border-stone-200 bg-white"}`}>
+          {!inline && !rotuloAoLado && <p className={`px-3 pt-2 pb-1 text-xs font-semibold tracking-wide uppercase ${painel ? "text-mata-300" : "text-stone-500"}`}>Aparência</p>}
           {OPCOES.map(({ id, rotulo, Icone }) => (
             <button
               type="button"

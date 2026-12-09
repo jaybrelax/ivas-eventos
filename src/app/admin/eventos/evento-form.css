@@ -30,6 +30,10 @@ html[data-tema-ivas="escuro"] :is(.evento-edicao, .evento-form) {
   transition: color 150ms ease;
 }
 .evento-edicao-voltar:hover { color: var(--form-acento); }
+/* Celular: só o ícone, num círculo */
+@media (max-width: 767px) {
+  .evento-edicao-voltar { width: 2rem; height: 2rem; min-height: 0; justify-content: center; border-radius: 9999px; border: 1px solid var(--form-borda); }
+}
 .evento-edicao-cabecalho { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 1.75rem; }
 .evento-edicao-sobre { margin-bottom: 0.5rem; color: var(--form-acento); font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; }
 .evento-edicao-cabecalho h1 { color: var(--form-texto); font-family: var(--font-display); font-size: clamp(1.875rem, 3vw, 2.5rem); font-weight: 650; line-height: 1.1; letter-spacing: -0.035em; }

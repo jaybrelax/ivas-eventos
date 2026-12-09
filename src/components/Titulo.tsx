@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Star } from "lucide-react";
 import { IconeTipo } from "./IconeTipo";
+import { VoltarDoTitulo } from "./VoltarDoTitulo";
 
 export function Titulo({
   titulo,
@@ -9,6 +10,8 @@ export function Titulo({
   sobre,
   subtituloClassName = "",
   voltar,
+  acoesClassName = "",
+  margemClassName = "mb-6 sm:mb-8",
 }: {
   titulo: string;
   subtitulo?: ReactNode;
@@ -19,18 +22,23 @@ export function Titulo({
   subtituloClassName?: string;
   /** Botão de voltar (circular) à esquerda do título. */
   voltar?: ReactNode;
+  /** Classes extras do contêiner das ações (ex.: `w-full md:w-auto` para ocupar a largura no celular). */
+  acoesClassName?: string;
+  /** Margem abaixo do cabeçalho (padrão: `mb-6 sm:mb-8`). */
+  margemClassName?: string;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
-      <div className={`min-w-0 ${voltar ? "flex items-center gap-3" : ""}`}>
-        {voltar}
-        <div className="min-w-0">
+    <header className={`flex flex-wrap items-end justify-between gap-4 ${margemClassName}`}>
+      <div className="min-w-0">
         {sobre && typeof sobre !== "string" && <div className="mb-1.5 text-xs font-semibold tracking-[0.14em] text-ouro-700 uppercase">{sobre}</div>}
-        <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-stone-900 sm:text-[30px]">{titulo}</h1>
-        {subtitulo && <p className={`mt-1.5 max-w-2xl text-sm text-stone-500 ${subtituloClassName}`}>{subtitulo}</p>}
+        {/* O voltar fica só ao lado do título; a descrição começa abaixo dele */}
+        <div className="flex min-w-0 items-center gap-2.5">
+          {voltar ?? <VoltarDoTitulo />}
+          <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-stone-900 sm:text-[30px]">{titulo}</h1>
         </div>
+        {subtitulo && <p className={`mt-1.5 max-w-2xl text-sm text-stone-500 ${subtituloClassName}`}>{subtitulo}</p>}
       </div>
-      {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
+      {acoes && <div className={`flex flex-wrap items-center gap-2 ${acoesClassName}`}>{acoes}</div>}
     </header>
   );
 }

@@ -228,8 +228,8 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
       {/* `data-aba`: a aba aberta (o AbasEvento atualiza); no celular, fora de Participantes o cabeçalho fica compacto */}
       <div id={ID_PAGINA_EVENTO} data-aba={comAbas ? abaInicial : undefined} className={`mx-auto w-full max-w-[720px] ${comAbas ? "max-md:pb-24" : ""}`}>
       <div className="mb-1 flex items-center justify-between gap-3 md:mt-0 md:mb-5">
-        <Link href={`/admin/eventos?mes=${evento.data.slice(0, 7)}`} className={`inline-flex min-h-11 items-center gap-2 text-base font-semibold tracking-[0.12em] uppercase md:min-h-0 md:gap-1.5 md:text-xs md:tracking-[0.14em] ${evento.capa_file_id ? "text-white drop-shadow" : "text-ouro-600"}`}>
-          <ArrowLeft size={18} className="md:size-[13px]" /> Voltar
+        <Link href={`/admin/eventos?mes=${evento.data.slice(0, 7)}`} aria-label="Voltar" className={`voltar-evento-circulo inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] uppercase max-md:h-8 max-md:w-8 max-md:justify-center max-md:rounded-full max-md:border max-md:border-stone-200 max-md:bg-white max-md:text-stone-600 ${evento.capa_file_id ? "md:text-white md:drop-shadow" : "md:text-ouro-600"}`}>
+          <ArrowLeft size={15} className="md:size-[13px]" /> <span className="max-md:hidden">Voltar</span>
         </Link>
         <MenuEventoMobile url={`${SITE_URL}${caminhoPublico}`} caminho={caminhoPublico} titulo={evento.titulo} resumo={{ capaFileId: evento.capa_file_id ?? null, data: `${dataPorExtenso(evento.data)} · ${evento.hora_inicio}`, numeros: formatarIdRitual(evento.ritual_numero_geral, evento.ritual_ano, evento.ritual_numero_ano), gestaoUrl: `${SITE_URL}/admin/eventos/${evento.$id}` }} claro={!!evento.capa_file_id} editarHref={editor ? `/admin/eventos/${evento.$id}/editar` : undefined} />
         <div className="hidden flex-wrap items-center gap-2 md:flex">

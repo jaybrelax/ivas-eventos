@@ -44,6 +44,9 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
   const [dicaIos, setDicaIos] = useState(false);
   const inst = useInstalar();
   useEffect(() => setAberto(false), [path]);
+  // Depois de abrir uma vez, o botão do menu volta crescendo do tamanho do X (micro-interação)
+  const [jaAbriu, setJaAbriu] = useState(false);
+  useEffect(() => { if (aberto) setJaAbriu(true); }, [aberto]);
   const dialogo = useRef<HTMLDivElement>(null);
   useDialogo(dialogo, () => setAberto(false), aberto);
   useEffect(() => {
@@ -226,41 +229,41 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
           )}
         </div>
       </div>
-      {/* Mobile: aba fixa no rodapé que abre o menu (encaixe arredondado no centro, com as pontas côncavas) */}
+      {/* Mobile: botão circular flutuante (Liquid Glass) que abre o menu */}
       {!semAba && !aberto && (
-        <div className="menu-admin pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center lg:hidden">
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-mata-950/90 via-mata-950/35 to-transparent" />
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[max(env(safe-area-inset-bottom),0.75rem)] lg:hidden">
           <button
             type="button"
             onClick={() => setAberto(true)}
             aria-label="Abrir menu"
             aria-haspopup="dialog"
             aria-expanded={false}
-            className="menu-admin-aba pointer-events-auto relative flex w-[5.25rem] flex-col items-center gap-1 rounded-t-[2.6rem] bg-mata-950 pt-3 pb-[max(env(safe-area-inset-bottom),1.1rem)] text-mata-100 shadow-[0_-6px_18px_-6px_rgb(0_0_0/0.45)] transition-transform duration-150 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400"
+            className={`menu-admin-aba ${jaAbriu ? "menu-admin-aba-crescer" : ""} pointer-events-auto relative mb-3 flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400`}
           >
-            <LayoutGrid size={26} strokeWidth={2.2} className="text-white" aria-hidden />
-            <span className="text-[11px] leading-none font-semibold tracking-[0.12em] text-mata-200 uppercase">Menu</span>
-            <span aria-hidden className="menu-admin-aba-ponta menu-admin-aba-ponta-esq" />
-            <span aria-hidden className="menu-admin-aba-ponta menu-admin-aba-ponta-dir" />
+            <LayoutGrid size={22} strokeWidth={2.2} aria-hidden />
+            <span className="text-[8px] leading-none font-bold tracking-[0.1em] uppercase">Menu</span>
           </button>
         </div>
       )}
-      {/* Mobile: menu em tela cheia, itens em grade de 3 colunas (ícone em cima, texto embaixo) */}
+      {/* Mobile: sheet nativo que sobe do rodapé: conta e tema no topo, mosaico abaixo; o X fica no lugar do botão flutuante */}
       {aberto && (
-        <div ref={dialogo} tabIndex={-1} className="menu-admin menu-admin-tela fixed inset-0 z-50 flex animate-aparecer flex-col overflow-hidden bg-mata-950 text-mata-100 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu principal" onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest("a, button, input, select, textarea, label")) setAberto(false); }}>
-          <div aria-hidden className="pointer-events-none absolute -top-28 -left-20 h-72 w-72 rounded-full bg-ouro-500/15 blur-3xl" />
-          <div aria-hidden className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-mata-500/20 blur-3xl" />
-
-          <div className="relative flex items-center justify-between gap-3 px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-4">
-            <div className="min-w-0 [&_img]:!h-9 [&_p.text-xs]:hidden">{marca}</div>
-            <button data-foco-inicial onClick={() => setAberto(false)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.06] text-mata-100 transition active:scale-95" aria-label="Fechar menu">
-              <X size={20} />
-            </button>
+        <div ref={dialogo} tabIndex={-1} className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
+          <div aria-hidden className="sheet-menu-fundo absolute inset-0 bg-black/45" onClick={() => setAberto(false)} />
+          <div className="menu-admin menu-admin-tela sheet-menu relative flex max-h-[88dvh] flex-col rounded-t-[1.75rem] border-t border-white/10 bg-mata-950 text-mata-100 shadow-[0_-12px_40px_-8px_rgb(0_0_0/0.5)]">
+          <div className="flex justify-center pt-2.5"><span aria-hidden className="h-1.5 w-10 rounded-full bg-white/25" /></div>
+          <div className="flex items-center gap-2 px-4 pt-2.5 pb-1">
+            <Link href="/admin/perfil" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1" title="Meu perfil">
+              <Avatar nome={usuario.nome} foto={usuario.foto} perfil={usuario.perfilId} tamanho={40} className="ring-white/20" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-white">{usuario.nome}</p>
+                <p className="text-xs text-mata-300">{usuario.perfil} · Meu perfil</p>
+              </div>
+            </Link>
+            <SeletorTema compacto painel abaixo rotuloAoLado />
           </div>
-          <div aria-hidden className="relative mx-5 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
-          <nav className="relative flex flex-1 flex-col overflow-y-auto px-4 py-5" aria-label="Navegação do painel">
-            <ul className="mt-auto grid grid-cols-3 gap-3">
+          <nav className="relative min-h-0 overflow-y-auto px-4 pt-3 pb-3" aria-label="Navegação do painel">
+            <ul className="grid grid-cols-3 gap-2.5">
               {grupos.flatMap((g) => g.itens).map((i, n) => {
                 const Icone = ICONES[i.icone];
                 const on = ativo(i.href);
@@ -269,7 +272,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
                     <Link
                       href={i.href}
                       aria-current={on ? "page" : undefined}
-                      className={`menu-admin-card flex aspect-square flex-col items-center justify-center gap-2.5 rounded-2xl border px-2 text-center transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400 ${
+                      className={`menu-admin-card flex aspect-[1/0.86] flex-col items-center justify-center gap-2 rounded-2xl border px-2 text-center transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400 ${
                         on ? "border-ouro-400/45 bg-white/[0.1] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]" : "border-white/10 bg-white/[0.045]"
                       }`}
                     >
@@ -292,7 +295,8 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
             </ul>
           </nav>
 
-          <div className="relative space-y-2 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),1rem)]">
+          {/* Espaço embaixo para o X flutuante não cobrir o mosaico */}
+          <div className="relative space-y-2 px-4 pt-1 pb-[calc(max(env(safe-area-inset-bottom),0.75rem)+4.5rem)]">
             {inst.disponivel && (
               <div>
                 <button type="button" onClick={() => (inst.nativo ? void inst.instalar() : setDicaIos((v) => !v))}
@@ -306,16 +310,13 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
                 )}
               </div>
             )}
-            <div className="flex items-center rounded-2xl border border-white/10 bg-white/[0.04] p-1.5">
-              <Link href="/admin/perfil" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1" title="Meu perfil">
-                <Avatar nome={usuario.nome} foto={usuario.foto} perfil={usuario.perfilId} tamanho={36} className="ring-white/20" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-white">{usuario.nome}</p>
-                  <p className="text-xs text-mata-300">{usuario.perfil} · Meu perfil</p>
-                </div>
-              </Link>
-              <SeletorTema compacto painel />
-            </div>
+          </div>
+          </div>
+          {/* X na mesma posição do botão flutuante do menu */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+            <button type="button" data-foco-inicial onClick={() => setAberto(false)} aria-label="Fechar menu" className="menu-admin-aba menu-admin-aba-fechar pointer-events-auto relative mb-5 grid h-12 w-12 place-items-center rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400">
+              <X size={20} strokeWidth={2} aria-hidden />
+            </button>
           </div>
         </div>
       )}

@@ -36,8 +36,8 @@ export default async function EditarEvento({ params }: PageProps<"/admin/eventos
   return (
     <div className="evento-edicao">
       <div className="evento-edicao-topo">
-        <Link href={`/admin/eventos/${evento.$id}`} className="evento-edicao-voltar">
-          <ArrowLeft size={16} aria-hidden /> Voltar ao evento
+        <Link href={`/admin/eventos/${evento.$id}`} aria-label="Voltar ao evento" className="evento-edicao-voltar">
+          <ArrowLeft size={16} aria-hidden /> <span className="max-md:hidden">Voltar ao evento</span>
         </Link>
         <div className="md:hidden"><MenuEventoMobile url={`${SITE_URL}${caminhoPublico}`} caminho={caminhoPublico} titulo={evento.titulo} resumo={{ capaFileId: evento.capa_file_id ?? null, data: `${dataPorExtenso(evento.data)} · ${evento.hora_inicio}`, numeros: idRitual, gestaoUrl: `${SITE_URL}/admin/eventos/${evento.$id}` }} visualizarHref={`/admin/eventos/${evento.$id}`} /></div>
       </div>

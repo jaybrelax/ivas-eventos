@@ -73,7 +73,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
       <div className="hidden lg:block"><Titulo sobre="Administração" titulo="Configurações" subtitulo="Dados fixos do Instituto, reaproveitados nos eventos e banners." /></div>
       {!temSecao && <div className="-mx-2 -mt-3 min-h-dvh px-4 py-6 sm:mx-0 sm:mt-0 sm:px-0 lg:hidden">
         <header className="mb-7 flex items-center gap-3">
-          <Link href="/admin/eventos" aria-label="Voltar ao painel" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-stone-700 shadow-sm ring-1 ring-stone-200 transition-colors active:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600"><ArrowLeft size={20} aria-hidden /></Link>
+          <Link href="/admin/eventos" aria-label="Voltar ao painel" className="botao-voltar-circulo grid h-8 w-8 shrink-0 place-items-center rounded-full border border-stone-200 bg-white text-stone-600 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600"><ArrowLeft size={15} aria-hidden /></Link>
           <div><p className="text-xs font-semibold tracking-[0.14em] text-ouro-700 uppercase">Administração</p><h1 className="mt-0.5 text-[26px] font-semibold tracking-tight text-stone-900">Configurações</h1></div>
         </header>
         <nav aria-label="Seções das configurações" className="space-y-6">
@@ -94,7 +94,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
         </nav>
       </div>}
       {temSecao && <div className="mb-5 flex items-center gap-3 lg:hidden">
-        <Link href="/admin/configuracoes" aria-label="Voltar ao menu de configurações" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-stone-700 shadow-sm ring-1 ring-stone-200 transition-colors active:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600"><ArrowLeft size={20} aria-hidden /></Link>
+        <Link href="/admin/configuracoes" aria-label="Voltar ao menu de configurações" className="botao-voltar-circulo grid h-8 w-8 shrink-0 place-items-center rounded-full border border-stone-200 bg-white text-stone-600 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600"><ArrowLeft size={15} aria-hidden /></Link>
         <div className="min-w-0"><p className="text-xs font-medium text-stone-500">Configurações</p><h1 className="truncate text-xl font-semibold tracking-tight text-stone-900">{secoes.find((s) => s.id === atual)?.rotulo}</h1></div>
       </div>}
       <div className="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
