@@ -1661,3 +1661,16 @@ html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .cartao-experiencia 
   border-color: rgb(198 227 222 / 0.22) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-voltar-circulo { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: #e9e2d1; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .botao-voltar-circulo:hover { background: rgba(255,255,255,0.12); color: #fff; }
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .icone-secao-publica {
+  background: rgb(206 188 141 / 0.16) !important;
+  color: #c4e0da !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  --tw-ring-color: transparent !important;
+}
+html:where([data-tema="floresta"])[data-tema-ivas="escuro"] .icone-secao-publica.icone-secao-ouro {
+  background: rgb(216 189 131 / 0.16) !important;
+  color: #e4c98f !important;
+}

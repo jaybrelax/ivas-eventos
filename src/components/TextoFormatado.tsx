@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** Remove apenas as marcas suportadas pelo editor para resumos e metadados. */
 export function textoSemFormatacao(texto: string) {
-  return texto.replace(/^\s*(?:#{2,3}[ \t]*|-\s+|\d+\.\s+)/gm, "").replace(/\*\*|__|\*/g, "").replace(/\s+/g, " ").trim();
+  return texto.replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^\s)]+\)/g, "$1").replace(/^\s*(?:#{1,3}[ \t]*|[-*]\s+|\d+\.\s+|>\s?)/gm, "").replace(/\*\*|__|~~|\*/g, "").replace(/\s+/g, " ").trim();
 }
 
 /**
@@ -11,12 +11,25 @@ export function textoSemFormatacao(texto: string) {
  * Monta elementos React (nada de HTML cru), então o texto digitado não injeta código.
  */
 const MARCAS = [
+  { abre: "~~", Tag: "s" as const, classe: "line-through" },
   { abre: "**", Tag: "strong" as const, classe: "font-bold" },
   { abre: "__", Tag: "u" as const, classe: "underline decoration-1 underline-offset-2" },
   { abre: "*", Tag: "em" as const, classe: "italic" },
 ];
 
+const LINK = /\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/;
+
 function formatar(texto: string, chave = "f"): ReactNode[] {
+  // Link Markdown [texto](https://...): só http(s) e mailto, para nunca gerar "javascript:"
+  const link = LINK.exec(texto);
+  if (link && link.index !== undefined) {
+    const k = `${chave}-a${link.index}`;
+    return [
+      ...formatar(texto.slice(0, link.index), `${k}a`),
+      <a key={k} href={link[2]} target="_blank" rel="noopener noreferrer" className="font-medium text-mata-700 underline underline-offset-2 hover:text-mata-800">{formatar(link[1], k)}</a>,
+      ...formatar(texto.slice(link.index + link[0].length), `${k}b`),
+    ];
+  }
   const saida: ReactNode[] = [];
   let resto = texto;
   let n = 0;
@@ -74,17 +87,25 @@ export function TextoFormatado({ texto, className = "" }: { texto: string; class
   const blocos: ReactNode[] = [];
   for (let i = 0; i < linhas.length; i++) {
     const linha = linhas[i];
-    const titulo = /^(###|##)[ \t]*(\S.*)$/.exec(linha);
-    const item = /^(?:- |\d+\. )(.+)$/.exec(linha);
-    if (titulo) {
-      const Tag = titulo[1] === "##" ? "h2" : "h3";
+    const titulo = /^(###|##|#)[ \t]*(\S.*)$/.exec(linha);
+    const item = /^(?:[-*] |\d+\. )(.+)$/.exec(linha);
+    if (/^\s*(?:---+|\*\*\*+)\s*$/.test(linha)) {
+      blocos.push(<hr key={i} className="my-4 border-stone-200" />);
+    } else if (/^>[ \t]?/.test(linha)) {
+      const citacao: ReactNode[] = [];
+      let j = i;
+      while (j < linhas.length && /^>[ \t]?/.test(linhas[j])) { citacao.push(<p key={j}>{formatar(linhas[j].replace(/^>[ \t]?/, ""), `q${j}`)}</p>); j++; }
+      blocos.push(<blockquote key={i} className="my-3 border-l-4 border-stone-300 pl-4 text-stone-600 italic">{citacao}</blockquote>);
+      i = j - 1;
+    } else if (titulo) {
+      const Tag = titulo[1] === "###" ? "h3" : "h2";
       blocos.push(<Tag key={i} className={`mt-4 mb-1 font-bold leading-snug first:mt-0 ${Tag === "h2" ? "text-xl" : "text-lg"}`}>{formatar(titulo[2], `h${i}`)}</Tag>);
     } else if (item) {
       const numerada = /^\d+\. /.test(linha);
       const itens: ReactNode[] = [];
       let j = i;
-      while (j < linhas.length && (numerada ? /^\d+\. / : /^- /).test(linhas[j])) {
-        itens.push(<li key={j}>{formatar(linhas[j].replace(numerada ? /^\d+\. / : /^- /, ""), `l${j}`)}</li>);
+      while (j < linhas.length && (numerada ? /^\d+\. / : /^[-*] /).test(linhas[j])) {
+        itens.push(<li key={j}>{formatar(linhas[j].replace(numerada ? /^\d+\. / : /^[-*] /, ""), `l${j}`)}</li>);
         j++;
       }
       const Tag = numerada ? "ol" : "ul";

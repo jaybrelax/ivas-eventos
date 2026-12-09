@@ -2846,3 +2846,16 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
     mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
   }
 }
+
+/* Ícones dos títulos de seção da página pública (escuro): sem contorno nem sombra, tinta suave */
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .icone-secao-publica {
+  background: rgb(168 139 208 / 0.16) !important;
+  color: #cdb6ee !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  --tw-ring-color: transparent !important;
+}
+html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .icone-secao-publica.icone-secao-ouro {
+  background: rgb(216 189 131 / 0.16) !important;
+  color: #e4c98f !important;
+}

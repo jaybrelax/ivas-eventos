@@ -90,7 +90,7 @@ function situacao(dataEvento: string, dataHoje: string) {
 function TituloSecao({ sobre, titulo, icone: Icone }: { sobre: string; titulo: string; icone: typeof Flame }) {
   return (
     <div className="mb-5 flex items-center gap-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mata-50 text-mata-600 ring-1 ring-mata-100">
+      <span className="grid h-10 w-10 shrink-0 place-items-center icone-secao-publica rounded-xl bg-mata-50 text-mata-600">
         <Icone size={19} />
       </span>
       <div>
@@ -356,15 +356,15 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21.5rem] lg:gap-12">
           <div className="min-w-0 space-y-8 sm:space-y-10">
             <article className="cartao p-6 sm:p-9">
-              <TituloSecao sobre="O encontro" titulo="Sobre este encontro" icone={Flame} />
-              {/* Tipos que não são ritual (ex.: comemorativo) mostram aqui o texto definido no próprio tipo */}
-              {!ritual && tipo?.descricao?.trim() && (
-                <div className="mb-5 max-w-[68ch] text-[16px] leading-[1.8] whitespace-pre-line text-stone-700 sm:text-[17px]">{tipo.descricao}</div>
+              <TituloSecao sobre="O evento" titulo="Sobre este encontro" icone={Flame} />
+              {/* A descrição definida no tipo do evento aparece aqui, acima do texto do próprio evento */}
+              {tipo?.descricao?.trim() && (
+                <TextoFormatado texto={tipo.descricao} className="mb-5 max-w-[68ch] text-[16px] leading-[1.8] text-stone-700 sm:text-[17px]" />
               )}
               {descricaoFinal ? (
                 <TextoFormatado texto={descricaoFinal} className="max-w-[68ch] text-[16px] leading-[1.8] text-stone-700 sm:text-[17px]" />
               ) : (
-                (ritual || !tipo?.descricao?.trim()) && (
+                !tipo?.descricao?.trim() && (
                   <p className="text-[15px] text-stone-500 italic">Informações e temática específica serão compartilhadas pela coordenação do Instituto.</p>
                 )
               )}

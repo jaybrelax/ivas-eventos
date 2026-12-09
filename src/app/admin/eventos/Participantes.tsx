@@ -251,9 +251,9 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   // Dose registrada: os modais fecham e o copo da pessoa sobe até o nível registrado. Os ml aparecem na hora
   // (antes de a página recarregar); o valor local só vale enquanto os dados do servidor são os mesmos de antes.
   const [animarDose, setAnimarDose] = useState<{ chave: string; n: number; tick: number } | null>(null);
-  const [dosesLocais, setDosesLocais] = useState<Record<string, { base: string; doses: Dose[] }>>({});
+  const [dosesLocais, setDosesLocais] = useState<Record<string, { base: string; ref: unknown; doses: Dose[] }>>({});
   const registrarDose = (chave: string, dosesAtuais: Dose[] | undefined, novas: Dose[], n: number) => {
-    setDosesLocais((m) => ({ ...m, [chave]: { base: JSON.stringify(dosesAtuais ?? []), doses: novas } }));
+    setDosesLocais((m) => ({ ...m, [chave]: { base: JSON.stringify(dosesAtuais ?? []), ref: dados, doses: novas } }));
     setAnimarDose({ chave, n, tick: Date.now() });
     setAberta(null);
     setEquipeAberta(null);
@@ -262,7 +262,8 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   const dosesDaLinha = (chave: string, doses: Dose[] | undefined) => {
     const local = dosesLocais[chave];
     return {
-      doses: local && local.base === JSON.stringify(doses ?? []) ? local.doses : (doses ?? []),
+      // Vale só até chegarem dados novos do servidor (nova referência de `dados`): depois o banco é a verdade, inclusive se a dose for zerada
+      doses: local && local.ref === dados && local.base === JSON.stringify(doses ?? []) ? local.doses : (doses ?? []),
       animar: animarDose?.chave === chave ? animarDose : null,
     };
   };
