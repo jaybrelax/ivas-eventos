@@ -11,6 +11,8 @@ import { SeletorTema } from "@/components/SeletorTema";
 import { useDialogo } from "@/components/useDialogo";
 
 const ICONES = { calendar: CalendarDays, plus: Plus, chart: BarChart3, image: ImageIcon, settings: Settings, users: Users, shield: Shield, receipt: Receipt, participantes: UsersRound, ticket: Ticket, equipe: ShieldUser };
+/** Cor de cada item no menu mobile (tons claros, legíveis sobre o fundo escuro do sheet). */
+const COR_ICONE: Record<keyof typeof ICONES, string> = { calendar: "#f0c566", plus: "#f0c566", participantes: "#7dd3fc", ticket: "#c4a4f5", receipt: "#6ee7b7", shield: "#93b4f8", chart: "#fdba74", image: "#f9a8d4", equipe: "#5eead4", settings: "#cbd5e1", users: "#7dd3fc" };
 
 export type ItemMenu = { href: string; rotulo: string; icone: keyof typeof ICONES; /** contador ao lado (ex.: cadastros pendentes) */ aviso?: number; acaoCriar?: boolean };
 export type GrupoMenu = { titulo: string; itens: ItemMenu[] };
@@ -232,13 +234,15 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
       {/* Mobile: botão circular flutuante (Liquid Glass) que abre o menu */}
       {!semAba && !aberto && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[max(env(safe-area-inset-bottom),0.75rem)] lg:hidden">
+          <span aria-hidden className="menu-fade-rodape pointer-events-none absolute inset-x-0 bottom-0 h-40" />
           <button
             type="button"
             onClick={() => setAberto(true)}
             aria-label="Abrir menu"
             aria-haspopup="dialog"
             aria-expanded={false}
-            className={`menu-admin-aba ${jaAbriu ? "menu-admin-aba-crescer" : ""} pointer-events-auto relative mb-3 flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400`}
+            onContextMenu={(e) => e.preventDefault()}
+            className={`menu-sem-contexto menu-admin-aba ${jaAbriu ? "menu-admin-aba-crescer" : ""} pointer-events-auto relative mb-3 flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400`}
           >
             <LayoutGrid size={25} strokeWidth={2.2} aria-hidden />
             <span className="text-[9px] leading-none font-bold tracking-[0.1em] uppercase">Menu</span>
@@ -247,7 +251,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
       )}
       {/* Mobile: sheet nativo que sobe do rodapé: conta e tema no topo, mosaico abaixo; o X fica no lugar do botão flutuante */}
       {aberto && (
-        <div ref={dialogo} tabIndex={-1} className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
+        <div ref={dialogo} tabIndex={-1} className="menu-sem-contexto fixed inset-0 z-50 flex flex-col justify-end lg:hidden" onContextMenu={(e) => e.preventDefault()} role="dialog" aria-modal="true" aria-label="Menu principal">
           <div aria-hidden className="sheet-menu-fundo absolute inset-0 bg-black/45" onClick={() => setAberto(false)} />
           <div className="menu-admin menu-admin-tela sheet-menu relative flex max-h-[88dvh] flex-col rounded-t-[1.75rem] border-t border-white/10 bg-mata-950 text-mata-100 shadow-[0_-12px_40px_-8px_rgb(0_0_0/0.5)]">
           <div className="flex justify-center pt-2.5"><span aria-hidden className="h-1.5 w-10 rounded-full bg-white/25" /></div>
@@ -273,10 +277,10 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
                       href={i.href}
                       aria-current={on ? "page" : undefined}
                       className={`menu-admin-card flex aspect-[1/0.86] flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400 ${
-                        on ? "bg-white/[0.1]" : ""
+                        on ? "bg-white/[0.13]" : "bg-white/[0.04]"
                       }`}
                     >
-                      <span className={`grid h-11 w-11 place-items-center rounded-xl ${on ? "text-ouro-300" : "text-mata-200"}`}>
+                      <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ color: COR_ICONE[i.icone], background: on ? `color-mix(in srgb, ${COR_ICONE[i.icone]} 14%, transparent)` : undefined }}>
                         <Icone size={21} aria-hidden />
                       </span>
                       <span className={`text-[13px] leading-tight font-medium ${on ? "text-white" : "text-mata-100"}`}>{i.rotulo}</span>

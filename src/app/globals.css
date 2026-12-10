@@ -3033,3 +3033,55 @@ html:not([data-tema-ivas="escuro"]) .tag-bonus-aniversario.tag-bonus-aniversario
   background-color: #f4e6fb !important;
   color: #6b2b8a !important;
 }
+
+/* Menu mobile: sem menu de contexto (clique direito / segurar o toque), sem seleção de texto e sem pré-visualização de link/imagem */
+.menu-sem-contexto, .menu-sem-contexto * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.menu-sem-contexto a, .menu-sem-contexto img { -webkit-user-drag: none; }
+
+/* Rodapé mobile: degradê que escurece (escuro) ou clareia (claro, cor do fundo) a área do botão flutuante do menu */
+.menu-fade-rodape {
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-fundo, #fff) 94%, transparent) 0%, color-mix(in srgb, var(--color-fundo, #fff) 62%, transparent) 42%, transparent 100%);
+}
+html[data-tema-ivas="escuro"] .menu-fade-rodape {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%);
+}
+
+/* Título que corta em 2 linhas com fade no fim da última linha (em vez de reticências) */
+.titulo-fade-2 {
+  max-height: 2.75em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 2.25rem), transparent);
+  mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 2.25rem), transparent);
+  -webkit-mask-size: 100% calc(100% - 1.375em), 100% 1.375em;
+  mask-size: 100% calc(100% - 1.375em), 100% 1.375em;
+  -webkit-mask-position: top, bottom;
+  mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Card do evento do dia: anel de luz girando, brilho pulsando e reflexo que varre a capa */
+@property --hoje-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes hoje-girar { to { --hoje-ang: 360deg; } }
+@keyframes hoje-pulso { 0%, 100% { box-shadow: 0 0 0 0 rgb(214 177 94 / 0), 0 6px 22px -10px rgb(63 128 120 / 0.45); } 50% { box-shadow: 0 0 0 3px rgb(214 177 94 / 0.1), 0 10px 30px -8px rgb(214 177 94 / 0.38); } }
+@keyframes hoje-reflexo { 0% { transform: translateX(-120%) skewX(-18deg); } 55%, 100% { transform: translateX(320%) skewX(-18deg); } }
+@keyframes hoje-ponto { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.7); } }
+.cartao-evento-hoje { animation: hoje-pulso 3.2s ease-in-out infinite; transform: translateZ(0); backface-visibility: hidden; }
+/* Cantos sem serrilhado: a capa recorta o próprio canto e o anel usa raio fixo */
+.cartao-evento-hoje .capa-evento-admin { border-radius: calc(1rem - 1px) 0 0 calc(1rem - 1px); transform: translateZ(0); }
+.cartao-evento-hoje::before {
+  content: ""; position: absolute; inset: -0.5px; z-index: 20; border-radius: 1rem; padding: 3px; pointer-events: none;
+  background: conic-gradient(from var(--hoje-ang), transparent 0 55%, #7fc4b8 72%, #f0c566 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: hoje-girar 4.5s linear infinite;
+}
+.cartao-evento-hoje .capa-evento-admin::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  animation: hoje-reflexo 5s ease-in-out infinite;
+}
+.tag-hoje-animada .tag-hoje-ponto { animation: hoje-ponto 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cartao-evento-hoje, .cartao-evento-hoje::before, .cartao-evento-hoje .capa-evento-admin::after, .tag-hoje-animada .tag-hoje-ponto { animation: none; }
+}

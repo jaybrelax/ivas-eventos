@@ -188,7 +188,7 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
   return (
     <Link
       href={`/admin/eventos/${e.$id}`}
-      className={`cartao-evento-admin group relative flex min-h-36 items-stretch overflow-hidden rounded-2xl bg-white shadow-cartao transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:shadow-elevado focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-700 ${atenuado ? "evento-passado-atenuado" : ""} ${
+      className={`cartao-evento-admin ${ehHoje ? "cartao-evento-hoje" : ""} group relative flex min-h-36 items-stretch overflow-hidden rounded-2xl bg-white shadow-cartao transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:shadow-elevado focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-700 ${atenuado ? "evento-passado-atenuado" : ""} ${
         e.destaque ? "border-2 border-ouro-400" : "border border-stone-200/90 hover:border-stone-300"
       } ${passado ? "bg-stone-50/70" : ""}`}
     >
@@ -202,6 +202,7 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
           <img src={urlImagem(e.capa_file_id, 320)} loading="lazy" decoding="async" alt="" aria-hidden className={`absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-105`} />
         )}
         {passado && <div aria-hidden className="capa-evento-admin-sombra absolute inset-0 pointer-events-none" />}
+        {ehHoje && <span className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center"><span className="chip tag-hoje-animada gap-1.5 bg-mata-700 px-2.5 py-0.5 text-[11px] text-white shadow-sm shadow-black/30"><span aria-hidden className="tag-hoje-ponto size-1.5 rounded-full bg-ouro-300" />Hoje</span></span>}
         {t && <div className="tag-evento-admin-area absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-stone-950/70 to-transparent px-1 pb-2 pt-6 max-[419px]:px-0 max-[419px]:pb-0">
           {/* Com a capa estreita, a tag vira uma barra rente ao rodapé, reta, só com o canto inferior esquerdo arredondado */}
           <span className="tag-evento-admin inline-flex min-w-[88px] max-w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-4 py-1 text-[11px] max-[419px]:w-full max-[419px]:min-w-0 max-[419px]:rounded-none max-[419px]:rounded-bl-2xl max-[419px]:px-2 max-[419px]:py-1.5 max-[419px]:ring-0 font-bold text-white shadow-sm ring-1 ring-inset ring-white/35 backdrop-blur-md backdrop-saturate-150 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]">
@@ -214,8 +215,7 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
       {/* Conteúdo */}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-3 py-3.5 sm:px-4">
         <div className="flex min-w-0 items-start gap-2">
-          {ehHoje && <span className="chip bg-mata-700 text-white">Hoje</span>}
-          <h3 className={`min-w-0 flex-1 line-clamp-2 text-[17px] leading-snug ${passado ? "font-semibold" : "font-bold"} tracking-tight text-stone-900 transition-colors group-hover:text-mata-700 sm:text-[21px]`} title={e.titulo}>{e.titulo}</h3>
+          <h3 className={`titulo-fade-2 min-w-0 flex-1 text-[17px] leading-snug ${passado ? "font-semibold" : "font-bold"} tracking-tight text-stone-900 transition-colors group-hover:text-mata-700 sm:text-[21px]`} title={e.titulo}>{e.titulo}</h3>
         </div>
         {t && !t.conta_como_ritual && endereco && <p className="flex min-w-0 items-center gap-1 text-xs text-stone-500 sm:text-[13px]" title={endereco}><MapPin size={13} className="shrink-0 text-mata-600" aria-hidden /><span className="truncate">{endereco}</span></p>}
         {reuniao && todosOrdenados.length > 0 && <div className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Participantes da reunião"><GrupoAvatares ids={todosOrdenados} pessoas={pessoas} rotulo="Participantes" max={10} /></div>}
