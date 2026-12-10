@@ -1,8 +1,9 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { Pencil, X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { Aviso, Carregando } from "@/components/ui";
 import { CampoGenero } from "@/components/CampoGenero";
 import { InputTelefone } from "@/components/InputTelefone";
@@ -11,19 +12,19 @@ import { CampoEstadoCidade } from "@/components/CampoEstadoCidade";
 import { CamposSobreVoce } from "@/components/CamposSobreVoce";
 import type { Genero } from "@/components/genero";
 import type { Experiencia } from "@/lib/perfil-extra";
-import { editarParticipante } from "../actions";
+import { editarParticipante, excluirParticipante } from "../actions";
 import { InputNascimento } from "@/components/InputNascimento";
 
 export type DadosEdicao = {
   nome: string; email: string; telefone: string | null; sexo: Genero | null;
-  /** Só a versão mascarada: o campo de CPF aparece vazio quando a coordenação pede para trocar. */
-  cpfMascarado: string | null; dataNascimento: string | null;
+  /** CPF completo, exibido e editável no formulário. */
+  cpf: string | null; dataNascimento: string | null;
   endereco: string | null; estado: string | null; cidade: string | null; profissao: string | null;
   experiencia: Experiencia | null; motivacao: string | null; expectativas: string | null;
 };
 
 /** Botão "Editar dados" da ficha: abre o formulário de correção dos dados do participante. */
-export function EditarParticipante({ userId, dados, podeTrocarEmail }: { userId: string; dados: DadosEdicao; podeTrocarEmail: boolean }) {
+export function EditarParticipante({ userId, dados, podeTrocarEmail, podeExcluir = false }: { userId: string; dados: DadosEdicao; podeTrocarEmail: boolean; podeExcluir?: boolean }) {
   const [aberto, setAberto] = useState(false);
   // Chave nova a cada abertura: o formulário sempre começa com os dados atuais.
   const [versao, setVersao] = useState(0);
@@ -33,14 +34,17 @@ export function EditarParticipante({ userId, dados, podeTrocarEmail }: { userId:
       <button type="button" onClick={() => { setVersao((v) => v + 1); setAberto(true); }} className="btn-secundario w-full">
         <Pencil size={15} /> Editar dados
       </button>
-      {aberto && <Formulario key={versao} userId={userId} dados={dados} podeTrocarEmail={podeTrocarEmail} fechar={() => setAberto(false)} />}
+      {aberto && <Formulario key={versao} userId={userId} dados={dados} podeTrocarEmail={podeTrocarEmail} podeExcluir={podeExcluir} fechar={() => setAberto(false)} />}
     </>
   );
 }
 
-function Formulario({ userId, dados, podeTrocarEmail, fechar }: { userId: string; dados: DadosEdicao; podeTrocarEmail: boolean; fechar: () => void }) {
+function Formulario({ userId, dados, podeTrocarEmail, podeExcluir, fechar }: { userId: string; dados: DadosEdicao; podeTrocarEmail: boolean; podeExcluir: boolean; fechar: () => void }) {
   const [resultado, acao, pendente] = useActionState(editarParticipante.bind(null, userId), undefined);
-  const [trocarCpf, setTrocarCpf] = useState(false);
+  const router = useRouter();
+  const [confirmando, setConfirmando] = useState(false);
+  const [erroExcluir, setErroExcluir] = useState<string>();
+  const [excluindo, iniciarExclusao] = useTransition();
 
   useEffect(() => {
     if (resultado?.ok) fechar();
@@ -90,17 +94,7 @@ function Formulario({ userId, dados, podeTrocarEmail, fechar }: { userId: string
             </div>
             <div>
               <label className="rotulo" htmlFor="ed-cpf">CPF</label>
-              {/* Sem o campo no formulário, o CPF salvo continua o mesmo */}
-              {trocarCpf ? (
-                <InputCPF id="ed-cpf" name="cpf" defaultValue={null} className="campo h-11" />
-              ) : (
-                <div className="flex h-11 items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm">
-                  <span className="tabular-nums text-stone-600">{dados.cpfMascarado ?? "Não informado"}</span>
-                  <button type="button" id="ed-cpf" onClick={() => setTrocarCpf(true)} className="text-xs font-semibold text-mata-700 hover:underline">
-                    {dados.cpfMascarado ? "Trocar" : "Informar"}
-                  </button>
-                </div>
-              )}
+              <InputCPF id="ed-cpf" name="cpf" defaultValue={dados.cpf} className="campo h-11 tabular-nums" />
             </div>
             <div>
               <label className="rotulo" htmlFor="ed-nasc">Data de nascimento</label>
@@ -116,12 +110,43 @@ function Formulario({ userId, dados, podeTrocarEmail, fechar }: { userId: string
           <CamposSobreVoce id="ed" profissao={dados.profissao} experiencia={dados.experiencia} motivacao={dados.motivacao} expectativas={dados.expectativas} />
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-stone-100 px-6 py-4">
-          <button type="button" onClick={fechar} className="btn-secundario">Cancelar</button>
-          <button type="submit" disabled={pendente} className="btn-primario">
-            {pendente ? <><Carregando /> Salvando…</> : "Salvar alterações"}
-          </button>
-        </div>
+        {confirmando ? (
+          <div className="border-t border-red-100 bg-red-50/60 px-6 py-4">
+            <p className="text-sm text-stone-700">
+              Excluir <strong>{dados.nome}</strong> da plataforma? A conta, as inscrições e os comprovantes serão apagados e as vagas passam para quem estiver na lista de espera. Não dá para desfazer.
+            </p>
+            {erroExcluir && <div className="mt-3"><Aviso>{erroExcluir}</Aviso></div>}
+            <div className="mt-3 flex justify-end gap-2">
+              <button type="button" onClick={() => { setConfirmando(false); setErroExcluir(undefined); }} disabled={excluindo} className="btn-secundario">Voltar</button>
+              <button
+                type="button"
+                disabled={excluindo}
+                className="btn border border-red-600 bg-red-600 px-4 text-sm text-white hover:bg-red-700"
+                onClick={() => iniciarExclusao(async () => {
+                  const r = await excluirParticipante(userId);
+                  if (r.erro) return setErroExcluir(r.erro);
+                  router.replace("/admin/participantes");
+                })}
+              >
+                {excluindo ? <Carregando /> : <Trash2 size={15} />} Excluir definitivamente
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2 border-t border-stone-100 px-6 py-4">
+            {podeExcluir ? (
+              <button type="button" onClick={() => setConfirmando(true)} style={{ color: "#ef4444" }} className="grid h-10 w-10 place-items-center rounded-full transition hover:bg-red-500/10" aria-label="Excluir participante" title="Excluir participante">
+                <Trash2 size={18} />
+              </button>
+            ) : <span />}
+            <div className="flex gap-2">
+              <button type="button" onClick={fechar} className="btn-secundario">Cancelar</button>
+              <button type="submit" disabled={pendente} className="btn-primario">
+                {pendente ? <><Carregando /> Salvando…</> : "Salvar alterações"}
+              </button>
+            </div>
+          </div>
+        )}
       </form>
     </div>,
     document.body,

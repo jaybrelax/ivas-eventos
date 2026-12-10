@@ -17,6 +17,7 @@ import { AbasEvento, ID_PAGINA_EVENTO } from "./AbasEvento";
 import { CentralEvento } from "./CentralEvento";
 import { dadosCentral } from "./central-dados";
 import { CarregarAvaliacoesRitual } from "@/components/CarregarAvaliacoesRitual";
+import { PedirAvaliacaoWhatsApp } from "./PedirAvaliacaoWhatsApp";
 import { guardioesDoEvento, podeVerCentral } from "@/lib/central";
 import { lerDosesEquipe } from "@/lib/doses";
 import { MenuEventoMobile } from "./MenuEventoMobile";
@@ -130,7 +131,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
   };
   const abaAvaliacoes = gerenciar && podeLerDepoimentos ? {
     id: "avaliacoes", rotulo: "Avaliações", icone: "avaliacoes" as const, sobDemanda: true,
-    painel: <CarregarAvaliacoesRitual eventoId={evento.$id} />,
+    painel: <CarregarAvaliacoesRitual eventoId={evento.$id} acoes={<PedirAvaliacaoWhatsApp eventoId={evento.$id} />} />,
   } : null;
   const totalAvaliacoes = abaAvaliacoes ? await contarAvaliacoesRitual(evento.$id).catch(() => 0) : 0;
   const end = enderecos.find((e) => e.$id === evento.endereco_id);

@@ -6,11 +6,13 @@ import { createAdminClient } from "@/lib/appwrite";
 import { exigir } from "@/lib/auth";
 import { HORAS_GESTAO_MAXIMO } from "@/lib/gestao-guardiao-regras";
 import { ehUf } from "@/lib/perfil-extra";
-import { BUCKET_ID, DB_ID, IA_ROW_ID, INSTITUTO_ROW_ID, TABLES } from "@/lib/config";
+import { BUCKET_ID, DB_ID, IA_ROW_ID, INSTITUTO_ROW_ID, TABLES, WHATSAPP_ROW_ID } from "@/lib/config";
 import { lerQuantidade } from "@/lib/creditos-regras";
 import { listarPlanos } from "@/lib/creditos";
 import { lerValor } from "@/lib/pagamento-regras";
 import { getConfigIA } from "@/lib/ia";
+import { EXEMPLO_MODELO, GATILHOS, LIMITE_TEXTO_MODELO, preencherModelo } from "@/lib/whatsapp-modelos";
+import { enviarTextoPara, getConfigWhatsApp, iniciarSessao, listarSessoes, normalizarNumero, qrSessao, statusSessao, urlOpenWAValida, type SessaoOpenWA } from "@/lib/whatsapp";
 import { temaValido } from "@/lib/temas";
 import { FONTES_TEXTO, FONTES_TITULO, fonteValida } from "@/lib/tipografia";
 import { getInstituto, listarTags, listarTipos } from "@/lib/data";
@@ -484,4 +486,149 @@ export async function excluirItem(tabela: TabelaEditavel, id: string): Promise<R
   await tablesDB.deleteRow({ databaseId: DB_ID, tableId: TABLES[tabela], rowId: id });
   revalidatePath("/admin/configuracoes");
   return { ok: "Excluído." };
+}
+
+// ───────── WhatsApp (OpenWA) ─────────
+
+/** Conexão com o OpenWA: usa o endereço e a chave digitados, ou os salvos quando o campo da chave fica vazio. */
+async function conexaoWhatsApp(url?: string, chaveDigitada?: string) {
+  const salvo = await getConfigWhatsApp();
+  const endereco = urlOpenWAValida(url ?? salvo.preferencias.url);
+  const chave = chaveDigitada?.trim() || salvo.chave;
+  if (!endereco) throw new Error("Informe o endereço do OpenWA começando com https://.");
+  if (!chave) throw new Error("Informe a chave da API do OpenWA.");
+  return { conexao: { url: endereco, chave }, salvo };
+}
+
+const erroDe = (e: unknown) => (e instanceof Error ? e.message : "Não foi possível falar com o OpenWA.");
+
+export async function salvarWhatsApp(_: Resultado, form: FormData): Promise<Resultado> {
+  await exigir(["admin"]);
+  const atual = await getConfigWhatsApp();
+  const urlBruta = String(form.get("url") ?? "").trim();
+  const url = urlBruta ? urlOpenWAValida(urlBruta) : "";
+  if (url === null) return { erro: "O endereço do OpenWA deve começar com https:// (ex.: https://wa.seudominio.com)." };
+  const nova = String(form.get("whatsapp_api_key") ?? "").trim();
+  if (nova && !/^[\x21-\x7e]{8,500}$/.test(nova)) return { erro: "Essa chave não parece válida. Ela não pode ter espaços." };
+  const numeroTeste = String(form.get("numeroTeste") ?? "").replace(/\D/g, "");
+  if (numeroTeste && (numeroTeste.length < 10 || numeroTeste.length > 15)) return { erro: "O número de teste deve ter DDI e DDD, só dígitos (ex.: 5592999999999)." };
+  const ddiPadrao = String(form.get("ddiPadrao") ?? "").replace(/\D/g, "") || "55";
+  if (ddiPadrao.length > 4) return { erro: "O DDI padrão tem até 4 dígitos." };
+  const assinatura = String(form.get("assinatura") ?? "").trim();
+  if (assinatura.length > 500) return { erro: "A assinatura aceita até 500 caracteres." };
+  const sessaoId = String(form.get("sessaoId") ?? "").trim().slice(0, 100);
+  const sessaoNome = String(form.get("sessaoNome") ?? "").trim().slice(0, 100);
+  const ativo = form.get("ativo") === "on";
+
+  let chave: string | null = atual.chave;
+  if (nova) chave = nova;
+  else if (form.get("remover_chave") === "on") chave = null;
+  if (ativo && (!url || !chave || !sessaoId)) return { erro: "Para ligar o envio, preencha o endereço, a chave e escolha uma sessão." };
+
+  const preferencias = { ativo, url, sessaoId, sessaoNome: sessaoId ? sessaoNome : "", numeroTeste, ddiPadrao, assinatura };
+  try {
+    const { tablesDB } = createAdminClient();
+    await tablesDB.upsertRow({ databaseId: DB_ID, tableId: TABLES.instituto, rowId: WHATSAPP_ROW_ID, data: { whatsapp_api_key: chave, config_whatsapp: JSON.stringify(preferencias) } });
+  } catch (e) {
+    console.error("WhatsApp:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível salvar. Confira se a migração do WhatsApp já foi feita e tente de novo." };
+  }
+  revalidatePath("/admin/configuracoes");
+  return { ok: "Configurações do WhatsApp salvas." };
+}
+
+export type SessaoResumo = { id: string; nome: string; status: string; telefone: string | null; perfil: string | null; motorCarregado: boolean; erro: string | null };
+const resumo = (s: SessaoOpenWA): SessaoResumo => ({ id: s.id, nome: s.name, status: s.status, telefone: s.phone, perfil: s.pushName, motorCarregado: s.engineLoaded, erro: s.lastError });
+
+/** Testa o endereço e a chave digitados e devolve as sessões (sem a chave). */
+export async function testarConexaoWhatsApp(url: string, chaveDigitada: string): Promise<{ sessoes?: SessaoResumo[]; erro?: string }> {
+  await exigir(["admin"]);
+  try {
+    const { conexao } = await conexaoWhatsApp(url, chaveDigitada);
+    return { sessoes: (await listarSessoes(conexao)).map(resumo) };
+  } catch (e) {
+    return { erro: erroDe(e) };
+  }
+}
+
+/** Status da sessão (com a configuração salva) e o QR quando ela espera leitura. */
+export async function statusWhatsApp(sessaoId: string): Promise<{ sessao?: SessaoResumo; qr?: string | null; erro?: string }> {
+  await exigir(["admin"]);
+  try {
+    const { conexao } = await conexaoWhatsApp();
+    const s = await statusSessao(conexao, sessaoId);
+    return { sessao: resumo(s), qr: s.status === "qr_ready" ? await qrSessao(conexao, sessaoId) : null };
+  } catch (e) {
+    return { erro: erroDe(e) };
+  }
+}
+
+export async function iniciarSessaoWhatsApp(sessaoId: string): Promise<{ ok?: true; erro?: string }> {
+  await exigir(["admin"]);
+  try {
+    const { conexao } = await conexaoWhatsApp();
+    await iniciarSessao(conexao, sessaoId);
+    return { ok: true };
+  } catch (e) {
+    return { erro: erroDe(e) };
+  }
+}
+
+/** Mensagem de teste para o número salvo; funciona mesmo com o envio automático desligado. */
+export async function enviarTesteWhatsApp(): Promise<{ ok?: string; erro?: string }> {
+  await exigir(["admin"]);
+  try {
+    const { conexao, salvo } = await conexaoWhatsApp();
+    const p = salvo.preferencias;
+    if (!p.sessaoId) return { erro: "Escolha e salve uma sessão antes de testar." };
+    const numero = normalizarNumero(p.numeroTeste, p.ddiPadrao);
+    if (!numero) return { erro: "Salve um número de teste antes de enviar." };
+    const texto = `Mensagem de teste do painel IVAS. Se você recebeu, o WhatsApp está conectado.${p.assinatura ? `\n\n${p.assinatura}` : ""}`;
+    const r = await enviarTextoPara(conexao, p.sessaoId, numero, texto);
+    return { ok: `Mensagem enviada para +${numero}${r.messageId ? ` (id ${r.messageId.slice(0, 24)})` : ""}. O OpenWA aceitou o envio; a entrega depende do WhatsApp.` };
+  } catch (e) {
+    return { erro: erroDe(e) };
+  }
+}
+
+/** Mensagens automáticas do WhatsApp: liga/desliga e texto de cada gatilho. */
+export async function salvarMensagensWhatsApp(_: Resultado, form: FormData): Promise<Resultado> {
+  await exigir(["admin"]);
+  const modelos: Record<string, { ativo: boolean; texto: string }> = {};
+  for (const g of GATILHOS) {
+    const texto = String(form.get(`texto_${g.id}`) ?? "").trim();
+    const ativo = form.get(`ativo_${g.id}`) === "on";
+    if (texto.length > LIMITE_TEXTO_MODELO) return { erro: `A mensagem "${g.rotulo}" passa de ${LIMITE_TEXTO_MODELO} caracteres.` };
+    if (ativo && !texto) return { erro: `Escreva a mensagem "${g.rotulo}" ou desligue esse envio.` };
+    modelos[g.id] = { ativo, texto: texto || g.padrao };
+  }
+  try {
+    const { tablesDB } = createAdminClient();
+    await tablesDB.upsertRow({ databaseId: DB_ID, tableId: TABLES.instituto, rowId: WHATSAPP_ROW_ID, data: { mensagens_whatsapp: JSON.stringify(modelos) } });
+  } catch (e) {
+    console.error("Mensagens WhatsApp:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível salvar. Confira se a migração das mensagens já foi feita e tente de novo." };
+  }
+  revalidatePath("/admin/configuracoes");
+  return { ok: "Mensagens automáticas salvas." };
+}
+
+/** Envia o texto digitado (com valores de exemplo) para o número de teste, sem precisar salvar. */
+export async function testarModeloWhatsApp(gatilho: string, texto: string): Promise<{ ok?: string; erro?: string }> {
+  await exigir(["admin"]);
+  const g = GATILHOS.find((x) => x.id === gatilho);
+  if (!g) return { erro: "Mensagem desconhecida." };
+  if (!texto.trim()) return { erro: "Escreva a mensagem antes de testar." };
+  try {
+    const { conexao, salvo } = await conexaoWhatsApp();
+    const p = salvo.preferencias;
+    if (!p.sessaoId) return { erro: "Escolha e salve uma sessão antes de testar." };
+    const numero = normalizarNumero(p.numeroTeste, p.ddiPadrao);
+    if (!numero) return { erro: "Salve um número de teste antes de enviar." };
+    const corpo = preencherModelo(texto.slice(0, LIMITE_TEXTO_MODELO), EXEMPLO_MODELO);
+    await enviarTextoPara(conexao, p.sessaoId, numero, p.assinatura ? `${corpo}\n\n${p.assinatura}` : corpo);
+    return { ok: `Teste enviado para +${numero} com dados de exemplo.` };
+  } catch (e) {
+    return { erro: erroDe(e) };
+  }
 }

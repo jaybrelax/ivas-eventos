@@ -6,7 +6,7 @@ import type { resumoDepoimentos } from "@/lib/depoimentos";
 
 type Resumo = Awaited<ReturnType<typeof resumoDepoimentos>>;
 
-export function CarregarAvaliacoesRitual({ eventoId }: { eventoId: string }) {
+export function CarregarAvaliacoesRitual({ eventoId, acoes }: { eventoId: string; acoes?: React.ReactNode }) {
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [erro, setErro] = useState(false);
 
@@ -23,7 +23,7 @@ export function CarregarAvaliacoesRitual({ eventoId }: { eventoId: string }) {
 
   useEffect(() => { void carregar(); }, [carregar]);
 
-  if (resumo) return <DepoimentosRitual resumo={resumo} />;
+  if (resumo) return <DepoimentosRitual resumo={resumo} acoes={acoes} />;
   if (erro) return <div className="p-5 text-center"><p role="alert" className="text-sm text-stone-600">Não foi possível carregar as avaliações.</p><button type="button" onClick={() => void carregar()} className="btn-secundario mt-3 min-h-10">Tentar novamente</button></div>;
-  return <div className="esqueleto m-4 h-32 rounded-2xl" aria-label="Carregando avaliações" />;
+  return <><div className="flex justify-end px-3 pt-3 sm:px-4 md:px-5">{acoes}</div><div className="esqueleto m-4 h-32 rounded-2xl" aria-label="Carregando avaliações" /></>;
 }

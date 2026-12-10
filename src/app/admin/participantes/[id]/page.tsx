@@ -187,9 +187,9 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                     <EditarParticipante
                       userId={id}
                       podeTrocarEmail={eu.perfil === "admin"}
+                      podeExcluir={eu.perfil === "admin"}
                       dados={{
-                        // O CPF completo não vai para o navegador: o formulário só troca o número se pedirem
-                        nome, email: conta.email, telefone: p.telefone, sexo: p.sexo, cpfMascarado: p.cpf ? ocultarCpf(p.cpf) || null : null, dataNascimento: p.data_nascimento,
+                        nome, email: conta.email, telefone: p.telefone, sexo: p.sexo, cpf: p.cpf || null, dataNascimento: p.data_nascimento,
                         endereco: p.endereco, estado: p.estado, cidade: p.cidade, profissao: p.profissao,
                         experiencia: p.experiencia_ayahuasca, motivacao: p.motivacao, expectativas: p.expectativas,
                       }}

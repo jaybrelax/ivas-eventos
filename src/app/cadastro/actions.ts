@@ -15,6 +15,7 @@ import { ehUf } from "@/lib/perfil-extra";
 import { destinoAposCadastro } from "@/lib/destino-auth";
 import { conferirDadosObrigatorios } from "./dados-obrigatorios";
 import { aprovacaoAutomaticaGuarnicao } from "@/lib/aprovacao-guarnicao";
+import { agendarWhatsApp } from "@/lib/whatsapp-notificar";
 
 export type ResultadoCadastro = { erro?: string } | undefined;
 
@@ -103,6 +104,8 @@ export async function cadastrarParticipante(_: ResultadoCadastro, form: FormData
     console.error("Cadastro de participante:", msg);
     return { erro: "Não foi possível concluir o cadastro agora. Tente de novo em instantes." };
   }
+  // Mensagem de boas-vindas pelo WhatsApp (se ligada em Configurações), depois da resposta
+  if (userId) agendarWhatsApp("cadastro", userId);
   // Veio de uma página de evento: volta para ela, já com a janela de confirmação aberta.
   // Cadastro direto: completa os dados e depois vê o próximo ritual em Minhas inscrições.
   redirect(destinoAposCadastro(form.get("next"), guardiao, "/minha-conta/dados?bemvindo=1"));
@@ -170,5 +173,6 @@ export async function completarCadastroGoogle(_: ResultadoCadastro, form: FormDa
       await users.updateLabels({ userId: contaId, labels: labelsComFuncao(conta.labels, "guardiao") });
     }
   }
+  agendarWhatsApp("cadastro", contaId);
   redirect(destinoAposCadastro(form.get("next"), guardiao, "/minha-conta?aba=proximos", u.perfil));
 }

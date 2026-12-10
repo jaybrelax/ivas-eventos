@@ -15,6 +15,7 @@ import { ingressarReuniao } from "@/lib/guarnicao";
 import { dispararWebhooksAtivos, payloadParaInscricao } from "@/lib/webhooks";
 import { preservarResultadoComWebhook, tentarWebhookSemBloquear } from "@/lib/webhooks-regras";
 import { arquivos } from "@/lib/arquivos";
+import { agendarWhatsApp, estadoDaInscricao, valoresDaInscricao } from "@/lib/whatsapp-notificar";
 
 async function notificarWebhookInscricao(eventoId: string, usuarioId: string, nome: string) {
   const enviado = await tentarWebhookSemBloquear(async () => {
@@ -45,7 +46,15 @@ export async function confirmarParticipacaoAction(eventoId: string, usarCredito 
   const { evento, tipo } = await contexto(eventoId);
   if (!evento) return { erro: "Evento não encontrado." };
   const r = await inscrever(evento, tipo, u.id, usarCredito);
-  if (r.ok) await preservarResultadoComWebhook(r, () => notificarWebhookInscricao(evento.$id, u.id, u.nome));
+  if (r.ok) {
+    await preservarResultadoComWebhook(r, () => notificarWebhookInscricao(evento.$id, u.id, u.nome));
+    // WhatsApp conforme a situação em que a inscrição ficou (vaga garantida ou lista de espera)
+    const estado = await estadoDaInscricao(evento.$id, u.id).catch(() => null);
+    if (estado?.situacao === "espera") agendarWhatsApp("inscricao_espera", u.id, () => valoresDaInscricao(evento, u.id));
+    else if (estado?.situacao === "confirmada") {
+      agendarWhatsApp(estado.pagamento === "credito" ? "inscricao_credito" : "inscricao_pendente", u.id, () => valoresDaInscricao(evento, u.id));
+    }
+  }
   revalidar(eventoId, evento.ritual_numero_geral);
   return r;
 }

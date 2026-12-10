@@ -12,6 +12,7 @@ import { getInstituto, listar, listarEventos, listarTipos, simples } from "./dat
 import { lerPreferenciasCreditos } from "./creditos-preferencias";
 import { guardioesDaReuniao, inicioDe } from "./guarnicao";
 import { arquivos } from "./arquivos";
+import { agendarWhatsApp, valoresDoPacote } from "./whatsapp-notificar";
 import type {
   AcaoMovimento, Candidatura, Credito, Evento, Inscricao, MovimentoCredito, Pacote, PlanoPacote, SituacaoCredito, SituacaoPagamento, TipoEvento,
 } from "./types";
@@ -174,6 +175,7 @@ export async function comprarPacote(usuarioId: string, planoId: string, comprova
   );
   // Um movimento só: a compra já nasce com o pagamento informado (ou liberado pelo comprovante)
   await registrarMovimento({ acao: "compra", usuario_id: usuarioId, pacote_id: pacoteId, por: usuarioId, observacao: `${plano.nome} · ${plano.quantidade} créditos · ${liberar ? "liberado automaticamente com comprovante" : "pagamento informado"}` });
+  agendarWhatsApp(liberar ? "pacote_confirmado" : "pacote_pedido", usuarioId, valoresDoPacote(plano));
   if (liberar) {
     await quitarDebitosSePreferido(usuarioId, usuarioId, "quitarDebitosNaCompra");
     await aplicarEmInscricoesFuturas(usuarioId, usuarioId);
@@ -198,6 +200,7 @@ export async function lancarPacote(
     observacao: `${dados.nome} · ${dados.quantidade} créditos (lançado pela equipe, ${pago ? "pago" : "aguardando pagamento"})`,
   });
   if (pago) {
+    agendarWhatsApp("pacote_confirmado", usuarioId, valoresDoPacote(dados));
     await quitarDebitosSePreferido(usuarioId, porId, "quitarDebitosNaCompra");
     await aplicarEmInscricoesFuturas(usuarioId, porId);
   }
@@ -218,6 +221,7 @@ export async function confirmarPacote(porId: string, pacoteId: string): Promise<
       gravar(T.creditos, c.$id, { situacao: "disponivel", ordem: ordemDoCredito(agora.getTime(), c.numero), trava: 1 })),
   );
   await registrarMovimento({ acao: "pacote_confirmado", usuario_id: pacote.usuario_id, pacote_id: pacoteId, por: porId });
+  agendarWhatsApp("pacote_confirmado", pacote.usuario_id, valoresDoPacote(pacote));
   await quitarDebitosSePreferido(pacote.usuario_id, porId, "quitarDebitosNaCompra");
   await aplicarEmInscricoesFuturas(pacote.usuario_id, porId);
   return { ok: "Pagamento confirmado: os créditos já estão disponíveis." };

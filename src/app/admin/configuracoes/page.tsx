@@ -2,7 +2,7 @@ import Link from "next/link";
 import { exigir } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { getDadosInstituto, listarEventos } from "@/lib/data";
-import { ArrowLeft, Building2, ChevronRight, CreditCard, Globe, Info, Palette, KeyRound, MapPin, Phone, Share2, ShieldCheck, Tags, Ticket, Webhook } from "lucide-react";
+import { ArrowLeft, Building2, ChevronRight, CreditCard, Globe, Info, Palette, KeyRound, MapPin, MessageCircle, Phone, Share2, ShieldCheck, Tags, Ticket, Webhook } from "lucide-react";
 import { listarPlanos } from "@/lib/creditos";
 import { Titulo } from "@/components/Titulo";
 import { InstitutoForm } from "./InstitutoForm";
@@ -22,12 +22,16 @@ import { ListaEditavel } from "./ListaEditavel";
 import { TiposEvento, type TipoItem } from "./TiposEvento";
 import { TagsEvento, type TagItem } from "./TagsEvento";
 import { WebhooksForm } from "./WebhooksForm";
+import { WhatsAppForm } from "./WhatsAppForm";
+import { getConfigWhatsApp } from "@/lib/whatsapp";
+import { getModelosWhatsApp } from "@/lib/whatsapp-notificar";
+import { MensagensWhatsAppForm } from "./MensagensWhatsAppForm";
 import { listarTentativasWebhook, listarWebhooksPublicos } from "@/lib/webhooks";
 
 type Item = Record<string, unknown> & { $id: string };
 const limpo = (rows: object[]) => JSON.parse(JSON.stringify(rows)) as Item[];
 
-const SECOES = ["instituto", "informacoes", "publica", "temas", "enderecos", "telefones", "redes", "pix", "pacotes", "gestao", "tipos", "chaves", "webhooks"] as const;
+const SECOES = ["instituto", "informacoes", "publica", "temas", "enderecos", "telefones", "redes", "pix", "pacotes", "gestao", "tipos", "chaves", "whatsapp", "webhooks"] as const;
 type Secao = (typeof SECOES)[number];
 
 /** Cada seção aparece sozinha: o menu troca a seção (?secao=...) em vez de rolar a página. */
@@ -49,6 +53,8 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
     }
   }
   const ia = atual === "chaves" ? await getConfigIA() : null;
+  const whatsapp = atual === "whatsapp" ? await getConfigWhatsApp() : null;
+  const modelosWhatsApp = atual === "whatsapp" ? await getModelosWhatsApp() : null;
   const webhooks = atual === "webhooks" ? await listarWebhooksPublicos() : [];
   const tentativasWebhook = atual === "webhooks" ? await listarTentativasWebhook() : [];
   const planos = atual === "pacotes" ? await listarPlanos() : [];
@@ -65,6 +71,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
     { id: "gestao", rotulo: "Gestão do ritual", descricao: "Preferências de guarnição", grupo: "Eventos e acesso", Icone: ShieldCheck },
     { id: "tipos", rotulo: "Tipos e tags", descricao: "Categorias e etiquetas", grupo: "Eventos e acesso", Icone: Tags, n: d.tipos.length + d.tags.length },
     { id: "chaves", rotulo: "Chaves API", descricao: "Integrações e inteligência artificial", grupo: "Eventos e acesso", Icone: KeyRound },
+    { id: "whatsapp", rotulo: "WhatsApp", descricao: "Conexão OpenWA e preferências", grupo: "Eventos e acesso", Icone: MessageCircle },
     { id: "webhooks", rotulo: "Webhooks", descricao: "Endpoints para automações de eventos", grupo: "Eventos e acesso", Icone: Webhook },
   ];
 
@@ -138,6 +145,12 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
           {atual === "pacotes" && <div className="space-y-6"><PacotesEditaveis itens={limpo(planos) as unknown as PlanoPacote[]} /><CreditosPreferenciasForm inicial={lerPreferenciasCreditos(d.instituto)} /></div>}
           {atual === "gestao" && <GestaoGuardiaoForm instituto={d.instituto} />}
           {atual === "chaves" && ia && <ChavesApiForm chaveMascarada={mascararChave(ia.chave)} prompt={ia.prompt} opcoes={ia.opcoes} />}
+          {atual === "whatsapp" && whatsapp && modelosWhatsApp && (
+            <div className="space-y-6">
+              <WhatsAppForm chaveMascarada={mascararChave(whatsapp.chave)} inicial={whatsapp.preferencias} />
+              <MensagensWhatsAppForm inicial={modelosWhatsApp} envioAtivo={whatsapp.preferencias.ativo} />
+            </div>
+          )}
           {atual === "webhooks" && <WebhooksForm inicial={webhooks} tentativas={tentativasWebhook} />}
           {atual === "tipos" && (
             <div className="space-y-6">

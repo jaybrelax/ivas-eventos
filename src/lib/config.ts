@@ -7,6 +7,8 @@ export const CENTRAL_BUCKET_ID = "central";
 export const INSTITUTO_ROW_ID = "principal";
 /** Linha à parte da tabela instituto com a chave da OpenAI e o prompt: não é lida junto dos dados públicos. */
 export const IA_ROW_ID = "ia";
+/** Linha à parte da tabela instituto com a chave e as preferências do WhatsApp (OpenWA): só lida no servidor. */
+export const WHATSAPP_ROW_ID = "whatsapp";
 export const SESSION_COOKIE = "ivas-session";
 
 /** Cookie de sessão compartilhado entre os apps (Eventos e Guarnição) em produção; local fica sem domínio. */

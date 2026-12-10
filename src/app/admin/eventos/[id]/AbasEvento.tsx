@@ -6,6 +6,10 @@ import { CircleDollarSign, FileText, GlassWater, MessagesSquare, Star, UserRound
 
 const ICONES = { lista: Users, consumo: GlassWater, justificados: FileText, semResposta: UserRoundX, central: MessagesSquare, avaliacoes: Star, financeiro: CircleDollarSign };
 
+// Abas cujo ícone ganha preenchimento mostarda quando selecionadas (o contorno continua na cor do menu)
+const COM_PREENCHIMENTO = new Set<keyof typeof ICONES>(["financeiro", "avaliacoes"]);
+const MOSTARDA = "var(--color-ouro-400)"; // mesma cor da bolinha de contagem (Participantes, Central)
+
 export type AbaEvento = {
   id: string;
   rotulo: string;
@@ -203,6 +207,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
                       <Icone
                         size={20}
                         strokeWidth={on ? 2.4 : 2}
+                        fill={on && COM_PREENCHIMENTO.has(a.icone) ? MOSTARDA : "none"}
                         aria-hidden
                         className={`transition-[transform,color] duration-200 ease-out motion-reduce:transition-none group-active:scale-95 ${on ? "-translate-y-px scale-110 text-mata-700" : "scale-100 text-white/85"}`}
                       />
