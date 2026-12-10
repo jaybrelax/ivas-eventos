@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import type { Perfil } from "@/lib/config";
-import { House, UserRound, BarChart3, CalendarDays, Download, Image as ImageIcon, LayoutGrid, LogOut, Menu as MenuIcone, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Settings, Share, Shield, ShieldUser, Ticket, Users, UsersRound, X } from "lucide-react";
+import { House, UserRound, BarChart3, CalendarDays, Download, Image as ImageIcon, LayoutGrid, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Settings, Share, Shield, ShieldUser, Ticket, Users, UsersRound, X } from "lucide-react";
 import { useInstalar } from "@/components/useInstalar";
 import { SeletorTema } from "@/components/SeletorTema";
 import { useDialogo } from "@/components/useDialogo";
@@ -184,9 +184,6 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
       {/* Mobile: barra no topo + gaveta */}
       <div className={`menu-admin sticky top-0 z-30 items-center justify-between gap-2 border-b border-white/10 bg-mata-950 px-3 py-1.5 md:hidden ${semBarra ? "hidden" : "flex"}`}>
         <div className="flex min-w-0 items-center gap-2">
-          <button onClick={() => setAberto(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-mata-100 hover:bg-white/10" aria-label="Abrir menu">
-            <MenuIcone size={22} />
-          </button>
           <div className="min-w-0 [&_img]:!h-8 [&_p.text-xs]:hidden">{marca}</div>
         </div>
         <div className="relative shrink-0">

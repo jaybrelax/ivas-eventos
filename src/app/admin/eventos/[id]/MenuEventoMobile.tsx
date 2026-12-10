@@ -53,7 +53,7 @@ export function MenuEventoMobile({ url, caminho, titulo, resumo, editarHref, vis
   const menu = useRef<HTMLDivElement>(null);
   const menuId = useId();
   // Mobile: o menu abre na altura do card de informações do evento (data e local), com no mínimo a altura dele
-  const [posicao, setPosicao] = useState<{ top: number; minHeight: number; width: number } | null>(null);
+  const [posicao, setPosicao] = useState<{ top: number; minHeight: number; width: number; right: number } | null>(null);
   useLayoutEffect(() => {
     if (!aberto) { setPosicao(null); return; }
     const card = document.querySelector<HTMLElement>(".vidro-evento-entrada");
@@ -63,7 +63,7 @@ export function MenuEventoMobile({ url, caminho, titulo, resumo, editarHref, vis
     const r = ref.getBoundingClientRect();
     // Card recolhido (outras abas): fica no padrão, logo abaixo do botão
     if (c.height < 40) return;
-    setPosicao({ top: c.top - r.top, minHeight: c.height, width: Math.max(224, c.width) });
+    setPosicao({ top: c.top - r.top, minHeight: c.height, width: c.width, right: r.right - c.right });
   }, [aberto]);
 
   useEffect(() => {
@@ -104,7 +104,7 @@ export function MenuEventoMobile({ url, caminho, titulo, resumo, editarHref, vis
         <Menu size={22} aria-hidden className={`transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${aberto ? "rotate-90" : ""}`} />
       </button>
       {aberto && (
-        <div ref={menu} id={menuId} role="menu" aria-label="Ações do evento" onKeyDown={navegarMenu} onBlur={(e) => { if (e.relatedTarget && !raiz.current?.contains(e.relatedTarget)) setAberto(false); }} style={posicao ? { top: posicao.top, minHeight: posicao.minHeight, width: posicao.width } : undefined} className={`menu-pop absolute right-0 z-30 flex flex-col justify-center rounded-2xl ${posicao ? "" : "top-full mt-2 w-56"} border border-black/[0.06] bg-white/95 p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)] backdrop-blur-xl`}>
+        <div ref={menu} id={menuId} role="menu" aria-label="Ações do evento" onKeyDown={navegarMenu} onBlur={(e) => { if (e.relatedTarget && !raiz.current?.contains(e.relatedTarget)) setAberto(false); }} style={posicao ? { top: posicao.top, minHeight: posicao.minHeight, width: posicao.width, right: posicao.right } : undefined} className={`menu-pop absolute right-0 z-30 flex flex-col justify-center rounded-2xl ${posicao ? "" : "top-full mt-2 w-56"} border border-black/[0.06] bg-white/95 p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)] backdrop-blur-xl`}>
           {editarHref && <Link role="menuitem" href={editarHref} className={item}><Pencil size={16} className="text-mata-600" aria-hidden /> Editar evento</Link>}
           {visualizarHref && <Link role="menuitem" href={visualizarHref} className={item}><Eye size={16} className="text-mata-600" aria-hidden /> Visualizar evento</Link>}
           <Link role="menuitem" href={caminho} target="_blank" rel="noopener noreferrer" className={item}><Eye size={16} className="text-mata-600" aria-hidden /> Ver página</Link>

@@ -50,6 +50,13 @@ export function AgendaNavegacao({
   calendario: ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
+  // Depois da animação de abrir, o painel deixa de cortar o conteúdo (o menu de Filtros sai para fora do card)
+  const [solto, setSolto] = useState(false);
+  useEffect(() => {
+    if (!aberto) { setSolto(false); return; }
+    const t = window.setTimeout(() => setSolto(true), 320);
+    return () => window.clearTimeout(t);
+  }, [aberto]);
   const [resumoMobileVisivel, setResumoMobileVisivel] = useState(true);
   const [mobile, setMobile] = useState(false);
   const [vista, setVista] = useState(vistaInicial);
@@ -119,9 +126,9 @@ export function AgendaNavegacao({
         id="agenda-controles-mensais"
         aria-hidden={controlesOcultos}
         inert={controlesOcultos}
-        className={`grid overflow-hidden transition-[grid-template-rows,opacity,margin] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none sm:mb-5 sm:grid-rows-[1fr] sm:opacity-100 ${aberto ? "mb-5 grid-rows-[1fr] opacity-100" : "mb-0 grid-rows-[0fr] opacity-0 sm:mb-5"}`}
+        className={`grid ${solto ? "overflow-visible" : "overflow-hidden"} sm:overflow-visible transition-[grid-template-rows,opacity,margin] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none sm:mb-5 sm:grid-rows-[1fr] sm:opacity-100 ${aberto ? "mb-5 grid-rows-[1fr] opacity-100" : "mb-0 grid-rows-[0fr] opacity-0 sm:mb-5"}`}
       >
-        <div className="min-h-0 overflow-hidden">
+        <div className={`min-h-0 ${solto ? "overflow-visible" : "overflow-hidden"} sm:overflow-visible`}>
           <div className="cartao flex flex-wrap items-center justify-between gap-2 p-2.5 sm:flex-nowrap sm:p-3 lg:p-3.5">
             {controlesMes}
             <div className="segmentado lg:text-base lg:[&>button]:h-10 lg:[&>button]:px-4" role="group" aria-label="Formato da agenda">

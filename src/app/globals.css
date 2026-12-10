@@ -3114,3 +3114,10 @@ html[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-destaque > span:
   .modal-inscricao-painel, .modal-inscricao-painel * { scrollbar-width: none; }
   .modal-inscricao-painel::-webkit-scrollbar, .modal-inscricao-painel *::-webkit-scrollbar { display: none; }
 }
+
+/* Tema escuro: botão selecionado do seletor segmentado (Lista/Calendário) com mais destaque */
+html[data-tema-ivas="escuro"] .segmentado > [data-ativo="true"][data-ativo="true"] {
+  background-color: rgb(255 255 255 / 0.13) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 1px 3px rgb(0 0 0 / 0.35) !important;
+}

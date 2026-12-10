@@ -274,7 +274,7 @@ async function AbaSaldos({ negativos, agrupar, q }: { negativos: boolean; agrupa
         </div>
         </div>
       </div>
-      {!agrupar && <dl className="mt-2.5 grid grid-cols-2 gap-x-5 gap-y-1.5 rounded-lg bg-stone-50 px-3 py-2 text-xs">
+      {!agrupar && <dl className="mt-2.5 hidden grid-cols-2 gap-x-5 gap-y-1.5 rounded-lg bg-stone-50 px-3 py-2 text-xs sm:grid">
         {[{ titulo: "Disponíveis", valor: sd.disponiveis }, { titulo: "Aguardando", valor: sd.bloqueados }, { titulo: "Usados", valor: sd.utilizados }, { titulo: "Em débito", valor: sd.debitos }].map(({ titulo, valor }) => (
           <div key={titulo} className="flex items-center justify-between gap-2"><dt className="text-stone-500">{titulo}</dt><dd className="font-semibold text-stone-800 tabular-nums">{valor}</dd></div>
         ))}

@@ -34,8 +34,6 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
     candidaturasDosEventos(idsReuniao).catch(() => []),
   ]);
   const participacoes = inscricoes.filter((i) => i.situacao === "confirmada").length + presencas.filter((c) => c.situacao === "confirmada").length;
-  const porMesGrupo = Array.from({ length: 12 }, () => ({ ritual: 0, reuniao: 0, evento: 0 }));
-  for (const e of eventos) porMesGrupo[Number(e.data.slice(5, 7)) - 1][grupoDe(e)]++;
   const porMes = Array.from({ length: 12 }, (_, i) => conta(i + 1, null));
   const maximo = Math.max(1, ...porMes);
   const mesAtual = ano === anoAtual ? Number(hj.slice(5, 7)) : null;
@@ -44,15 +42,18 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
   const topo = Math.ceil(maximo / passo) * passo;
   const grade = Array.from({ length: topo / passo + 1 }, (_, i) => i * passo);
 
-  const SERIES = [
-    { id: "ritual", rotulo: "Rituais", cor: "var(--color-mata-600)" },
-    { id: "reuniao", rotulo: "Reuniões", cor: "var(--color-ouro-500)" },
-    { id: "evento", rotulo: "Eventos", cor: "#e07a5f" },
-  ] as const;
+  // Cada tipo usa a própria cor (a mesma no gráfico, na legenda e na tabela)
+  const corDoTipo = (t: (typeof tipos)[number]) => t.cor || "#57534e";
+  // Texto escuro ou claro sobre a cor do tipo, conforme a luminância
+  const textoSobre = (hex: string) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return "#fff";
+    const n = parseInt(m[1], 16);
+    const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    return lum > 0.6 ? "#1f1a0c" : "#fff";
+  };
 
   // Participações: confirmadas nos eventos do ano (inscrições de rituais + presenças em reuniões)
-  // Na tabela, cada tipo usa a cor do grupo dele no gráfico (ritual, reunião ou demais eventos)
-  const corDoTipo = (t: (typeof tipos)[number]) => SERIES.find((g) => g.id === (ehReuniao(t) ? "reuniao" : t.conta_como_ritual ? "ritual" : "evento"))!.cor;
 
   const kpis = [
     { rotulo: "Rituais", valor: rituais.length, Icone: Flame, cor: "bg-orange-50 text-orange-600" },
@@ -71,10 +72,10 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
         margemClassName="mb-3 sm:mb-8"
         acoes={
           <div className="flex w-full items-center justify-between gap-1 rounded-xl border border-stone-200 bg-white p-1 shadow-sm md:w-auto">
-            <Link href={`/admin/resumo?ano=${ano - 1}`} className="btn-fantasma h-8 px-2.5" aria-label={`Ano ${ano - 1}`}><ChevronLeft size={16} />{ano - 1}</Link>
-            <span className="px-2 text-sm font-semibold tabular-nums">{ano}</span>
+            <Link href={`/admin/resumo?ano=${ano - 1}`} className="btn-fantasma h-9 px-2.5 text-base" aria-label={`Ano ${ano - 1}`}><ChevronLeft size={16} />{ano - 1}</Link>
+            <span className="px-2 text-lg font-bold tabular-nums">{ano}</span>
             {ano < anoAtual + 1 ? (
-              <Link href={`/admin/resumo?ano=${ano + 1}`} className="btn-fantasma h-8 px-2.5" aria-label={`Ano ${ano + 1}`}>{ano + 1}<ChevronRight size={16} /></Link>
+              <Link href={`/admin/resumo?ano=${ano + 1}`} className="btn-fantasma h-9 px-2.5 text-base" aria-label={`Ano ${ano + 1}`}>{ano + 1}<ChevronRight size={16} /></Link>
             ) : <span className="w-16" />}
           </div>
         }
@@ -99,10 +100,10 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
           <h2 className="cartao-titulo">Eventos por mês</h2>
           <p className="cartao-sub">Passe o mouse em uma barra para ver os tipos.</p>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600" aria-label="Legenda do gráfico">
-            {SERIES.map((g) => <li key={g.id} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: g.cor }} aria-hidden />{g.rotulo}</li>)}
+            {tipos.map((t) => <li key={t.$id} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: corDoTipo(t) }} aria-hidden />{t.nome}</li>)}
           </ul>
         </div>
-        <div className="relative min-h-32 flex-1 sm:min-h-28">
+        <div className="relative min-h-44 flex-1 sm:min-h-28">
           {grade.map((v) => (
             <div key={v} className="absolute inset-x-0 flex items-center" style={{ bottom: `${(v / topo) * 100}%` }}>
               <div className={`h-px w-full ${v === 0 ? "bg-stone-300" : "bg-stone-100"}`} />
@@ -118,26 +119,20 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
                   <div className="absolute inset-0 rounded-lg transition group-hover:bg-stone-100/70 group-focus:bg-stone-100/70" />
                   <div
                     className="relative flex w-full max-w-11 flex-col-reverse overflow-hidden rounded-t-[4px] transition-[height,filter] duration-500 group-hover:brightness-110"
-                    style={{ height: `${(n / topo) * 100}%`, minHeight: SERIES.filter((g) => porMesGrupo[i][g.id] > 0).length * 20 }}
+                    style={{ height: `${(n / topo) * 100}%`, minHeight: tiposNoMes.length * 20 }}
                   >
-                    {SERIES.map((g) => porMesGrupo[i][g.id] > 0 && (
-                      <span key={g.id} className="grid w-full place-items-center overflow-hidden text-[10px] leading-none font-semibold tabular-nums" style={{ background: g.cor, color: g.id === "reuniao" ? "#2a1f08" : g.id === "evento" ? "#3a1409" : "#fff", flex: `${porMesGrupo[i][g.id]} 1 0%`, minHeight: 20 }}>
-                        {porMesGrupo[i][g.id]}
+                    {tiposNoMes.map(({ t, n: q }) => (
+                      <span key={t.$id} className="grid w-full place-items-center overflow-hidden text-[10px] leading-none font-semibold tabular-nums" style={{ background: corDoTipo(t), color: textoSobre(corDoTipo(t)), flex: `${q} 1 0%`, minHeight: 20 }}>
+                        {q}
                       </span>
                     ))}
                   </div>
                   {n > 0 && (
                     <span className={`pointer-events-none absolute z-10 w-max rounded-xl bg-stone-900 px-3 py-2 text-xs text-white opacity-0 shadow-elevado transition group-hover:opacity-100 group-focus:opacity-100 ${i >= 9 ? "right-0" : i <= 1 ? "left-0" : ""}`} style={{ bottom: `calc(${(n / topo) * 100}% + 8px)` }}>
                       <span className="block font-semibold capitalize">{nomeMes(mes)} · {n}</span>
-                      {SERIES.map((g) => porMesGrupo[i][g.id] > 0 && (
-                        <span key={g.id} className="mt-1 flex items-center gap-1.5 text-stone-200">
-                          <span className="h-2 w-2 rounded-sm" style={{ background: g.cor }} />{g.rotulo}<span className="ml-auto pl-3 text-white tabular-nums">{porMesGrupo[i][g.id]}</span>
-                        </span>
-                      ))}
-                      <span className="mt-1.5 block border-t border-white/15 pt-1 text-[11px] text-stone-400">Por tipo</span>
                       {tiposNoMes.map(({ t, n: q }) => (
                         <span key={t.$id} className="mt-1 flex items-center gap-1.5 text-stone-300">
-                          <span className="h-2 w-2 rounded-full" style={{ background: corDoTipo(t) }} />{t.nome}<span className="ml-auto pl-3 text-white tabular-nums">{q}</span>
+                          <span className="h-2 w-2 rounded-sm" style={{ background: corDoTipo(t) }} />{t.nome}<span className="ml-auto pl-3 text-white tabular-nums">{q}</span>
                         </span>
                       ))}
                     </span>
@@ -148,7 +143,7 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
           </div>
         </div>
         <div className="mt-2 grid grid-cols-12 gap-1 text-center text-[11px] text-stone-500 sm:gap-2">
-          {MESES_CURTOS.map((m, i) => <span key={m} className={i + 1 === mesAtual ? "font-bold" : ""} style={i + 1 === mesAtual ? { color: SERIES[0].cor } : undefined}>{m}</span>)}
+          {MESES_CURTOS.map((m, i) => <span key={m} className={i + 1 === mesAtual ? "font-bold" : ""} style={i + 1 === mesAtual ? { color: "var(--color-mata-600)" } : undefined}>{m}</span>)}
         </div>
       </section>
         </div>
@@ -161,26 +156,27 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
           <table className="w-full text-xs sm:text-sm">
             <thead className="bg-stone-50/80 text-left text-xs text-stone-500">
               <tr>
-                <th className="sticky left-0 bg-stone-50 px-3 py-3 font-medium sm:px-6">Mês</th>
+                <th className="sticky left-0 bg-stone-50 px-3 py-3 text-sm font-bold tracking-[0.08em] text-stone-800 uppercase max-sm:align-bottom sm:px-6 sm:text-base">Mês</th>
                 {tipos.map((t) => (
-                  <th key={t.$id} className="px-2 py-3 text-right text-[11px] font-medium sm:px-3 sm:text-xs">
-                    <span className="inline-flex items-center justify-end gap-1"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: corDoTipo(t) }} />{t.nome}</span>
+                  <th key={t.$id} className="relative px-2 py-3 text-right text-[11px] font-medium max-sm:h-[4.75rem] max-sm:w-8 max-sm:p-0 sm:px-3 sm:text-xs">
+                    {/* Celular: o rótulo gira 45° e as colunas ficam estreitas, sem rolagem lateral */}
+                    <span className="inline-flex items-center justify-end gap-1 max-sm:absolute max-sm:bottom-2 max-sm:left-1/2 max-sm:origin-bottom-left max-sm:-rotate-45 max-sm:whitespace-nowrap"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: corDoTipo(t) }} />{t.nome}</span>
                   </th>
                 ))}
-                <th className="px-3 py-3 text-right font-medium sm:px-6">Total</th>
+                <th className="px-3 py-3 text-right font-medium max-sm:align-bottom sm:px-6">Total</th>
               </tr>
             </thead>
             <tbody>
               {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                 <tr key={m} className={`border-t border-stone-100 transition hover:bg-stone-50/70 ${m === mesAtual ? "bg-ouro-50/50" : ""}`}>
-                  <td className="px-3 py-2.5 font-medium text-stone-700 capitalize sm:px-6"><span className="sm:hidden">{MESES_CURTOS[m - 1]}</span><span className="max-sm:hidden">{nomeMes(m)}</span></td>
-                  {tipos.map((t) => <td key={t.$id} className="px-2 py-2.5 text-right tabular-nums sm:px-3">{conta(m, t.$id) || <span className="text-stone-300">–</span>}</td>)}
+                  <td className="px-3 py-2.5 font-medium text-stone-700 capitalize sm:px-6">{nomeMes(m)}</td>
+                  {tipos.map((t) => <td key={t.$id} className="px-2 py-2.5 text-right tabular-nums max-sm:px-0 max-sm:text-center sm:px-3">{conta(m, t.$id) || <span className="text-stone-300">–</span>}</td>)}
                   <td className="px-3 py-2.5 text-right font-semibold tabular-nums sm:px-6">{conta(m, null) || <span className="font-normal text-stone-300">–</span>}</td>
                 </tr>
               ))}
               <tr className="border-t-2 border-stone-200 bg-stone-50 font-semibold">
                 <td className="px-3 py-3 sm:px-6">Total</td>
-                {tipos.map((t) => <td key={t.$id} className="px-2 py-3 text-right tabular-nums sm:px-3">{conta(null, t.$id)}</td>)}
+                {tipos.map((t) => <td key={t.$id} className="px-2 py-3 text-right tabular-nums max-sm:px-0 max-sm:text-center sm:px-3">{conta(null, t.$id)}</td>)}
                 <td className="px-3 py-3 text-right tabular-nums sm:px-6">{eventos.length}</td>
               </tr>
             </tbody>
