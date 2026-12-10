@@ -432,6 +432,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
                     titulo="Contribuições"
                     resumo={resumo ? `${resumo.pagos} de ${participantes.confirmados.length} confirmadas · ${resumo.recebido.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}` : undefined}
                     fundo="linear-gradient(180deg, #2f9e6e 0%, #0f4a33 100%)"
+                    tom="verde"
                     className="px-3 pt-2.5 pb-1 sm:px-4 md:px-5 md:pt-4"
                   />
                   <div className="p-2 pt-1 sm:p-4 sm:pt-2 md:p-5 md:pt-3 md:pb-0 [&>dl]:border-0! [&>dl]:bg-transparent! [&>dl]:shadow-none! [&>dl]:ring-0! [&>dl]:backdrop-blur-none!">{numeros}</div>

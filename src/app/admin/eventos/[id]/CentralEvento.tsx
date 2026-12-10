@@ -98,6 +98,7 @@ export function CentralEvento({ eventoId, dados }: { eventoId: string; dados: Da
         titulo="Central de informações"
         resumo={dados.posts.length ? `${dados.posts.length} ${dados.posts.length === 1 ? "registro" : "registros"}${dados.tarefasAbertas ? ` · ${dados.tarefasAbertas} ${dados.tarefasAbertas === 1 ? "tarefa aberta" : "tarefas abertas"}` : ""}` : "Nenhum registro ainda"}
         fundo="linear-gradient(180deg, #7c5ab8 0%, #3b2466 100%)"
+        tom="ciano"
         className="px-1 pt-1.5 sm:px-0"
       />
       <Editor eventoId={eventoId} pessoas={dados.pessoas} />

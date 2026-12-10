@@ -1,5 +1,6 @@
 "use client";
 
+import { CabecalhoAba } from "./[id]/CabecalhoAba";
 import { createPortal } from "react-dom";
 import { capitalizarNomeProprio } from "@/lib/format";
 import { createContext, Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -369,12 +370,14 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
       {/* Embutido nas abas: título só no celular (no computador a aba já diz o que é) */}
       {/* Financeiro: sem cabeçalho (a lista já vem logo abaixo dos números) */}
       <div className={`flex items-center justify-between gap-3 ${financeiro ? "hidden" : ""} ${embutido ? (dados.abertas ? "pt-1 md:hidden" : "pt-1 md:justify-end md:pt-0") : ""}`}>
-        <div className={`flex items-center gap-3 ${embutido ? "md:hidden" : ""}`}>
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-mata-50 text-mata-600 sm:h-10 sm:w-10"><Users size={18} /></span>
-          <div>
-            <h2 className="cartao-titulo">{titulo} <span className="font-normal text-stone-400 tabular-nums">({equipe.length ? totalPresentes : dados.confirmados.length})</span></h2>
-          </div>
-        </div>
+        <CabecalhoAba
+          Icone={Users}
+          titulo={titulo}
+          resumo={(() => { const n = equipe.length ? totalPresentes : dados.confirmados.length; return `${n} ${n === 1 ? "pessoa" : "pessoas"}`; })()}
+          fundo="linear-gradient(180deg, #2f9e6e 0%, #0f4a33 100%)"
+          tom="ciano"
+          className={embutido ? "md:hidden" : ""}
+        />
         <div className="flex items-center gap-2">
           {!dados.abertas && <span className="chip bg-stone-100 text-stone-600">Inscrições fechadas</span>}
           {!acoesNaLinha && acoes}
@@ -663,16 +666,16 @@ function ValorContribuicao({ p, esperado }: { p: ItemParticipanteInscrito; esper
     const barra = total > 9;
     return (
       <span className="min-w-[4.5rem] shrink-0 text-right leading-tight">
-        <span className="block truncate text-sm font-semibold tabular-nums text-violet-800">{m ? `PAC ${atual}/${total}` : "PAC"}</span>
+        <span className="block truncate text-sm font-semibold tabular-nums valor-credito">{m ? `PAC ${atual}/${total}` : "PAC"}</span>
         {bolinhas ? (
           <span className="mt-1 flex justify-end gap-[3px]" role="img" aria-label={`${atual}º uso de ${total} do pacote`}>
             {Array.from({ length: total }, (_, i) => (
-              <span key={i} className={`block h-2 w-2 shrink-0 rounded-full ${i < atual ? "bg-violet-600" : "bg-violet-100 ring-1 ring-violet-200 ring-inset"}`} />
+              <span key={i} className={`block h-2 w-2 shrink-0 rounded-full ${i < atual ? "valor-credito-cheio" : "valor-credito-vazio ring-1 ring-inset"}`} />
             ))}
           </span>
         ) : barra ? (
-          <span className="mt-1.5 ml-auto block h-2 w-[4.5rem] overflow-hidden rounded-full bg-violet-100 ring-1 ring-violet-200 ring-inset" role="progressbar" aria-valuenow={Math.min(atual, total)} aria-valuemin={0} aria-valuemax={total} aria-label={`${atual}º uso de ${total} do pacote`}>
-            <span className="block h-full rounded-full bg-violet-600" style={{ width: `${Math.min(100, Math.round((atual / total) * 100))}%` }} />
+          <span className="mt-1.5 ml-auto block h-2 w-[4.5rem] overflow-hidden rounded-full valor-credito-vazio ring-1 ring-inset" role="progressbar" aria-valuenow={Math.min(atual, total)} aria-valuemin={0} aria-valuemax={total} aria-label={`${atual}º uso de ${total} do pacote`}>
+            <span className="block h-full rounded-full valor-credito-cheio" style={{ width: `${Math.min(100, Math.round((atual / total) * 100))}%` }} />
           </span>
         ) : (
           <span className="block truncate text-[11px] text-stone-400">{p.pacoteObs || (p.pagoEm ? dataCurta(p.pagoEm) : "pacote")}</span>
@@ -684,7 +687,7 @@ function ValorContribuicao({ p, esperado }: { p: ItemParticipanteInscrito; esper
   if (p.pagamento === "credito") {
     return (
       <span className="min-w-[4.5rem] shrink-0 text-right leading-tight">
-        <span className="flex items-center justify-end gap-1 truncate text-sm font-semibold tabular-nums text-emerald-800"><Ticket size={13} className="shrink-0" aria-hidden />{p.creditoRotulo ?? "Crédito"}</span>
+        <span className="flex items-center justify-end gap-1 truncate text-sm font-semibold tabular-nums valor-credito"><Ticket size={13} className="shrink-0" aria-hidden />{p.creditoRotulo ?? "Crédito"}</span>
         <span className="block truncate text-[11px] text-stone-400">debitado</span>
       </span>
     );
@@ -758,7 +761,7 @@ function Linha({
         </span>
         {/* Financeiro: a tag da situação embaixo do nome, um pouco menor */}
         {financeiro && temContribuicao && (
-          <span className={`chip ${p.pagamento === "credito" ? "tag-credito-usado" : pagamentoOk ? "tag-pagamento-ok" : "tag-pagamento-pendente"} ${p.pagamento === "isento" ? "tag-isento" : ""} mt-0.5 gap-0.5 px-2 py-px text-[11px] ${pg.cor}`} title={p.pagamento === "pago" && p.usouPacote ? "Pago com pacote" : pg.rotulo}>
+          <span data-pg={p.pagamento} className={`chip tag-fin ${p.pagamento === "credito" ? "tag-credito-usado" : pagamentoOk ? "tag-pagamento-ok" : "tag-pagamento-pendente"} ${p.pagamento === "isento" ? "tag-isento" : ""} mt-0.5 gap-0.5 px-2 py-px text-[11px] ${pg.cor}`} title={p.pagamento === "pago" && p.usouPacote ? "Pago com pacote" : pg.rotulo}>
             <IconeStatusContribuicao situacao={p.pagamento} />{p.pagamento === "pago" && <Check size={11} className="shrink-0" />}{p.pagamento === "credito" ? <Ticket size={11} className="shrink-0" aria-hidden /> : p.pagamento === "aniversario" ? <Gift size={11} className="shrink-0" aria-hidden /> : null}{conferir && <Receipt size={11} className="shrink-0" />}{p.pagamento === "credito" ? "Crédito de pacote" : pg.rotulo}
           </span>
         )}
@@ -798,7 +801,7 @@ function Linha({
       <button
         type="button"
         onClick={abrir}
-        className={`group ${base} transition hover:bg-mata-50/70 hover:ring-1 hover:ring-mata-200`}
+        className={`group ${base} transition hover:bg-mata-50/70 ${financeiro ? "" : "hover:ring-1 hover:ring-mata-200"}`}
         aria-label={chamada ? `Marcar presença de ${p.nome}` : `Gerenciar a inscrição de ${p.nome}`}
         aria-pressed={chamada ? presente : undefined}
       >

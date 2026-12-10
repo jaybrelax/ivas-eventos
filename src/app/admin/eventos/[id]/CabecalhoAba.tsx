@@ -4,17 +4,19 @@ import type { LucideIcon } from "lucide-react";
  * Título no topo do painel de uma aba (Consumo, Central, Financeiro): ícone em degradê,
  * título e uma linha de resumo. Mesmo desenho do cabeçalho do "Consumo da medicina".
  */
-export function CabecalhoAba({ Icone, titulo, resumo, fundo, className = "" }: {
+export function CabecalhoAba({ Icone, titulo, resumo, fundo, tom = "dourado", className = "" }: {
   Icone: LucideIcon;
   titulo: string;
   resumo?: string;
   /** Degradê do quadradinho do ícone (CSS `background`). */
   fundo: string;
+  /** Tonalidade do ícone no tema escuro. */
+  tom?: "dourado" | "ciano" | "verde";
   className?: string;
 }) {
   return (
     <header className={`flex items-center gap-3 ${className}`}>
-      <span className="cabecalho-aba-icone grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-sm shadow-black/20" style={{ background: fundo }}>
+      <span data-tom={tom} className="cabecalho-aba-icone grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-sm shadow-black/20" style={{ background: fundo }}>
         <Icone size={17} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
