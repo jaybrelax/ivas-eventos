@@ -443,7 +443,7 @@ export function ModalInscricao({
 
           {/* Contribuição: situação, comprovante e o que a coordenação pode marcar */}
           {dados.temContribuicao && (
-            <section data-contribuicao={tomContribuicao} className={`modal-card-contribuicao overflow-hidden rounded-2xl border ${t.secao} shadow-sm`}>
+            <section data-contribuicao={tomContribuicao} className={`modal-card-contribuicao ${p.pagamento === "aniversario" ? "modal-contribuicao-aniversario" : ""} overflow-hidden rounded-2xl border ${t.secao} shadow-sm`}>
               {/* Cabeçalho inteiro clicável: exibe ou oculta */}
               <button
                 type="button"
@@ -457,7 +457,7 @@ export function ModalInscricao({
                   {!contribAberta && (
                     <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
                     <span className={`modal-status-tag modal-status-${p.pagamento} ${p.pagamento === "isento" ? "tag-isento" : ""} inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${situacao.cor}`}><situacao.Icone size={11} aria-hidden /> {situacao.rotulo}{pago && formaRotulo ? ` · ${formaRotulo}` : ""}</span>
-                    {p.pagamento === "aniversario" ? <span className="modal-bonus-detalhe inline-flex items-center rounded-full px-2 py-0.5 font-semibold">Participação bonificada</span> : p.pagamento === "credito" ? <span className="font-semibold text-stone-800">1 crédito{p.creditoRotulo ? ` · ${p.creditoRotulo}` : ""}</span> : p.usouPacote ? <span className="font-semibold text-stone-800">Pacote{p.pacoteObs ? ` ${p.pacoteObs}` : ""}</span> : (p.valor ?? dados.valorContribuicao) != null && <span className="font-semibold tabular-nums text-stone-800">{formatoReal((p.valor ?? dados.valorContribuicao) as number)}</span>}
+                    {p.pagamento === "aniversario" ? null : p.pagamento === "credito" ? <span className="font-semibold text-stone-800">1 crédito{p.creditoRotulo ? ` · ${p.creditoRotulo}` : ""}</span> : p.usouPacote ? <span className="font-semibold text-stone-800">Pacote{p.pacoteObs ? ` ${p.pacoteObs}` : ""}</span> : (p.valor ?? dados.valorContribuicao) != null && <span className="font-semibold tabular-nums text-stone-800">{formatoReal((p.valor ?? dados.valorContribuicao) as number)}</span>}
                   </p>
                   )}
                 </div>
@@ -468,7 +468,7 @@ export function ModalInscricao({
               <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${contribAberta ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
                 <div className="min-h-0 overflow-hidden" inert={!contribAberta}>
                 <div className={`border-t ${t.div70} px-3.5 pt-3 pb-3.5`}>
-              <div className={`modal-status-card ${p.pagamento === "pendente" ? "modal-status-pendente-card" : p.pagamento === "credito" ? "modal-status-credito-card" : ""} flex items-start gap-3 rounded-xl bg-white/80 p-3 text-stone-900 ring-1 ${t.ring} ${TEXTO_SITUACAO[p.pagamento]}`}>
+              <div className={`modal-status-card ${p.pagamento === "aniversario" ? "modal-status-aniversario-card" : ""} ${p.pagamento === "pendente" ? "modal-status-pendente-card" : p.pagamento === "credito" ? "modal-status-credito-card" : ""} flex items-start gap-3 rounded-xl bg-white/80 p-3 text-stone-900 ring-1 ${t.ring} ${TEXTO_SITUACAO[p.pagamento]}`}>
                 <situacao.Icone size={20} className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-bold">
