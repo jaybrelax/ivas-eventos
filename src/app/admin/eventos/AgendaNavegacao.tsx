@@ -91,10 +91,10 @@ export function AgendaNavegacao({
 
   return (
     <>
-      <header className="mb-3 flex flex-wrap items-start justify-between gap-2 sm:mb-8 sm:items-end sm:gap-4">
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-8 sm:items-end sm:gap-4">
         <div className="min-w-0">
           <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-stone-900 sm:text-[30px]">{titulo}</h1>
-          {subtitulo && <p className="mt-1.5 max-w-2xl text-sm text-stone-500">{subtitulo}</p>}
+          {subtitulo && <p className="mt-1.5 hidden max-w-2xl text-sm text-stone-500 sm:block">{subtitulo}</p>}
         </div>
         <div className="ml-auto flex items-center gap-2">
           <button

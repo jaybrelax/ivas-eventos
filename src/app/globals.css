@@ -3085,3 +3085,26 @@ html[data-tema-ivas="escuro"] .menu-fade-rodape {
 @media (prefers-reduced-motion: reduce) {
   .cartao-evento-hoje, .cartao-evento-hoje::before, .cartao-evento-hoje .capa-evento-admin::after, .tag-hoje-animada .tag-hoje-ponto { animation: none; }
 }
+
+/* Avatar do cabeçalho do admin sem contorno em qualquer tema */
+img.admin-header-avatar.admin-header-avatar {
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  outline: 0 !important;
+}
+
+/* Coluna da data do evento em destaque: tonalidade mostarda */
+.cartao-evento-admin .evento-data-admin.evento-data-destaque {
+  background: linear-gradient(180deg, #f6e7b8 0%, #efd68f 100%) !important;
+  border-left-color: #d9b657 !important;
+}
+.cartao-evento-admin .evento-data-destaque > * { color: #4a3510 !important; }
+.cartao-evento-admin .evento-data-destaque > span:last-child { border-top-color: rgb(74 53 16 / 0.22) !important; }
+html[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-admin.evento-data-destaque {
+  background: linear-gradient(180deg, rgb(214 177 94 / 0.26), rgb(214 177 94 / 0.14)) !important;
+  border-left-color: rgb(214 177 94 / 0.45) !important;
+}
+html[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-destaque > * { color: #f3dfa6 !important; }
+html[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-destaque > span:last-child { border-top-color: rgb(243 223 166 / 0.25) !important; }

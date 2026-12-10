@@ -1,7 +1,7 @@
 import { urlImagem } from "@/lib/links";
 import { TituloFade } from "@/components/TituloFade";
 import Link from "next/link";
-import { CalendarDays, Crown, MapPin, Plus, Shield, Star, Users } from "lucide-react";
+import { CalendarDays, Crown, MapPin, Plus, Shield, Users } from "lucide-react";
 import { exigir, pode } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { getDadosInstituto, listarEventos } from "@/lib/data";
@@ -205,7 +205,7 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
         {passado && <div aria-hidden className="capa-evento-admin-sombra absolute inset-0 pointer-events-none" />}
         {t && <div className="tag-evento-admin-area absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-stone-950/70 to-transparent px-1 pb-2 pt-6 max-[419px]:px-0 max-[419px]:pb-0">
           {/* Com a capa estreita, a tag vira uma barra rente ao rodapé, reta, só com o canto inferior esquerdo arredondado */}
-          <span className="tag-evento-admin inline-flex min-w-[88px] max-w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-4 py-1 text-[11px] max-[419px]:w-full max-[419px]:min-w-0 max-[419px]:rounded-none max-[419px]:rounded-bl-2xl max-[419px]:px-2 max-[419px]:py-1.5 max-[419px]:ring-0 font-bold text-white shadow-sm ring-1 ring-inset ring-white/35 backdrop-blur-md backdrop-saturate-150 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]">
+          <span className={`tag-evento-admin inline-flex min-w-[88px] max-w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-4 py-1 text-[11px] max-[419px]:w-full max-[419px]:min-w-0 max-[419px]:rounded-none ${e.destaque ? "max-[419px]:rounded-bl-[calc(1rem-2px)]" : "max-[419px]:rounded-bl-[calc(1rem-1px)]"} max-[419px]:px-2 max-[419px]:py-1.5 max-[419px]:ring-0 font-bold text-white shadow-sm ring-1 ring-inset ring-white/35 backdrop-blur-md backdrop-saturate-150 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]`}>
             {t.icone ? <IconeTipo nome={t.icone} size={11} strokeWidth={2.4} /> : <span className="size-1.5 shrink-0 rounded-full bg-white" />}
             <span className="truncate">{t.nome}</span>
           </span>
@@ -221,7 +221,7 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
         {reuniao && todosOrdenados.length > 0 && <div className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Participantes da reunião"><GrupoAvatares ids={todosOrdenados} pessoas={pessoas} rotulo="Participantes" max={10} /></div>}
         {!reuniao && (mestres.length > 0 || guardioes.length > 0) && <div className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Equipe do evento">
           {mestres.length > 0 && <span className="inline-flex shrink-0 items-center gap-1"><Crown size={14} className="shrink-0 text-mata-700" aria-label="Mestres" /><GrupoAvatares ids={mestres} pessoas={pessoas} rotulo="Mestres" /></span>}
-          {guardioes.length > 0 && <span className="inline-flex shrink-0 items-center gap-1"><Shield size={14} className="shrink-0 text-mata-700" aria-label="Guardiões" /><GrupoAvatares ids={guardioesHomens} pessoas={pessoas} rotulo="Guardiões" />{guardioesHomens.length > 0 && guardias.length > 0 && <span className="w-1" aria-hidden />}<GrupoAvatares ids={guardias} pessoas={pessoas} rotulo="Guardiãs" /><GrupoAvatares ids={guardioesSemGenero} pessoas={pessoas} rotulo="Guardiões sem gênero informado" /></span>}
+          {guardioes.length > 0 && <span className="inline-flex shrink-0 items-center gap-1"><Shield size={14} className="shrink-0 text-mata-700" aria-label="Guardiões" /><GrupoAvatares ids={guardioesHomens} pessoas={pessoas} rotulo="Guardiões" />{guardioesHomens.length > 0 && guardias.length > 0 && <span className="mx-0.5 size-1 shrink-0 rounded-full bg-mata-600/45" aria-hidden />}<GrupoAvatares ids={guardias} pessoas={pessoas} rotulo="Guardiãs" /><GrupoAvatares ids={guardioesSemGenero} pessoas={pessoas} rotulo="Guardiões sem gênero informado" /></span>}
         </div>}
         <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1 border-t border-stone-100 pt-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-700 tabular-nums" title="Participantes confirmados, incluindo mestres e guardiões"><Users size={12} aria-hidden />{participantes} {participantes === 1 ? "participante" : "participantes"}</span>
@@ -229,8 +229,7 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
         </div>
       </div>
 
-      <time dateTime={e.data} aria-label={dataPorExtenso(e.data)} className="evento-data-admin relative flex w-16 shrink-0 flex-col items-center justify-center border-l border-stone-200 bg-stone-50/70 px-1 text-center text-stone-700 min-[420px]:w-[4.5rem] sm:w-24">
-        {e.destaque && <Star size={16} className="absolute top-1 left-1/2 -translate-x-1/2 fill-ouro-400 text-ouro-500" aria-label="Evento em destaque" />}
+      <time dateTime={e.data} aria-label={dataPorExtenso(e.data)} className={`evento-data-admin ${e.destaque ? "evento-data-destaque" : ""} relative flex w-16 shrink-0 flex-col items-center justify-center border-l border-stone-200 bg-stone-50/70 px-1 text-center text-stone-700 min-[420px]:w-[4.5rem] sm:w-24`}>
         {ehHoje && <span className="chip tag-hoje-animada mb-1.5 gap-1 bg-mata-700/10 px-2 py-px text-[10px] text-mata-800 ring-1 ring-mata-700/15"><span aria-hidden className="tag-hoje-ponto size-1 rounded-full bg-mata-600" />Hoje</span>}
         <span className="text-[2.1rem] leading-none font-black tracking-tight text-stone-900 tabular-nums sm:text-[2.6rem]">{d.dia}</span>
         <span className="mt-0.5 text-xs font-extrabold tracking-[0.12em] uppercase text-mata-700 sm:text-sm">{d.mesCurto}</span>

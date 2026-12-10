@@ -202,7 +202,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
               <span className="block max-w-[8.5rem] truncate text-sm font-semibold text-white">{usuario.nome.trim().split(" ")[0]}</span>
               <span className="block text-[11px] text-mata-300">{usuario.perfil}</span>
             </span>
-            <Avatar nome={usuario.nome} foto={usuario.foto} perfil={usuario.perfilId} tamanho={32} className="admin-header-avatar ring-white/30" />
+            <Avatar nome={usuario.nome} foto={usuario.foto} perfil={usuario.perfilId} tamanho={32} className="admin-header-avatar ring-0" />
           </button>
           {contaAberta && (
             <>
