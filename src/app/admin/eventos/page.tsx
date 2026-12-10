@@ -1,4 +1,5 @@
 import { urlImagem } from "@/lib/links";
+import { TituloFade } from "@/components/TituloFade";
 import Link from "next/link";
 import { CalendarDays, Crown, MapPin, Plus, Shield, Star, Users } from "lucide-react";
 import { exigir, pode } from "@/lib/auth";
@@ -160,10 +161,10 @@ function GrupoAvatares({ ids, pessoas, rotulo, max = 3 }: { ids: string[]; pesso
   const visiveis = max === 3 ? ids.slice(0, 3) : ids.length > max ? ids.slice(0, max - 1) : ids;
   return (
     <span className="inline-flex shrink-0 items-center -space-x-2" aria-label={`${rotulo}: ${ids.map((id) => pessoas.get(id)?.nome ?? "Usuário indisponível").join(", ")}`}>
-      {visiveis.map((id) => {
+      {visiveis.map((id, n) => {
         const pessoa = pessoas.get(id);
         const nome = pessoa?.nome ?? "Usuário";
-        return <span key={id} className="avatar-equipe-evento relative grid size-6 shrink-0 place-items-center rounded-full bg-stone-200 text-[10px] font-bold text-stone-600 ring-2 ring-white" aria-hidden>
+        return <span key={id} style={{ zIndex: visiveis.length - n + 1 }} className="avatar-equipe-evento relative grid size-6 shrink-0 place-items-center rounded-full bg-stone-200 text-[10px] font-bold text-stone-600 ring-2 ring-white" aria-hidden>
           {iniciais(nome)}
           <Avatar nome={nome} foto={pessoa?.foto} tamanho={24} leve className="avatar-img-equipe-evento absolute inset-0 ring-0" />
         </span>;
@@ -202,7 +203,6 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
           <img src={urlImagem(e.capa_file_id, 320)} loading="lazy" decoding="async" alt="" aria-hidden className={`absolute inset-0 -z-10 h-full w-full object-cover transition duration-500 group-hover:scale-105`} />
         )}
         {passado && <div aria-hidden className="capa-evento-admin-sombra absolute inset-0 pointer-events-none" />}
-        {ehHoje && <span className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center"><span className="chip tag-hoje-animada gap-1.5 bg-mata-700 px-2.5 py-0.5 text-[11px] text-white shadow-sm shadow-black/30"><span aria-hidden className="tag-hoje-ponto size-1.5 rounded-full bg-ouro-300" />Hoje</span></span>}
         {t && <div className="tag-evento-admin-area absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-stone-950/70 to-transparent px-1 pb-2 pt-6 max-[419px]:px-0 max-[419px]:pb-0">
           {/* Com a capa estreita, a tag vira uma barra rente ao rodapé, reta, só com o canto inferior esquerdo arredondado */}
           <span className="tag-evento-admin inline-flex min-w-[88px] max-w-full items-center justify-center gap-1.5 rounded-full bg-white/10 px-4 py-1 text-[11px] max-[419px]:w-full max-[419px]:min-w-0 max-[419px]:rounded-none max-[419px]:rounded-bl-2xl max-[419px]:px-2 max-[419px]:py-1.5 max-[419px]:ring-0 font-bold text-white shadow-sm ring-1 ring-inset ring-white/35 backdrop-blur-md backdrop-saturate-150 [text-shadow:0_1px_3px_rgb(0_0_0/0.5)]">
@@ -215,7 +215,7 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
       {/* Conteúdo */}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-3 py-3.5 sm:px-4">
         <div className="flex min-w-0 items-start gap-2">
-          <h3 className={`titulo-fade-2 min-w-0 flex-1 text-[17px] leading-snug ${passado ? "font-semibold" : "font-bold"} tracking-tight text-stone-900 transition-colors group-hover:text-mata-700 sm:text-[21px]`} title={e.titulo}>{e.titulo}</h3>
+          <TituloFade texto={e.titulo} title={e.titulo} className={`titulo-fade-2 min-w-0 flex-1 text-[17px] leading-snug ${passado ? "font-semibold" : "font-bold"} tracking-tight text-stone-900 transition-colors group-hover:text-mata-700 sm:text-[21px]`} />
         </div>
         {t && !t.conta_como_ritual && endereco && <p className="flex min-w-0 items-center gap-1 text-xs text-stone-500 sm:text-[13px]" title={endereco}><MapPin size={13} className="shrink-0 text-mata-600" aria-hidden /><span className="truncate">{endereco}</span></p>}
         {reuniao && todosOrdenados.length > 0 && <div className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Participantes da reunião"><GrupoAvatares ids={todosOrdenados} pessoas={pessoas} rotulo="Participantes" max={10} /></div>}
@@ -230,7 +230,8 @@ function CartaoEvento({ e, t, endereco, hj, passado, atenuado, pessoas, guardioe
       </div>
 
       <time dateTime={e.data} aria-label={dataPorExtenso(e.data)} className="evento-data-admin relative flex w-16 shrink-0 flex-col items-center justify-center border-l border-stone-200 bg-stone-50/70 px-1 text-center text-stone-700 min-[420px]:w-[4.5rem] sm:w-24">
-        {e.destaque && <Star size={16} className="absolute top-2 left-1/2 -translate-x-1/2 fill-ouro-400 text-ouro-500" aria-label="Evento em destaque" />}
+        {e.destaque && <Star size={16} className="absolute top-1 left-1/2 -translate-x-1/2 fill-ouro-400 text-ouro-500" aria-label="Evento em destaque" />}
+        {ehHoje && <span className="chip tag-hoje-animada mb-1.5 gap-1 bg-mata-700/10 px-2 py-px text-[10px] text-mata-800 ring-1 ring-mata-700/15"><span aria-hidden className="tag-hoje-ponto size-1 rounded-full bg-mata-600" />Hoje</span>}
         <span className="text-[2.1rem] leading-none font-black tracking-tight text-stone-900 tabular-nums sm:text-[2.6rem]">{d.dia}</span>
         <span className="mt-0.5 text-xs font-extrabold tracking-[0.12em] uppercase text-mata-700 sm:text-sm">{d.mesCurto}</span>
         <span className="mt-2 w-full border-t border-stone-200 pt-2 text-[10px] font-bold leading-tight uppercase sm:text-[11px]">{d.diaSemana}</span>
