@@ -128,7 +128,7 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
                     ))}
                   </div>
                   {n > 0 && (
-                    <span className={`pointer-events-none absolute z-10 w-max rounded-xl bg-stone-900 px-3 py-2 text-xs text-white opacity-0 shadow-elevado transition group-hover:opacity-100 group-focus:opacity-100 ${i >= 9 ? "right-0" : i <= 1 ? "left-0" : ""}`} style={{ bottom: `calc(${(n / topo) * 100}% + 8px)` }}>
+                    <span className={`dica-grafico pointer-events-none absolute z-10 w-max rounded-xl bg-stone-900 px-3 py-2 text-xs text-white opacity-0 shadow-elevado transition group-hover:opacity-100 group-focus:opacity-100 ${i >= 9 ? "right-0" : i <= 1 ? "left-0" : ""}`} style={{ bottom: `calc(${(n / topo) * 100}% + 8px)` }}>
                       <span className="block font-semibold capitalize">{nomeMes(mes)} · {n}</span>
                       {tiposNoMes.map(({ t, n: q }) => (
                         <span key={t.$id} className="mt-1 flex items-center gap-1.5 text-stone-300">
@@ -156,7 +156,7 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
           <table className="w-full text-xs sm:text-sm">
             <thead className="bg-stone-50/80 text-left text-xs text-stone-500">
               <tr>
-                <th className="sticky left-0 bg-stone-50 px-3 py-3 text-sm font-bold tracking-[0.08em] text-stone-800 uppercase max-sm:align-bottom sm:px-6 sm:text-base">Mês</th>
+                <th className="sticky left-0 bg-stone-50 px-3 py-3 text-sm font-bold tracking-[0.08em] text-stone-800 uppercase max-sm:align-bottom sm:px-6 sm:text-base tabular-nums">{ano}</th>
                 {tipos.map((t) => (
                   <th key={t.$id} className="relative px-2 py-3 text-right text-[11px] font-medium max-sm:h-[4.75rem] max-sm:w-8 max-sm:p-0 sm:px-3 sm:text-xs">
                     {/* Celular: o rótulo gira 45° e as colunas ficam estreitas, sem rolagem lateral */}
@@ -169,7 +169,7 @@ export default async function Resumo({ searchParams }: PageProps<"/admin/resumo"
             <tbody>
               {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                 <tr key={m} className={`border-t border-stone-100 transition hover:bg-stone-50/70 ${m === mesAtual ? "bg-ouro-50/50" : ""}`}>
-                  <td className="px-3 py-2.5 font-medium text-stone-700 capitalize sm:px-6">{nomeMes(m)}</td>
+                  <td className="px-3 py-2.5 text-[11px] font-semibold tracking-[0.06em] text-stone-700 uppercase sm:px-6 sm:text-xs">{nomeMes(m)}</td>
                   {tipos.map((t) => <td key={t.$id} className="px-2 py-2.5 text-right tabular-nums max-sm:px-0 max-sm:text-center sm:px-3">{conta(m, t.$id) || <span className="text-stone-300">–</span>}</td>)}
                   <td className="px-3 py-2.5 text-right font-semibold tabular-nums sm:px-6">{conta(m, null) || <span className="font-normal text-stone-300">–</span>}</td>
                 </tr>
