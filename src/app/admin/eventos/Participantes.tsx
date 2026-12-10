@@ -178,7 +178,7 @@ function haQuanto(iso: string) {
  * filtros por situação do pagamento, busca, lista de espera e inclusão manual com busca.
  * Quem se inscreve é sempre pela página pública; este bloco é para a coordenação acompanhar e gerenciar.
  */
-export function Participantes({ dados, semResumo = false, equipe = [], guardioes = [], titulo = "Participantes", acoes, embutido = false, financeiro = false }: {
+export function Participantes({ dados, semResumo = false, equipe = [], guardioes = [], mestres = [], titulo = "Participantes", acoes, embutido = false, financeiro = false }: {
   dados: DadosParticipantes;
   /** Aba Financeiro: mesma lista, mas no lugar das doses vai a contribuição (valor e data); sem chamada nem inclusão. */
   financeiro?: boolean;
@@ -192,6 +192,8 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   equipe?: MembroLista[];
   /** Quem tem a função Guardião (mesmo sem estar escalado neste ritual): ganha só o escudo ao lado do nome. */
   guardioes?: string[];
+  /** Quem tem o perfil Mestre (mesmo sem estar escalado neste ritual): ganha só a coroa ao lado do nome. */
+  mestres?: string[];
   titulo?: string;
 }) {
   const [msg, setMsg] = useState<{ ok?: string; erro?: string }>();
@@ -338,6 +340,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   const filtrando = filtro !== "todos" || termo !== "";
   // Equipe que não se inscreveu: aparece no topo da lista; some quando o filtro é de contribuição
   const ehGuardiao = new Set(guardioes);
+  const ehMestre = new Set(mestres);
   const inscritos = new Set([...dados.confirmados, ...dados.espera].map((p) => p.id));
   const soEquipe = filtro === "todos" ? equipe.filter((e) => !inscritos.has(e.id) && (!termo || semAcento(e.nome).includes(termo))) : [];
   const totalPresentes = equipe.filter((e) => !inscritos.has(e.id)).length + ocupadas;
@@ -529,7 +532,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
               <li aria-hidden className="px-1.5 pt-3 pb-1 text-xs font-semibold tracking-wider text-stone-400 uppercase">Participantes <span className="tabular-nums">({confirmados.filter((p) => !papelDe.has(p.id)).length})</span></li>
             )}
             {confirmados.filter((p) => !papelDe.has(p.id)).map((p) => (
-              <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
+              <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
             ))}
           </ul>
         ) : (
@@ -564,7 +567,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
             </p>
             <ol className="space-y-1">
               {espera.map(({ p, pos }) => (
-                <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} papel={papelDe.get(p.id)} guardiao={ehGuardiao.has(p.id)} posicao={pos} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} abrir={() => setAberta(p.inscricaoId)} />
+                <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} papel={papelDe.get(p.id)} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} posicao={pos} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} abrir={() => setAberta(p.inscricaoId)} />
               ))}
             </ol>
           </div>
@@ -702,10 +705,10 @@ function ValorContribuicao({ p, esperado }: { p: ItemParticipanteInscrito; esper
 }
 
 function Linha({
-  p, papel, guardiao = false, posicao, temContribuicao: comContribuicao, gerenciar, abrir, chamada = false, presente = false, financeiro = false, esperado = null, novo = false, doses, animar = null,
+  p, papel, guardiao = false, mestre = false, posicao, temContribuicao: comContribuicao, gerenciar, abrir, chamada = false, presente = false, financeiro = false, esperado = null, novo = false, doses, animar = null,
 }: {
   /** Doses que a linha mostra (inclui a que acabou de ser registrada) e a dose a animar. */ doses?: Dose[]; animar?: { n: number; tick: number } | null;
-  p: ItemParticipanteInscrito; papel?: MembroLista["papel"]; guardiao?: boolean; posicao?: number; temContribuicao: boolean; gerenciar: boolean; abrir: () => void; novo?: boolean;
+  p: ItemParticipanteInscrito; papel?: MembroLista["papel"]; guardiao?: boolean; mestre?: boolean; posicao?: number; temContribuicao: boolean; gerenciar: boolean; abrir: () => void; novo?: boolean;
   /** Chamada ativa: a linha vira marcador de presença. */ chamada?: boolean; presente?: boolean;
   /** Aba Financeiro: a contribuição no lugar das doses. */ financeiro?: boolean; /** Valor previsto, para quem ainda não pagou. */ esperado?: number | null;
 }) {
@@ -735,7 +738,13 @@ function Linha({
           {/* Cargo (mestre/guardião) logo à direita do nome */}
           {papel && <SeloPapel papel={papel} sexo={p.contato?.sexo} soIcone={temDose} />}
           {/* Guardião que veio como participante (não está na guarnição deste ritual): só o escudo */}
-          {guardiao && !papel && (
+          {mestre && !papel && (
+            <span title="Mestre" className="shrink-0 text-mata-700">
+              <Crown size={13} strokeWidth={2.4} aria-hidden />
+              <span className="sr-only">Mestre</span>
+            </span>
+          )}
+          {guardiao && !papel && !mestre && (
             <span title="Guardião" className="shrink-0 text-sky-600">
               <Shield size={13} strokeWidth={2.4} aria-hidden />
               <span className="sr-only">Guardião</span>

@@ -170,7 +170,7 @@ export function AbasEvento({ abas, inicial }: { abas: AbaEvento[]; inicial?: str
       {comRodape && montado && createPortal(
         <nav
           aria-label="Seções do evento"
-          className="evento-nav-mobile fixed inset-x-0 bottom-0 z-40 border-t border-white/20 bg-gradient-to-b from-mata-800/70 to-mata-900/80 pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_-8px_28px_-10px_rgb(20_42_29/0.45)] backdrop-blur-2xl backdrop-saturate-[1.8] md:hidden"
+          className="evento-nav-mobile fixed inset-x-0 bottom-0 z-40 border-t border-white/20 bg-gradient-to-b from-mata-800/70 to-mata-900/80 px-3 pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_-8px_28px_-10px_rgb(20_42_29/0.45)] backdrop-blur-2xl backdrop-saturate-[1.8] md:hidden"
         >
           <ul role="tablist" aria-label="Seções do evento" className="relative mx-auto grid min-h-[4.5rem] max-w-lg" style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }}>
             {/* Bolha de vidro que desliza (com mola) até a aba escolhida */}

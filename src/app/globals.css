@@ -1944,8 +1944,8 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
     inset 0 -2px 3px rgb(255 255 255 / 0.18),
     inset 2px 0 3px -1px rgb(255 255 255 / 0.18),
     inset -2px 0 3px -1px rgb(255 255 255 / 0.12),
-    0 10px 28px -8px rgb(0 0 0 / 0.45),
-    0 2px 6px rgb(0 0 0 / 0.15);
+    0 22px 56px -6px rgb(0 0 0 / 0.55),
+    0 8px 24px -4px rgb(0 0 0 / 0.3);
   isolation: isolate;
   overflow: hidden;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
@@ -1979,8 +1979,8 @@ html[data-tema-ivas="escuro"] .menu-admin-aba {
   box-shadow:
     inset 0 1.5px 0.5px rgb(255 255 255 / 0.9),
     inset 0 -2px 3px rgb(255 255 255 / 0.35),
-    0 10px 30px -8px rgb(0 0 0 / 0.75),
-    0 2px 6px rgb(0 0 0 / 0.35);
+    0 22px 60px -4px rgb(0 0 0 / 0.9),
+    0 8px 26px -4px rgb(0 0 0 / 0.6);
 }
 @media (prefers-reduced-transparency: reduce) {
   .menu-admin-aba { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / 0.92); }
@@ -1998,13 +1998,13 @@ html[data-tema-ivas="escuro"] .menu-admin-aba.menu-admin-aba-fechar {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* Micro-interação: o botão do menu (64px) encolhe até o círculo do X (48px) ao abrir, e cresce de volta ao fechar.
+/* Micro-interação: o botão do menu (72px) encolhe até o círculo do X (48px) ao abrir, e cresce de volta ao fechar.
    Os dois têm o mesmo centro, então só a escala muda. */
 .menu-admin-aba-fechar { animation: aba-encolher 320ms cubic-bezier(0.32, 0.72, 0, 1) both; }
 .menu-admin-aba-fechar svg { animation: aba-icone-girar 320ms cubic-bezier(0.32, 0.72, 0, 1) both; }
 .menu-admin-aba-crescer { animation: aba-crescer 320ms cubic-bezier(0.32, 0.72, 0, 1) both; }
-@keyframes aba-encolher { from { transform: scale(1.333); } to { transform: scale(1); } }
-@keyframes aba-crescer { from { transform: scale(0.75); } to { transform: scale(1); } }
+@keyframes aba-encolher { from { transform: scale(1.5); } to { transform: scale(1); } }
+@keyframes aba-crescer { from { transform: scale(0.667); } to { transform: scale(1); } }
 @keyframes aba-icone-girar { from { transform: rotate(-90deg); opacity: 0; } to { transform: rotate(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .menu-admin-aba-fechar, .menu-admin-aba-fechar svg, .menu-admin-aba-crescer { animation: none; }
@@ -2906,11 +2906,6 @@ html[data-tema-ivas="escuro"] .cadastro-form .text-red-600 { color: #fca5a5 !imp
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-voltar-circulo { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: #d9d4e6; }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-voltar-circulo:hover { background: rgba(255,255,255,0.12); color: #fff; }
 
-/* Voltar circular da gestão do ritual (celular): modo escuro */
-@media (max-width: 767px) {
-  html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .voltar-evento-circulo { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: #d9d4e6; }
-}
-
 /* E-mail longo no celular: corta sem reticências e some em degradê na ponta direita */
 @media (max-width: 639px) {
   .email-fade {
@@ -2972,3 +2967,30 @@ html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .
 }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-bonus-aniversario:hover:not(:disabled) { filter: brightness(1.1); }
 html:where(:not([data-tema]), [data-tema="ametista"])[data-tema-ivas="escuro"] .botao-bonus-aniversario svg { color: #ffd9ff !important; }
+
+/* Copinho de dose no tema escuro (Ametista e Floresta): líquido marrom médio, número branco e uma "espuma" mais clara no topo */
+html[data-tema-ivas="escuro"] .copo-dose-consumo.copo-dose-consumo .dose-copo-liquido {
+  background: linear-gradient(180deg, #a06a3c 0%, #8a5630 60%, #7a4a28 100%) !important;
+  box-shadow: inset 0 3px 0 0 #c49566, 0 -1px 3px 0 rgb(196 149 102 / 0.4) !important;
+}
+html[data-tema-ivas="escuro"] .copo-dose-consumo.copo-dose-consumo .dose-copo-valor {
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55) !important;
+}
+
+/* Tema escuro: avatar sem contorno em qualquer lista e palavra "Bônus" mais clara */
+html[data-tema-ivas="escuro"] img.avatar-presenca-sem-aro {
+  --tw-ring-shadow: 0 0 transparent !important;
+  --tw-ring-offset-shadow: 0 0 transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  outline: 0 !important;
+}
+html[data-tema-ivas="escuro"] .text-fuchsia-800 { color: #f0b6ff !important; }
+
+/* Tema escuro: ícone do cabeçalho das abas do evento discreto (tinta translúcida em vez de bloco sólido) */
+html[data-tema-ivas="escuro"] .cabecalho-aba-icone.cabecalho-aba-icone {
+  background: rgb(214 177 94 / 0.14) !important;
+  color: #e3c47a !important;
+  box-shadow: inset 0 0 0 1px rgb(214 177 94 / 0.22) !important;
+}

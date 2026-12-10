@@ -238,10 +238,10 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
             aria-label="Abrir menu"
             aria-haspopup="dialog"
             aria-expanded={false}
-            className={`menu-admin-aba ${jaAbriu ? "menu-admin-aba-crescer" : ""} pointer-events-auto relative mb-3 flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400`}
+            className={`menu-admin-aba ${jaAbriu ? "menu-admin-aba-crescer" : ""} pointer-events-auto relative mb-3 flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400`}
           >
-            <LayoutGrid size={22} strokeWidth={2.2} aria-hidden />
-            <span className="text-[8px] leading-none font-bold tracking-[0.1em] uppercase">Menu</span>
+            <LayoutGrid size={25} strokeWidth={2.2} aria-hidden />
+            <span className="text-[9px] leading-none font-bold tracking-[0.1em] uppercase">Menu</span>
           </button>
         </div>
       )}
@@ -272,11 +272,11 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
                     <Link
                       href={i.href}
                       aria-current={on ? "page" : undefined}
-                      className={`menu-admin-card flex aspect-[1/0.86] flex-col items-center justify-center gap-2 rounded-2xl border px-2 text-center transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400 ${
-                        on ? "border-ouro-400/45 bg-white/[0.1] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]" : "border-white/10 bg-white/[0.045]"
+                      className={`menu-admin-card flex aspect-[1/0.86] flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400 ${
+                        on ? "bg-white/[0.1]" : ""
                       }`}
                     >
-                      <span className={`grid h-11 w-11 place-items-center rounded-xl ${on ? "bg-ouro-400/15 text-ouro-300" : "bg-white/[0.06] text-mata-200"}`}>
+                      <span className={`grid h-11 w-11 place-items-center rounded-xl ${on ? "text-ouro-300" : "text-mata-200"}`}>
                         <Icone size={21} aria-hidden />
                       </span>
                       <span className={`text-[13px] leading-tight font-medium ${on ? "text-white" : "text-mata-100"}`}>{i.rotulo}</span>
@@ -314,7 +314,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
           </div>
           {/* X na mesma posição do botão flutuante do menu */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-            <button type="button" data-foco-inicial onClick={() => setAberto(false)} aria-label="Fechar menu" className="menu-admin-aba menu-admin-aba-fechar pointer-events-auto relative mb-5 grid h-12 w-12 place-items-center rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400">
+            <button type="button" data-foco-inicial onClick={() => setAberto(false)} aria-label="Fechar menu" className="menu-admin-aba menu-admin-aba-fechar pointer-events-auto relative mb-6 grid h-12 w-12 place-items-center rounded-full transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-400">
               <X size={20} strokeWidth={2} aria-hidden />
             </button>
           </div>

@@ -168,6 +168,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
   ];
   membros.forEach((m) => { m.contato = contatosEquipe.get(m.id) ?? null; });
   const guardioesGerais = equipe.filter((p) => p.funcao === "guardiao" && !p.mock).map((p) => p.$id);
+  const mestresGerais = equipe.filter((p) => p.funcao === "mestre" && !p.mock).map((p) => p.$id);
   // Os 4 cards (participantes e contribuições) só fazem sentido para a coordenação em evento com inscrições pagas
   const temNumeros = gerenciar && !!participantes?.temContribuicao;
   const temEquipe = mestres.length > 0 || guardioes.length > 0 || !!guarnicao || reuniaoTipo;
@@ -200,11 +201,12 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
 
   // Números (participantes e contribuições): no celular ficam na aba Financeiro; no computador, acima das abas
   const numeros = temNumeros && participantes && resumo ? (
-    <dl className={`cartao grid grid-cols-2 overflow-hidden p-0 max-sm:[&>*]:border-stone-100 max-sm:[&>*:nth-child(-n+2)]:border-b max-sm:[&>*:nth-child(odd)]:border-r sm:grid-cols-4 sm:divide-x sm:divide-stone-100 sm:p-0 md:divide-black/[0.05] md:py-1 ${SUPERFICIE}`}>
-      <Numero rotulo="Recebido" valor={resumo.recebido.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} detalhe={`${resumo.pagos} ${resumo.pagos === 1 ? "confirmada" : "confirmadas"}`} cor="text-emerald-700" />
+    <dl className={`cartao grid grid-cols-6 overflow-hidden p-0 max-sm:[&>*]:col-span-2 max-sm:[&>*:nth-child(-n+2)]:col-span-3 max-sm:[&>*]:border-stone-100 max-sm:[&>*:nth-child(-n+2)]:border-b max-sm:[&>*:nth-child(1)]:border-r max-sm:[&>*:nth-child(3)]:border-r max-sm:[&>*:nth-child(4)]:border-r sm:grid-cols-5 sm:[&>*]:col-span-1 sm:divide-x sm:divide-stone-100 sm:p-0 md:divide-black/[0.05] md:py-1 ${SUPERFICIE}`}>
+      <Numero rotulo="Recebido" valor={resumo.recebido.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} detalhe="" cor="text-emerald-700" />
       <Numero rotulo="Para conferir" valor={String(resumo.conferir)} detalhe={resumo.conferir ? "comprovantes" : "nada pendente"} cor={resumo.conferir ? "text-amber-700" : "text-stone-900"} alerta={resumo.conferir > 0} />
-      <Numero rotulo="Em aberto" valor={String(resumo.aberto)} detalhe={resumo.isentos ? `${resumo.isentos} ${resumo.isentos === 1 ? "isento" : "isentos"}` : "pendentes"} />
-      <Numero rotulo="Pacotes" valor={String(resumo.pacotes)} detalhe={resumo.pacotes === 1 ? "pacote usado" : "pacotes usados"} cor={resumo.pacotes ? "text-violet-700" : "text-stone-900"} />
+      <Numero rotulo="Em aberto" valor={String(resumo.aberto)} detalhe="pendentes" />
+      <Numero rotulo="Pacotes" valor={String(resumo.pacotes)} detalhe={resumo.pacotes === 1 ? "crédito usado" : "créditos usados"} cor={resumo.pacotes ? "text-violet-700" : "text-stone-900"} />
+      <Numero rotulo="Isentos" valor={String(resumo.isentos)} detalhe="bônus ou isenção" cor={resumo.isentos ? "text-violet-700" : "text-stone-900"} />
     </dl>
   ) : null;
   // Gestão do evento: abas (no celular, menu no rodapé). A aba aberta no carregamento vem do `?aba=`.
@@ -226,11 +228,16 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
       )}
       {/* Largura máxima de 720 px (o fundo desfocado fica fora, de ponta a ponta) */}
       {/* `data-aba`: a aba aberta (o AbasEvento atualiza); no celular, fora de Participantes o cabeçalho fica compacto */}
-      <div id={ID_PAGINA_EVENTO} data-aba={comAbas ? abaInicial : undefined} className={`mx-auto w-full max-w-[720px] ${comAbas ? "max-md:pb-24" : ""}`}>
+      <div id={ID_PAGINA_EVENTO} data-aba={comAbas ? abaInicial : undefined} className={`mx-auto w-full max-w-[720px] p-1 ${comAbas ? "max-md:pb-24" : ""}`}>
       <div className="mb-1 flex items-center justify-between gap-3 md:mt-0 md:mb-5">
-        <Link href={`/admin/eventos?mes=${evento.data.slice(0, 7)}`} aria-label="Voltar" className={`voltar-evento-circulo inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] uppercase max-md:h-8 max-md:w-8 max-md:justify-center max-md:rounded-full max-md:border max-md:border-stone-200 max-md:bg-white max-md:text-stone-600 ${evento.capa_file_id ? "md:text-white md:drop-shadow" : "md:text-ouro-600"}`}>
-          <ArrowLeft size={15} className="md:size-[13px]" /> <span className="max-md:hidden">Voltar</span>
-        </Link>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Link href={`/admin/eventos?mes=${evento.data.slice(0, 7)}`} aria-label="Voltar" className={`inline-flex min-h-8 items-center gap-1 text-xs font-semibold tracking-[0.14em] uppercase ${evento.capa_file_id ? "text-white drop-shadow" : "text-ouro-600"}`}>
+            <ArrowLeft size={15} className="md:size-[13px]" /> Voltar
+          </Link>
+          {/* Celular: divisor e o nome da página, na mesma linha do voltar */}
+          <span aria-hidden className="h-3.5 w-px shrink-0 rounded-full md:hidden" style={{ background: evento.capa_file_id ? "rgb(255 255 255 / 0.4)" : "rgb(120 113 108 / 0.3)" }} />
+          <span className={`truncate text-xs font-semibold tracking-[0.1em] uppercase md:hidden ${evento.capa_file_id ? "text-white/90 drop-shadow" : "text-stone-500"}`}>Gestão do ritual</span>
+        </div>
         <MenuEventoMobile url={`${SITE_URL}${caminhoPublico}`} caminho={caminhoPublico} titulo={evento.titulo} resumo={{ capaFileId: evento.capa_file_id ?? null, data: `${dataPorExtenso(evento.data)} · ${evento.hora_inicio}`, numeros: formatarIdRitual(evento.ritual_numero_geral, evento.ritual_ano, evento.ritual_numero_ano), gestaoUrl: `${SITE_URL}/admin/eventos/${evento.$id}` }} claro={!!evento.capa_file_id} editarHref={editor ? `/admin/eventos/${evento.$id}/editar` : undefined} />
         <div className="hidden flex-wrap items-center gap-2 md:flex">
           <Link href={caminhoPublico} target="_blank" rel="noopener noreferrer" className="botao-ver-publico btn-secundario rounded-full!"><ExternalLink size={15} /> Ver público</Link>
@@ -401,7 +408,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
                 <div>
         {participantes ? (
           <Participantes
-            dados={{ ...participantes, linkPerfil: pode(u, PODE.editarEventos) }} semResumo embutido equipe={membros} guardioes={guardioesGerais} titulo="Lista de presença"
+            dados={{ ...participantes, linkPerfil: pode(u, PODE.editarEventos) }} semResumo embutido equipe={membros} guardioes={guardioesGerais} mestres={mestresGerais} titulo="Lista de presença"
             acoes={editor ? <div className="flex items-center gap-2">
               <MenuEquipeMobile
                 mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }}
@@ -428,7 +435,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
                   />
                   <div className="p-2 pt-1 sm:p-4 sm:pt-2 md:p-5 md:pt-3 md:pb-0 [&>dl]:border-0! [&>dl]:bg-transparent! [&>dl]:shadow-none! [&>dl]:ring-0! [&>dl]:backdrop-blur-none!">{numeros}</div>
                   {/* Só os inscritos (sem a equipe do ritual), com a contribuição de cada um no lugar das doses */}
-                  <Participantes dados={{ ...participantes, linkPerfil: pode(u, PODE.editarEventos) }} semResumo embutido financeiro guardioes={guardioesGerais} titulo="Participantes" />
+                  <Participantes dados={{ ...participantes, linkPerfil: pode(u, PODE.editarEventos) }} semResumo embutido financeiro guardioes={guardioesGerais} mestres={mestresGerais} titulo="Participantes" />
                 </div>
               ) }] : []),
               ...(abaAvaliacoes ? [{ ...abaAvaliacoes, detalhe: totalAvaliacoes > 0 ? String(totalAvaliacoes) : undefined, detalheSempre: true }] : []),
@@ -439,7 +446,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
       <div className="mb-3 md:mb-4">
         {participantes ? (
           <Participantes
-            dados={{ ...participantes, linkPerfil: pode(u, PODE.editarEventos) }} semResumo equipe={membros} guardioes={guardioesGerais} titulo="Lista de presença"
+            dados={{ ...participantes, linkPerfil: pode(u, PODE.editarEventos) }} semResumo equipe={membros} guardioes={guardioesGerais} mestres={mestresGerais} titulo="Lista de presença"
             acoes={editor ? <div className="flex items-center gap-2">
               <MenuEquipeMobile
                 mestres={{ eventoId: evento.$id, equipe: equipe.filter((p) => !p.mock), inicial: evento.mestres ?? [] }}
@@ -477,18 +484,19 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
 /** Número da faixa do evento: rótulo pequeno, valor e detalhe; Participantes ganha a barra de ocupação. */
 function Numero({ rotulo, valor, detalhe, cor = "text-stone-900", barra, alerta = false }: { rotulo: string; valor: string; detalhe: string; cor?: string; barra?: number; alerta?: boolean }) {
   return (
-    <div className="min-w-0 px-3 py-2.5 md:px-5 md:py-3">
-      <dt className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-stone-500 uppercase md:text-xs md:tracking-normal md:normal-case">
+    <div className="min-w-0 px-3 py-2.5 max-md:flex max-md:flex-wrap max-md:items-baseline max-md:gap-x-1.5 md:px-5 md:py-3">
+      {/* Celular: número e rótulo na mesma linha (o número vem primeiro) e a descrição embaixo dos dois */}
+      <dt className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-stone-500 uppercase max-md:order-2 max-md:min-w-0 max-md:truncate md:text-xs md:tracking-normal md:normal-case">
         {rotulo}
         {alerta && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden />}
       </dt>
-      <dd className={`mt-0.5 truncate text-lg leading-tight font-semibold tracking-tight tabular-nums md:mt-1 md:text-[22px] md:tracking-[-0.02em] ${cor}`}>{valor}</dd>
+      <dd className={`mt-0.5 truncate text-lg leading-tight font-semibold tracking-tight tabular-nums max-md:order-1 max-md:mt-0 max-md:shrink-0 md:mt-1 md:text-[22px] md:tracking-[-0.02em] ${cor}`}>{valor}</dd>
       {barra !== undefined && (
-        <dd className="mt-1 h-1 overflow-hidden rounded-full bg-stone-100 md:mt-1.5 md:bg-stone-900/[0.06]" aria-hidden>
+        <dd className="mt-1 h-1 overflow-hidden rounded-full bg-stone-100 max-md:order-3 max-md:w-full md:mt-1.5 md:bg-stone-900/[0.06]" aria-hidden>
           <span className="block h-full rounded-full bg-mata-500" style={{ width: `${barra}%` }} />
         </dd>
       )}
-      <dd className="mt-0.5 truncate text-[11px] text-stone-400 md:mt-1 md:text-xs" title={detalhe}>{detalhe}</dd>
+      {detalhe && <dd className="mt-0.5 truncate text-[11px] text-stone-400 max-md:order-4 max-md:w-full md:mt-1 md:text-xs" title={detalhe}>{detalhe}</dd>}
     </div>
   );
 }

@@ -10,7 +10,8 @@ export function resumoContribuicoes(p: DadosParticipantes) {
   for (const i of p.confirmados) {
     if (i.pagamento === "pago") { r.pagos++; r.recebido += i.valor ?? 0; if (i.usouPacote) r.pacotes++; }
     else if (i.pagamento === "informado") r.conferir++;
-    else if (i.pagamento === "isento") r.isentos++;
+    // Isentos: isenção dada pela coordenação ou bônus de aniversário
+    else if (i.pagamento === "isento" || i.pagamento === "aniversario") r.isentos++;
     // Paga com crédito de pacote: não está em aberto e conta como pacote usado
     else if (i.pagamento === "credito") r.pacotes++;
     else r.aberto++;
@@ -38,7 +39,7 @@ export function EstatisticasEvento({ participantes, guarnicao, quatro = false }:
       cartoes.push(
         { rotulo: "Recebido", valor: formatoReal(r.recebido), detalhe: `${r.pagos} ${r.pagos === 1 ? "contribuição confirmada" : "contribuições confirmadas"}`, Icone: Wallet, cor: "bg-emerald-50 text-emerald-600" },
         { rotulo: "Para conferir", valor: String(r.conferir), detalhe: r.conferir ? "comprovantes aguardando" : "nada pendente", Icone: Receipt, cor: r.conferir ? "bg-amber-50 text-amber-600" : "bg-stone-100 text-stone-500" },
-        { rotulo: "Em aberto", valor: String(r.aberto), detalhe: r.isentos ? `${r.isentos} ${r.isentos === 1 ? "isento" : "isentos"}` : "pendentes ou na hora", Icone: HandCoins, cor: "bg-stone-100 text-stone-600" },
+        { rotulo: "Em aberto", valor: String(r.aberto), detalhe: "pendentes ou na hora", Icone: HandCoins, cor: "bg-stone-100 text-stone-600" },
       );
     }
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Check, Copy, Eye, LayoutDashboard, Menu, Pencil, Settings, Share2, X } from "lucide-react";
@@ -52,6 +52,19 @@ export function MenuEventoMobile({ url, caminho, titulo, resumo, editarHref, vis
   const botao = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  // Mobile: o menu abre na altura do card de informações do evento (data e local), com no mínimo a altura dele
+  const [posicao, setPosicao] = useState<{ top: number; minHeight: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!aberto) { setPosicao(null); return; }
+    const card = document.querySelector<HTMLElement>(".vidro-evento-entrada");
+    const ref = raiz.current;
+    if (!card || !ref) return;
+    const c = card.getBoundingClientRect();
+    const r = ref.getBoundingClientRect();
+    // Card recolhido (outras abas): fica no padrão, logo abaixo do botão
+    if (c.height < 40) return;
+    setPosicao({ top: c.top - r.top, minHeight: c.height, width: Math.max(224, c.width) });
+  }, [aberto]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -85,13 +98,13 @@ export function MenuEventoMobile({ url, caminho, titulo, resumo, editarHref, vis
         aria-controls={aberto ? menuId : undefined}
         onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setAberto(true); } }}
         aria-label="Ações do evento"
-        className={`grid h-11 w-11 place-items-center rounded-full transition ${claro ? "bg-black/15 text-white backdrop-blur-md active:scale-95 active:bg-black/25" : "text-stone-600 hover:bg-stone-100 active:bg-stone-200"}`}
+        className={`grid h-11 w-11 place-items-center rounded-full transition ${claro ? "bg-white/[0.04] text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.5)] active:scale-95 active:bg-black/20" : "text-stone-600 hover:bg-stone-100 active:bg-stone-200"}`}
       >
         {/* O ícone gira ao abrir/fechar */}
         <Menu size={22} aria-hidden className={`transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${aberto ? "rotate-90" : ""}`} />
       </button>
       {aberto && (
-        <div ref={menu} id={menuId} role="menu" aria-label="Ações do evento" onKeyDown={navegarMenu} onBlur={(e) => { if (e.relatedTarget && !raiz.current?.contains(e.relatedTarget)) setAberto(false); }} className="menu-pop absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.06] bg-white/95 p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)] backdrop-blur-xl">
+        <div ref={menu} id={menuId} role="menu" aria-label="Ações do evento" onKeyDown={navegarMenu} onBlur={(e) => { if (e.relatedTarget && !raiz.current?.contains(e.relatedTarget)) setAberto(false); }} style={posicao ? { top: posicao.top, minHeight: posicao.minHeight, width: posicao.width } : undefined} className={`menu-pop absolute right-0 z-30 flex flex-col justify-center rounded-2xl ${posicao ? "" : "top-full mt-2 w-56"} border border-black/[0.06] bg-white/95 p-1.5 shadow-[0_2px_6px_rgb(0_0_0/0.06),0_18px_40px_-10px_rgb(20_42_29/0.35)] backdrop-blur-xl`}>
           {editarHref && <Link role="menuitem" href={editarHref} className={item}><Pencil size={16} className="text-mata-600" aria-hidden /> Editar evento</Link>}
           {visualizarHref && <Link role="menuitem" href={visualizarHref} className={item}><Eye size={16} className="text-mata-600" aria-hidden /> Visualizar evento</Link>}
           <Link role="menuitem" href={caminho} target="_blank" rel="noopener noreferrer" className={item}><Eye size={16} className="text-mata-600" aria-hidden /> Ver página</Link>
