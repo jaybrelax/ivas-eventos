@@ -26,14 +26,14 @@ const PAGAMENTO: Record<ItemInscricao["pagamento"], { rotulo: string; cor: strin
   pago: { rotulo: "Contribuído", cor: "bg-emerald-50 text-emerald-700" },
   isento: { rotulo: "Isento", cor: "bg-violet-100 text-violet-800" },
   na_hora: { rotulo: "Na hora", cor: "bg-ouro-100 text-ouro-700" },
-  credito: { rotulo: "Crédito", cor: "bg-violet-50 text-violet-700" },
+  credito: { rotulo: "Crédito usado", cor: "tag-credito-usado bg-violet-50 text-violet-700" },
   aniversario: { rotulo: "Bônus de aniversário", cor: "bg-fuchsia-50 text-fuchsia-800" },
 };
 
 const CONTRIBUICAO_REUNIAO: Record<PresencaReuniao["contribuicao"], { rotulo: string; cor: string } | null> = {
-  credito: { rotulo: "Crédito usado", cor: "bg-violet-50 text-violet-700" },
+  credito: { rotulo: "Crédito usado", cor: "tag-credito-usado bg-violet-50 text-violet-700" },
   dispensada: { rotulo: "Dispensado", cor: "bg-violet-100 text-violet-800" },
-  equipe: { rotulo: "Equipe · isento", cor: "bg-violet-100 text-violet-800" },
+  equipe: { rotulo: "Equipe · isento", cor: "tag-equipe-isento bg-ouro-100 text-ouro-700" },
   pendente: { rotulo: "Sem crédito", cor: "bg-stone-100 text-stone-600" },
   nao_exige: null,
 };
@@ -112,7 +112,7 @@ export function InscricoesDoParticipante({
                 </span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <span className={`chip ${i.papel && i.situacao === "confirmada" ? "tag-equipe-ficha bg-sky-50 text-sky-800" : SITUACAO[i.situacao].cor}`}>{i.papel && i.situacao === "confirmada" ? (i.papel === "mestre" ? "Mestre" : "Guardião") : SITUACAO[i.situacao].rotulo}</span>
-                  {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${i.pagamento === "aniversario" ? "tag-bonus-ficha" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{i.pagamento === "aniversario" && <Gift size={11} strokeWidth={2.3} className="shrink-0" aria-hidden />}{PAGAMENTO[i.pagamento].rotulo}</span>}
+                  {i.temContribuicao && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${i.pagamento === "aniversario" ? "tag-bonus-ficha" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{i.pagamento === "credito" && <Ticket size={11} strokeWidth={2.3} className="shrink-0" aria-hidden />}{i.pagamento === "aniversario" && <Gift size={11} strokeWidth={2.3} className="shrink-0" aria-hidden />}{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </span>
               </span>
               <ChevronRight size={18} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600" />

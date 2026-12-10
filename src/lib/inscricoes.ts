@@ -92,6 +92,8 @@ export type ItemInscricao = {
   temContribuicao: boolean;
   /** Mestre ou guardião escalado neste evento (no lugar de "participante"). */
   papel?: "mestre" | "guardiao" | null;
+  /** Evento em que a pessoa só atuou na escala, sem inscrição própria (não há página de participação nem avaliação). */
+  soEquipe?: boolean;
   passado: boolean;
   /** A própria pessoa ainda pode cancelar: dentro do prazo e sem contribuição confirmada. */
   podeCancelar: boolean;

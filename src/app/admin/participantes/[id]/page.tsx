@@ -273,12 +273,13 @@ export default async function FichaParticipante({ params }: PageProps<"/admin/pa
                 }))}
               >
                     <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className={`text-3xl leading-none font-bold tabular-nums ${credito.saldo.saldo < 0 ? "text-red-700" : "text-mata-800"}`}>{credito.saldo.saldo}</span>
-                      <span className="text-sm font-semibold text-stone-700">{credito.saldo.saldo === 1 ? "crédito de saldo" : "créditos de saldo"}</span>
+                      <span className="text-3xl leading-none font-bold text-mata-800 tabular-nums">{credito.saldo.disponiveis}</span>
+                      <span className="text-sm font-semibold text-stone-700">{credito.saldo.disponiveis === 1 ? "crédito disponível" : "créditos disponíveis"}</span>
                       <span className="text-xs text-stone-500">
-                        {credito.saldo.disponiveis} disponíveis
-                        {credito.saldo.bloqueados > 0 && ` · ${credito.saldo.bloqueados} aguardando pagamento`}
-                        {credito.saldo.debitos > 0 && ` · ${credito.saldo.debitos} sem crédito`}
+                        {[
+                          credito.saldo.bloqueados > 0 ? `${credito.saldo.bloqueados} aguardando pagamento` : null,
+                          credito.saldo.debitos > 0 ? `${credito.saldo.debitos} ${credito.saldo.debitos === 1 ? "participação" : "participações"} sem crédito` : null,
+                        ].filter(Boolean).join(" · ")}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5" role="img" aria-label={`${credito.saldo.disponiveis} créditos disponíveis de ${credito.creditosAtivos.length}`}>

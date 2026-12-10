@@ -89,13 +89,17 @@ const PAGAMENTO: Record<SituacaoPagamento, { rotulo: string; cor: string }> = {
   aniversario: { rotulo: "Bônus de aniversário", cor: "bg-emerald-50 text-emerald-800" },
 };
 
-type FiltroPg = "todos" | "conferir" | "aberto" | "pago" | "isento";
-const FILTROS_PG: { id: FiltroPg; rotulo: string; casa: (p: SituacaoPagamento) => boolean }[] = [
+/** Contribuição feita com crédito de pacote (confirmada com crédito ou paga com pacote). */
+const usouCredito = (p: Pick<ItemParticipanteInscrito, "pagamento" | "usouPacote" | "forma">) => p.pagamento === "credito" || (p.pagamento === "pago" && (!!p.usouPacote || p.forma === "pacote"));
+
+type FiltroPg = "todos" | "conferir" | "aberto" | "pago" | "isento" | "credito";
+const FILTROS_PG: { id: FiltroPg; rotulo: string; casa: (p: ItemParticipanteInscrito) => boolean }[] = [
   { id: "todos", rotulo: "Todos", casa: () => true },
-  { id: "conferir", rotulo: "Para conferir", casa: (p) => p === "informado" },
-  { id: "aberto", rotulo: "Em aberto", casa: (p) => p === "pendente" || p === "na_hora" },
-  { id: "pago", rotulo: "Contribuídos", casa: (p) => p === "pago" },
-  { id: "isento", rotulo: "Isentos", casa: (p) => p === "isento" },
+  { id: "conferir", rotulo: "Para conferir", casa: (p) => p.pagamento === "informado" },
+  { id: "aberto", rotulo: "Em aberto", casa: (p) => p.pagamento === "pendente" || p.pagamento === "na_hora" },
+  { id: "pago", rotulo: "Contribuídos", casa: (p) => p.pagamento === "pago" },
+  { id: "isento", rotulo: "Isentos", casa: (p) => p.pagamento === "isento" },
+  { id: "credito", rotulo: "Usou crédito", casa: usouCredito },
 ];
 
 /** Ações do menu ⋮ do cabeçalho (mobile) que mexem na lista: hoje, abrir o filtro. */
@@ -304,8 +308,9 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
 
   // Resumo das contribuições: conta só quem tem vaga confirmada
   const resumo = useMemo(() => {
-    const r = { conferir: 0, aberto: 0, pago: 0, isento: 0, recebido: 0 };
+    const r = { conferir: 0, aberto: 0, pago: 0, isento: 0, credito: 0, recebido: 0 };
     for (const p of dados.confirmados) {
+      if (usouCredito(p)) r.credito++;
       if (p.pagamento === "informado") r.conferir++;
       else if (p.pagamento === "pendente" || p.pagamento === "na_hora") r.aberto++;
       else if (p.pagamento === "pago") { r.pago++; r.recebido += p.valor ?? 0; }
@@ -313,7 +318,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
     }
     return r;
   }, [dados.confirmados]);
-  const contagem: Record<FiltroPg, number> = { todos: ocupadas, conferir: resumo.conferir, aberto: resumo.aberto, pago: resumo.pago, isento: resumo.isento };
+  const contagem: Record<FiltroPg, number> = { todos: ocupadas, conferir: resumo.conferir, aberto: resumo.aberto, pago: resumo.pago, isento: resumo.isento, credito: resumo.credito };
 
   const papelDe = new Map(equipe.map((e) => [e.id, e.papel]));
   const quantidadeParticipantes = [...dados.confirmados, ...dados.espera].filter((p) => !papelDe.has(p.id)).length;
@@ -330,7 +335,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
   const incluirNaBusca = dados.gerenciar && !financeiro;
   const termo = semAcento(busca.trim());
   const casa = FILTROS_PG.find((f) => f.id === filtro)!.casa;
-  const filtrar = (l: ItemParticipanteInscrito[]) => l.filter((p) => (!dados.temContribuicao || casa(p.pagamento)) && (!termo || semAcento(p.nome).includes(termo)));
+  const filtrar = (l: ItemParticipanteInscrito[]) => l.filter((p) => (!dados.temContribuicao || casa(p)) && (!termo || semAcento(p.nome).includes(termo)));
   const confirmados = filtrar(dados.confirmados);
   const naoConfirmados = termo.replace(/[^a-z]/g, "").length >= 3 && filtro === "todos" && incluirNaBusca
     ? dados.disponiveis.filter((p) => semAcento(p.nome).includes(termo))
@@ -433,7 +438,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
                 Todos
                 <span className={`rounded-full px-1.5 tabular-nums ${filtro === "todos" ? "bg-white/20" : "bg-stone-100 text-stone-500"}`}>{equipe.length ? totalPresentes : contagem.todos}</span>
               </button>}
-              <div className={financeiro ? `inline-flex shrink-0 items-center overflow-hidden rounded-full ring-1 transition ${filtro !== "todos" ? "bg-mata-700 text-white ring-mata-700" : "bg-white text-stone-600 ring-stone-200"}` : "contents"}>
+              <div className={financeiro ? `filtro-financeiro inline-flex shrink-0 items-center overflow-hidden rounded-full ring-1 transition ${filtro !== "todos" ? "bg-mata-700 text-white ring-mata-700" : "bg-white text-stone-600 ring-stone-200"}` : "contents"}>
                 <button
                 type="button"
                 onClick={() => setFiltroAberto((v) => !v)}
@@ -753,7 +758,7 @@ function Linha({
         </span>
         {/* Financeiro: a tag da situação embaixo do nome, um pouco menor */}
         {financeiro && temContribuicao && (
-          <span className={`chip ${pagamentoOk ? "tag-pagamento-ok" : "tag-pagamento-pendente"} ${p.pagamento === "isento" ? "tag-isento" : ""} mt-0.5 gap-0.5 px-2 py-px text-[11px] ${pg.cor}`} title={p.pagamento === "pago" && p.usouPacote ? "Pago com pacote" : pg.rotulo}>
+          <span className={`chip ${p.pagamento === "credito" ? "tag-credito-usado" : pagamentoOk ? "tag-pagamento-ok" : "tag-pagamento-pendente"} ${p.pagamento === "isento" ? "tag-isento" : ""} mt-0.5 gap-0.5 px-2 py-px text-[11px] ${pg.cor}`} title={p.pagamento === "pago" && p.usouPacote ? "Pago com pacote" : pg.rotulo}>
             <IconeStatusContribuicao situacao={p.pagamento} />{p.pagamento === "pago" && <Check size={11} className="shrink-0" />}{p.pagamento === "credito" ? <Ticket size={11} className="shrink-0" aria-hidden /> : p.pagamento === "aniversario" ? <Gift size={11} className="shrink-0" aria-hidden /> : null}{conferir && <Receipt size={11} className="shrink-0" />}{p.pagamento === "credito" ? "Crédito de pacote" : pg.rotulo}
           </span>
         )}

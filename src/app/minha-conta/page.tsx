@@ -14,6 +14,7 @@ import { limiteCessao } from "@/lib/creditos-regras";
 import { mapaUsuarios } from "@/lib/usuarios";
 import { dataCurta, dataPorExtenso, formatarIdRitual } from "@/lib/format";
 import { inscricoesComEventos, type ItemInscricao } from "@/lib/inscricoes";
+import { participacoesNaEquipe } from "@/lib/guarnicao";
 import { Avatar } from "@/components/Avatar";
 import { CabecalhoPublico } from "@/components/publico/CabecalhoPublico";
 import { RodapePublico } from "@/components/publico/RodapePublico";
@@ -77,7 +78,17 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
 
   const proximos = itens.filter((i) => !i.passado && i.situacao !== "cancelada")
     .sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
-  const historico = itens.filter((i) => i.passado && i.situacao === "confirmada");
+  // Eventos em que atuou como mestre ou guardião, mesmo sem inscrição própria, entram no histórico
+  const naEquipe: ItemInscricao[] = aba === "proximos"
+    ? (await participacoesNaEquipe(u.id, new Set(itens.map((i) => i.eventoId))).catch(() => [])).filter((p) => p.passado).map((p) => ({
+        inscricaoId: p.candidaturaId, eventoId: p.eventoId, titulo: p.titulo, capa: p.capa, data: p.data, hora: p.hora, ritualNumero: p.ritualNumero,
+        situacao: "confirmada" as const, pagamento: "isento" as const, forma: null, valor: null, comprovante: null, inscritoEm: "", informadoEm: null, pagoEm: null,
+        temContribuicao: false, papel: p.papel, soEquipe: true, passado: true, podeCancelar: false,
+        url: p.reuniao ? `/eventos/${p.eventoId}` : p.ritualNumero ? `/ritual/${p.ritualNumero}` : `/eventos/${p.eventoId}`,
+      }))
+    : [];
+  const historico = [...itens.filter((i) => i.passado && i.situacao === "confirmada"), ...naEquipe]
+    .sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
   // O botão "Deixe sua avaliação" só aparece onde ainda não há avaliação
   const avaliadas = aba === "proximos" ? await inscricoesAvaliadas(historico.map((i) => i.inscricaoId)).catch(() => new Set<string>()) : new Set<string>();
 
@@ -141,7 +152,7 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
               <h2 id="titulo-historico" className="mb-4 flex items-center gap-2 text-lg font-semibold tracking-tight text-stone-900">
                 <History size={19} className="text-mata-700" aria-hidden /> Histórico de participações
               </h2>
-              <Lista vazio="Nenhum ritual no seu histórico ainda." itens={historico} mostrarPagamento={false} historico avaliadas={avaliadas} />
+              <Lista vazio="Nenhum ritual no seu histórico ainda." itens={historico} mostrarPagamento={false} historico avaliadas={avaliadas} sexo={u.sexo} />
             </section>
           </>
         )}
@@ -156,7 +167,7 @@ export default async function MinhaContaPage({ searchParams }: PageProps<"/minha
   );
 }
 
-function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = false, ocultarSituacao = false, avaliadas, titulo }: { itens: ItemInscricao[]; vazio: string; mostrarPagamento: boolean; cancelar?: boolean; historico?: boolean; ocultarSituacao?: boolean; avaliadas?: Set<string>; titulo?: { id: string; texto: string } }) {
+function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = false, ocultarSituacao = false, avaliadas, titulo, sexo }: { itens: ItemInscricao[]; vazio: string; mostrarPagamento: boolean; cancelar?: boolean; historico?: boolean; ocultarSituacao?: boolean; avaliadas?: Set<string>; sexo?: "masculino" | "feminino" | null; titulo?: { id: string; texto: string } }) {
   // Com título, a lista toda fica num único card: o título no topo e as inscrições separadas por uma linha
   const tituloNoCard = titulo && <h2 id={titulo.id} className="mb-4 text-lg font-semibold tracking-tight text-stone-900">{titulo.texto}</h2>;
   if (!itens.length) {
@@ -168,17 +179,17 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
     <ul className={titulo ? "divide-y divide-stone-100" : "space-y-2.5"}>
       {itens.map((i) => (
         <li key={i.inscricaoId} className={titulo ? "py-4 first:pt-0 last:pb-0" : `cartao !p-4 ${historico ? "relative transition-shadow hover:shadow-md" : ""}`}>
-          {historico && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="mb-2 block text-base font-semibold leading-snug text-stone-900 transition-colors hover:text-mata-700 after:absolute after:inset-0 after:content-[''] sm:hidden">{i.titulo}</Link>}
+          {historico && <Link href={i.soEquipe ? i.url : `/minha-conta/participacao/${i.inscricaoId}`} className="mb-2 block text-base font-semibold leading-snug text-stone-900 transition-colors hover:text-mata-700 after:absolute after:inset-0 after:content-[''] sm:hidden">{i.titulo}</Link>}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-              <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200 sm:h-28 sm:w-28 sm:rounded-2xl" aria-hidden tabIndex={-1}>
+              <Link href={historico && !i.soEquipe ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mata-900 ring-1 ring-stone-200 sm:h-28 sm:w-28 sm:rounded-2xl" aria-hidden tabIndex={-1}>
                 {i.capa && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={urlImagem(i.capa, 320)} width={112} height={112} loading="lazy" decoding="async" alt="" className="h-full w-full object-cover" />
                 )}
               </Link>
               <div className="min-w-0">
-                <Link href={historico ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className={`font-semibold text-stone-900 transition-colors hover:text-mata-700 sm:text-xl ${historico ? "hidden after:absolute after:inset-0 after:content-[''] sm:inline" : ""}`}>{i.titulo}</Link>
+                <Link href={historico && !i.soEquipe ? `/minha-conta/participacao/${i.inscricaoId}` : i.url} className={`font-semibold text-stone-900 transition-colors hover:text-mata-700 sm:text-xl ${historico ? "hidden after:absolute after:inset-0 after:content-[''] sm:inline" : ""}`}>{i.titulo}</Link>
                 <p className="mt-0.5 text-sm text-stone-600 sm:mt-1 sm:text-base">{dataPorExtenso(i.data)}</p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs font-medium text-stone-500 sm:mt-1 sm:text-sm">
                   {i.ritualNumero && (historico
@@ -187,7 +198,9 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
                   {i.ritualNumero && <span aria-hidden>·</span>}
                   <span>{dataCurta(i.data).slice(-4)}</span><span aria-hidden>·</span><span>{i.hora}</span>
                 </p>
-                {!ocultarSituacao && <div className="mt-2"><span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span></div>}
+                {!ocultarSituacao && <div className="mt-2">{i.papel
+                  ? <span className={`chip ${i.papel === "mestre" ? "bg-ouro-100 text-ouro-700" : "bg-violet-100 text-violet-800"}`}>{i.papel === "mestre" ? "Mestre" : sexo === "feminino" ? "Guardiã" : "Guardião"}</span>
+                  : <span className={`chip ${SITUACAO[i.situacao].cor}`}>{SITUACAO[i.situacao].rotulo}</span>}</div>}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden">
                   {mostrarPagamento && i.temContribuicao && i.pagamento !== "credito" && <span className={`chip gap-1 ${i.pagamento === "isento" ? "tag-isento" : ""} ${PAGAMENTO[i.pagamento].cor}`}><IconeStatusContribuicao situacao={i.pagamento} />{PAGAMENTO[i.pagamento].rotulo}</span>}
                 </div>
@@ -199,7 +212,7 @@ function Lista({ itens, vazio, mostrarPagamento, cancelar = false, historico = f
               )}
             </div>
           </div>
-          {historico && !avaliadas?.has(i.inscricaoId) && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="relative z-10 mt-3 ml-auto flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold btn-avaliacao sm:w-fit"><Star size={17} strokeWidth={2.4} /> Deixe sua avaliação</Link>}
+          {historico && !i.soEquipe && !avaliadas?.has(i.inscricaoId) && <Link href={`/minha-conta/participacao/${i.inscricaoId}`} className="relative z-10 mt-3 ml-auto flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold btn-avaliacao sm:w-fit"><Star size={17} strokeWidth={2.4} /> Deixe sua avaliação</Link>}
           {((mostrarPagamento && i.temContribuicao) || (cancelar && i.podeCancelar)) && (
             <div className="mt-3 flex flex-col items-stretch gap-2 text-sm text-stone-500">
               {mostrarPagamento && i.temContribuicao && i.pagamento === "credito" && (
