@@ -3108,3 +3108,9 @@ html[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-admin.evento-dat
 }
 html[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-destaque > * { color: #f3dfa6 !important; }
 html[data-tema-ivas="escuro"] .cartao-evento-admin .evento-data-destaque > span:last-child { border-top-color: rgb(243 223 166 / 0.25) !important; }
+
+/* Modais de dosagem/inscrição no celular: rolagem sem barra visível */
+@media (max-width: 639px) {
+  .modal-inscricao-painel, .modal-inscricao-painel * { scrollbar-width: none; }
+  .modal-inscricao-painel::-webkit-scrollbar, .modal-inscricao-painel *::-webkit-scrollbar { display: none; }
+}

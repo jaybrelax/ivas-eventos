@@ -65,7 +65,12 @@ export function ConsumoMedicina({ pessoas, embutido = false }: { pessoas: Consum
           <ol className="mt-5 space-y-2.5 sm:mt-3">
             {com.map((p, indice) => {
               const atraso = Math.min(indice, 10) * 55;
+              // Mesmo total divide a posição (empate)
+              let posicao = 1;
+              for (let k = indice; k > 0 && com[k - 1].total === p.total; k--) posicao = k;
+              if (indice > 0 && com[indice - 1].total !== p.total) posicao = indice + 1;
               return <li key={p.id} className="consumo-pessoa flex items-center gap-2.5" style={{ animationDelay: `${atraso}ms` }}>
+                <span className={`consumo-posicao w-6 shrink-0 text-right text-sm font-bold tabular-nums ${posicao === 1 ? "text-ouro-600" : "text-stone-400"}`} aria-label={`${posicao}º lugar`}>{posicao}°</span>
                 <Avatar nome={p.nome} foto={p.foto} tamanho={42} className="consumo-avatar ring-0" />
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex items-baseline justify-between gap-2">
