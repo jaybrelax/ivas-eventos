@@ -527,7 +527,7 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
           {tipo?.conta_como_ritual && (
             <Bloco id="evento-contribuicao" titulo="Contribuição do ritual" sub="Por padrão vale o valor das Configurações. Altere só se este ritual for diferente." icone={Ticket}>
               <input type="hidden" name="contribuicao_modo" value={modoContribuicao} />
-              <div role="radiogroup" aria-label="Contribuição do ritual" className="grid gap-2 sm:grid-cols-3">
+              <div role="radiogroup" aria-label="Contribuição do ritual" className="grid gap-2">
                 {([
                   ["padrao", "Valor padrão", valorPadrao != null && valorPadrao > 0 ? `R$ ${valorPadrao.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : "Ainda não definido"],
                   ["proprio", "Outro valor", "Só para este ritual"],

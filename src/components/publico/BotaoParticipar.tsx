@@ -157,7 +157,9 @@ export function BotaoParticipar({
     sticky: "h-11 gap-2 rounded-xl px-4 text-sm",
   }[variante];
 
-  const rotuloBotao = rotuloFixo && !minhaInscricao ? rotuloFixo : variante === "sticky"
+  // Entrada franca (valor próprio zerado): o botão avisa que não há contribuição
+  const entradaFranca = ehRitual && valorContribuicao === 0;
+  const rotuloBotao = entradaFranca && !minhaInscricao ? "Garantir minha vaga (grátis)" : rotuloFixo && !minhaInscricao ? rotuloFixo : variante === "sticky"
     ? (minhaInscricao?.situacao === "confirmada" ? "Confirmado" : minhaInscricao?.situacao === "espera" ? "Na espera" : "Participar")
     : minhaInscricao?.situacao === "confirmada"
       ? "Inscrição confirmada"
