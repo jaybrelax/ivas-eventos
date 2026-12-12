@@ -437,7 +437,7 @@ export async function aplicarEmInscricoesFuturas(usuarioId: string, porId: strin
   const futuras = abertas
     .flatMap((i) => {
       const e = eventoPorId.get(i.evento_id);
-      return e && debitaCreditoRitual(tipoPorId.get(e.tipo_id)) && !equipeEscaladaNoRitual(e, i.usuario_id) && inicioDe(e).getTime() > Date.now() ? [{ i, inicio: inicioDe(e).getTime() }] : [];
+      return e && debitaCreditoRitual(tipoPorId.get(e.tipo_id), e) && !equipeEscaladaNoRitual(e, i.usuario_id) && inicioDe(e).getTime() > Date.now() ? [{ i, inicio: inicioDe(e).getTime() }] : [];
     })
     .sort((a, b) => a.inicio - b.inicio);
   let aplicados = 0;
@@ -592,7 +592,7 @@ async function debitosDeInscricao(ids: string[] | null): Promise<DebitoItem[]> {
       const e = eventoPorId.get(i.evento_id);
       const tipo = e ? tipoPorId.get(e.tipo_id) : undefined;
       // Mestre/guardião escalado no ritual é isento: não vira débito
-      if (!e || equipeEscaladaNoRitual(e, i.usuario_id) || !ehDebito(i, debitaCreditoRitual(tipo), inicioDe(e).getTime(), agora)) return [];
+      if (!e || equipeEscaladaNoRitual(e, i.usuario_id) || !ehDebito(i, debitaCreditoRitual(tipo, e), inicioDe(e).getTime(), agora)) return [];
       return [{
         inscricaoId: i.$id, usuarioId: i.usuario_id, eventoId: e.$id, titulo: e.titulo, data: e.data, hora: e.hora_inicio,
         ritualNumero: tipo?.conta_como_ritual ? e.ritual_numero_geral : null, pagamento: i.pagamento, origem: "inscricao",

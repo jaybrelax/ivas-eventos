@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { valorDoEvento } from "@/lib/pagamento-regras";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CalendarDays, ChevronRight, CircleDollarSign, Clock, Crown, ExternalLink, Hash, MapPin, Pencil, Shield } from "lucide-react";
 import { CabecalhoAba } from "./CabecalhoAba";
@@ -70,7 +71,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
     const tipoLeitura = tipos.find((t) => t.$id === evento.tipo_id);
     const [guardioesIds, dados] = await Promise.all([
       guardioesDoEvento(evento),
-      dadosParticipantes(evento, tipoLeitura, instituto.valor_contribuicao, false, undefined, false, null, acessoLeitura),
+      dadosParticipantes(evento, tipoLeitura, valorDoEvento(evento, instituto.valor_contribuicao), false, undefined, false, null, acessoLeitura),
     ]);
     const equipePorId = new Map(equipe.filter((p) => !p.mock).map((p) => [p.$id, p]));
     const membrosPresenca = (ids: string[], papel: "mestre" | "guardiao") => ids.flatMap((memberId) => {
@@ -117,7 +118,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
   const [guarnicao, reuniao, participantes, guardioesDoRitual] = await Promise.all([
     temGuarnicao(tipo) ? dadosGuarnicao(evento, u, gerenciar) : null,
     reuniaoTipo ? dadosReuniao(evento, u.id, true) : null,
-    dadosParticipantes(evento, tipo, instituto.valor_contribuicao, gerenciar, { estado: instituto.estado, cidade: instituto.cidade }, podeIsentarContribuicao(u, evento) || gestaoGuardiao, pix.find((c) => c.padrao) ?? pix[0] ?? null),
+    dadosParticipantes(evento, tipo, valorDoEvento(evento, instituto.valor_contribuicao), gerenciar, { estado: instituto.estado, cidade: instituto.cidade }, podeIsentarContribuicao(u, evento) || gestaoGuardiao, pix.find((c) => c.padrao) ?? pix[0] ?? null),
     gerenciar ? [] : guardioesDoEvento(evento),
   ]);
   // A Central é liberada para a gestão do ritual e para mestres/guardiões do evento conforme as regras próprias.

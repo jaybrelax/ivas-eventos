@@ -10,7 +10,7 @@ import { conferirImagem } from "@/lib/imagem";
 import { anexarComprovantePagamento, cancelarInscricao, contribuirNaHora, informarPagamento, inscrever, validarAnexoComprovante, validarInscricaoParaPagamento, type Resultado } from "@/lib/inscricoes";
 import { usarBonusAniversario } from "@/lib/bonus-aniversario";
 import { usarCreditoNaInscricao } from "@/lib/creditos";
-import { lerValor } from "@/lib/pagamento-regras";
+import { entradaFranca, lerValor, valorDoEvento } from "@/lib/pagamento-regras";
 import { ingressarReuniao } from "@/lib/guarnicao";
 import { dispararWebhooksAtivos, payloadParaInscricao } from "@/lib/webhooks";
 import { preservarResultadoComWebhook, tentarWebhookSemBloquear } from "@/lib/webhooks-regras";
@@ -90,7 +90,8 @@ export async function informarPagamentoAction(eventoId: string, inscricaoId: str
   const valida = await validarInscricaoParaPagamento(inscricaoId, u.id, eventoId);
   if ("erro" in valida) return valida;
   // O valor vem da configuração do Instituto, não do navegador: o participante não escolhe quanto "pagou".
-  const lido = lerValor((await getInstituto()).valor_contribuicao);
+  if (entradaFranca(evento)) return { erro: "A entrada neste ritual é franca: não há contribuição a informar." };
+  const lido = lerValor(valorDoEvento(evento, (await getInstituto()).valor_contribuicao));
   if ("erro" in lido || lido.valor === null) return { erro: "A coordenação ainda não configurou o valor da contribuição." };
   const valor = lido.valor;
 
@@ -134,7 +135,8 @@ export async function anexarComprovanteAction(eventoId: string, inscricaoId: str
   if (invalida) return { erro: invalida };
   let valor: number | null = valida.inscricao.pagamento === "informado" ? valida.inscricao.valor : null;
   if (valida.inscricao.pagamento !== "informado") {
-    const lido = lerValor((await getInstituto()).valor_contribuicao);
+    if (entradaFranca(evento)) return { erro: "A entrada neste ritual é franca: não há contribuição a informar." };
+    const lido = lerValor(valorDoEvento(evento, (await getInstituto()).valor_contribuicao));
     if ("erro" in lido || lido.valor === null) return { erro: "A coordenação ainda não configurou o valor da contribuição." };
     valor = lido.valor;
   }

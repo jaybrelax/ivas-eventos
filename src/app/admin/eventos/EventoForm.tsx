@@ -31,7 +31,7 @@ type Props = {
   /** Lista de participantes (incluir, retirar, pagamento), mostrada dentro do grupo Participantes. */
   participantes?: React.ReactNode;
   /** Textos fixos de Configurações › Informações, que aparecem na página de todo ritual. */
-  informacoes?: Pick<Instituto, "info_rituais" | "info_contribuicao">;
+  informacoes?: Pick<Instituto, "info_rituais" | "info_contribuicao" | "valor_contribuicao">;
   podeConfigurar?: boolean;
   /** Há chave da OpenAI cadastrada: libera o botão “Gerar com IA” da capa. */
   iaPronta?: boolean;
@@ -135,6 +135,10 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
   const idRitual = formatarIdRitual(evento?.ritual_numero_geral ?? null, evento?.ritual_ano ?? null, evento?.ritual_numero_ano ?? null);
   const [destaque, setDestaque] = useState(evento?.destaque ?? false);
   const [banner, setBanner] = useState(evento?.mostrar_banner ?? true);
+  const valorPadrao = informacoes?.valor_contribuicao ?? null;
+  const [modoContribuicao, setModoContribuicao] = useState<"padrao" | "proprio" | "franca">(
+    evento?.valor_contribuicao === 0 ? "franca" : typeof evento?.valor_contribuicao === "number" ? "proprio" : "padrao",
+  );
   const { local: capaLocal, erro: erroCapa, otimizando, escolher, limpar } = useImagem("capa");
   const [removerCapa, setRemoverCapa] = useState(false);
   const [arrastando, setArrastando] = useState(false);
@@ -518,6 +522,31 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
               )}
               {renumerar}
             </BlocoRecolhivel>
+          )}
+
+          {tipo?.conta_como_ritual && (
+            <Bloco id="evento-contribuicao" titulo="Contribuição do ritual" sub="Por padrão vale o valor das Configurações. Altere só se este ritual for diferente." icone={Ticket}>
+              <input type="hidden" name="contribuicao_modo" value={modoContribuicao} />
+              <div role="radiogroup" aria-label="Contribuição do ritual" className="grid gap-2 sm:grid-cols-3">
+                {([
+                  ["padrao", "Valor padrão", valorPadrao != null && valorPadrao > 0 ? `R$ ${valorPadrao.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : "Ainda não definido"],
+                  ["proprio", "Outro valor", "Só para este ritual"],
+                  ["franca", "Entrada franca", "Sem contribuição"],
+                ] as const).map(([valor, rotulo, nota]) => (
+                  <label key={valor} className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 ${modoContribuicao === valor ? "border-mata-600 bg-mata-50" : "border-stone-200 bg-white"}`}>
+                    <input type="radio" name="contribuicao_escolha" checked={modoContribuicao === valor} onChange={() => setModoContribuicao(valor)} className="mt-0.5 h-4 w-4 shrink-0 accent-mata-700" />
+                    <span><span className="block text-sm font-semibold text-stone-900">{rotulo}</span><span className="mt-0.5 block text-xs text-stone-500">{nota}</span></span>
+                  </label>
+                ))}
+              </div>
+              {modoContribuicao === "proprio" && (
+                <div className="max-w-xs">
+                  <label className="rotulo" htmlFor="valor-contribuicao-evento">Valor da contribuição (R$)</label>
+                  <input id="valor-contribuicao-evento" name="valor_contribuicao" inputMode="decimal" defaultValue={evento?.valor_contribuicao ? String(evento.valor_contribuicao).replace(".", ",") : ""} placeholder="150,00" className="campo" />
+                </div>
+              )}
+              {modoContribuicao === "franca" && <p className="text-[13px] text-stone-500">A inscrição não pede contribuição, não usa crédito de pacote nem bônus de aniversário, e a aba Financeiro fica oculta.</p>}
+            </Bloco>
           )}
 
           {tipo?.conta_como_ritual && informacoes && (

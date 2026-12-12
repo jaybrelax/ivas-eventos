@@ -1,4 +1,5 @@
 import "server-only";
+import { entradaFranca } from "@/lib/pagamento-regras";
 import {
   aceitaParticipantes, inicioDe, inscricoesDoEvento, prazoCancelamento, todasInscricoesAtivas, vagasParticipantesDe,
 } from "@/lib/inscricoes";
@@ -121,6 +122,6 @@ export async function dadosParticipantes(
     dosesEquipe: verDosagens ? lerDosesEquipe(evento.doses_equipe) : {},
     valorContribuicao: verFinanceiro ? valorContribuicao : null,
     localPadrao: localPadrao?.estado && localPadrao.cidade ? { estado: localPadrao.estado, cidade: localPadrao.cidade } : null,
-    temContribuicao: !!tipo?.conta_como_ritual,
+    temContribuicao: !!tipo?.conta_como_ritual && !entradaFranca(evento),
   };
 }

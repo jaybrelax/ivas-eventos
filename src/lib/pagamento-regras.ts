@@ -83,3 +83,15 @@ function validar(n: number): { valor: number } | { erro: string } {
   if (n > VALOR_MAXIMO) return { erro: `O valor não pode passar de R$ ${VALOR_MAXIMO.toLocaleString("pt-BR")}. Confira os números.` };
   return { valor: Math.round(n * 100) / 100 };
 }
+
+/** Valor da contribuição de um ritual: o próprio do evento (0 = entrada franca) ou, sem ele, o padrão das Configurações. */
+export function valorDoEvento(evento: { valor_contribuicao?: number | null } | null | undefined, padrao: number | null | undefined): number | null {
+  const proprio = evento?.valor_contribuicao;
+  if (typeof proprio === "number" && Number.isFinite(proprio) && proprio >= 0) return proprio;
+  return typeof padrao === "number" ? padrao : null;
+}
+
+/** Entrada franca: o ritual tem valor próprio zerado e não pede contribuição. */
+export function entradaFranca(evento: { valor_contribuicao?: number | null } | null | undefined): boolean {
+  return evento?.valor_contribuicao === 0;
+}

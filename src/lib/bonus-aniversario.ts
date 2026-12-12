@@ -47,7 +47,7 @@ async function bonusDoAno(usuarioId: string, ano: number) {
 }
 
 function elegivel(nascimento: string | null | undefined, evento: Evento, tipo: TipoEvento | undefined, dataHoje = hoje()) {
-  return podeUsarBonusAniversario({ nascimento, dataEvento: evento.data, hoje: dataHoje, ritualElegivel: consomeCredito(tipo) });
+  return podeUsarBonusAniversario({ nascimento, dataEvento: evento.data, hoje: dataHoje, ritualElegivel: consomeCredito(tipo) && evento.valor_contribuicao !== 0 });
 }
 
 /** Dados mínimos para renderizar a opção no ritual, sem criar um registro de bônus prematuramente. */

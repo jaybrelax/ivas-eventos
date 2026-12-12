@@ -6,6 +6,7 @@ import { DB_ID, TABLES, WHATSAPP_ROW_ID } from "./config";
 import { getInstituto, listarTipos } from "./data";
 import { dataPorExtenso } from "./format";
 import { SITE_URL } from "./site";
+import { valorDoEvento } from "./pagamento-regras";
 import { prefsDe } from "./usuarios";
 import { enviarTexto, enviarTextoPara, getConfigWhatsApp, normalizarNumero } from "./whatsapp";
 import { lerModelosWhatsApp, preencherModelo, type GatilhoWhatsApp, type ModelosWhatsApp } from "./whatsapp-modelos";
@@ -132,7 +133,7 @@ export async function valoresDaInscricao(evento: Evento, usuarioId: string): Pro
     import("./creditos").then((m) => m.saldoDoUsuario(usuarioId)).then((s) => s.disponiveis).catch(() => null),
   ]);
   const situacao: SituacaoPagamento = inscricao?.pagamento ?? "pendente";
-  const numero = typeof inscricao?.valor === "number" && inscricao.valor > 0 ? inscricao.valor : instituto?.valor_contribuicao ?? null;
+  const numero = typeof inscricao?.valor === "number" && inscricao.valor > 0 ? inscricao.valor : valorDoEvento(evento, instituto?.valor_contribuicao);
   const valor = typeof numero === "number" && numero > 0 ? BRL.format(numero) : "";
   const forma = situacao === "credito" ? "pacote" : inscricao?.forma_pagamento ?? null;
   const pix = chaves.find((c) => c.padrao) ?? chaves[0];

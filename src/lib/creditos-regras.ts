@@ -37,8 +37,12 @@ export function equipeEscaladaNoRitual(evento: { mestres?: string[] | null; guar
   return null;
 }
 
-/** Ritual com guarnição que debita 1 crédito de quem participa. Ligado quando o tipo não definiu. */
-export function debitaCreditoRitual(tipo: TipoParaCredito | null | undefined): boolean {
+/**
+ * Ritual com guarnição que debita 1 crédito de quem participa. Ligado quando o tipo não definiu.
+ * Com o evento, a entrada franca (valor próprio zerado) também não debita.
+ */
+export function debitaCreditoRitual(tipo: TipoParaCredito | null | undefined, evento?: { valor_contribuicao?: number | null } | null): boolean {
+  if (evento?.valor_contribuicao === 0) return false;
   return consomeCredito(tipo) && (tipo!.contribuicao_ritual ?? true);
 }
 

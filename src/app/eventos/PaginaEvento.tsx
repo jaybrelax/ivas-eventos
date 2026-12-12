@@ -8,6 +8,7 @@ import { getUsuario, pode } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { saldoDoUsuario } from "@/lib/creditos";
 import { equipeEscaladaNoRitual } from "@/lib/creditos-regras";
+import { entradaFranca, valorDoEvento } from "@/lib/pagamento-regras";
 import { bonusAniversarioDisponivel } from "@/lib/bonus-aniversario";
 import {
   aceitaParticipantes, HORAS_LIMITE_CANCELAMENTO, inicioDe, inscricoesDoEvento,
@@ -203,13 +204,13 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
     minhaInscricao,
     podeCancelar,
     prazoTexto,
-    valorContribuicao: instituto.valor_contribuicao,
+    valorContribuicao: valorDoEvento(evento, instituto.valor_contribuicao),
     creditos: saldoCreditos ? { disponiveis: saldoCreditos.disponiveis, saldo: saldoCreditos.saldo } : null,
     bonusAniversario: bonusAniversario.disponivel ? { disponivel: true, mesNome: bonusAniversario.mesNome } : null,
     // Mestre/guardião escalado neste ritual: o botão mostra "escalado" e não há cobrança
     escalado: ritual && usuario ? equipeEscaladaNoRitual(evento, usuario.id) : null,
   };
-  const temContribuicao = ritual && !!instituto.info_contribuicao?.trim();
+  const temContribuicao = ritual && !entradaFranca(evento) && !!instituto.info_contribuicao?.trim();
 
   const etiquetaTipo = tipo && (
     <span className="inline-flex min-w-0 max-w-[56%] items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 ring-inset backdrop-blur-md max-md:bg-[#21192e]/55 max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl md:max-w-none">

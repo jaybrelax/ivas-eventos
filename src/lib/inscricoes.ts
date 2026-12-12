@@ -10,7 +10,7 @@ import { hoje } from "./format";
 import { HORAS_LIMITE_CANCELAMENTO, inicioDe, prazoCancelamento } from "./guarnicao";
 import { urlPublicaEvento } from "./links";
 import { registrarHistorico, type AcaoHistorico } from "./historico-inscricoes";
-import { participantePodeAnexarComprovante, participantePodeInformar, transicaoPermitida, type DestinoCoordenacao } from "./pagamento-regras";
+import { entradaFranca, participantePodeAnexarComprovante, participantePodeInformar, transicaoPermitida, type DestinoCoordenacao } from "./pagamento-regras";
 import type { Evento, FormaPagamento, Inscricao, SituacaoInscricao, SituacaoPagamento, TipoEvento } from "./types";
 import { arquivos } from "./arquivos";
 
@@ -90,6 +90,8 @@ export type ItemInscricao = {
   informadoEm: string | null;
   pagoEm: string | null;
   temContribuicao: boolean;
+  /** Ritual com entrada franca (valor próprio zerado): não há contribuição. */
+  entradaFranca?: boolean;
   /** Mestre ou guardião escalado neste evento (no lugar de "participante"). */
   papel?: "mestre" | "guardiao" | null;
   /** Evento em que a pessoa só atuou na escala, sem inscrição própria (não há página de participação nem avaliação). */
@@ -129,7 +131,8 @@ export async function inscricoesComEventos(usuarioId: string): Promise<ItemInscr
         inscritoEm: i.$createdAt,
         informadoEm: i.informado_em,
         pagoEm: i.pago_em,
-        temContribuicao: !!tipo?.conta_como_ritual,
+        temContribuicao: !!tipo?.conta_como_ritual && !entradaFranca(e),
+        entradaFranca: !!tipo?.conta_como_ritual && entradaFranca(e),
         papel: equipeEscaladaNoRitual(e, usuarioId),
         passado: e.data < hj,
         podeCancelar: i.pagamento !== "pago" && Date.now() <= prazoCancelamento(e).getTime(),
@@ -171,7 +174,7 @@ async function ajustarCreditos(eventoId: string, promovidas: Inscricao[], rebaix
     const evento = await getEvento(eventoId);
     if (!evento) return;
     const tipo = (await listarTipos()).find((t) => t.$id === evento.tipo_id);
-    if (!debitaCreditoRitual(tipo)) return;
+    if (!debitaCreditoRitual(tipo, evento)) return;
     for (const insc of rebaixadas) if (insc.credito_id) await devolverCredito(insc, alteradoPor ?? insc.usuario_id);
     for (const insc of promovidas) {
       // No mês do aniversário, a pessoa escolhe entre o bônus e o pacote no modal.

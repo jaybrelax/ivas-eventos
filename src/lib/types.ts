@@ -101,6 +101,8 @@ export type Evento = {
   guardioes_escalados_reuniao?: string[] | null;
   /** Reunião: debita 1 crédito de quem participar. null = segue o padrão do tipo. */
   exige_contribuicao?: boolean | null;
+  /** Ritual: valor próprio da contribuição (R$). null = usa o padrão das Configurações; 0 = entrada franca. */
+  valor_contribuicao?: number | null;
   /** Doses da equipe, por pessoa (JSON, ver src/lib/doses.ts). */
   doses_equipe?: string | null;
   vagas_guardioes: number | null; // vagas masculinas (padrão 2)

@@ -13,6 +13,7 @@ import { devolverCreditosDoEvento } from "@/lib/creditos";
 import { getEvento, listarTags, listarTipos } from "@/lib/data";
 import { conferirImagem } from "@/lib/imagem";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
+import { lerValor } from "@/lib/pagamento-regras";
 import { listarEquipe } from "@/lib/usuarios";
 import type { Pessoa } from "@/lib/types";
 import { comNumeracao, isConflito } from "@/lib/ritual";
@@ -83,8 +84,23 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
   // só é lido quando algum dos dois blocos (que o exibem) estava presente no formulário.
   const mostrouToggleAbertas = tipo.conta_como_ritual || aceitaParticipantes;
   const toggleAbertas = mostrouToggleAbertas ? { candidaturas_abertas: form.get("candidaturas_abertas") === "on" } : {};
+  // Contribuição própria do ritual: "padrao" = null (segue as Configurações), "franca" = 0, "proprio" = valor digitado.
+  let contribuicao: { valor_contribuicao: number | null } | Record<string, never> = {};
+  if (tipo.conta_como_ritual && form.has("contribuicao_modo")) {
+    const modo = String(form.get("contribuicao_modo"));
+    let valor: number | null = null;
+    if (modo === "franca") valor = 0;
+    else if (modo === "proprio") {
+      const lido = lerValor(form.get("valor_contribuicao"));
+      if ("erro" in lido) return { erro: lido.erro };
+      if (lido.valor === null) return { erro: "Informe o valor da contribuição deste ritual ou escolha outra opção." };
+      valor = lido.valor;
+    }
+    contribuicao = { valor_contribuicao: valor };
+  }
   const dados = {
     ...guarnicao,
+    ...contribuicao,
     ...participantes,
     ...toggleAbertas,
     titulo: d.titulo,
@@ -107,6 +123,10 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
   const base = { databaseId: DB_ID, tableId: TABLES.eventos };
   const atual = id ? await getEvento(id) : null;
   if (id && !atual) return { erro: "Evento não encontrado" };
+  // "Valor padrão" (null) só é gravado se a linha já tem a coluna: evita erro antes da migração do banco.
+  if (!(dados as { valor_contribuicao?: number | null }).valor_contribuicao && (dados as { valor_contribuicao?: number | null }).valor_contribuicao !== 0 && !(atual && "valor_contribuicao" in atual)) {
+    delete (dados as { valor_contribuicao?: number | null }).valor_contribuicao;
+  }
 
   if (tipo.fechado_guardioes && atual) {
     const selecionados = new Set(dados.guardioes_escalados_reuniao ?? []);

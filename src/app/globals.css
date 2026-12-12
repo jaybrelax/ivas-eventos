@@ -3144,15 +3144,14 @@ html[data-tema-ivas="escuro"] .tag-credito-usado.tag-credito-usado { background-
 html[data-tema-ivas="escuro"] .filtro-financeiro.filtro-financeiro { box-shadow: none !important; --tw-ring-color: transparent !important; --tw-ring-shadow: 0 0 transparent !important; border-color: transparent !important; }
 
 /* Financeiro: tags de contribuição discretas, fundo quase transparente e só o tom predominante */
-.tag-fin.tag-fin { --fin: #6b7280; --fin-texto: #4b5563; background-color: color-mix(in srgb, var(--fin) 11%, transparent) !important; color: var(--fin-texto) !important; border-color: transparent !important; box-shadow: none !important; --tw-ring-color: transparent !important; }
+.tag-fin.tag-fin { --fin: #6b7280; --fin-texto: #4b5563; background-color: color-mix(in srgb, var(--fin) 6.6%, transparent) !important; color: var(--fin-texto) !important; border-color: transparent !important; box-shadow: none !important; --tw-ring-color: transparent !important; }
 .tag-fin.tag-fin svg { color: currentColor !important; }
-.tag-fin.tag-fin { opacity: 0.6; }
 .tag-fin.tag-fin[data-pg="pago"] { --fin: #10b981; --fin-texto: #047857; }
 .tag-fin.tag-fin[data-pg="pendente"], .tag-fin.tag-fin[data-pg="na_hora"], .tag-fin.tag-fin[data-pg="informado"] { --fin: #f59e0b; --fin-texto: #b45309; }
 .tag-fin.tag-fin[data-pg="isento"] { --fin: #a8a29e; --fin-texto: #a8a29e; }
 .tag-fin.tag-fin[data-pg="credito"] { --fin: #8b5cf6; --fin-texto: #6d3fb5; }
 .tag-fin.tag-fin[data-pg="aniversario"] { --fin: #d946ef; --fin-texto: #a21caf; }
-html[data-tema-ivas="escuro"] .tag-fin.tag-fin { background-color: color-mix(in srgb, var(--fin) 13%, transparent) !important; color: var(--fin-texto) !important; }
+html[data-tema-ivas="escuro"] .tag-fin.tag-fin { background-color: color-mix(in srgb, var(--fin) 7.8%, transparent) !important; color: var(--fin-texto) !important; }
 html[data-tema-ivas="escuro"] .tag-fin.tag-fin svg { color: currentColor !important; }
 html[data-tema-ivas="escuro"] .tag-fin.tag-fin[data-pg="pago"] { --fin-texto: #7be0ad; }
 html[data-tema-ivas="escuro"] .tag-fin.tag-fin[data-pg="pendente"], html[data-tema-ivas="escuro"] .tag-fin.tag-fin[data-pg="na_hora"], html[data-tema-ivas="escuro"] .tag-fin.tag-fin[data-pg="informado"] { --fin-texto: #f4c579; }
