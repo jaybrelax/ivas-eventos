@@ -43,7 +43,7 @@ export default async function Agenda({ searchParams }: PageProps<"/admin/eventos
   const tipoPorId = new Map(tipos.map((t) => [t.$id, t]));
   const endPorId = new Map(enderecos.map((e) => [e.$id, e]));
   // Guarnição: guardiões confirmados por gênero em cada ritual do mês
-  const rituaisDoMes = eventos.filter((e) => temGuarnicao(tipoPorId.get(e.tipo_id)));
+  const rituaisDoMes = eventos.filter((e) => temGuarnicao(tipoPorId.get(e.tipo_id), e));
   const reunioesDoMes = eventos.filter((e) => ehReuniao(tipoPorId.get(e.tipo_id)));
   const [candidaturas, inscricoes, registrosReunioes] = await Promise.all([
     candidaturasDosEventos(rituaisDoMes.map((e) => e.$id)),

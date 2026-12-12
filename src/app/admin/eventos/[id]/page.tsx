@@ -116,7 +116,7 @@ export default async function VerEvento({ params, searchParams }: PageProps<"/ad
   const tipo = tipos.find((t) => t.$id === evento.tipo_id);
   const reuniaoTipo = ehReuniao(tipo);
   const [guarnicao, reuniao, participantes, guardioesDoRitual] = await Promise.all([
-    temGuarnicao(tipo) ? dadosGuarnicao(evento, u, gerenciar) : null,
+    temGuarnicao(tipo, evento) ? dadosGuarnicao(evento, u, gerenciar) : null,
     reuniaoTipo ? dadosReuniao(evento, u.id, true) : null,
     dadosParticipantes(evento, tipo, valorDoEvento(evento, instituto.valor_contribuicao), gerenciar, { estado: instituto.estado, cidade: instituto.cidade }, podeIsentarContribuicao(u, evento) || gestaoGuardiao, pix.find((c) => c.padrao) ?? pix[0] ?? null),
     gerenciar ? [] : guardioesDoEvento(evento),

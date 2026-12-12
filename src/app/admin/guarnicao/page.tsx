@@ -15,7 +15,7 @@ export default async function GuarnicaoPage() {
   const ate = new Date(Date.parse(`${hj}T12:00:00Z`) + 90 * 86_400_000).toISOString().slice(0, 10);
   const [{ tipos }, eventos] = await Promise.all([getDadosInstituto(), listarEventos({ inicio: hj, fim: ate })]);
   const tipoPorId = new Map(tipos.map((t) => [t.$id, t]));
-  const rituais = eventos.filter((e) => temGuarnicao(tipoPorId.get(e.tipo_id)));
+  const rituais = eventos.filter((e) => temGuarnicao(tipoPorId.get(e.tipo_id), e));
   const candidaturas = await candidaturasDosEventos(rituais.map((e) => e.$id));
 
   const linhas = rituais.map((e) => {

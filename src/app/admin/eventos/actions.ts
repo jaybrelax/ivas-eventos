@@ -82,7 +82,8 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
     : {};
   // "Aceitar candidaturas/inscrições" é um campo só, usado tanto pela guarnição quanto pelos participantes;
   // só é lido quando algum dos dois blocos (que o exibem) estava presente no formulário.
-  const mostrouToggleAbertas = tipo.conta_como_ritual || aceitaParticipantes;
+  const guarnicaoNoEvento = !tipo.conta_como_ritual && !tipo.fechado_guardioes && form.get("guarnicao_ativa") === "on";
+  const mostrouToggleAbertas = tipo.conta_como_ritual || aceitaParticipantes || guarnicaoNoEvento;
   const toggleAbertas = mostrouToggleAbertas ? { candidaturas_abertas: form.get("candidaturas_abertas") === "on" } : {};
   // Contribuição própria do ritual: "padrao" = null (segue as Configurações), "franca" = 0, "proprio" = valor digitado.
   let contribuicao: { valor_contribuicao: number | null } | Record<string, never> = {};
@@ -103,6 +104,7 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
     ...contribuicao,
     ...participantes,
     ...toggleAbertas,
+    ...(!tipo.conta_como_ritual && !tipo.fechado_guardioes ? { guarnicao_ativa: guarnicaoNoEvento } : {}),
     titulo: d.titulo,
     data: d.data,
     hora_inicio: d.hora_inicio,
@@ -124,6 +126,10 @@ export async function salvarEvento(_: EstadoForm, form: FormData): Promise<Estad
   const atual = id ? await getEvento(id) : null;
   if (id && !atual) return { erro: "Evento não encontrado" };
   // "Valor padrão" (null) só é gravado se a linha já tem a coluna: evita erro antes da migração do banco.
+  // O mesmo para "guarnicao_ativa": desligada só é gravada se a linha já tem a coluna.
+  if ((dados as { guarnicao_ativa?: boolean }).guarnicao_ativa === false && !(atual && "guarnicao_ativa" in atual)) {
+    delete (dados as { guarnicao_ativa?: boolean }).guarnicao_ativa;
+  }
   if (!(dados as { valor_contribuicao?: number | null }).valor_contribuicao && (dados as { valor_contribuicao?: number | null }).valor_contribuicao !== 0 && !(atual && "valor_contribuicao" in atual)) {
     delete (dados as { valor_contribuicao?: number | null }).valor_contribuicao;
   }

@@ -131,7 +131,10 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
   );
   const [tipoId, setTipoId] = useState(evento?.tipo_id ?? tipos[0]?.$id ?? "");
   const [tagsSel, setTagsSel] = useState<string[]>(evento?.tags ?? []);
+  const [guarnicaoAtiva, setGuarnicaoAtiva] = useState(!!evento?.guarnicao_ativa);
   const tipo = tipos.find((t) => t.$id === tipoId);
+  // Guarnição: tipos que contam como ritual ou eventos de outros tipos com a guarnição ligada à mão
+  const comGuarnicao = !!tipo && !tipo.fechado_guardioes && (tipo.conta_como_ritual || guarnicaoAtiva);
   const idRitual = formatarIdRitual(evento?.ritual_numero_geral ?? null, evento?.ritual_ano ?? null, evento?.ritual_numero_ano ?? null);
   const [destaque, setDestaque] = useState(evento?.destaque ?? false);
   const [banner, setBanner] = useState(evento?.mostrar_banner ?? true);
@@ -195,7 +198,7 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
         <a href="#evento-dados" aria-current={secaoAtiva === "evento-dados" ? "location" : undefined}><CalendarDays size={15} aria-hidden /> Dados do evento</a>
         <a href="#evento-conteudo" aria-current={secaoAtiva === "evento-conteudo" ? "location" : undefined}><FileText size={15} aria-hidden /> Conteúdo</a>
         <a href="#evento-equipe" aria-current={secaoAtiva === "evento-equipe" ? "location" : undefined}><Users size={15} aria-hidden /> Equipe</a>
-        {tipo && (tipo.conta_como_ritual || (tipo.aberto_publico && !tipo.fechado_guardioes)) && <a href={tipo.conta_como_ritual ? "#evento-guarnicao" : "#evento-participantes"} aria-current={secaoAtiva === "evento-guarnicao" || secaoAtiva === "evento-participantes" ? "location" : undefined}><Shield size={15} aria-hidden /> Inscrições</a>}
+        {tipo && (comGuarnicao || (tipo.aberto_publico && !tipo.fechado_guardioes)) && <a href={comGuarnicao ? "#evento-guarnicao" : "#evento-participantes"} aria-current={secaoAtiva === "evento-guarnicao" || secaoAtiva === "evento-participantes" ? "location" : undefined}><Shield size={15} aria-hidden /> Inscrições</a>}
         <a href="#evento-capa" aria-current={secaoAtiva === "evento-capa" ? "location" : undefined}><ImagePlus size={15} aria-hidden /> Capa e divulgação</a>
       </nav>
       <div className="evento-form-corpo">
@@ -328,7 +331,20 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
             </Bloco>
           )}
 
-          {tipo?.conta_como_ritual && (
+          {tipo && !tipo.conta_como_ritual && !tipo.fechado_guardioes && (
+            <Bloco titulo="Guarnição neste evento" sub="Este tipo não conta como ritual. Ative para os guardiões se candidatarem a este evento pelo app da Guarnição." icone={Shield}>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 p-3.5 transition hover:border-stone-300">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mata-50 text-mata-600"><Shield size={18} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-stone-900">Ativar guarnição</span>
+                  <span className="block text-xs text-stone-500">Libera vagas de guardiões e guardiãs e a abertura de candidaturas deste evento.</span>
+                </span>
+                <input type="checkbox" name="guarnicao_ativa" checked={guarnicaoAtiva} onChange={(e) => setGuarnicaoAtiva(e.target.checked)} className="interruptor mt-1.5" />
+              </label>
+            </Bloco>
+          )}
+
+          {comGuarnicao && (
             <BlocoRecolhivel id="evento-guarnicao" titulo="Guarnição" icone={Shield} sub="Vagas e abertura de candidaturas para a equipe de apoio.">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -365,7 +381,7 @@ export function EventoForm({ evento, tipos, tags, enderecos, equipe, podeNumerar
                 </div>
               }
             >
-              {tipo.conta_como_ritual ? (
+              {comGuarnicao ? (
                 <p className="text-xs text-stone-500">Segue a mesma configuração de candidaturas do grupo Guarnição acima.</p>
               ) : (
                 <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-200 p-3.5 transition hover:border-stone-300">

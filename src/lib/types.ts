@@ -103,6 +103,8 @@ export type Evento = {
   exige_contribuicao?: boolean | null;
   /** Ritual: valor próprio da contribuição (R$). null = usa o padrão das Configurações; 0 = entrada franca. */
   valor_contribuicao?: number | null;
+  /** Evento de tipo que não conta como ritual, com guarnição ligada só nele (guardiões se candidatam no app da Guarnição). */
+  guarnicao_ativa?: boolean | null;
   /** Doses da equipe, por pessoa (JSON, ver src/lib/doses.ts). */
   doses_equipe?: string | null;
   vagas_guardioes: number | null; // vagas masculinas (padrão 2)

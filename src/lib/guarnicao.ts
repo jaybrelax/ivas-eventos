@@ -87,13 +87,15 @@ export function ehReuniao(tipo: Pick<TipoEvento, "fechado_guardioes"> | undefine
 }
 
 /** A guarnição (vagas por gênero) vale para tipos que contam como ritual e não são reunião. */
-export function temGuarnicao(tipo: Pick<TipoEvento, "conta_como_ritual" | "fechado_guardioes"> | undefined) {
-  return !!tipo?.conta_como_ritual && !tipo.fechado_guardioes;
+export function temGuarnicao(tipo: Pick<TipoEvento, "conta_como_ritual" | "fechado_guardioes"> | undefined, evento?: { guarnicao_ativa?: boolean | null } | null) {
+  if (!tipo || tipo.fechado_guardioes) return false;
+  // Tipo que não conta como ritual pode ter a guarnição ligada em um evento específico
+  return tipo.conta_como_ritual || evento?.guarnicao_ativa === true;
 }
 
 /** O app da Guarnição mostra rituais (com vagas) e reuniões (com presença). */
-export function temAppGuarnicao(tipo: Pick<TipoEvento, "conta_como_ritual" | "fechado_guardioes"> | undefined) {
-  return temGuarnicao(tipo) || ehReuniao(tipo);
+export function temAppGuarnicao(tipo: Pick<TipoEvento, "conta_como_ritual" | "fechado_guardioes"> | undefined, evento?: { guarnicao_ativa?: boolean | null } | null) {
+  return temGuarnicao(tipo, evento) || ehReuniao(tipo);
 }
 
 const base = { databaseId: DB_ID, tableId: TABLES.candidaturas };
@@ -329,7 +331,7 @@ export async function candidatar(
   tipo: TipoEvento | undefined,
   usuario: { id: string; funcaoRitual: string; sexo: Sexo | null },
 ): Promise<Resultado> {
-  if (!temGuarnicao(tipo)) return { erro: "Este evento não tem guarnição." };
+  if (!temGuarnicao(tipo, evento)) return { erro: "Este evento não tem guarnição." };
   if (usuario.funcaoRitual !== "guardiao") return { erro: "Só quem tem a função Guardião pode se candidatar." };
   if (!usuario.sexo) return { erro: "Informe seu gênero em Meu perfil para se candidatar." };
   if (evento.candidaturas_abertas === false) return { erro: "As candidaturas deste evento estão fechadas." };

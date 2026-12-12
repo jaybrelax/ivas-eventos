@@ -16,7 +16,7 @@ export async function guardioesDoEvento(evento: Evento): Promise<string[]> {
   const { tipos } = await getDadosInstituto();
   const tipo = tipos.find((t) => t.$id === evento.tipo_id);
   if (ehReuniao(tipo)) return guardioesDaReuniao(evento);
-  if (!temGuarnicao(tipo)) return [];
+  if (!temGuarnicao(tipo, evento)) return [];
   const candidaturas = await candidaturasDoEvento(evento.$id);
   return candidaturas.filter((c) => c.situacao === "confirmada").map((c) => c.usuario_id);
 }
