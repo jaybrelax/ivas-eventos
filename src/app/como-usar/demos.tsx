@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight, BookOpen, CalendarCheck, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, Download, EllipsisVertical, Gift, Glasses, Hourglass, House, IdCard, Info, RotateCw, Share, Smartphone, SquarePlus, Star,
   ImagePlus, Lock, LockKeyhole, Mail, MapPin, MessageCircle, Minus, Package, Plus, QrCode, Receipt, Send, ShoppingBag, Ticket, UserRound, X,
@@ -273,6 +273,7 @@ const OPCOES = [
 
 export function DemoFormas({ passo, ir }: DemoProps) {
   const sel = OPCOES[passo] ?? OPCOES[0];
+  const [fechado, setFechado] = useState(false);
   return (
     <div key={passo} className="u-tela">
       <div className="u-pilha">
@@ -282,13 +283,20 @@ export function DemoFormas({ passo, ir }: DemoProps) {
           <p className="u-sub" style={{ marginTop: 6 }}>Escolha como deseja registrar a contribuição:</p>
           <div className="u-pilha" style={{ gap: 6, marginTop: 8 }}>
             {OPCOES.map((o, i) => (
-              <button key={o.id} type="button" className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`} onClick={() => ir(i)} aria-pressed={i === passo}>
-                <span className={`u-ic ${o.cor}`}><o.Icone size={17} /></span>
-                <span className="u-grow"><b>{o.titulo}</b><small>{o.detalhe}</small></span>
-              </button>
+              <Fragment key={o.id}>
+                <button type="button" className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`} onClick={() => { setFechado(false); ir(i); }} aria-pressed={i === passo}>
+                  <span className={`u-ic ${o.cor}`}><o.Icone size={17} /></span>
+                  <span className="u-grow"><b>{o.titulo}</b><small>{o.detalhe}</small></span>
+                </button>
+                {i === passo && !fechado && (
+                  <div className="u-resultado" key={sel.id} style={{ position: "relative", paddingRight: 28 }}>
+                    <button type="button" onClick={() => setFechado(true)} aria-label="Fechar explicação" style={{ all: "unset", cursor: "pointer", position: "absolute", top: 6, right: 6, width: 20, height: 20, display: "grid", placeItems: "center", borderRadius: 6 }}><X size={14} /></button>
+                    <b style={{ display: "block", marginBottom: 2 }}>O que acontece</b>{sel.res}
+                  </div>
+                )}
+              </Fragment>
             ))}
           </div>
-          <div className="u-resultado" key={sel.id}><b style={{ display: "block", marginBottom: 2 }}>O que acontece</b>{sel.res}</div>
         </div>
         <p className="u-sub" style={{ textAlign: "center" }}>Valor de exemplo. O real aparece na página de cada ritual.</p>
       </div>
