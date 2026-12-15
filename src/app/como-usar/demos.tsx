@@ -101,7 +101,7 @@ export function DemoConta({ passo, ir }: DemoProps) {
           <Toque ativo rotulo="Fazer cadastro manualmente" onClick={() => ir(1)}>
             <span className="u-btn grande primario">Fazer cadastro manualmente</span>
           </Toque>
-          <p className="u-sub" style={{ textAlign: "center", marginTop: 8 }}>Já tem conta? <b style={{ color: "#55347f" }}>Entrar</b></p>
+          <p className="u-sub" style={{ textAlign: "center", marginTop: 8 }}>Já tem conta? <b style={{ color: "var(--mata)" }}>Entrar</b></p>
         </div>
       </div>
     );
@@ -147,7 +147,7 @@ export function DemoConta({ passo, ir }: DemoProps) {
         <div className="u-pilha" style={{ gap: 8 }}>
           <div className="u-entre"><span className="u-voltar"><ChevronLeft size={13} /> Voltar</span><p className="u-etapa">Etapa 3 de 3</p></div>
           <div style={{ display: "grid", placeItems: "center", margin: "2px 0" }}>
-            <span style={{ width: 64, height: 64, borderRadius: "50%", background: "#e8e1f5", display: "grid", placeItems: "center", color: "#55347f", boxShadow: "0 0 0 3px #fff, 0 0 0 4px #d0c2ea" }}><ImagePlus size={22} /></span>
+            <span style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--mata-100)", display: "grid", placeItems: "center", color: "var(--mata)", boxShadow: "0 0 0 3px #fff, 0 0 0 4px var(--mata-200)" }}><ImagePlus size={22} /></span>
             <p className="u-sub" style={{ marginTop: 4 }}>Foto (opcional)</p>
           </div>
           <Campo rotulo="Senha" valor="••••••••••" Icone={Lock} />
@@ -155,7 +155,7 @@ export function DemoConta({ passo, ir }: DemoProps) {
           <Toque ativo={!aceito} habilitado rotulo="Aceitar termos de uso e política de privacidade" onClick={() => setAceito((v) => !v)}>
             <span className="u-linha" style={{ alignItems: "flex-start", padding: "6px 0", textAlign: "left" }}>
               <span className={`u-check ${aceito ? "on" : ""}`}>{aceito && <Check size={11} strokeWidth={3} />}</span>
-              <span className="u-sub" style={{ fontSize: 10.5 }}>Li e concordo com os <b style={{ color: "#55347f" }}>Termos de uso</b> e a <b style={{ color: "#55347f" }}>Política de privacidade</b>.</span>
+              <span className="u-sub" style={{ fontSize: 10.5 }}>Li e concordo com os <b style={{ color: "var(--mata)" }}>Termos de uso</b> e a <b style={{ color: "var(--mata)" }}>Política de privacidade</b>.</span>
             </span>
           </Toque>
           <Toque ativo={aceito} rotulo="Criar cadastro" onClick={() => { setAceito(false); ir(4); }}>
@@ -295,7 +295,7 @@ export function DemoPix({ passo, ir }: DemoProps) {
       <div key={passo} className="u-tela">
         <div className="u-pilha">
           <div className="u-pix">
-            <div className="u-entre"><span className="u-linha" style={{ fontWeight: 700, fontSize: 12 }}><QrCode size={14} color="#432966" /> Pix</span><X size={15} color="#78716c" /></div>
+            <div className="u-entre"><span className="u-linha" style={{ fontWeight: 700, fontSize: 12 }}><QrCode size={14} color="var(--mata-med)" /> Pix</span><X size={15} color="#78716c" /></div>
             <div className="u-qr"><QrFalso /></div>
             <p style={{ fontWeight: 600, fontSize: 11 }}>Instituto IVAS (exemplo)</p>
             <p className="u-rotulo" style={{ color: "#78716c", marginTop: 4 }}>Valor a contribuir</p>
@@ -416,7 +416,7 @@ export function DemoPacote({ passo, ir }: DemoProps) {
   if (passo === 1)
     return (
       <div key={passo} className="u-tela">
-        <p className="u-titulo" style={{ fontSize: 16, display: "flex", gap: 6, alignItems: "center", marginBottom: 10 }}><Package size={17} color="#432966" /> Escolha um pacote</p>
+        <p className="u-titulo" style={{ fontSize: 16, display: "flex", gap: 6, alignItems: "center", marginBottom: 10 }}><Package size={17} color="var(--mata-med)" /> Escolha um pacote</p>
         <div className="u-pilha" style={{ gap: 8 }}>
           {PLANOS.map((x) => (
             <Toque key={x.id} ativo={!!x.destaque} habilitado rotulo={`${x.nome}: ${x.q} créditos por ${x.v}`} onClick={() => { setPlano(x.id); ir(2); }}>
@@ -439,9 +439,9 @@ export function DemoPacote({ passo, ir }: DemoProps) {
       <div key={passo} className="u-tela">
         <p className="u-titulo" style={{ fontSize: 16, marginBottom: 8 }}>Pagar o pacote</p>
         <div className="u-pilha" style={{ gap: 8 }}>
-          <div className="u-card" style={{ background: "#f5f2fb", padding: 9, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <div className="u-card" style={{ background: "var(--mata-50)", padding: 9, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <div><p style={{ fontWeight: 700 }}>{p.nome}</p><p className="u-sub">{p.q} {p.q === 1 ? "crédito" : "créditos"}</p></div>
-            <p style={{ fontWeight: 700, fontSize: 17, color: "#35204f", whiteSpace: "nowrap" }}>{p.v},00</p>
+            <p style={{ fontWeight: 700, fontSize: 17, color: "var(--mata-esc)", whiteSpace: "nowrap" }}>{p.v},00</p>
           </div>
           <div className="u-pix" style={{ padding: 8 }}>
             <div className="u-qr" style={{ width: 84, height: 84, margin: "0 auto 6px" }}><QrFalso /></div>
@@ -452,7 +452,7 @@ export function DemoPacote({ passo, ir }: DemoProps) {
           <Toque ativo={copiado && !anexado} habilitado={copiado} rotulo="Anexar comprovante (opcional)" onClick={() => setAnexado(true)}>
             <span className={`u-envio ${anexado ? "feito" : "destaque"}`} style={{ minHeight: 52, textAlign: "left" }}>
               {anexado ? <span className="u-recibo"><i /><i /><i /></span> : <span className="u-ic cin" style={{ background: "#fff" }}><ImagePlus size={17} /></span>}
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: anexado ? "#047857" : "#6d28d9" }}>{anexado ? "Comprovante anexado" : "Já pagou? Toque aqui e anexe o comprovante (opcional)"}</span>
+              <span style={{ fontSize: 10.5, fontWeight: 600, color: anexado ? "#047857" : "var(--acento)" }}>{anexado ? "Comprovante anexado" : "Já pagou? Toque aqui e anexe o comprovante (opcional)"}</span>
             </span>
           </Toque>
           <div className="u-aviso"><b>Antes de finalizar:</b><ol><li>Pague pelo QR Code ou chave Pix.</li><li>Anexe o comprovante.</li><li>Toque em “Finalizar”.</li></ol></div>
@@ -480,9 +480,9 @@ function PacoteResultado({ passo, ir, plano }: { passo: number; ir: (n: number) 
             <div className="u-tickets">{Array.from({ length: plano.q }, (_, i) => <span key={i} className="u-ticket" style={{ ["--i" as string]: i }}><Ticket size={13} /></span>)}</div>
           ) : <p className="u-sub" style={{ marginTop: 6 }}>{plano.q} {plano.q === 1 ? "crédito aguardando" : "créditos aguardando"} confirmação.</p>}
         </div>
-        <p style={{ fontWeight: 700, fontSize: 13, display: "flex", gap: 6, alignItems: "center" }}><Package size={14} color="#432966" /> Meus pacotes</p>
+        <p style={{ fontWeight: 700, fontSize: 13, display: "flex", gap: 6, alignItems: "center" }}><Package size={14} color="var(--mata-med)" /> Meus pacotes</p>
         <div className="u-card u-linha">
-          <span className="u-ic" style={{ width: 44, height: 44, background: "#ede9fe", color: "#6d28d9" }}><Ticket size={21} /></span>
+          <span className="u-ic" style={{ width: 44, height: 44, background: "var(--acento-bg)", color: "var(--acento)" }}><Ticket size={21} /></span>
           <div className="u-grow">
             <div className="u-entre"><b>{plano.nome}</b><span key={String(ativo)} className={`u-chip troca ${ativo ? "ver" : "amb"}`}>{ativo ? "Ativo" : "Para conferir"}</span></div>
             <p className="u-sub">{ativo ? `${plano.q} disponíveis, 0 usados` : `${plano.q} ${plano.q === 1 ? "crédito" : "créditos"}`}</p>
@@ -501,6 +501,71 @@ function PacoteResultado({ passo, ir, plano }: { passo: number; ir: (n: number) 
 /* =====================================================================
    6. Ceder créditos
    ===================================================================== */
+const DEBITOS = [
+  { id: 0, nome: "Ritual 118", data: "08/11" },
+  { id: 1, nome: "Ritual 121", data: "22/11" },
+  { id: 2, nome: "Ritual 125", data: "06/12" },
+];
+
+/** Quitar, com o saldo do pacote, participações em que a pessoa foi sem crédito. */
+export function DemoQuitar({ passo, ir }: DemoProps) {
+  const restantes: number = passo <= 1 ? 3 : passo === 2 ? 2 : 0;
+  const disponiveis = 4 - (3 - restantes);
+  const lista = DEBITOS.slice(3 - restantes);
+
+  const saldo = (
+    <div className="u-card" style={{ padding: 12 }}>
+      <p style={{ display: "flex", alignItems: "baseline", gap: 8 }}><span className="u-saldo" style={{ fontSize: 36 }} key={disponiveis}>{disponiveis}</span><span style={{ fontWeight: 500, fontSize: 13, color: "#57534e" }}>{disponiveis === 1 ? "crédito" : "créditos"} no saldo</span></p>
+      <p className="u-sub" style={{ marginTop: 4 }}>{disponiveis} {disponiveis === 1 ? "disponível" : "disponíveis"}{restantes > 0 ? ` · ${restantes} ${restantes === 1 ? "participação sem crédito" : "participações sem crédito"}` : ""}</p>
+      <div className="u-tickets" style={{ marginTop: 8 }} key={disponiveis}>{Array.from({ length: disponiveis }, (_, i) => <span key={i} className="u-ticket" style={{ width: 20, height: 20, ["--i" as string]: i }}><Ticket size={10} /></span>)}</div>
+    </div>
+  );
+
+  const aviso = passo === 2 ? "Participação quitada. Foi usado 1 crédito do seu saldo." : passo === 3 ? "Tudo quitado! Você não tem mais participações sem crédito." : "";
+
+  return (
+    <div key={passo} className="u-tela">
+      <div className="u-abas"><span className="u-aba">Participações</span><span className="u-aba on">Créditos</span></div>
+      <div className="u-pilha" style={{ gap: 8 }}>
+        {aviso && <p className="u-ok" role="status">{aviso}</p>}
+        {saldo}
+        {restantes > 0 && (
+          <div className="u-deb" style={passo === 1 ? { opacity: 0.45 } : undefined}>
+            <p style={{ fontWeight: 700, fontSize: 11.5 }}>Você participou sem crédito de:</p>
+            <div className="u-pilha" style={{ gap: 6, marginTop: 6 }}>
+              {lista.map((x, i) => (
+                <div key={x.id} className="u-deb-linha">
+                  <span>{x.nome} · {x.data}</span>
+                  {passo === 0 && i === 0 ? (
+                    <Toque ativo rotulo="Quitar com 1 crédito" onClick={() => ir(1)}><span className="u-quitar"><Ticket size={11} /> Quitar com 1 crédito</span></Toque>
+                  ) : <span className="u-quitar"><Ticket size={11} /> Quitar com 1 crédito</span>}
+                </div>
+              ))}
+            </div>
+            {restantes > 1 && (
+              <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end" }}>
+                {passo === 2 ? (
+                  <Toque ativo rotulo="Quitar todos" onClick={() => ir(3)}><span className="u-quitar-todos"><Ticket size={12} /> Quitar todos</span></Toque>
+                ) : <span className="u-quitar-todos"><Ticket size={12} /> Quitar todos</span>}
+              </div>
+            )}
+            <p style={{ marginTop: 6, fontSize: 10, color: "#8a3b0b" }}>Use os créditos do seu saldo para quitar.</p>
+          </div>
+        )}
+        {passo === 1 && (
+          <div className="u-card u-confirma" style={{ padding: 12 }}>
+            <p style={{ fontWeight: 700, fontSize: 12.5 }}>Usar 1 crédito para quitar esta participação?</p>
+            <div className="u-pilha" style={{ gap: 6, marginTop: 10 }}>
+              <Toque ativo rotulo="Sim, quitar" onClick={() => ir(2)}><span className="u-btn primario grande">Sim, quitar</span></Toque>
+              <span className="u-btn sec" onClick={() => ir(0)} role="presentation">Cancelar</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function DemoCeder({ passo, ir }: DemoProps) {
   const SALDO = 4;
   const max = Math.floor(SALDO / 2);
@@ -663,7 +728,7 @@ const APPS_FALSOS = [
   { cor: "linear-gradient(160deg,#4ade80,#16a34a)", nome: "Mensagens" },
   { cor: "linear-gradient(160deg,#fbbf24,#f59e0b)", nome: "Notas" },
   { cor: "linear-gradient(160deg,#f472b6,#db2777)", nome: "Música" },
-  { cor: "linear-gradient(160deg,#a78bfa,#7c3aed)", nome: "Podcasts" },
+  { cor: "linear-gradient(160deg,#a78bfa,var(--acento-2))", nome: "Podcasts" },
   { cor: "linear-gradient(160deg,#94a3b8,#475569)", nome: "Ajustes" },
   { cor: "linear-gradient(160deg,#fb923c,#ea580c)", nome: "Livros" },
 ];

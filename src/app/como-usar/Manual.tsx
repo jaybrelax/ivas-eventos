@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Apple, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, Menu, MousePointerClick, Plus, RotateCcw, ShieldCheck, Smartphone, Sparkles, User, X } from "lucide-react";
-import { DemoAcompanhar, DemoCeder, DemoConta, DemoFormas, DemoInscricao, DemoInstalarAndroid, DemoInstalarIphone, DemoPacote, DemoPix, ModoAuto, type DemoProps } from "./demos";
+import { DemoAcompanhar, DemoCeder, DemoConta, DemoFormas, DemoInscricao, DemoInstalarAndroid, DemoInstalarIphone, DemoPacote, DemoPix, DemoQuitar, ModoAuto, type DemoProps } from "./demos";
 
 type Passo = { titulo: string; texto: string };
 type Cap = { id: string; nav: string; titulo: string; resumo: string; passos: Passo[]; dica?: string; Demo: ComponentType<DemoProps> };
@@ -70,6 +70,18 @@ const CAPITULOS: Cap[] = [
       { titulo: "Créditos liberados", texto: "Quando a coordenação confirma, o pacote vira Ativo e o saldo sobe. Cada ticket é um crédito pronto para usar." },
     ],
     dica: "Se você participou de algum ritual sem crédito, o app avisa em vermelho. Com saldo, dá para quitar tocando em Quitar com 1 crédito.",
+  },
+  {
+    id: "quitar", nav: "Quitar com crédito", titulo: "Quite uma participação com seus créditos",
+    resumo: "Foi a um ritual sem crédito e ainda não contribuiu? Se você tem saldo no pacote, dá para quitar essa pendência com um toque.",
+    Demo: DemoQuitar,
+    passos: [
+      { titulo: "Encontre o aviso vermelho", texto: "Em Minha conta, na aba Créditos, o app lista os rituais em que você participou sem crédito. Com saldo disponível, cada um ganha o botão Quitar com 1 crédito." },
+      { titulo: "Confirme o uso do crédito", texto: "O app pergunta se você quer usar 1 crédito para quitar aquela participação. Toque em Sim, quitar. Se mudou de ideia, toque em Cancelar." },
+      { titulo: "Quite de uma vez", texto: "Foi um a menos. Se ainda restam pendências, o botão Quitar todos usa seus créditos em sequência, até onde o saldo der." },
+      { titulo: "Tudo em dia", texto: "O aviso some, a participação deixa de ficar pendente e o saldo mostra o que sobrou. Cada participação quitada consome 1 crédito." },
+    ],
+    dica: "Sem créditos no saldo? Compre um pacote. Dependendo da configuração do Instituto, ele já quita as pendências sozinho quando for liberado.",
   },
   {
     id: "ceder", nav: "Ceder créditos", titulo: "Ceda créditos para outra pessoa",
