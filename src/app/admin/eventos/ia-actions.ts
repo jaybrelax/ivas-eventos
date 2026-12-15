@@ -42,7 +42,8 @@ export async function gerarCapaComIA(entrada: { eventoId?: string; titulo: strin
   const titulo = String(entrada.titulo ?? "").trim().slice(0, 120);
   const descricao = String(entrada.descricao ?? "").trim().slice(0, 1500);
   if (!titulo && !descricao) return { ok: false, erro: "Preencha o título ou a descrição do evento para a IA ter o que ilustrar." };
-  const tipo = (await listarTipos()).find((t) => t.$id === entrada.tipoId)?.nome;
+  const tipoEvento = (await listarTipos()).find((t) => t.$id === entrada.tipoId);
+  const tipo = tipoEvento?.nome;
 
   const detalhes = [
     titulo && `Título do evento: ${titulo}`,
@@ -52,17 +53,19 @@ export async function gerarCapaComIA(entrada: { eventoId?: string; titulo: strin
   const end = entrada.enderecoId && entrada.enderecoId !== "__livre" ? (await listar<Endereco>(TABLES.enderecos)).find(e => e.$id === entrada.enderecoId) : null;
   const local = end ? [end.apelido, end.endereco, end.cidade].filter(Boolean).join(" — ") : String(entrada.enderecoLivre ?? "").trim().slice(0, 500);
   const numero = Number(entrada.numeroGeral);
+  // Tipo que não conta como ritual não tem número geral: a imagem sai sem essa informação
+  const semNumero = !tipoEvento?.conta_como_ritual;
   let comando: string;
   let images: { file_id: string }[] = [];
   const valores = { art_direction: opcoes.art_direction, titulo_ritual: titulo, data_ritual: dataParaPrompt(String(entrada.data ?? "")), horario_ritual: horarioParaPrompt(String(entrada.horaInicio ?? "")), numero_ritual: Number.isSafeInteger(numero) && numero > 0 ? String(numero) : "", local_ritual: local };
   try {
-    montarPromptIA(prompt, valores); // Valida os dados antes de sincronizar qualquer arquivo.
+    montarPromptIA(prompt, valores, { semNumero }); // Valida os dados antes de sincronizar qualquer arquivo.
     const logos = await prepararLogosIA(prompt, chave, opcoes.logo_openai_file_id);
-    comando = montarPromptIA(logos.prompt, valores);
+    comando = montarPromptIA(logos.prompt, valores, { semNumero });
     images = logos.images;
   } catch (e) { return { ok: false, erro: e instanceof Error ? e.message : "Não foi possível preparar os dados e as logos do ritual." }; }
   const usaLogo = images.length > 0;
-  const pedido = (comando || PROMPT_PADRAO) + "\n\n" + detalhes.join("\n") + (usaLogo ? "\nCrie uma nova arte e incorpore a logo fornecida, preservando sua identidade visual e seguindo a posição descrita." : "");
+  const pedido = (comando || PROMPT_PADRAO) + "\n\n" + detalhes.join("\n") + (semNumero ? "\nEste evento não tem número de ritual: não escreva nenhum número de ritual na arte." : "") + (usaLogo ? "\nCrie uma nova arte e incorpore a logo fornecida, preservando sua identidade visual e seguindo a posição descrita." : "");
   const parametros = { model: opcoes.model, prompt: pedido, size: opcoes.size, quality: opcoes.quality, output_format: opcoes.output_format, background: opcoes.background, moderation: opcoes.moderation, n: 1 };
   const corpoPedido = JSON.stringify({ ...parametros, ...(usaLogo ? { images } : {}) });
 

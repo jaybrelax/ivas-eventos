@@ -87,7 +87,7 @@ export function ChavesApiForm({ chaveMascarada, prompt, opcoes }: { chaveMascara
           <li><code>{"{{titulo_ritual}}"}</code> · título preenchido</li>
           <li><code>{"{{data_ritual}}"}</code> · data em DD/MM/AAAA</li>
           <li><code>{"{{horario_ritual}}"}</code> · horário de início em HH:mm</li>
-          <li><code>{"{{numero_ritual}}"}</code> · número geral do ritual</li>
+          <li><code>{"{{numero_ritual}}"}</code> · número geral do ritual (em eventos que não contam como ritual, o trecho entre aspas com esse marcador é retirado)</li>
           <li><code>{"{{local_ritual}}"}</code> · local e endereço</li>
         </ul>
         <p className="mt-3">Exemplo: {"Direção artística: {{art_direction}}. Escreva “{{titulo_ritual}}”, “Ritual nº {{numero_ritual}}” e “{{data_ritual}} às {{horario_ritual}} · {{local_ritual}}”. Aplique {{logo_ivas_fundo_escuro}} no canto inferior direito sobre o fundo roxo."}</p>

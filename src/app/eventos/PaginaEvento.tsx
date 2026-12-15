@@ -8,6 +8,7 @@ import { getUsuario, pode } from "@/lib/auth";
 import { PODE } from "@/lib/config";
 import { saldoDoUsuario } from "@/lib/creditos";
 import { equipeEscaladaNoRitual } from "@/lib/creditos-regras";
+import { CapaEvento } from "@/components/publico/CapaEvento";
 import { entradaFranca, valorDoEvento } from "@/lib/pagamento-regras";
 import { bonusAniversarioDisponivel } from "@/lib/bonus-aniversario";
 import {
@@ -251,10 +252,9 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
             {/* Capa */}
             <div className="relative mx-auto w-full max-w-[26rem] md:max-w-none">
               <div aria-hidden className="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-ouro-400/25 via-transparent to-mata-400/20 blur-2xl" />
-              <div className="aspect-square overflow-hidden rounded-[1.75rem] bg-mata-900 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
+              <div className={`relative aspect-square overflow-hidden rounded-[1.75rem] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.75)] ring-1 ring-white/15 ${capa ? "capa-vidro" : "bg-mata-900"}`}>
                 {capa ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={capa} srcSet={srcsetImagem(evento.capa_file_id!, [640, 960, 1600])} sizes="(min-width: 1024px) 400px, (min-width: 768px) 288px, 100vw" fetchPriority="high" decoding="async" alt={evento.titulo} className="h-full w-full object-cover" />
+                  <CapaEvento src={capa} srcSet={srcsetImagem(evento.capa_file_id!, [640, 960, 1600])} sizes="(min-width: 1024px) 400px, (min-width: 768px) 288px, 100vw" alt={evento.titulo} />
                 ) : (
                   <div className="relative flex h-full w-full flex-col items-center justify-center gap-5 bg-[radial-gradient(circle_at_50%_35%,var(--color-mata-700),var(--color-mata-950)_70%)] p-8 text-center">
                     <div aria-hidden className="absolute inset-6 rounded-[1.25rem] border border-ouro-300/20" />
