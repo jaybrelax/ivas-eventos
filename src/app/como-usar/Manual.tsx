@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Apple, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, Menu, MousePointerClick, Plus, RotateCcw, ShieldCheck, Smartphone, Sparkles, User, X } from "lucide-react";
-import { DemoAcompanhar, DemoCeder, DemoConta, DemoFormas, DemoInscricao, DemoInstalarAndroid, DemoInstalarIphone, DemoPacote, DemoPix, DemoQuitar, ModoAuto, type DemoProps } from "./demos";
+import { DemoCeder, DemoConta, DemoFormas, DemoInscricao, DemoInstalarAndroid, DemoInstalarIphone, DemoPacote, DemoPix, DemoQuitar, ModoAuto, SimulaCtx, type AcaoSimulada, type DemoProps } from "./demos";
 
 type Passo = { titulo: string; texto: string };
 type Cap = { id: string; nav: string; titulo: string; resumo: string; passos: Passo[]; dica?: string; Demo: ComponentType<DemoProps> };
@@ -27,7 +27,7 @@ const CAPITULOS: Cap[] = [
     Demo: DemoInscricao,
     passos: [
       { titulo: "Abra a página do ritual", texto: "Na agenda, toque no ritual. Depois toque em Participar do Ritual." },
-      { titulo: "Confirme sua participação", texto: "Veja data, horário e vagas e toque em Confirmar participação. Teste a chave para ver o que acontece sem vagas." },
+      { titulo: "Confirme sua participação", texto: "Veja data, horário e vagas e toque em Confirmar participação." },
       { titulo: "Presença confirmada", texto: "O selo verde confirma sua vaga. Sem vagas, você entra na lista de espera e é confirmado se alguém sair." },
     ],
     dica: "Ritual gratuito? O botão diz “Garantir minha vaga (grátis)” e não há contribuição.",
@@ -94,17 +94,6 @@ const CAPITULOS: Cap[] = [
       { titulo: "Cessão feita", texto: "Seu saldo diminui e a pessoa já vê os créditos na conta dela." },
     ],
     dica: "A cessão não tem volta. Confira o nome antes de confirmar.",
-  },
-  {
-    id: "acompanhar", nav: "Anexar comprovante", titulo: "Anexar comprovante",
-    resumo: "Não deu para anexar na hora? Sem problema. Tudo o que está pendente fica em Minha conta.",
-    Demo: DemoAcompanhar,
-    passos: [
-      { titulo: "Veja o status", texto: "Em Participações, cada inscrição mostra se a contribuição está pendente, informada ou confirmada." },
-      { titulo: "Anexe quando puder", texto: "Toque em Realizar contribuição para voltar ao envio e escolher a imagem." },
-      { titulo: "Comprovante enviado", texto: "Enviado. A coordenação confere e o status é atualizado. Use Ver comprovante para consultar." },
-    ],
-    dica: "Para desistir, cancele pelo app até 4 horas antes do ritual.",
   },
 ];
 
@@ -254,6 +243,10 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
   const total = cap.passos.length;
   const { Demo } = cap;
   const foneRef = useRef<HTMLDivElement>(null);
+  const [acao, setAcao] = useState<AcaoSimulada | null>(null);
+  const botaoSim = acao && (
+    <button type="button" className="man-sim-acao" onClick={acao.executar}><Check size={13} strokeWidth={3} aria-hidden /> {acao.rotulo}</button>
+  );
   const toque = useRef<{ x: number; y: number } | null>(null);
   const irPara = (n: number) => onPasso(Math.max(0, Math.min(total - 1, n)));
   const atual = cap.passos[passo];
@@ -276,7 +269,7 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
   };
 
   return (
-    <section id={cap.id} className="man-cap" aria-labelledby={`${cap.id}-t`} data-aula={indice + 1}>
+    <section id={cap.id} className="man-cap" aria-labelledby={`${cap.id}-t`} data-aula={indice + 1} data-sim={acao ? "" : undefined}>
       <div className="man-cap-intro">
         <span className="man-cap-num" aria-hidden>{indice + 1}</span>
         <h2 id={`${cap.id}-t`}>{cap.titulo}</h2>
@@ -286,14 +279,15 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
 
       <div className="man-cap-fone" ref={foneRef}>
         {/* Só no celular: o passo atual fica logo acima do aparelho */}
-        <div className="man-legenda" aria-live="polite">
+        <div className="man-legenda" aria-live="polite" key={passo}>
           <p className="man-legenda-n">Passo {passo + 1} de {total}<span>{concluida ? " · aula concluída ✓" : passo === total - 1 ? " · toque em Concluir aula" : " · toque no círculo dourado"}</span></p>
           <p className="man-legenda-t" key={passo}>{atual.titulo}</p>
           <p className="man-legenda-d" key={`d${passo}`}>{atual.texto}</p>
+          {botaoSim}
         </div>
         <div onTouchStart={inicio} onTouchEnd={fim} className="man-fone-gesto">
           <Telefone rotulo={`Simulação interativa: ${cap.titulo}`} seguir>
-            <Demo passo={passo} ir={irDemo} />
+            <SimulaCtx.Provider value={setAcao}><Demo passo={passo} ir={irDemo} /></SimulaCtx.Provider>
           </Telefone>
         </div>
         <div className="man-controles">
@@ -317,6 +311,7 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
                   <span className="man-passo-d"><span><span>{p.texto}</span></span></span>
                 </span>
               </button>
+              {i === passo && botaoSim && <div className="man-sim-lista">{botaoSim}</div>}
             </li>
           ))}
         </ol>
@@ -329,12 +324,12 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
 type ItemMenu = { id: string; num: string; titulo: string; sub: string; feito: boolean };
 
 /** Folha com todas as aulas (celular): toque numa aula e a página vai direto até ela. */
-/** Atalhos de conta: visitante entra ou cria conta; quem já está logado volta para Minha conta ou para a agenda. */
+/** Atalhos de conta: visitante entra ou cria conta; quem já está logado vai para Minha conta ou sai do manual para a home. */
 function AcoesConta({ logado, classe = "man-link-topo" }: { logado: boolean; classe?: string }) {
   return logado ? (
     <>
       <a href="/minha-conta" className={classe}>Minha conta</a>
-      <a href="/eventos" className={`${classe} ouro`}>Agenda</a>
+      <a href="/" className={`${classe} ouro`}>Sair do Manual</a>
     </>
   ) : (
     <>

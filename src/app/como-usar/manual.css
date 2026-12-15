@@ -785,3 +785,174 @@ html .man .man-topo .menu-usuario-trigger > svg { color: var(--claro-2) !importa
   .man { --leg-extra: 0px; --alt-tela: calc(clamp(300px, calc(100svh - 392px), 640px) + 128px); }
   #instalar { --alt-tela: calc(clamp(280px, calc(100svh - 448px), 640px) + 128px); }
 }
+
+/* A cada passo o card das informações sobe de baixo para cima, para mostrar que foi atualizado */
+@media not (prefers-reduced-motion: reduce) {
+  .man-legenda { animation: man-legenda-sobe 0.5s var(--ease) both; }
+  .man-legenda .man-legenda-t, .man-legenda .man-legenda-d { animation: none; }
+}
+@keyframes man-legenda-sobe { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+
+/* Botões tocáveis do aparelho: anel fino dourado com brilho que respira e uma onda suave saindo do botão */
+.u-toque.on::after { inset: -3px; border: 1.5px solid var(--ouro); background: linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 60%); box-shadow: 0 0 0 3px rgb(226 192 110 / 0.22), 0 0 16px 1px rgb(226 192 110 / 0.5); animation: none; }
+.u-toque.on::before { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 1.5px solid var(--ouro); pointer-events: none; opacity: 0; }
+@media not (prefers-reduced-motion: reduce) {
+  .u-toque.on::after { animation: man-toque-brilho 2.2s ease-in-out infinite; }
+  .u-toque.on::before { animation: man-toque-onda 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+}
+@keyframes man-toque-brilho { 0%, 100% { box-shadow: 0 0 0 3px rgb(226 192 110 / 0.18), 0 0 10px 0 rgb(226 192 110 / 0.35); } 50% { box-shadow: 0 0 0 4px rgb(226 192 110 / 0.3), 0 0 22px 3px rgb(226 192 110 / 0.65); } }
+@keyframes man-toque-onda { 0% { opacity: 0.8; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(1.14, 1.35); } }
+
+/* Destaque mais forte: borda âmbar saturada, mais grossa, com halo e brilho intensos */
+.u-toque.on { --toque: #f4a300; }
+.u-toque.on::after { inset: -4px; border: 2.5px solid var(--toque); box-shadow: 0 0 0 3px rgb(244 163 0 / 0.3), 0 0 18px 2px rgb(244 163 0 / 0.75), inset 0 0 0 1px rgb(255 255 255 / 0.6); }
+.u-toque.on::before { inset: -4px; border: 2.5px solid var(--toque); }
+@keyframes man-toque-brilho { 0%, 100% { box-shadow: 0 0 0 3px rgb(244 163 0 / 0.26), 0 0 12px 1px rgb(244 163 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.6); } 50% { box-shadow: 0 0 0 6px rgb(244 163 0 / 0.38), 0 0 28px 5px rgb(244 163 0 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.6); } }
+@keyframes man-toque-onda { 0% { opacity: 1; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(1.16, 1.4); } }
+
+/* O destaque oscila algumas vezes ao aparecer e depois fica fixo e totalmente visível */
+@media not (prefers-reduced-motion: reduce) {
+  .u-toque.on::after { animation: man-toque-oscila 1.8s ease-in-out both; }
+  .u-toque.on::before { animation: man-toque-onda 1.2s cubic-bezier(0.2, 0.6, 0.3, 1) 2 both; }
+}
+@keyframes man-toque-oscila {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  28% { opacity: 0.25; }
+  44% { opacity: 1; }
+  58% { opacity: 0.4; }
+  74% { opacity: 1; }
+  86% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+/* Destaque do elemento tocável: manchas de luz âmbar atrás dele, sem borda e sem formato fixo.
+   Elas oscilam ao aparecer e continuam visíveis, mudando de forma devagar. */
+.u-toque.on { isolation: isolate; }
+.u-toque.on::before, .u-toque.on::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  border: 0; box-shadow: none; filter: blur(11px); opacity: 1; transform-origin: center;
+}
+.u-toque.on::before {
+  inset: -12px -16px;
+  background: radial-gradient(closest-side, rgb(255 196 46 / 0.95), rgb(244 163 0 / 0.6) 58%, rgb(244 163 0 / 0) 100%);
+  border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%;
+}
+.u-toque.on::after {
+  inset: -6px -26px;
+  background: radial-gradient(closest-side, rgb(255 222 130 / 0.9), rgb(255 140 40 / 0.45) 62%, rgb(255 140 40 / 0) 100%);
+  border-radius: 40% 60% 46% 54% / 58% 42% 60% 40%;
+}
+@media not (prefers-reduced-motion: reduce) {
+  .u-toque.on::before { animation: man-mancha-a 5.2s ease-in-out infinite, man-toque-oscila 1.8s ease-in-out both; }
+  .u-toque.on::after { animation: man-mancha-b 6.8s ease-in-out infinite, man-toque-oscila 1.8s ease-in-out 0.25s both; }
+}
+@keyframes man-mancha-a {
+  0%, 100% { border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%; transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { border-radius: 40% 60% 38% 62% / 60% 40% 62% 38%; transform: translate(6px, -3px) rotate(4deg) scale(1.06); }
+  50% { border-radius: 55% 45% 64% 36% / 40% 62% 38% 60%; transform: translate(-5px, 3px) rotate(-3deg) scale(0.96); }
+  75% { border-radius: 36% 64% 44% 56% / 56% 44% 58% 42%; transform: translate(3px, 4px) rotate(2deg) scale(1.04); }
+}
+@keyframes man-mancha-b {
+  0%, 100% { border-radius: 40% 60% 46% 54% / 58% 42% 60% 40%; transform: translate(0, 0) rotate(0deg) scale(1); }
+  30% { border-radius: 58% 42% 36% 64% / 42% 58% 44% 56%; transform: translate(-8px, 2px) rotate(-5deg) scale(1.08); }
+  60% { border-radius: 44% 56% 60% 40% / 62% 38% 56% 44%; transform: translate(7px, -4px) rotate(3deg) scale(0.94); }
+}
+
+/* Manchas maiores e mais intensas, para o destaque aparecer bem ao redor do elemento */
+.u-toque.on::before, .u-toque.on::after { filter: blur(9px); }
+.u-toque.on::before {
+  inset: -20px -24px;
+  background: radial-gradient(closest-side, rgb(255 190 30) 0, rgb(255 170 10 / 0.9) 50%, rgb(244 150 0 / 0) 100%);
+}
+.u-toque.on::after {
+  inset: -12px -38px;
+  background: radial-gradient(closest-side, rgb(255 224 120 / 0.95) 0, rgb(255 140 30 / 0.7) 55%, rgb(255 120 30 / 0) 100%);
+}
+
+/* Fundo: uma mancha de luz que só oscila de leve. Contorno: anel inteiro, com um gradiente que serpenteia ao redor. */
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.u-toque.on::before {
+  inset: -20px -26px;
+  background:
+    radial-gradient(closest-side at 70% 55%, rgb(255 224 120 / 0.9) 0, rgb(255 140 30 / 0.6) 55%, rgb(255 120 30 / 0) 100%),
+    radial-gradient(closest-side, rgb(255 190 30) 0, rgb(255 170 10 / 0.9) 50%, rgb(244 150 0 / 0) 100%);
+  border-radius: 55% 45% 52% 48% / 52% 54% 46% 48%;
+}
+.u-toque.on::after {
+  inset: -4px; padding: 2.5px; z-index: 1; filter: none; border: 0; box-shadow: none; opacity: 1;
+  border-radius: calc(var(--raio-toque, 14px) + 4px); border-radius: inherit;
+  background: conic-gradient(from var(--ang), #f4a300, #ffe48a 14%, #ff8a1f 30%, #f4a300 46%, #ffd24d 62%, #ff9a2e 80%, #f4a300);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 5px rgb(244 163 0 / 0.7));
+}
+@media not (prefers-reduced-motion: reduce) {
+  .u-toque.on::before { animation: man-mancha-leve 6s ease-in-out infinite, man-toque-oscila 1.8s ease-in-out both; }
+  .u-toque.on::after { animation: man-serpenteia 3.4s linear infinite, man-toque-oscila 1.8s ease-in-out both; }
+}
+@keyframes man-mancha-leve {
+  0%, 100% { border-radius: 55% 45% 52% 48% / 52% 54% 46% 48%; transform: translate(0, 0) scale(1); }
+  33% { border-radius: 48% 52% 56% 44% / 56% 46% 54% 44%; transform: translate(3px, -2px) scale(1.03); }
+  66% { border-radius: 52% 48% 46% 54% / 46% 56% 44% 54%; transform: translate(-3px, 2px) scale(0.98); }
+}
+@keyframes man-serpenteia { to { --ang: 360deg; } }
+
+/* Sem piscadas no início: o destaque só aparece com um fade suave. O contorno acompanha o arredondamento do elemento. */
+.u-toque { border-radius: var(--r-toque, 12px); }
+.u-toque.on::after { border-radius: calc(var(--r-toque, 12px) + 4px); }
+@media not (prefers-reduced-motion: reduce) {
+  .u-toque.on::before { animation: man-mancha-leve 6s ease-in-out infinite, man-toque-entra 0.7s ease-out both; }
+  .u-toque.on::after { animation: man-serpenteia 3.4s linear infinite, man-toque-entra 0.7s ease-out both; }
+}
+@keyframes man-toque-entra { from { opacity: 0; } to { opacity: 1; } }
+
+/* Crédito cedido no histórico: sem contorno, só o fundo suave e o brilho passando */
+.u-hist > .u-hist-novo { box-shadow: none; animation: none; }
+
+/* Fundo do elemento tocável mais suave */
+.u-toque.on::before, .u-toque.on::after { }
+.u-toque.on::before {
+  filter: blur(12px);
+  background:
+    radial-gradient(closest-side at 70% 55%, rgb(255 224 120 / 0.55) 0, rgb(255 140 30 / 0.34) 55%, rgb(255 120 30 / 0) 100%),
+    radial-gradient(closest-side, rgb(255 196 60 / 0.6) 0, rgb(255 170 20 / 0.45) 50%, rgb(244 150 0 / 0) 100%);
+}
+
+/* Botão de ação simulada (ex.: coordenação confirma), dentro do card de informações do passo */
+.man-sim-acao {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 8px; padding: 8px 14px; min-height: 36px; border-radius: 999px; cursor: pointer;
+  font-size: 13px; font-weight: 700; color: #7a4a00; background: #fff4d6; border: 1.5px dashed #f4a300;
+}
+.man-sim-acao:hover { background: #ffecb8; }
+.man-sim-acao:focus-visible { outline: 2px solid var(--mata); outline-offset: 2px; }
+.man-sim-lista { padding: 0 14px 12px 52px; }
+.man-sim-lista .man-sim-acao { margin-top: 0; }
+@media (max-width: 1023px) { .man-sim-lista { display: none; } }
+
+/* Botão azul, discreto: simula uma ação da coordenação dentro do card do passo */
+.man-sim-acao {
+  gap: 6px; margin-top: 8px; padding: 6px 12px; min-height: 32px; border-radius: 8px; border: 0;
+  font-size: 12px; font-weight: 600; letter-spacing: 0; color: #fff; background: #2563eb; box-shadow: 0 1px 2px rgb(37 99 235 / 0.35);
+}
+.man-sim-acao:hover { background: #1d4ed8; }
+.man-sim-acao:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+/* Celular: com o botão no card, o aparelho cede esse espaço para não ficar atrás da barra */
+@media (max-width: 1023px) {
+  .man-cap[data-sim] { --alt-tela: calc(clamp(300px, calc(100svh - 440px), 640px) + 150px - var(--leg-extra)); }
+}
+@media (max-width: 1023px) and (max-height: 700px) {
+  .man-cap[data-sim] { --alt-tela: calc(clamp(300px, calc(100svh - 440px), 640px) + 128px); }
+}
+
+/* Especificidade extra: o estilo do botão azul vence os resets de botão do manual */
+html .man .man-sim-acao {
+  width: auto; max-width: 100%; min-height: 30px; padding: 6px 12px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; line-height: 1.2; font-family: inherit; color: #fff; background: #2563eb; text-align: center;
+}
+html .man .man-sim-acao:hover { background: #1d4ed8; }
+
+/* Botão um pouco mais alto e alinhado à direita do card */
+html .man .man-sim-acao { display: flex; width: fit-content; margin-left: auto; min-height: 38px; padding: 9px 14px; }
+html .man .man-sim-lista .man-sim-acao { margin-left: auto; }

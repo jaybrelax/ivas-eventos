@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight, BookOpen, CalendarCheck, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, Download, EllipsisVertical, Gift, Glasses, Hourglass, House, IdCard, Info, RotateCw, Share, Smartphone, SquarePlus, Star,
   ImagePlus, Lock, LockKeyhole, Mail, MapPin, MessageCircle, Minus, Package, Plus, QrCode, Receipt, Send, ShoppingBag, Ticket, UserRound, X,
@@ -14,11 +14,33 @@ export type DemoProps = { passo: number; ir: (n: number) => void };
 const AutoCtx = createContext(false);
 export const ModoAuto = AutoCtx.Provider;
 
+/** Ação "simulada" (ex.: a coordenação confirmar): o botão aparece no card de informações do passo, fora do layout do celular. */
+export type AcaoSimulada = { rotulo: string; executar: () => void };
+export const SimulaCtx = createContext<(a: AcaoSimulada | null) => void>(() => {});
+function useAcaoSimulada(rotulo: string | null, executar: () => void) {
+  const publicar = useContext(SimulaCtx);
+  const ref = useRef(executar);
+  ref.current = executar;
+  useEffect(() => {
+    publicar(rotulo ? { rotulo, executar: () => ref.current() } : null);
+    return () => publicar(null);
+  }, [publicar, rotulo]);
+}
+
 function Toque({ ativo, habilitado, onClick, children, rotulo }: { ativo: boolean; habilitado?: boolean; onClick?: () => void; children: ReactNode; rotulo: string }) {
   const auto = useContext(AutoCtx);
   const pode = (habilitado ?? ativo) && !auto;
+  const ref = useRef<HTMLButtonElement>(null);
+  // O contorno de destaque copia o arredondamento do elemento tocável (botão, cartão, pílula...)
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const filho = el?.firstElementChild;
+    if (!el || !filho) return;
+    const raio = getComputedStyle(filho).borderTopLeftRadius;
+    if (raio && raio !== "0px") el.style.setProperty("--r-toque", raio);
+  });
   return (
-    <button type="button" className={`u-toque ${ativo ? "on" : ""}`} disabled={!pode} onClick={onClick} aria-label={rotulo} tabIndex={pode ? 0 : -1}>
+    <button ref={ref} type="button" className={`u-toque ${ativo ? "on" : ""}`} disabled={!pode} onClick={onClick} aria-label={rotulo} tabIndex={pode ? 0 : -1}>
       {children}
     </button>
   );
@@ -187,14 +209,13 @@ export function DemoConta({ passo, ir }: DemoProps) {
    2. Inscrever-se
    ===================================================================== */
 export function DemoInscricao({ passo, ir }: DemoProps) {
-  const [lotado, setLotado] = useState(false);
   const pagina = (
     <div className="u-pilha">
       <div className="u-barra"><b>Rituais IVAS</b><span className="u-chip mata">Olá, Maria</span></div>
       <Capa titulo="Ritual 546" data="Quinta-feira, 31/12/2026 às 19:00" />
       <div className="u-card">
         <p style={{ fontWeight: 700, fontSize: 13 }}>Ritual de Fim de Ano</p>
-        <p className="u-sub" style={{ marginTop: 2 }}>📍 Sede do Instituto · {lotado ? "Vagas esgotadas" : "8 vagas disponíveis"}</p>
+        <p className="u-sub" style={{ marginTop: 2 }}>📍 Sede do Instituto · 8 vagas disponíveis</p>
       </div>
       <Toque ativo={passo === 0} rotulo="Participar do Ritual" onClick={() => ir(1)}>
         <span className="u-btn grande verde"><CalendarCheck size={16} /> Participar do Ritual <ArrowRight size={15} /></span>
@@ -216,10 +237,10 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
               <X size={16} color="#a8a29e" />
             </div>
             {passo === 2 && (
-              <div className="u-card" style={{ textAlign: "center", background: lotado ? "#fafaf9" : "linear-gradient(#ecfdf5, #fff)", padding: "10px 8px", marginBottom: 8 }}>
-                <Selo espera={lotado} />
-                <p style={{ fontWeight: 800, fontSize: 15, color: lotado ? "#44403c" : "#065f46", marginTop: 4 }}>{lotado ? "Você está na lista de espera" : "Presença confirmada!"}</p>
-                <p className="u-sub" style={{ marginTop: 2 }}>{lotado ? "Posição 3. Você entra sozinho(a) se alguém sair." : "Você está confirmado(a) neste evento."}</p>
+              <div className="u-card" style={{ textAlign: "center", background: "linear-gradient(#ecfdf5, #fff)", padding: "10px 8px", marginBottom: 8 }}>
+                <Selo />
+                <p style={{ fontWeight: 800, fontSize: 15, color: "#065f46", marginTop: 4 }}>Presença confirmada!</p>
+                <p className="u-sub" style={{ marginTop: 2 }}>Você está confirmado(a) neste evento.</p>
               </div>
             )}
             <div className="u-card u-linha" style={{ background: "#fafaf9", padding: 8 }}>
@@ -228,12 +249,8 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
             </div>
             {passo === 1 && (
               <div className="u-pilha" style={{ marginTop: 10 }}>
-                <p className="u-sub">{lotado ? "As vagas estão preenchidas: você entrará na lista de espera e será avisado se alguém sair." : "8 vagas disponíveis."}</p>
+                <p className="u-sub">8 vagas disponíveis.</p>
                 <Toque ativo rotulo="Confirmar participação" onClick={() => ir(2)}><span className="u-btn grande verde"><CalendarCheck size={16} /> Confirmar participação</span></Toque>
-                <label className={`u-sw ${lotado ? "on" : ""}`}>
-                  <input type="checkbox" className="sr-only" style={{ position: "absolute", opacity: 0, width: 1, height: 1 }} checked={lotado} onChange={(e) => setLotado(e.target.checked)} />
-                  <i /> Simular vagas esgotadas
-                </label>
               </div>
             )}
           </div>
@@ -366,6 +383,7 @@ export function DemoPix({ passo, ir }: DemoProps) {
 
 function ConferenciaPix({ ir }: { ir: (n: number) => void }) {
   const [conferido, setConferido] = useState(false);
+  useAcaoSimulada(conferido ? null : "Simular conferência da coordenação", () => setConferido(true));
   return (
     <div className="u-tela">
       <div className="u-pilha" style={{ marginTop: 6 }}>
@@ -384,9 +402,6 @@ function ConferenciaPix({ ir }: { ir: (n: number) => void }) {
             <span key={`c${conferido}`} className={`u-chip ${conferido ? "ver troca" : "cin"}`}>Contribuiu</span>
           </div>
         </div>
-        <Toque ativo={!conferido} rotulo="Simular a conferência da coordenação" onClick={() => setConferido(true)}>
-          <span className="u-btn sec">{conferido ? "Conferido pela coordenação" : "Simular conferência da coordenação"}</span>
-        </Toque>
       </div>
     </div>
   );
@@ -452,12 +467,15 @@ export function DemoPacote({ passo, ir }: DemoProps) {
             <div><p style={{ fontWeight: 700 }}>{p.nome}</p><p className="u-sub">{p.q} {p.q === 1 ? "crédito" : "créditos"}</p></div>
             <p style={{ fontWeight: 700, fontSize: 17, color: "var(--mata-esc)", whiteSpace: "nowrap" }}>{p.v},00</p>
           </div>
-          <div className="u-pix" style={{ padding: 8 }}>
-            <div className="u-qr" style={{ width: 84, height: 84, margin: "0 auto 6px" }}><QrFalso /></div>
-            <Toque ativo={!copiado} habilitado rotulo="Pix copiar e colar" onClick={() => setCopiado(true)}>
-              <span className={`u-copiar ${copiado ? "ok" : ""}`} style={{ minHeight: 32 }}>{copiado ? <><Check size={12} /> Código copiado</> : <><Copy size={12} /> Pix copiar e colar</>}</span>
-            </Toque>
-          </div>
+          {/* Com o comprovante anexado, o card do QR Code some */}
+          {!anexado && (
+            <div className="u-pix" style={{ padding: 8 }}>
+              <div className="u-qr" style={{ width: 84, height: 84, margin: "0 auto 6px" }}><QrFalso /></div>
+              <Toque ativo={!copiado} habilitado rotulo="Pix copiar e colar" onClick={() => setCopiado(true)}>
+                <span className={`u-copiar ${copiado ? "ok" : ""}`} style={{ minHeight: 32 }}>{copiado ? <><Check size={12} /> Código copiado</> : <><Copy size={12} /> Pix copiar e colar</>}</span>
+              </Toque>
+            </div>
+          )}
           <Toque ativo={copiado && !anexado} habilitado={copiado} rotulo="Anexar comprovante (opcional)" onClick={() => setAnexado(true)}>
             <span className={`u-envio ${anexado ? "feito" : "destaque"}`} style={{ minHeight: 52, textAlign: "left" }}>
               {anexado ? <span className="u-recibo"><i /><i /><i /></span> : <span className="u-ic cin" style={{ background: "#fff" }}><ImagePlus size={17} /></span>}
@@ -478,6 +496,7 @@ export function DemoPacote({ passo, ir }: DemoProps) {
 
 function PacoteResultado({ passo, ir, plano }: { passo: number; ir: (n: number) => void; plano: (typeof PLANOS)[number] }) {
   const ativo = passo === 4;
+  useAcaoSimulada(ativo ? null : "Simular confirmação da coordenação", () => ir(4));
   return (
     <div key={passo} className="u-tela">
       <div className="u-abas"><span className="u-aba">Participações</span><span className="u-aba on">Créditos</span></div>
@@ -497,11 +516,6 @@ function PacoteResultado({ passo, ir, plano }: { passo: number; ir: (n: number) 
             <p className="u-sub">{ativo ? `${plano.q} disponíveis, 0 usados` : `${plano.q} ${plano.q === 1 ? "crédito" : "créditos"}`}</p>
           </div>
         </div>
-        {!ativo && (
-          <Toque ativo rotulo="Simular a confirmação da coordenação" onClick={() => ir(4)}>
-            <span className="u-btn sec">Simular confirmação da coordenação</span>
-          </Toque>
-        )}
       </div>
     </div>
   );
