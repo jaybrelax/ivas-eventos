@@ -9,6 +9,7 @@ import { PODE } from "@/lib/config";
 import { saldoDoUsuario } from "@/lib/creditos";
 import { equipeEscaladaNoRitual } from "@/lib/creditos-regras";
 import { CapaEvento } from "@/components/publico/CapaEvento";
+import { MusicaNatal, NeveNatal } from "@/components/publico/EfeitoNatal";
 import { entradaFranca, valorDoEvento } from "@/lib/pagamento-regras";
 import { bonusAniversarioDisponivel } from "@/lib/bonus-aniversario";
 import {
@@ -103,6 +104,9 @@ function TituloSecao({ sobre, titulo, icone: Icone }: { sobre: string; titulo: s
   );
 }
 
+// Efeito natalino temporário (neve atrás da capa + música). Para desativar, troque para null.
+const RITUAL_NATAL: number | null = 545;
+
 /** Página pública de um evento. Usada por /ritual/[numero] e /evento/[id]. */
 export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPagamento = false, abrirContribuicao = false }: { evento: Evento; abrirParticipacao?: boolean; abrirPagamento?: boolean; abrirContribuicao?: boolean }) {
   const [{ tipos, tags, enderecos, telefones, redes, pix, instituto }, equipe] = await Promise.all([getDadosInstituto(), listarEquipe()]);
@@ -114,6 +118,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
   const end = enderecos.find((e) => e.$id === evento.endereco_id);
   const sit = situacao(evento.data, hj);
   const ritual = !!tipo?.conta_como_ritual;
+  const natal = RITUAL_NATAL !== null && Number(evento.ritual_numero_geral) === RITUAL_NATAL;
 
   const mestres = (evento.mestres ?? []).map((mId) => equipe.find((p) => p.$id === mId)).filter(Boolean) as Pessoa[];
 
@@ -245,6 +250,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
       >
         {/* Fundo: a própria capa desfocada sobre o degradê, com parallax ao rolar */}
         {capaFundo && <FundoParallax src={capaFundo} />}
+        {natal && <NeveNatal />}
         <div aria-hidden className="pointer-events-none absolute -top-40 right-[-10%] -z-10 h-[34rem] w-[34rem] rounded-full bg-ouro-500/10 blur-3xl" />
 
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pt-16 lg:pb-20">
@@ -265,6 +271,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                   </div>
                 )}
               </div>
+              {natal && <MusicaNatal />}
               <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2 md:hidden">
                 {etiquetaTipo}
                 {etiquetaPrazo}
