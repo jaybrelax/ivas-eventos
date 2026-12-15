@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { Apple, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, Menu, MousePointerClick, Plus, RotateCcw, ShieldCheck, Smartphone, Sparkles, X } from "lucide-react";
+import { Apple, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, Menu, MousePointerClick, Plus, RotateCcw, ShieldCheck, Smartphone, Sparkles, User, X } from "lucide-react";
 import { DemoAcompanhar, DemoCeder, DemoConta, DemoFormas, DemoInscricao, DemoInstalarAndroid, DemoInstalarIphone, DemoPacote, DemoPix, ModoAuto, type DemoProps } from "./demos";
 
 type Passo = { titulo: string; texto: string };
@@ -65,7 +65,7 @@ const CAPITULOS: Cap[] = [
     passos: [
       { titulo: "Abra a aba Créditos", texto: "Em Minha conta, toque em Créditos. Lá ficam seu saldo, seus pacotes e o histórico. Toque em Comprar pacote." },
       { titulo: "Escolha o pacote", texto: "Cada cartão mostra quantos créditos vêm e o valor. O pacote com a etiqueta Destaque é o que o Instituto recomenda." },
-      { titulo: "Pague e finalize", texto: "Pague por Pix, anexe o comprovante (opcional, mas ajuda a confirmar mais rápido) e toque em Finalizar." },
+      { titulo: "Pague e finalize", texto: "Toque em Pix copiar e colar e pague no app do seu banco. Depois toque no cartão para anexar o comprovante (opcional, mas ajuda a confirmar mais rápido) e finalize." },
       { titulo: "Aguarde a confirmação", texto: "O pacote fica como Para conferir e os créditos aparecem como aguardando pagamento. Eles ainda não podem ser usados." },
       { titulo: "Créditos liberados", texto: "Quando a coordenação confirma, o pacote vira Ativo e o saldo sobe. Cada ticket é um crédito pronto para usar." },
     ],
@@ -220,8 +220,14 @@ function Telefone({ children, rotulo, seguir = false }: { children: React.ReactN
   return (
     <div className="man-fone" role="group" aria-label={rotulo}>
       <div className="man-fone-tela" ref={telaRef}>
+        <span className="man-fone-barra" aria-hidden />
         <span className="man-fone-ilha" aria-hidden />
-        <span className="man-sim" aria-hidden>Simulação</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="man-fone-logo" src="/icons/logo-ivas.png" alt="" width={65} height={26} aria-hidden />
+        <span className="man-sim" aria-hidden>
+          <span className="man-sim-txt"><b>Você</b><small>Sua conta</small></span>
+          <span className="man-sim-av"><User size={12} strokeWidth={2.4} /></span>
+        </span>
         {children}
         <span className="man-fone-selo" aria-hidden />
       </div>
@@ -267,23 +273,23 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
       </div>
 
       <div className="man-cap-fone" ref={foneRef}>
+        {/* Só no celular: o passo atual fica logo acima do aparelho */}
+        <div className="man-legenda" aria-live="polite">
+          <p className="man-legenda-n">Passo {passo + 1} de {total}<span>{concluida ? " · aula concluída ✓" : passo === total - 1 ? " · toque em Concluir aula" : " · toque no círculo dourado"}</span></p>
+          <p className="man-legenda-t" key={passo}>{atual.titulo}</p>
+          <p className="man-legenda-d" key={`d${passo}`}>{atual.texto}</p>
+        </div>
         <div onTouchStart={inicio} onTouchEnd={fim} className="man-fone-gesto">
           <Telefone rotulo={`Simulação interativa: ${cap.titulo}`} seguir>
             <Demo passo={passo} ir={irDemo} />
           </Telefone>
-        </div>
-        {/* Só no celular: o passo atual fica logo abaixo do aparelho */}
-        <div className="man-legenda" aria-live="polite">
-          <p className="man-legenda-n">Passo {passo + 1} de {total}<span>{concluida ? " · aula concluída ✓" : " · toque no círculo dourado"}</span></p>
-          <p className="man-legenda-t" key={passo}>{atual.titulo}</p>
-          <p className="man-legenda-d" key={`d${passo}`}>{atual.texto}</p>
         </div>
         <div className="man-controles">
           <button type="button" className="man-ctrl" onClick={() => irPara(passo - 1)} disabled={passo === 0} aria-label="Passo anterior"><ChevronLeft size={18} /></button>
           <div className="man-pontos" aria-hidden>{cap.passos.map((_, i) => <i key={i} className={i === passo && !concluida ? "on" : i < passo || concluida ? "feito" : ""} />)}</div>
           {passo < total - 1
             ? <button type="button" className="man-ctrl forte" onClick={() => irPara(passo + 1)}>Próximo <ChevronRight size={17} /></button>
-            : <button type="button" className="man-ctrl forte" onClick={onConcluir}><Check size={16} /> Concluir aula</button>}
+            : <button type="button" className={`man-ctrl forte ${concluida ? "" : "fim"}`} onClick={onConcluir}><Check size={16} /> Concluir aula</button>}
         </div>
         <p className="man-dica-toque"><b aria-hidden /> <span className="so-desktop">Toque no círculo dourado dentro do celular</span><span className="so-celular">Toque no círculo dourado ou deslize para os lados</span></p>
       </div>
@@ -375,7 +381,42 @@ function MenuAulas({ itens, ativo, onEscolher, onFechar, logado }: { itens: Item
   );
 }
 
-export function Manual({ logado = false }: { logado?: boolean }) {
+/** `menuConta`: o mesmo menu com avatar e "Minha conta" do cabeçalho público (só quando há sessão). */
+const TEMPO_INTRO = 4000;
+
+/** Tela cheia entre uma aula e outra: fundo desfocado, título em destaque e o botão "Ver aula". Fecha sozinha em 4 s. */
+function IntroAula({ num, total, titulo, resumo, onFechar }: { num: number; total: number; titulo: string; resumo: string; onFechar: () => void }) {
+  const botao = useRef<HTMLButtonElement>(null);
+  const fechar = useRef(onFechar);
+  fechar.current = onFechar;
+
+  useEffect(() => {
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    botao.current?.focus();
+    const t = setTimeout(() => fechar.current(), TEMPO_INTRO);
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") fechar.current();
+      if (e.key === "Tab") { e.preventDefault(); botao.current?.focus(); }
+    };
+    document.addEventListener("keydown", tecla);
+    return () => { clearTimeout(t); document.removeEventListener("keydown", tecla); document.documentElement.style.overflow = antes; };
+  }, []);
+
+  return (
+    <div className="man-intro" role="dialog" aria-modal="true" aria-label={`Aula ${num}: ${titulo}`}>
+      <div className="man-intro-miolo">
+        <p className="man-intro-n">Aula {num} de {total}</p>
+        <h2 className="man-intro-t">{titulo}</h2>
+        <p className="man-intro-r">{resumo}</p>
+        <button ref={botao} type="button" className="man-btn ouro man-intro-btn" onClick={onFechar}>Ver aula <ArrowRight size={17} /></button>
+      </div>
+      <span className="man-intro-tempo" style={{ animationDuration: `${TEMPO_INTRO}ms` }} aria-hidden />
+    </div>
+  );
+}
+
+export function Manual({ logado = false, menuConta = null }: { logado?: boolean; menuConta?: ReactNode }) {
   // Quem já está logado não precisa da aula de criar conta: a primeira aula passa a ser a inscrição
   const capitulos = useMemo(() => (logado ? CAPITULOS.filter((c) => c.id !== "conta") : CAPITULOS), [logado]);
   const aulas = useMemo(() => [...capitulos.map((c) => c.id), "instalar"], [capitulos]);
@@ -386,6 +427,7 @@ export function Manual({ logado = false }: { logado?: boolean }) {
   const [feitas, setFeitas] = useState<Record<string, boolean>>({});
   const [sistema, setSistema] = useState<Sistema>("iphone");
   const [menuAberto, setMenuAberto] = useState(false);
+  const [intro, setIntro] = useState<string | null>(null);
 
   useEffect(() => { if (/android/i.test(navigator.userAgent)) setSistema("android"); }, []);
 
@@ -395,9 +437,10 @@ export function Manual({ logado = false }: { logado?: boolean }) {
   const movimento = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
 
   /** Vai direto a uma aula (e a um passo dela), deixando o aparelho no topo da tela. */
-  const irParaAula = (id: string, passo?: number) => {
+  const irParaAula = (id: string, passo?: number, comIntro = false) => {
     if (passo !== undefined) definir(id, passo);
-    document.getElementById(id)?.scrollIntoView({ behavior: movimento(), block: "start" });
+    if (comIntro) setIntro(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: comIntro ? "auto" : movimento(), block: "start" });
     history.replaceState(null, "", `#${id}`);
   };
 
@@ -406,7 +449,7 @@ export function Manual({ logado = false }: { logado?: boolean }) {
     setFeitas((f) => ({ ...f, [id]: true }));
     const i = aulas.indexOf(id);
     setTimeout(() => {
-      if (i < aulas.length - 1) irParaAula(aulas[i + 1], 0);
+      if (i < aulas.length - 1) irParaAula(aulas[i + 1], 0, true);
       else { document.getElementById("duvidas")?.scrollIntoView({ behavior: movimento(), block: "start" }); history.replaceState(null, "", "#duvidas"); }
     }, 700);
   };
@@ -421,7 +464,7 @@ export function Manual({ logado = false }: { logado?: boolean }) {
   const voltar = () => {
     if (!emAula) return;
     if (passoAtivo > 0) definir(ativo, passoAtivo - 1);
-    else if (idx > 0) { const ant = aulas[idx - 1]; irParaAula(ant, capDe(ant).passos.length - 1); }
+    else if (idx > 0) { const ant = aulas[idx - 1]; irParaAula(ant, capDe(ant).passos.length - 1, true); }
   };
   const avancar = () => {
     if (!emAula) return;
@@ -467,7 +510,7 @@ export function Manual({ logado = false }: { logado?: boolean }) {
             <span>Instituto IVAS<small>Manual do participante</small></span>
           </a>
           <div className="man-topo-acoes">
-            <AcoesConta logado={logado} />
+            {logado && menuConta ? menuConta : <AcoesConta logado={logado} />}
           </div>
         </div>
       </header>
@@ -573,11 +616,14 @@ export function Manual({ logado = false }: { logado?: boolean }) {
           <small>Passo {passoAtivo + 1} de {totalAtivo || 1}</small>
           <div className="man-pontos">{Array.from({ length: totalAtivo }, (_, i) => <i key={i} className={i === passoAtivo && !feitas[ativo] ? "on" : i < passoAtivo || feitas[ativo] ? "feito" : ""} />)}</div>
         </div>
-        <button type="button" className="man-barra-btn forte" onClick={avancar}>
+        <button type="button" className={`man-barra-btn forte ${passoAtivo === totalAtivo - 1 && !feitas[ativo] ? "fim" : ""}`} onClick={avancar}>
           {passoAtivo < totalAtivo - 1 ? <>Próximo <ChevronRight size={20} aria-hidden /></> : <><Check size={20} aria-hidden /> Concluir aula</>}
         </button>
       </div>
 
+      {intro && (
+        <IntroAula num={aulas.indexOf(intro) + 1} total={aulas.length} titulo={capDe(intro).titulo} resumo={capDe(intro).resumo} onFechar={() => setIntro(null)} />
+      )}
       {menuAberto && <MenuAulas itens={itensMenu} ativo={ativo} onEscolher={escolherNoMenu} onFechar={() => setMenuAberto(false)} logado={logado} />}
     </div>
   );
