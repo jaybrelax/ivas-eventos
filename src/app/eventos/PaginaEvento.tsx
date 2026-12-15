@@ -214,19 +214,19 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
   const temContribuicao = ritual && !entradaFranca(evento) && !!instituto.info_contribuicao?.trim();
 
   const etiquetaTipo = tipo && (
-    <span className="inline-flex min-w-0 max-w-[56%] items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 ring-inset backdrop-blur-md max-md:bg-[#21192e]/55 max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl md:max-w-none">
+    <span className="etiqueta-evento inline-flex min-w-0 max-w-[56%] items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 ring-inset backdrop-blur-md max-md:bg-[#21192e]/55 max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl md:max-w-none">
       <span style={{ color: tipo.cor }} className="shrink-0 brightness-150"><IconeTipo nome={tipo.icone} size={14} strokeWidth={2.4} /></span>
       <span className="truncate">{tipo.nome}</span>
     </span>
   );
   const etiquetaPrazo = (
-    <span className={`inline-flex max-w-[48%] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset backdrop-blur-md max-md:ml-auto md:max-w-none ${sit.cor} max-md:bg-[#21192e]/55 max-md:text-white max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl`}>
+    <span className={`etiqueta-evento etiqueta-prazo inline-flex max-w-[48%] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset backdrop-blur-md max-md:ml-auto md:max-w-none ${sit.cor} max-md:bg-[#21192e]/55 max-md:text-white max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl`}>
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${sit.ponto}`} />
       <span className="truncate">{sit.texto}</span>
     </span>
   );
   const etiquetaDestaque = evento.destaque && (
-    <span className="inline-flex items-center gap-1 rounded-full bg-ouro-400/15 px-3 py-1.5 text-xs font-semibold text-ouro-200 ring-1 ring-ouro-300/30 ring-inset backdrop-blur-md max-md:bg-[#21192e]/55 max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl">
+    <span className="etiqueta-evento etiqueta-destaque inline-flex items-center gap-1 rounded-full bg-ouro-400/15 px-3 py-1.5 text-xs font-semibold text-ouro-200 ring-1 ring-ouro-300/30 ring-inset backdrop-blur-md max-md:bg-[#21192e]/55 max-md:ring-white/30 max-md:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_20px_rgba(0,0,0,0.22)] max-md:backdrop-blur-xl">
       <Star size={13} className="fill-ouro-300 text-ouro-300" /> Destaque
     </span>
   );
@@ -248,13 +248,15 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
         <div aria-hidden className="pointer-events-none absolute -top-40 right-[-10%] -z-10 h-[34rem] w-[34rem] rounded-full bg-ouro-500/10 blur-3xl" />
 
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pt-16 lg:pb-20">
-          <div className="grid items-center gap-7 sm:gap-10 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-14">
+          <div className="entrada-evento grid items-center gap-6 sm:gap-7 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-14">
             {/* Capa */}
             <div className="relative mx-auto w-full max-w-[26rem] md:max-w-none">
-              <div aria-hidden className="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-ouro-400/25 via-transparent to-mata-400/20 blur-2xl" />
-              <div className={`relative aspect-square overflow-hidden rounded-[1.75rem] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.75)] ring-1 ring-white/15 ${capa ? "capa-vidro" : "bg-mata-900"}`}>
+              <div
+                className={`relative aspect-square overflow-hidden rounded-[1.75rem] ${capa ? "capa-evento" : "bg-mata-900 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.75)] ring-1 ring-white/15"}`}
+                style={capa && evento.cor_capa ? ({ "--fundo-capa": `color-mix(in srgb, ${evento.cor_capa} 28%, #15121c)` } as React.CSSProperties) : undefined}
+              >
                 {capa ? (
-                  <CapaEvento src={capa} srcSet={srcsetImagem(evento.capa_file_id!, [640, 960, 1600])} sizes="(min-width: 1024px) 400px, (min-width: 768px) 288px, 100vw" alt={evento.titulo} />
+                  <CapaEvento src={capa} corCapa={evento.cor_capa} srcSet={srcsetImagem(evento.capa_file_id!, [640, 960, 1600])} sizes="(min-width: 1024px) 400px, (min-width: 768px) 288px, 100vw" alt={evento.titulo} />
                 ) : (
                   <div className="relative flex h-full w-full flex-col items-center justify-center gap-5 bg-[radial-gradient(circle_at_50%_35%,var(--color-mata-700),var(--color-mata-950)_70%)] p-8 text-center">
                     <div aria-hidden className="absolute inset-6 rounded-[1.25rem] border border-ouro-300/20" />
@@ -283,7 +285,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                 )}
               </div>
 
-              <h1 className="mt-4 font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance text-white sm:mt-5 sm:text-5xl md:text-[2.5rem] lg:text-[3.4rem]">
+              <h1 className="font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance text-white sm:text-5xl md:mt-5 md:text-[2.5rem] lg:text-[3.4rem]">
                 {evento.titulo}
               </h1>
               {evento.ritual_numero_geral && (
@@ -358,16 +360,18 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
           <div className="min-w-0 space-y-8 sm:space-y-10">
             <article className="cartao p-6 sm:p-9">
               <TituloSecao sobre="O evento" titulo="Sobre este encontro" icone={Flame} />
-              {/* A descrição definida no tipo do evento aparece aqui, acima do texto do próprio evento */}
-              {tipo?.descricao?.trim() && (
-                <TextoFormatado texto={tipo.descricao} className="mb-5 max-w-[68ch] text-[16px] leading-[1.8] text-stone-700 sm:text-[17px]" />
-              )}
-              {descricaoFinal ? (
+              {/* A descrição do próprio evento vem primeiro; a descrição do tipo do evento vem depois */}
+              {descricaoFinal && (
                 <TextoFormatado texto={descricaoFinal} className="max-w-[68ch] text-[16px] leading-[1.8] text-stone-700 sm:text-[17px]" />
-              ) : (
-                !tipo?.descricao?.trim() && (
-                  <p className="text-[15px] text-stone-500 italic">Informações e temática específica serão compartilhadas pela coordenação do Instituto.</p>
-                )
+              )}
+              {tipo?.descricao?.trim() && (
+                <TextoFormatado
+                  texto={tipo.descricao}
+                  className={`max-w-[68ch] text-[16px] leading-[1.8] text-stone-700 sm:text-[17px] ${descricaoFinal ? "mt-5" : ""}`}
+                />
+              )}
+              {!descricaoFinal && !tipo?.descricao?.trim() && (
+                <p className="text-[15px] text-stone-500 italic">Informações e temática específica serão compartilhadas pela coordenação do Instituto.</p>
               )}
             </article>
 

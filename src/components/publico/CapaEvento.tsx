@@ -1,16 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { criarSol, duracaoFormacao } from "./formacaoSol";
-import { criarParticulas, duracaoParticulas, trajetorias } from "./particulasCapa";
+import { criarSol, mix, smooth } from "./formacaoSol";
+import { amostrarCapa, paletaInicial, type Amostra, type Paleta } from "./paletaCapa";
 
-type Props = { src: string; srcSet?: string; sizes?: string; alt: string };
+// A capa começa a entrar durante o último brilho do sol.
+const inicioCapa = 2.5;
+const duracaoTransicao = 1.1;
+
+type Props = { corCapa?: string | null; src: string; srcSet?: string; sizes?: string; alt: string };
+
+function transicao(de: Paleta, para: Paleta, p: number): Paleta {
+  if (p >= 1) return para;
+  return de.map((cor, i) => cor.map((c, j) => Math.round(mix(c, para[i][j], p)))) as Paleta;
+}
 
 export function CapaEvento(props: Props) {
   return <CapaAnimada key={props.src} {...props} />;
 }
 
-function CapaAnimada({ src, srcSet, sizes, alt }: Props) {
+function limparMascara(foto: HTMLImageElement) {
+  foto.style.maskImage = foto.style.webkitMaskImage = "";
+  foto.style.transform = "";
+  foto.parentElement?.style.removeProperty("--mascara-fundo");
+}
+
+function CapaAnimada({ corCapa, src, srcSet, sizes, alt }: Props) {
   const img = useRef<HTMLImageElement>(null);
   const tela = useRef<HTMLCanvasElement>(null);
   const [exibir, setExibir] = useState(false);
@@ -27,97 +42,81 @@ function CapaAnimada({ src, srcSet, sizes, alt }: Props) {
       return;
     }
 
-    let ativo = true;
-    let quadro = 0;
-    let pronta = false;
-    let falhou = false;
-    let inicioVoo = 0;
-    let pontos: ReturnType<typeof trajetorias> | undefined;
-    let particulas: ReturnType<typeof criarParticulas> | undefined;
+    const inicio = performance.now();
     const largura = canvas.clientWidth || 400;
-    // Dimensão múltipla da grade para encaixar as peças sem frestas.
-    const colunas = largura < 380 || navigator.hardwareConcurrency <= 4 ? 32 : 44;
-    const pixels = largura * Math.min(2, window.devicePixelRatio);
-    canvas.width = canvas.height = Math.ceil(pixels / colunas) * colunas;
+    canvas.width = canvas.height = Math.round(largura * Math.min(2, window.devicePixelRatio));
+    canvas.dataset.animando = "true";
+    const inicial = paletaInicial(corCapa);
+    let amostra: Amostra | undefined;
+    let inicioCor = 0;
+    let inicioVoo = inicioCapa;
+    let quadro = 0;
+    let ultimo = -Infinity;
 
-    const parar = () => {
-      ativo = false;
-      cancelAnimationFrame(quadro);
-      foto.removeEventListener("load", carregar);
-      foto.removeEventListener("error", erro);
-      movimento.removeEventListener("change", mostrar);
-    };
     const mostrar = () => {
-      parar();
+      cancelAnimationFrame(quadro);
+      foto.style.opacity = "1";
+      limparMascara(foto);
       setExibir(true);
     };
-    const erro = () => {
-      falhou = true;
-    };
-    const carregar = async () => {
-      // Em uma troca de srcSet, decode pode ser interrompido pelo navegador.
-      const url = foto.currentSrc;
-      try {
-        await foto.decode();
-      } catch {
-        if (!foto.naturalWidth) return;
-      }
-      if (ativo && url === foto.currentSrc) pronta = true;
-    };
+    const pronta = () => foto.complete && foto.naturalWidth > 0;
 
-    foto.addEventListener("load", carregar);
-    foto.addEventListener("error", erro);
-    movimento.addEventListener("change", mostrar);
-    if (foto.complete) {
-      if (foto.naturalWidth) void carregar();
-      else erro();
-    }
-
+    let desenharSol: ReturnType<typeof criarSol>;
     try {
-      const desenharSol = criarSol(ctx);
-      const inicio = performance.now();
-      let ultimo = -Infinity;
-      const animar = (agora: number) => {
-        if (!ativo) return;
-        try {
-          const t = (agora - inicio) / 1000;
-          // Limita a 60 desenhos/s mesmo em telas de 120 ou 144 Hz.
-          if (Math.floor(agora / (1000 / 60)) === Math.floor(ultimo / (1000 / 60))) {
-            quadro = requestAnimationFrame(animar);
-            return;
-          }
-          if (!particulas) {
-            // Aproveita a pausa depois do brilho para calcular as trajetórias.
-            if (t >= 3.8 && !falhou) pontos ??= trajetorias(colunas);
-            // A foto em cache também espera a formação. Em rede lenta o degradê continua.
-            if (t < duracaoFormacao || pronta || falhou || agora - ultimo >= 40) {
-              desenharSol(t);
-              ultimo = agora;
-            }
-            if (t >= duracaoFormacao) {
-              if (falhou) return parar(); // mantém o sol no lugar da imagem quebrada
-              if (pronta && pontos) {
-                particulas = criarParticulas(ctx, foto, colunas, pontos);
-                inicioVoo = agora;
-              }
-            }
-          } else {
-            const tempo = (agora - inicioVoo) / 1000;
-            if (tempo >= duracaoParticulas) return mostrar();
-            particulas(tempo);
-            ultimo = agora;
-          }
-          quadro = requestAnimationFrame(animar);
-        } catch {
-          mostrar();
-        }
-      };
-      quadro = requestAnimationFrame(animar);
+      desenharSol = criarSol(ctx);
     } catch {
       mostrar();
+      return;
     }
-    return parar;
-  }, [exibir]);
+
+    const animar = (agora: number) => {
+      try {
+        const t = (agora - inicio) / 1000;
+        const intervalo = t >= inicioCapa && !amostra ? 40 : 1000 / 60;
+        if (Math.floor(agora / intervalo) !== Math.floor(ultimo / intervalo)) {
+          ultimo = agora;
+          if (!amostra && pronta()) {
+            amostra = amostrarCapa(foto, inicial);
+            inicioCor = t;
+            // Em rede lenta preserva a curva inteira, sem acelerar a saída do sol.
+            inicioVoo = Math.max(t, inicioCapa);
+          }
+          const cores = amostra ? transicao(inicial, amostra.cores, smooth(t, inicioCor, inicioCor + .32)) : inicial;
+          if (t < inicioVoo || !amostra) {
+            desenharSol(t, cores);
+            if (t >= inicioCapa && foto.complete) return; // conserva o sol em caso de erro
+          } else {
+            const p = (t - inicioVoo) / duracaoTransicao;
+            if (p >= 1) return mostrar();
+            // Sinaliza ao CSS que a foto começou a surgir: fundo e sombra do card entram em fade.
+            canvas.dataset.voando = "true";
+            desenharSol(t, cores, p);
+            // A foto é revelada por uma máscara circular de borda suave que cresce a partir do centro.
+            const e = 1 - (1 - smooth(p, 0, 1)) ** 3;
+            const raio = e * 120; // 100% = canto do quadrado; a borda suave precisa passar dele
+            const mascara = `radial-gradient(circle at 50% 50%, #000 ${raio - 22}%, transparent ${raio}%)`;
+            foto.style.opacity = "1";
+            foto.style.maskImage = foto.style.webkitMaskImage = mascara;
+            // O fundo sólido cresce junto, um pouco à frente, como um halo que anuncia a foto.
+            const f = 1 - (1 - smooth(p, 0, .88)) ** 3;
+            const raioFundo = f * 130; // termina com o card inteiro sólido (borda interna em 100%)
+            foto.parentElement?.style.setProperty("--mascara-fundo", `radial-gradient(circle at 50% 50%, #000 ${raioFundo - 30}%, transparent ${raioFundo}%)`);
+            foto.style.transform = `scale(${1 + .06 * (1 - e)})`;
+          }
+        }
+        quadro = requestAnimationFrame(animar);
+      } catch {
+        // A foto permanece acessível mesmo se o navegador perder o contexto 2D.
+        mostrar();
+      }
+    };
+    movimento.addEventListener("change", mostrar);
+    quadro = requestAnimationFrame(animar);
+    return () => {
+      cancelAnimationFrame(quadro);
+      movimento.removeEventListener("change", mostrar);
+    };
+  }, [corCapa, exibir]);
 
   return (
     <>
@@ -131,14 +130,12 @@ function CapaAnimada({ src, srcSet, sizes, alt }: Props) {
         fetchPriority="high"
         decoding="async"
         alt={alt}
-        className={`relative h-full w-full object-cover ${exibir ? "" : "opacity-0 motion-reduce:opacity-100"}`}
+        className={`relative h-full w-full object-contain ${exibir ? "" : "opacity-0 motion-reduce:opacity-100"}`}
       />
       {!exibir && (
-        <canvas
-          ref={tela}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full motion-reduce:hidden"
-        />
+        <>
+          <canvas ref={tela} aria-hidden="true" className="capa-sol pointer-events-none absolute inset-0 h-full w-full motion-reduce:hidden" />
+        </>
       )}
     </>
   );

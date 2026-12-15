@@ -1,3 +1,5 @@
+import type { Paleta } from "./paletaCapa";
+
 // Geometria e tempos da versão independente em public/sol-ivas.html.
 // Coordenadas originais do SVG (viewBox 0 -5 150 150).
 const curva = `M37.254 91.191
@@ -45,7 +47,7 @@ export function smooth(t: number, a: number, b: number) {
   return u * u * (3 - 2 * u);
 }
 const out = (t: number) => 1 - (1 - t) ** 3;
-export const duracaoFormacao = 4.26;
+const duracaoFormacao = 2.48;
 
 function triangle([tip, b, c]: Point[]) {
   const p = new Path2D();
@@ -95,18 +97,13 @@ function amostrarEspiral() {
 }
 
 
-const cores = ["#ff4b8d", "#ff9616", "#7b62ff"];
-// Repete o degradê em espelho, com o mesmo deslocamento de 16 s do SVG.
-function gradiente(ctx: CanvasRenderingContext2D, segundos: number) {
-  const fase = (segundos % 16) / 8;
-  const x = 110.38 - 67.82 * (fase - 3);
-  const y = 27.42 + 81.43 * (fase - 3);
-  const g = ctx.createLinearGradient(x, y, x - 67.82 * 5, y + 81.43 * 5);
-  for (let i = 0; i < 5; i++) {
-    g.addColorStop(i/5, cores[i % 2 ? 0 : 2]);
-    g.addColorStop((i + (i % 2 ? .4865 : .5135))/5, cores[1]);
-  }
-  g.addColorStop(1, cores[0]);
+// Deslocamento contínuo, inclusive quando a foto demora a carregar.
+function gradiente(ctx: CanvasRenderingContext2D, t: number, cores: Paleta) {
+  const onda = Math.sin(t * 1.35 - 1.7);
+  const g = ctx.createLinearGradient(113 + 8 * onda, 25, 34, 120 + 8 * onda);
+  g.addColorStop(0, `rgb(${cores[0]})`);
+  g.addColorStop(.46 + .12 * onda, `rgb(${cores[1]})`);
+  g.addColorStop(1, `rgb(${cores[2]})`);
   return g;
 }
 
@@ -133,7 +130,8 @@ export function criarSol(ctx: CanvasRenderingContext2D) {
   const last = sections.length - 1;
   const polygons = rays.map(triangle);
   configurarEscala(ctx);
-  let paint = gradiente(ctx, 0);
+  let paint: CanvasGradient;
+  let luz: string;
 
   function fillSun() {
     ctx.fill(shape);
@@ -159,10 +157,10 @@ export function criarSol(ctx: CanvasRenderingContext2D) {
     dot(x, y, r, g, opacity);
   }
 
-  function spark(x: number, y: number, strength: number, color: string) {
-    glow(x, y, 19, color, .54 * strength);
-    glow(x, y, 5.5, '#ffb55f', .96 * strength);
-    dot(x, y, 1.12 * strength, '#fff3d4', strength);
+  function spark(x: number, y: number, strength: number) {
+    glow(x, y, 19, luz, .54 * strength);
+    glow(x, y, 5.5, '#ffffff', .96 * strength);
+    dot(x, y, 1.12 * strength, '#ffffff', strength);
   }
 
   function weave(t: number) {
@@ -196,7 +194,7 @@ export function criarSol(ctx: CanvasRenderingContext2D) {
     const intensity = light * smooth(t, .34, .5);
     for (let n = -12; n <= 12; n++) {
       const k = n / 12;
-      ctx.strokeStyle = n % 6 === 0 ? '#ffecc2' : paint;
+      ctx.strokeStyle = n % 6 === 0 ? '#ffffff' : paint;
       ctx.lineWidth = n === 0 ? .42 : .17;
       ctx.beginPath();
       // Suaviza o fim de cada fio onde a fita já ganhou sua cor.
@@ -218,7 +216,7 @@ export function criarSol(ctx: CanvasRenderingContext2D) {
     const warmth = smooth(t, 0, .26) * light;
     const x = mix(cx, lead.x, smooth(t, .06, .4));
     const y = mix(cy, lead.y, smooth(t, .06, .4)) - 4 * sin(PI * smooth(t, .06, .4));
-    spark(x, y, warmth * (1 + .58 * Math.exp(-120 * (t-.26)**2)), '#ff714b');
+    spark(x, y, warmth * (1 + .58 * Math.exp(-120 * (t-.26)**2)));
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
   }
@@ -251,41 +249,54 @@ export function criarSol(ctx: CanvasRenderingContext2D) {
     ctx.fill(poly);
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineWidth = .35;
-    ctx.strokeStyle = '#fff6c7';
+    ctx.strokeStyle = '#ffffff';
     ctx.globalAlpha = sin(PI * p) ** 2 * .68;
     ctx.stroke(poly);
-    spark(apex.x, apex.y, sin(PI * p) ** 2 * .86, index < 2 || index === 6 ? '#935fff' : '#ff6134');
+    spark(apex.x, apex.y, sin(PI * p) ** 2 * .86);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
   }
 
   // A luz parte do miolo e termina nas sete pontas.
   function corona(t: number) {
-    const u = progress(t, 2.24, 3.78);
+    const u = smooth(t, 2.24, 3.78);
     if (u <= 0 || u >= 1) return;
     const r = 92 * (1 - (1-u)**2);
     const shine = ctx.createRadialGradient(cx, cy, Math.max(0,r-24), cx, cy, r+12);
-    shine.addColorStop(0, '#fff4d300');
-    shine.addColorStop(.67, '#fff4d3');
-    shine.addColorStop(1, '#fff4d300');
+    shine.addColorStop(0, '#ffffff00');
+    shine.addColorStop(.67, '#ffffff');
+    shine.addColorStop(1, '#ffffff00');
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = shine;
-    ctx.globalAlpha = .36 * sin(PI*u);
+    ctx.globalAlpha = .2 * sin(PI*u);
     fillSun();
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  return (t: number) => {
+  return (t: number, cores: Paleta, dispersao = 0) => {
+    paint = gradiente(ctx, t, cores);
+    luz = "#" + cores[0].map(c => c.toString(16).padStart(2, "0")).join("");
     ctx.clearRect(-75, -80, 300, 300);
+    // O brilho continua a percorrer as pontas quando o centro já se desfaz.
+    const tempo = 3.4 * t / duracaoFormacao;
     if (t >= duracaoFormacao) {
-      paint = gradiente(ctx, t - duracaoFormacao);
       ctx.fillStyle = paint;
       fillSun();
-      return;
+    } else {
+      weave(tempo);
+      rays.forEach((ray, i) => fan(tempo, ray, i));
     }
-    weave(t);
-    rays.forEach((ray, i) => fan(t, ray, i));
-    corona(t);
+    corona(tempo);
+    if (dispersao > 0) {
+      const r = 2 + 104 * smooth(dispersao, 0, .72);
+      const onda = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      onda.addColorStop(Math.max(0, 1 - 32 / r), "#000");
+      onda.addColorStop(1, "#0000");
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = onda;
+      ctx.fillRect(0, -5, 150, 150);
+      ctx.globalCompositeOperation = "source-over";
+    }
   };
 }

@@ -1,12 +1,5 @@
+import type { Amostra } from "./paletaCapa";
 import { mascaraSol, mix, smooth } from "./formacaoSol";
-
-function superficie(lado: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = lado;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas 2D indisponível");
-  return ctx;
-}
 
 // Apenas o sol vetorial é lido. A foto pode vir de outro domínio sem CORS.
 function pontosDoSol(lado: number) {
@@ -21,71 +14,52 @@ function pontosDoSol(lado: number) {
   return pontos.sort((a, b) => a.angulo - b.angulo);
 }
 
-export const duracaoParticulas = 1.55;
+// Cada ponto se solta no instante em que a onda de luz cruza sua origem.
+export function criarParticulas(camada: HTMLCanvasElement, foto: HTMLImageElement, largura: number, amostra: Amostra) {
+  const colunas = largura < 380 || navigator.hardwareConcurrency <= 4 ? 23 : 30;
+  const lado = Math.round(largura * Math.min(1.5, window.devicePixelRatio));
+  camada.width = camada.height = lado;
+  const ctx = camada.getContext("2d");
+  if (!ctx) return () => {};
 
-export function trajetorias(colunas: number) {
+  const maior = Math.max(foto.naturalWidth, foto.naturalHeight);
   const origens = pontosDoSol(colunas * 4);
-  // Aproximar os ângulos de partida e chegada mantém o desenho da espiral no voo.
-  return Array.from({ length: colunas ** 2 }, (_, i) => {
-    const x = i % colunas, y = Math.floor(i / colunas);
-    const dx = (x + .5) / colunas - .5, dy = (y + .5) / colunas - .5;
-    return { x, y, angulo: Math.atan2(dy, dx), raio: Math.hypot(dx, dy) };
-  }).sort((a, b) => a.angulo - b.angulo).map((p, i) => {
-    const origem = origens[Math.floor(i * origens.length / (colunas ** 2))];
-    const inicio = .23 * origem.raio + .22 * Math.random();
+  const { cores, pixels, lado: n } = amostra;
+  const pontos = Array.from({ length: colunas ** 2 }, (_, i) => {
+    // Pequenas variações desfazem a grade regular no momento do pouso.
+    const u = (i % colunas + Math.random()) / colunas;
+    const v = (Math.floor(i / colunas) + Math.random()) / colunas;
+    const dx = (u - .5) * foto.naturalWidth / maior;
+    const dy = (v - .5) * foto.naturalHeight / maior;
+    const cor = cores[i % 3];
+    const j = n ? 4 * (Math.floor(v * n) * n + Math.floor(u * n)) : 0;
+    const tinta = pixels ? cor.map((c, k) => Math.round(mix(pixels[j + k], c, .34))) : cor;
     return {
-      ...p, origem, inicio,
-      chegada: inicio + .42 + .67 * p.raio + .12 * Math.random(),
-      curva: .45 + .55 * Math.random(),
-      tamanho: .15 + .23 * Math.random(),
+      angulo: Math.atan2(dy, dx), raio: Math.hypot(dx, dy),
+      tinta: `rgb(${tinta})`, tamanho: lado * (.001 + .0035 * Math.random() ** 2),
+      desvio: Math.random(), giro: .38 + .64 * Math.random(),
     };
-  });
-}
+  }).sort((a, b) => a.angulo - b.angulo);
 
-export function criarParticulas(
-  ctx: CanvasRenderingContext2D, foto: HTMLImageElement,
-  colunas: number, pontos: ReturnType<typeof trajetorias>,
-) {
-  const lado = ctx.canvas.width;
-  const bloco = lado / colunas;
-  const sol = superficie(lado);
-  sol.drawImage(ctx.canvas, 0, 0);
-
-  // Mesmo recorte central do object-cover. Um pixel por destino dá a cor
-  // durante o voo. Ao pousar, cada ponto revela seu pedaço da foto nítida.
-  const recorte = Math.min(foto.naturalWidth, foto.naturalHeight);
-  const imagem = superficie(lado);
-  imagem.drawImage(foto, (foto.naturalWidth - recorte) / 2, (foto.naturalHeight - recorte) / 2,
-    recorte, recorte, 0, 0, lado, lado);
-  const cores = superficie(colunas);
-  cores.imageSmoothingQuality = "high";
-  cores.drawImage(imagem.canvas, 0, 0, colunas, colunas);
-
-  ctx.resetTransform();
-  ctx.imageSmoothingEnabled = false;
-  return (t: number) => {
+  return (p: number) => {
     ctx.clearRect(0, 0, lado, lado);
-    if (t < .38) {
-      ctx.globalAlpha = 1 - smooth(t, .025, .38);
-      ctx.drawImage(sol.canvas, 0, 0);
-      ctx.globalAlpha = 1;
-    }
-    for (const p of pontos) {
-      if (t < p.inicio) continue;
-      const x = p.x * bloco, y = p.y * bloco;
-      const pouso = smooth(t, p.chegada - .09, p.chegada + .13);
-      if (pouso === 1) {
-        ctx.drawImage(imagem.canvas, x, y, bloco, bloco, x, y, bloco, bloco);
-        continue;
-      }
-      const voo = smooth(t, p.inicio, p.chegada);
+    for (let i = 0; i < pontos.length; i++) {
+      const ponto = pontos[i];
+      const origem = origens[Math.floor(i * origens.length / pontos.length)];
+      const inicio = .055 + origem.raio * 1.55 + ponto.desvio * .085;
+      const fim = .72 + .16 * ponto.raio + .15 * ponto.desvio;
+      if (p <= inicio || p >= fim) continue;
+      const voo = smooth(p, inicio, fim);
       const arco = Math.sin(voo * Math.PI);
-      const angulo = mix(p.origem.angulo, p.angulo, voo) + p.curva * arco;
-      const r = lado * (mix(p.origem.raio, p.raio, voo) + .085 * arco);
-      const tamanho = mix(bloco * p.tamanho * (1 - .4 * arco), bloco, pouso);
-      const px = (lado - tamanho) / 2 + r * Math.cos(angulo);
-      const py = (lado - tamanho) / 2 + r * Math.sin(angulo);
-      ctx.drawImage(cores.canvas, p.x, p.y, 1, 1, px, py, tamanho, tamanho);
+      const angulo = mix(origem.angulo, ponto.angulo, voo) - ponto.giro * arco;
+      const raio = lado * (mix(origem.raio, ponto.raio, voo) + .06 * arco);
+      const x = lado / 2 + raio * Math.cos(angulo);
+      const y = lado / 2 + raio * Math.sin(angulo);
+      ctx.globalAlpha = smooth(p, inicio, inicio + .09) * (1 - smooth(p, fim - .28, fim));
+      ctx.fillStyle = ponto.tinta;
+      ctx.beginPath();
+      ctx.arc(x, y, ponto.tamanho * (1 + .3 * arco), 0, Math.PI * 2);
+      ctx.fill();
     }
   };
 }

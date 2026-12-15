@@ -3177,18 +3177,56 @@ html[data-tema-ivas="escuro"] .tag-isento.tag-isento svg { color: currentColor !
 html[data-tema-ivas="escuro"] .cabecalho-aba-icone.cabecalho-aba-icone[data-tom="ciano"] { background: rgb(60 200 175 / 0.14) !important; color: #6fd6c3 !important; }
 html[data-tema-ivas="escuro"] .cabecalho-aba-icone.cabecalho-aba-icone[data-tom="verde"] { background: rgb(52 211 153 / 0.14) !important; color: #6ee7b7 !important; }
 
-/* Página pública: capa do evento em vidro (glassmorphism) enquanto a imagem carrega */
-.capa-vidro {
-  background: linear-gradient(145deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 30px 80px -24px rgb(0 0 0 / 0.75);
+/* Página pública: formação do sol e entrada da capa do evento. */
+.capa-sol { opacity: .97; }
+.capa-particulas { mix-blend-mode: screen; }
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* O primeiro quadro do canvas inicia também o cartão e os selos. */
+  .entrada-evento:has(.capa-sol:not([data-animando])) :is(.capa-evento, .etiqueta-evento) {
+    opacity: 0;
+  }
+  .entrada-evento:has(.capa-sol[data-animando]) .capa-evento {
+    animation: entrada-capa 1050ms cubic-bezier(.22,.72,.22,1) backwards;
+  }
+  .entrada-evento:has(.capa-sol[data-animando]) .etiqueta-evento {
+    animation: entrada-etiqueta 680ms cubic-bezier(.22,.72,.22,1) 300ms backwards;
+  }
+  .entrada-evento:has(.capa-sol[data-animando]) .etiqueta-prazo { animation-delay: 450ms; }
+  .entrada-evento:has(.capa-sol[data-animando]) .etiqueta-destaque { animation-delay: 600ms; }
+}
+
+@keyframes entrada-capa {
+  from { opacity: 0; transform: translateY(8px) scale(.956); border-radius: 2.75rem; }
+  to { opacity: 1; transform: none; border-radius: 1.75rem; }
+}
+@keyframes entrada-etiqueta {
+  from { opacity: 0; transform: translateY(7px) scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Card da capa: sombra própria (antes era utilitária) para poder animar opacidade e desfoque. */
+.capa-evento { box-shadow: 0 30px 80px -24px rgb(0 0 0 / .75); }
+/* O fundo sólido fica numa camada própria, para receber a mesma máscara circular da foto. */
+.capa-evento::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--fundo-capa, #15121c);
+  -webkit-mask-image: var(--mascara-fundo, none);
+  mask-image: var(--mascara-fundo, none);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .capa-evento { transition: box-shadow 900ms cubic-bezier(.22,.72,.22,1); }
+  /* Durante a formação do sol: card transparente, sem sombra e sem desfoque. */
+  .capa-evento:has(.capa-sol:not([data-voando])) { box-shadow: 0 0 0 0 rgb(0 0 0 / 0); }
+  .capa-evento:has(.capa-sol:not([data-voando]))::before { opacity: 0; }
 }
 
 /* A capa continua acessível quando o navegador não executa JavaScript. */
 @media (scripting: none) {
-  .capa-vidro > img { opacity: 1; }
-  .capa-vidro > canvas { display: none; }
+  .capa-evento > img { opacity: 1; }
+  .capa-evento > canvas { display: none; }
 }
 
 /* Aviso de débitos (Minha conta › Créditos), tema escuro: texto claro sobre vermelho translúcido, para leitura fácil */

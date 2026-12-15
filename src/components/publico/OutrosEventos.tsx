@@ -96,7 +96,7 @@ export function OutrosEventos({
                     </span>
                   </div>
 
-                  <h3 className="line-clamp-2 titulo-card text-base font-bold text-stone-900 transition group-hover:text-mata-700">
+                  <h3 className="line-clamp-2 titulo-card text-base font-bold text-stone-900 transition group-hover:text-mata-700 [html[data-tema-ivas=escuro]_&]:group-hover:text-[#e5c77f]">
                     {e.titulo}
                   </h3>
 
