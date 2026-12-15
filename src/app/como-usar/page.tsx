@@ -12,9 +12,9 @@ export const metadata: Metadata = {
     title: "Manual de como usar o app do IVAS",
     description: "Passo a passo para criar conta, participar dos rituais, contribuir e usar seus créditos.",
     type: "website",
-    images: [{ url: "/icons/og-manual.jpg", width: 1200, height: 630, alt: "Manual de como usar o app do IVAS" }],
+    images: [{ url: "/icons/og-image-manual.png", width: 1200, height: 630, alt: "Manual de como usar o app do IVAS" }],
   },
-  twitter: { card: "summary_large_image", title: "Manual de como usar o app do IVAS", images: ["/icons/og-manual.jpg"] },
+  twitter: { card: "summary_large_image", title: "Manual de como usar o app do IVAS", images: ["/icons/og-image-manual.png"] },
 };
 
 const GUARNICAO_URL = (process.env.GUARNICAO_URL ?? "https://guarnicao.virtudes.net.br").replace(/\/+$/, "");
