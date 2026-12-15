@@ -644,9 +644,17 @@ export function DemoCeder({ passo, ir }: DemoProps) {
       <div className="u-pilha">
         <p className="u-ok" role="status">Pronto! {qtd} {qtd === 1 ? "crédito cedido" : "créditos cedidos"} para Ana Exemplo.</p>
         {topo}
+        <p style={{ fontWeight: 700, fontSize: 13, display: "flex", gap: 6, alignItems: "center" }}><Package size={14} color="var(--mata-med)" /> Meus pacotes</p>
+        <div className="u-card u-linha">
+          <span className="u-ic" style={{ width: 44, height: 44, background: "#eef1ee", color: "#6b7a73" }}><Ticket size={21} /></span>
+          <div className="u-grow">
+            <div className="u-entre"><b>Pack 4</b><span className="u-chip ver">Ativo</span></div>
+            <p className="u-sub">{restante} disponíveis, 0 usados, {qtd} {qtd === 1 ? "cedido" : "cedidos"}</p>
+          </div>
+        </div>
         <p style={{ fontWeight: 700, fontSize: 13 }}>Histórico</p>
         <div className="u-hist">
-          <div><Ticket size={14} /><span>Crédito cedido · para <b>Ana Exemplo</b> · Pack 4<small>Agora há pouco</small></span></div>
+          <div className="u-hist-novo"><Ticket size={14} /><span>Crédito cedido · para <b>Ana Exemplo</b> · Pack 4<small>Agora há pouco</small></span></div>
           <div><Ticket size={14} /><span>Pagamento confirmado<small>Há 2 semanas</small></span></div>
         </div>
       </div>

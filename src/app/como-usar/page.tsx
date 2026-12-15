@@ -8,6 +8,13 @@ import "./manual.css";
 export const metadata: Metadata = {
   title: "Como usar o app — Instituto IVAS",
   description: "Manual interativo do participante: criar conta, se inscrever em um ritual, contribuir, comprar e ceder pacotes e anexar comprovante.",
+  openGraph: {
+    title: "Manual de como usar o app do IVAS",
+    description: "Passo a passo para criar conta, participar dos rituais, contribuir e usar seus créditos.",
+    type: "website",
+    images: [{ url: "/icons/og-manual.jpg", width: 1200, height: 630, alt: "Manual de como usar o app do IVAS" }],
+  },
+  twitter: { card: "summary_large_image", title: "Manual de como usar o app do IVAS", images: ["/icons/og-manual.jpg"] },
 };
 
 const GUARNICAO_URL = (process.env.GUARNICAO_URL ?? "https://guarnicao.virtudes.net.br").replace(/\/+$/, "");
