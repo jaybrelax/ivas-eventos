@@ -170,7 +170,7 @@ export function DemoConta({ passo, ir }: DemoProps) {
       <Selo />
       <h4 className="u-titulo" style={{ fontSize: 20 }}>Cadastro criado!</h4>
       <p className="u-sub" style={{ padding: "0 10px" }}>Você já está dentro do app. Agora é só escolher um ritual na agenda e se inscrever.</p>
-      <Toque ativo rotulo="Ver a agenda de rituais" onClick={() => ir(0)}><span className="u-btn grande primario">Ver a agenda <CalendarCheck size={15} /></span></Toque>
+      <Toque ativo rotulo="Concluir aula" onClick={() => ir(0)}><span className="u-btn grande primario">Concluir aula <Check size={15} /></span></Toque>
     </div>
   );
 }
@@ -230,7 +230,7 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
             )}
             {passo === 2 && (
               <div className="u-pilha" style={{ marginTop: 10 }}>
-                <Toque ativo rotulo="Continuar para a contribuição" onClick={() => ir(0)}><span className="u-btn grande primario">Fechar</span></Toque>
+                <Toque ativo rotulo="Concluir aula" onClick={() => ir(0)}><span className="u-btn grande primario">Concluir aula</span></Toque>
               </div>
             )}
           </div>
@@ -384,7 +384,7 @@ function ConferenciaPix({ ir }: { ir: (n: number) => void }) {
         <Toque ativo={!conferido} rotulo="Simular a conferência da coordenação" onClick={() => setConferido(true)}>
           <span className="u-btn sec">{conferido ? "Conferido pela coordenação" : "Simular conferência da coordenação"}</span>
         </Toque>
-        <Toque ativo={conferido} rotulo="Recomeçar a simulação" onClick={() => ir(0)}><span className="u-btn primario">Ver minhas participações</span></Toque>
+        <Toque ativo={conferido} rotulo="Concluir aula" onClick={() => ir(0)}><span className="u-btn primario">Concluir aula</span></Toque>
       </div>
     </div>
   );
@@ -492,8 +492,8 @@ function PacoteResultado({ passo, ir, plano }: { passo: number; ir: (n: number) 
             <p className="u-sub">{ativo ? `${plano.q} disponíveis, 0 usados` : `${plano.q} ${plano.q === 1 ? "crédito" : "créditos"}`}</p>
           </div>
         </div>
-        <Toque ativo rotulo={ativo ? "Recomeçar" : "Simular a confirmação da coordenação"} onClick={() => ir(ativo ? 0 : 4)}>
-          <span className={`u-btn ${ativo ? "primario" : "sec"}`}>{ativo ? "Recomeçar" : "Simular confirmação da coordenação"}</span>
+        <Toque ativo rotulo={ativo ? "Concluir aula" : "Simular a confirmação da coordenação"} onClick={() => ir(ativo ? 0 : 4)}>
+          <span className={`u-btn ${ativo ? "primario" : "sec"}`}>{ativo ? "Concluir aula" : "Simular confirmação da coordenação"}</span>
         </Toque>
       </div>
     </div>
@@ -577,7 +577,7 @@ export function DemoCeder({ passo, ir }: DemoProps) {
           <div><Ticket size={14} /><span>Crédito cedido · para <b>Ana Exemplo</b> · Pack 4<small>Agora há pouco</small></span></div>
           <div><Ticket size={14} /><span>Pagamento confirmado<small>Há 2 semanas</small></span></div>
         </div>
-        <Toque ativo rotulo="Recomeçar" onClick={() => { setQtd(1); ir(0); }}><span className="u-btn primario">Recomeçar</span></Toque>
+        <Toque ativo rotulo="Concluir aula" onClick={() => { setQtd(1); ir(0); }}><span className="u-btn primario">Concluir aula</span></Toque>
       </div>
     </div>
   );
@@ -638,7 +638,7 @@ export function DemoAcompanhar({ passo, ir }: DemoProps) {
       {passo === 2 && (
         <div className="u-pilha" style={{ marginTop: 10 }}>
           <p className="u-ok" role="status">Comprovante enviado. A coordenação vai conferir e o status muda para “Contribuiu”.</p>
-          <Toque ativo rotulo="Recomeçar" onClick={() => ir(0)}><span className="u-btn primario">Recomeçar</span></Toque>
+          <Toque ativo rotulo="Concluir aula" onClick={() => ir(0)}><span className="u-btn primario">Concluir aula</span></Toque>
         </div>
       )}
     </div>
@@ -701,7 +701,7 @@ function AppAberto({ ir }: { ir: (n: number) => void }) {
       <div className="u-pilha">
         <PaginaNoNavegador />
         <p className="u-ok" role="status">Abriu em tela cheia, sem a barra do navegador. Daqui em diante, é só tocar no ícone.</p>
-        <Toque ativo rotulo="Recomeçar" onClick={() => ir(0)}><span className="u-btn primario">Recomeçar</span></Toque>
+        <Toque ativo rotulo="Concluir aula" onClick={() => ir(0)}><span className="u-btn primario">Concluir aula</span></Toque>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Apple, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, Menu, MousePointerClick, Plus, RotateCcw, ShieldCheck, Smartphone, Sparkles, X } from "lucide-react";
 import { DemoAcompanhar, DemoCeder, DemoConta, DemoFormas, DemoInscricao, DemoInstalarAndroid, DemoInstalarIphone, DemoPacote, DemoPix, ModoAuto, type DemoProps } from "./demos";
 
@@ -127,9 +127,6 @@ const INSTALAR: Record<"iphone" | "android", Cap> = {
 
 type Sistema = "iphone" | "android";
 
-/** Todas as aulas, na ordem em que o menu e a barra de baixo as percorrem. */
-const AULAS = [...CAPITULOS.map((c) => c.id), "instalar"];
-const IDS = [...AULAS, "duvidas"];
 
 const FAQ: { p: string; r: string }[] = [
   { p: "Posso cancelar minha inscrição?", r: "Sim, pelo app, até 4 horas antes do início e enquanto a coordenação não tiver confirmado sua contribuição. Fora desse prazo, fale com a coordenação." },
@@ -235,13 +232,15 @@ function Telefone({ children, rotulo, seguir = false }: { children: React.ReactN
 /** Celular (< 1024 px): a lista de passos fica abaixo do aparelho; ao tocar num passo, o aparelho volta para a tela. */
 const ehCelular = () => typeof window !== "undefined" && matchMedia("(max-width: 1023px)").matches;
 
-function Capitulo({ cap, indice, passo, onPasso, extra }: { cap: Cap; indice: number; passo: number; onPasso: (n: number) => void; extra?: ReactNode }) {
+function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }: { cap: Cap; indice: number; passo: number; onPasso: (n: number) => void; concluida: boolean; onConcluir: () => void; extra?: ReactNode }) {
   const total = cap.passos.length;
   const { Demo } = cap;
   const foneRef = useRef<HTMLDivElement>(null);
   const toque = useRef<{ x: number; y: number } | null>(null);
   const irPara = (n: number) => onPasso(Math.max(0, Math.min(total - 1, n)));
   const atual = cap.passos[passo];
+  // Nas telas simuladas, o botão do último passo ("Concluir aula") chama ir(0): aqui isso encerra a aula em vez de reiniciar
+  const irDemo = (n: number) => { if (n === 0 && passo === total - 1) onConcluir(); else irPara(n); };
 
   const escolherNaLista = (i: number) => {
     irPara(i);
@@ -270,21 +269,21 @@ function Capitulo({ cap, indice, passo, onPasso, extra }: { cap: Cap; indice: nu
       <div className="man-cap-fone" ref={foneRef}>
         <div onTouchStart={inicio} onTouchEnd={fim} className="man-fone-gesto">
           <Telefone rotulo={`Simulação interativa: ${cap.titulo}`} seguir>
-            <Demo passo={passo} ir={irPara} />
+            <Demo passo={passo} ir={irDemo} />
           </Telefone>
         </div>
         {/* Só no celular: o passo atual fica logo abaixo do aparelho */}
         <div className="man-legenda" aria-live="polite">
-          <p className="man-legenda-n">Passo {passo + 1} de {total}<span> · toque no círculo dourado</span></p>
+          <p className="man-legenda-n">Passo {passo + 1} de {total}<span>{concluida ? " · aula concluída ✓" : " · toque no círculo dourado"}</span></p>
           <p className="man-legenda-t" key={passo}>{atual.titulo}</p>
           <p className="man-legenda-d" key={`d${passo}`}>{atual.texto}</p>
         </div>
         <div className="man-controles">
           <button type="button" className="man-ctrl" onClick={() => irPara(passo - 1)} disabled={passo === 0} aria-label="Passo anterior"><ChevronLeft size={18} /></button>
-          <div className="man-pontos" aria-hidden>{cap.passos.map((_, i) => <i key={i} className={i === passo ? "on" : i < passo ? "feito" : ""} />)}</div>
+          <div className="man-pontos" aria-hidden>{cap.passos.map((_, i) => <i key={i} className={i === passo && !concluida ? "on" : i < passo || concluida ? "feito" : ""} />)}</div>
           {passo < total - 1
             ? <button type="button" className="man-ctrl forte" onClick={() => irPara(passo + 1)}>Próximo <ChevronRight size={17} /></button>
-            : <button type="button" className="man-ctrl" onClick={() => onPasso(0)}><RotateCcw size={15} /> Recomeçar</button>}
+            : <button type="button" className="man-ctrl forte" onClick={onConcluir}><Check size={16} /> Concluir aula</button>}
         </div>
         <p className="man-dica-toque"><b aria-hidden /> <span className="so-desktop">Toque no círculo dourado dentro do celular</span><span className="so-celular">Toque no círculo dourado ou deslize para os lados</span></p>
       </div>
@@ -312,7 +311,22 @@ function Capitulo({ cap, indice, passo, onPasso, extra }: { cap: Cap; indice: nu
 type ItemMenu = { id: string; num: string; titulo: string; sub: string; feito: boolean };
 
 /** Folha com todas as aulas (celular): toque numa aula e a página vai direto até ela. */
-function MenuAulas({ itens, ativo, onEscolher, onFechar }: { itens: ItemMenu[]; ativo: string; onEscolher: (id: string) => void; onFechar: () => void }) {
+/** Atalhos de conta: visitante entra ou cria conta; quem já está logado volta para Minha conta ou para a agenda. */
+function AcoesConta({ logado, classe = "man-link-topo" }: { logado: boolean; classe?: string }) {
+  return logado ? (
+    <>
+      <a href="/minha-conta" className={classe}>Minha conta</a>
+      <a href="/eventos" className={`${classe} ouro`}>Agenda</a>
+    </>
+  ) : (
+    <>
+      <a href="/login" className={classe}>Entrar</a>
+      <a href="/cadastro" className={`${classe} ouro`}>Criar conta</a>
+    </>
+  );
+}
+
+function MenuAulas({ itens, ativo, onEscolher, onFechar, logado }: { itens: ItemMenu[]; ativo: string; onEscolher: (id: string) => void; onFechar: () => void; logado: boolean }) {
   const raiz = useRef<HTMLDivElement>(null);
   const fechar = useRef(onFechar);
   fechar.current = onFechar;
@@ -354,18 +368,22 @@ function MenuAulas({ itens, ativo, onEscolher, onFechar }: { itens: ItemMenu[]; 
           ))}
         </ol>
         <div className="man-folha-rodape">
-          <a href="/login" className="man-link-topo">Entrar</a>
-          <a href="/cadastro" className="man-link-topo ouro">Criar conta</a>
+          <AcoesConta logado={logado} />
         </div>
       </div>
     </div>
   );
 }
 
-export function Manual() {
-  const { ativo, prog, dentro } = useCapituloAtivo(IDS);
+export function Manual({ logado = false }: { logado?: boolean }) {
+  // Quem já está logado não precisa da aula de criar conta: a primeira aula passa a ser a inscrição
+  const capitulos = useMemo(() => (logado ? CAPITULOS.filter((c) => c.id !== "conta") : CAPITULOS), [logado]);
+  const aulas = useMemo(() => [...capitulos.map((c) => c.id), "instalar"], [capitulos]);
+  const ids = useMemo(() => [...aulas, "duvidas"], [aulas]);
+  const { ativo, prog, dentro } = useCapituloAtivo(ids);
   const navRef = useRef<HTMLDivElement>(null);
   const [passos, setPassos] = useState<Record<string, number>>({});
+  const [feitas, setFeitas] = useState<Record<string, boolean>>({});
   const [sistema, setSistema] = useState<Sistema>("iphone");
   const [menuAberto, setMenuAberto] = useState(false);
 
@@ -383,23 +401,32 @@ export function Manual() {
     history.replaceState(null, "", `#${id}`);
   };
 
-  const idx = AULAS.indexOf(ativo);
+  /** Fecha a aula: marca como concluída e, depois de um instante para ver isso, segue para a próxima (ou para as dúvidas). */
+  const concluir = (id: string) => {
+    setFeitas((f) => ({ ...f, [id]: true }));
+    const i = aulas.indexOf(id);
+    setTimeout(() => {
+      if (i < aulas.length - 1) irParaAula(aulas[i + 1], 0);
+      else { document.getElementById("duvidas")?.scrollIntoView({ behavior: movimento(), block: "start" }); history.replaceState(null, "", "#duvidas"); }
+    }, 700);
+  };
+
+  const idx = aulas.indexOf(ativo);
   const emAula = idx >= 0 && dentro;
   const capAtivo = emAula ? capDe(ativo) : null;
   const passoAtivo = emAula ? passoDe(ativo) : 0;
   const totalAtivo = capAtivo?.passos.length ?? 0;
-  const ultimaAula = idx === AULAS.length - 1;
+  const ultimaAula = idx === aulas.length - 1;
 
   const voltar = () => {
     if (!emAula) return;
     if (passoAtivo > 0) definir(ativo, passoAtivo - 1);
-    else if (idx > 0) { const ant = AULAS[idx - 1]; irParaAula(ant, capDe(ant).passos.length - 1); }
+    else if (idx > 0) { const ant = aulas[idx - 1]; irParaAula(ant, capDe(ant).passos.length - 1); }
   };
   const avancar = () => {
     if (!emAula) return;
     if (passoAtivo < totalAtivo - 1) definir(ativo, passoAtivo + 1);
-    else if (!ultimaAula) irParaAula(AULAS[idx + 1], 0);
-    else { document.getElementById("duvidas")?.scrollIntoView({ behavior: movimento(), block: "start" }); history.replaceState(null, "", "#duvidas"); }
+    else concluir(ativo);
   };
 
   const escolherNoMenu = (id: string) => {
@@ -411,9 +438,9 @@ export function Manual() {
   };
 
   const itensMenu: ItemMenu[] = [
-    ...AULAS.map((id, i) => {
+    ...aulas.map((id, i) => {
       const c = capDe(id), p = passoDe(id);
-      return { id, num: String(i + 1), titulo: c.titulo, sub: p > 0 ? `Passo ${p + 1} de ${c.passos.length}` : `${c.passos.length} passos`, feito: p === c.passos.length - 1 };
+      return { id, num: String(i + 1), titulo: c.titulo, sub: feitas[id] ? "Concluída" : p > 0 ? `Passo ${p + 1} de ${c.passos.length}` : `${c.passos.length} passos`, feito: !!feitas[id] };
     }),
     { id: "duvidas", num: "?", titulo: "Dúvidas comuns", sub: `${FAQ.length} perguntas`, feito: false },
   ];
@@ -427,7 +454,7 @@ export function Manual() {
     lista.scrollTo({ left: Math.max(0, alvo), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [ativo]);
 
-  const rotuloMenu = emAula ? `Aula ${idx + 1} de ${AULAS.length}` : ativo === "duvidas" && dentro ? "Dúvidas" : "Aulas";
+  const rotuloMenu = emAula ? `Aula ${idx + 1} de ${aulas.length}${feitas[ativo] ? " · concluída ✓" : ""}` : ativo === "duvidas" && dentro ? "Dúvidas" : "Aulas";
   const tituloMenu = emAula ? capAtivo!.titulo : ativo === "duvidas" && dentro ? "Dúvidas comuns" : "Todas as aulas";
 
   return (
@@ -440,8 +467,7 @@ export function Manual() {
             <span>Instituto IVAS<small>Manual do participante</small></span>
           </a>
           <div className="man-topo-acoes">
-            <a href="/login" className="man-link-topo">Entrar</a>
-            <a href="/cadastro" className="man-link-topo ouro">Criar conta</a>
+            <AcoesConta logado={logado} />
           </div>
         </div>
       </header>
@@ -454,8 +480,8 @@ export function Manual() {
         </button>
         <nav className="man-nav" aria-label="Capítulos do manual">
           <div className="man-nav-lista" ref={navRef}>
-            {CAPITULOS.map((c) => <a key={c.id} href={`#${c.id}`} aria-current={ativo === c.id} data-id={c.id}>{c.nav}</a>)}
-            <a href="#instalar" aria-current={ativo === "instalar"} data-id="instalar">Instalar</a>
+            {capitulos.map((c) => <a key={c.id} href={`#${c.id}`} aria-current={ativo === c.id} data-id={c.id} className={feitas[c.id] ? "feito" : undefined}>{c.nav}</a>)}
+            <a href="#instalar" aria-current={ativo === "instalar"} data-id="instalar" className={feitas.instalar ? "feito" : undefined}>Instalar</a>
             <a href="#duvidas" aria-current={ativo === "duvidas"} data-id="duvidas">Dúvidas</a>
           </div>
         </nav>
@@ -467,9 +493,9 @@ export function Manual() {
         <div className="man-hero-grade">
           <div>
             <h1 id="man-h1">Do cadastro ao ritual, sem dúvidas.</h1>
-            <p className="man-hero-sub">Aprenda a criar sua conta, se inscrever, contribuir, comprar pacotes e ceder créditos. Cada passo abaixo é uma simulação: toque, teste e veja como funciona no app.</p>
+            <p className="man-hero-sub">{logado ? "Aprenda a se inscrever, contribuir, comprar pacotes e ceder créditos." : "Aprenda a criar sua conta, se inscrever, contribuir, comprar pacotes e ceder créditos."} Cada passo abaixo é uma simulação: toque, teste e veja como funciona no app.</p>
             <div className="man-hero-cta">
-              <a href="#conta" className="man-btn ouro">Começar pelo cadastro <ArrowRight size={17} /></a>
+              <a href={logado ? "#inscricao" : "#conta"} className="man-btn ouro">{logado ? "Começar o passo a passo" : "Começar pelo cadastro"} <ArrowRight size={17} /></a>
               <a href="#pacote" className="man-btn vazado">Ir para os pacotes</a>
             </div>
             <div className="man-hero-pontos">
@@ -486,13 +512,15 @@ export function Manual() {
       </section>
 
       <div className="man-miolo">
-        {CAPITULOS.map((c, i) => <Capitulo key={c.id} cap={c} indice={i} passo={passoDe(c.id)} onPasso={(n) => definir(c.id, n)} />)}
+        {capitulos.map((c, i) => <Capitulo key={c.id} cap={c} indice={i} passo={passoDe(c.id)} onPasso={(n) => definir(c.id, n)} concluida={!!feitas[c.id]} onConcluir={() => concluir(c.id)} />)}
         <Capitulo
           key={sistema}
           cap={INSTALAR[sistema]}
-          indice={CAPITULOS.length}
+          indice={capitulos.length}
           passo={passoDe("instalar")}
           onPasso={(n) => definir("instalar", n)}
+          concluida={!!feitas.instalar}
+          onConcluir={() => concluir("instalar")}
           extra={
             <div className="man-sistema" role="group" aria-label="Escolha o seu celular">
               <button type="button" aria-pressed={sistema === "iphone"} onClick={() => setSistema("iphone")}><Apple size={16} aria-hidden /> iPhone</button>
@@ -519,10 +547,19 @@ export function Manual() {
 
       <section className="man-final">
         <h2>Pronto para o seu próximo ritual?</h2>
-        <p>Crie sua conta, escolha um ritual na agenda e siga os passos que você acabou de ver.</p>
+        <p>{logado ? "Escolha um ritual na agenda e siga os passos que você acabou de ver. Seus créditos e participações ficam em Minha conta." : "Crie sua conta, escolha um ritual na agenda e siga os passos que você acabou de ver."}</p>
         <div className="man-hero-cta">
-          <a href="/cadastro" className="man-btn ouro"><MousePointerClick size={17} /> Criar minha conta</a>
-          <a href="/eventos" className="man-btn vazado">Ver a agenda</a>
+          {logado ? (
+            <>
+              <a href="/eventos" className="man-btn ouro"><MousePointerClick size={17} /> Ver a agenda de rituais</a>
+              <a href="/minha-conta" className="man-btn vazado">Ir para Minha conta</a>
+            </>
+          ) : (
+            <>
+              <a href="/cadastro" className="man-btn ouro"><MousePointerClick size={17} /> Criar minha conta</a>
+              <a href="/eventos" className="man-btn vazado">Ver a agenda</a>
+            </>
+          )}
         </div>
       </section>
       <footer className="man-rodape">Este manual é uma simulação ilustrativa. Nomes, valores e dados são exemplos e nada é enviado ao servidor.</footer>
@@ -534,14 +571,14 @@ export function Manual() {
         </button>
         <div className="man-barra-meio" aria-hidden>
           <small>Passo {passoAtivo + 1} de {totalAtivo || 1}</small>
-          <div className="man-pontos">{Array.from({ length: totalAtivo }, (_, i) => <i key={i} className={i === passoAtivo ? "on" : i < passoAtivo ? "feito" : ""} />)}</div>
+          <div className="man-pontos">{Array.from({ length: totalAtivo }, (_, i) => <i key={i} className={i === passoAtivo && !feitas[ativo] ? "on" : i < passoAtivo || feitas[ativo] ? "feito" : ""} />)}</div>
         </div>
         <button type="button" className="man-barra-btn forte" onClick={avancar}>
-          {passoAtivo < totalAtivo - 1 ? "Próximo" : ultimaAula ? "Dúvidas" : "Próxima aula"} <ChevronRight size={20} aria-hidden />
+          {passoAtivo < totalAtivo - 1 ? <>Próximo <ChevronRight size={20} aria-hidden /></> : <><Check size={20} aria-hidden /> Concluir aula</>}
         </button>
       </div>
 
-      {menuAberto && <MenuAulas itens={itensMenu} ativo={ativo} onEscolher={escolherNoMenu} onFechar={() => setMenuAberto(false)} />}
+      {menuAberto && <MenuAulas itens={itensMenu} ativo={ativo} onEscolher={escolherNoMenu} onFechar={() => setMenuAberto(false)} logado={logado} />}
     </div>
   );
 }

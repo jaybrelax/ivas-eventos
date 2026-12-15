@@ -539,3 +539,6 @@
   #instalar { --alt-tela: clamp(270px, calc(100svh - 368px), 640px); }
   .man-legenda { min-height: 128px; }
 }
+
+.man-nav a.feito::after { content: "✓"; margin-left: 4px; color: var(--ouro); font-weight: 700; }
+.man-nav a.feito[aria-current="true"]::after { color: var(--verde); }
