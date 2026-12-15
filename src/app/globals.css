@@ -3185,23 +3185,10 @@ html[data-tema-ivas="escuro"] .cabecalho-aba-icone.cabecalho-aba-icone[data-tom=
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 30px 80px -24px rgb(0 0 0 / 0.75);
 }
 
-/* Símbolo do IVAS animado (carregamento da capa) */
-.simbolo-ivas { overflow: visible; filter: drop-shadow(0 6px 18px rgb(242 85 111 / 0.25)); }
-.simbolo-ivas-corpo { opacity: 0.3; transform-origin: 50% 50%; animation: simbolo-ivas-respira 3.2s ease-in-out infinite; }
-.simbolo-ivas-base { opacity: 0.35; }
-.simbolo-ivas-luz { stroke-dasharray: 22 78; animation: simbolo-ivas-contorno 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
-.simbolo-ivas-espiral { stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0.92; animation: simbolo-ivas-espiral 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-@keyframes simbolo-ivas-contorno { to { stroke-dashoffset: -100; } }
-@keyframes simbolo-ivas-respira { 0%, 100% { opacity: 0.22; transform: scale(0.97); } 50% { opacity: 0.45; transform: scale(1); } }
-@keyframes simbolo-ivas-espiral {
-  0% { stroke-dashoffset: 100; }
-  45%, 60% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -100; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .simbolo-ivas-corpo, .simbolo-ivas-luz, .simbolo-ivas-espiral { animation: none; }
-  .simbolo-ivas-espiral { stroke-dashoffset: 0; }
-  .simbolo-ivas-luz { stroke-dasharray: none; opacity: 0.6; }
+/* A capa continua acessível quando o navegador não executa JavaScript. */
+@media (scripting: none) {
+  .capa-vidro > img { opacity: 1; }
+  .capa-vidro > canvas { display: none; }
 }
 
 /* Aviso de débitos (Minha conta › Créditos), tema escuro: texto claro sobre vermelho translúcido, para leitura fácil */

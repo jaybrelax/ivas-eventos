@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09080e">
+  <title>Sol IVAS · Órbita</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse 65% 78% at 50% 50%, #16101c, #0d0b13 55%, #08080d);
+    }
+    #sol {
+      position: relative;
+      width: min(76vw, 58vh);
+      width: min(76vw, 58svh);
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 0;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    #sol:focus-visible { outline: 1px solid #ffb998; outline-offset: 8px }
+    svg, canvas { position: absolute; pointer-events: none; width: 100%; height: 100%; inset: 0 }
+    canvas { width: 200%; height: 200%; inset: -50%; display: none }
+    .animando canvas { display: block }
+    .animando svg { visibility: hidden }
+    .transparente { background: transparent }
+    @media (prefers-reduced-motion: reduce) {
+      #sol:active svg { opacity: .8 }
+    }
+  </style>
+</head>
+<body>
+  <button id="sol" type="button" aria-label="Sol IVAS. Toque para repetir a animação ou mantenha pressionado para explorar a órbita.">
+    <svg viewBox="0 -5 150 150" aria-hidden="true">
+      <defs>
+        <linearGradient id="cores" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="110.38" y1="27.42" x2="42.56" y2="108.85">
+          <stop stop-color="#ff4b8d"/>
+          <stop offset=".4865" stop-color="#ff9616"/>
+          <stop offset="1" stop-color="#7b62ff"/>
+          <animateTransform id="fluxo" attributeName="gradientTransform" type="translate"
+            from="0 0" to="-135.64 162.86" dur="16s"
+            repeatCount="indefinite" begin="indefinite"/>
+        </linearGradient>
+      </defs>
+      <!-- Contorno original do símbolo IVAS. O mesmo degradê atravessa todas as peças. -->
+      <g fill="url(#cores)">
+        <path id="espiral" d="M37.254 91.191
+          C37.359 91.191 37.414 91.086 37.387 91.004
+          C37.145 89.902 36.902 88.828 36.66 87.754
+          C34.512 77.926 36.125 70.41 39.59 64.152
+          C51.43 42.836 75.059 36.309 92.938 49.359
+          C104.566 58.598 105.773 75.484 99.113 86.52
+          C92.617 97.234 78.574 102.254 66.223 96.426
+          C57.496 92.32 55.859 85.176 57.66 80.211
+          C60.934 71.215 70.277 72.102 74.762 75.242
+          C86.953 83.781 100.887 66.246 87.813 56.77
+          C75.004 47.508 59.297 52.957 51.027 63.805
+          C46.086 70.301 44.07 79.406 45.766 87.863
+          C47.91 98.547 55.672 106.926 67.027 110.039
+          C78.387 113.156 93.582 110.523 112.109 99.141
+          L119.172 66.891
+          C119.656 64.879 119.199 62.758 117.91 61.145
+          L96.941 34.941
+          C95.68 33.355 93.77 32.445 91.73 32.445
+          L58.383 32.363
+          C56.316 32.363 54.355 33.305 53.094 34.941
+          L32.445 61.469
+          C31.184 63.078 30.754 65.176 31.238 67.16
+          L37.063 91.059
+          C37.09 91.137 37.172 91.191 37.254 91.191Z"/>
+        <g id="raios">
+          <polygon points="47.563,132.836 42.434,111.73 67.672,122.93"/>
+          <polygon points="104.109,131.52 83.918,122.578 109.156,110.121"/>
+          <polygon points="139.254,87.594 119.199,97.473 125.59,70.492"/>
+          <polygon points="127.469,32.523 122.125,55.16 104,32.469"/>
+          <polygon points="74.949,7.18 89.637,25.543 60.719,25.461"/>
+          <polygon points="23.047,32.258 46.676,32.309 28.688,55.426"/>
+          <polygon points="10.484,90.063 25.383,70.918 32.418,99.785"/>
+        </g>
+      </g>
+    </svg>
+    <canvas aria-hidden="true"></canvas>
+  </button>
+
+  <script>
+  (() => {
+    'use strict';
+    const options = new URLSearchParams(location.search);
+    document.body.classList.toggle('transparente', options.has('transparente'));
+    const sun = document.querySelector('#sol');
+    const canvas = sun.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const spiral = sun.querySelector('#espiral');
+    const shape = new Path2D(spiral.getAttribute('d'));
+    const rays = Array.from(sun.querySelectorAll('polygon'), el => Array.from(el.points));
+    const colors = document.querySelector('#cores');
+    const flow = document.querySelector('#fluxo');
+    const stops = Array.from(colors.querySelectorAll('stop'), s => [s.offset.baseVal, s.getAttribute('stop-color')]);
+    const axis = ['x1','y1','x2','y2'].map(k => +colors.getAttribute(k));
+    const TAU = Math.PI * 2, cx = 75, cy = 70;
+    const {sin, cos, PI} = Math;
+    const mix = (a, b, t) => a + (b - a) * t;
+    const clamp = t => Math.max(0, Math.min(1, t));
+    const progress = (t, a, b) => clamp((t - a) / (b - a));
+    const smooth = (t, a, b) => {
+      const u = progress(t, a, b);
+      return u * u * (3 - 2 * u);
+    };
+    const out = t => 1 - (1 - t) ** 3;
+    let paint, dust;
+    function resize() {
+      const size = Math.min(2400, Math.round(sun.getBoundingClientRect().width * 2 * devicePixelRatio));
+      canvas.width = canvas.height = size;
+      ctx.setTransform(size / 300, 0, 0, size / 300, size / 4, size * 80 / 300);
+      paint = ctx.createLinearGradient(...axis);
+      for (const [offset, color] of stops) paint.addColorStop(offset, color);
+    }
+
+    function dot(x, y, radius, fill, opacity = 1) {
+      if (opacity <= 0 || radius <= 0) return;
+      ctx.globalAlpha = clamp(opacity);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, TAU);
+      ctx.fill();
+    }
+
+    function glow(x, y, r, color, opacity) {
+      if (opacity <= 0 || r <= 0) return;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, color);
+      g.addColorStop(.22, color + '82');
+      g.addColorStop(.55, color + '27');
+      g.addColorStop(1, color + '00');
+      dot(x, y, r, g, opacity);
+    }
+
+    function spark(x, y, strength, color) {
+      glow(x, y, 19, color, .54 * strength);
+      glow(x, y, 5.5, '#ffb55f', .96 * strength);
+      dot(x, y, 1.12 * strength, '#fff3d4', strength);
+    }
+
+    function triangle([tip, b, c]) {
+      const p = new Path2D();
+      p.moveTo(tip.x, tip.y);
+      p.lineTo(b.x, b.y);
+      p.lineTo(c.x, c.y);
+      p.closePath();
+      return p;
+    }
+
+    const polygons = rays.map(triangle);
+    function fillSun() {
+      ctx.fill(shape);
+      for (const ray of polygons) ctx.fill(ray);
+    }
+
+    // Amostrar um segmento por vez evita recalcular o comprimento de toda
+    // a espiral a cada consulta. O contorno acima usa M, C e L absolutos.
+    function measure(path) {
+      const [move, ...parts] = path.getAttribute('d').match(/[MCL][^MCLZ]+/g);
+      let origin = move, length = 0;
+      const segments = parts.map(part => {
+        const curve = document.createElementNS(path.namespaceURI, 'path');
+        curve.setAttribute('d', origin + part);
+        origin = 'M' + part.slice(1).trim().split(/\s+/).slice(-2).join(' ');
+        const start = length;
+        length += curve.getTotalLength();
+        return {curve, start, end:length};
+      });
+      return distance => {
+        const segment = segments.find(s => s.end >= distance) || segments.at(-1);
+        return segment.curve.getPointAtLength(distance - segment.start);
+      };
+    }
+
+    // Pares de distâncias ao longo da borda interna e externa da espiral.
+    // Cada seção transversal é medida uma vez, da cabeça arredondada até a ponta fina.
+    const pointAt = measure(spiral);
+    const pairs = [[229,229], [219,239], [211,247], [204,259], [197,277],
+      [190,295], [184,309], [177,325], [169,345], [158,357], [146,377],
+      [135,394], [120,418], [110,430], [99,451], [88,469], [70,490],
+      [55,509], [40,530], [26,549], [14,562], [0,spiral.getTotalLength()]];
+    const sections = [];
+    for (let i = 1; i < pairs.length; i++) {
+      const [a,b] = pairs[i-1], [c,d] = pairs[i];
+      const count = Math.round(a - c + d - b);
+      for (let j = 0; j < count; j++) {
+        const p = pointAt(mix(a, c, j / count));
+        const q = pointAt(mix(b, d, j / count));
+        sections.push({x:(p.x+q.x)/2, y:(p.y+q.y)/2, dx:(q.x-p.x)/2, dy:(q.y-p.y)/2});
+      }
+    }
+    sections.push({x:37.254, y:91.191, dx:0, dy:0});
+    const last = sections.length - 1;
+
+    function weave(t) {
+      const travel = smooth(t, .18, 2.48);
+      const head = Math.round(travel * last);
+      const open = smooth(t, .32, 1.28);
+      const tail = Math.round(100 * (1 - smooth(t, 2, 2.65)));
+      const light = 1 - smooth(t, 2.21, 2.73);
+      if (t > 2.65) {
+        ctx.fillStyle = paint;
+        ctx.fill(shape);
+        return;
+      }
+
+      // A fita ganha espessura atrás da centelha. Os fios convergem na frente dela.
+      if (open > 0) {
+        ctx.beginPath();
+        for (const side of [-1, 1]) {
+          for (let j = 0; j <= head; j++) {
+            const i = side < 0 ? j : head - j;
+            const s = sections[i];
+            const w = side * open * (tail ? smooth(head - i, tail * .14, tail) : 1);
+            ctx.lineTo(s.x + s.dx * w, s.y + s.dy * w);
+          }
+        }
+        ctx.fillStyle = paint;
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = 'lighter';
+      const intensity = light * smooth(t, .34, .5);
+      for (let n = -12; n <= 12; n++) {
+        const k = n / 12;
+        ctx.strokeStyle = n % 6 === 0 ? '#ffecc2' : paint;
+        ctx.lineWidth = n === 0 ? .42 : .17;
+        ctx.beginPath();
+        // Suaviza o fim de cada fio onde a fita já ganhou sua cor.
+        const fade = tail * .65;
+        for (let d = 0; d <= Math.min(head, fade + 92); d += 2) {
+          const i = head - d, s = sections[i];
+          const w = smooth(d, 0, 48) * (k + .23 * sin(i * .044 + t * 5 + k * 3) * (1 - k*k));
+          const x = s.x + w*s.dx, y = s.y + w*s.dy;
+          ctx.lineTo(x, y);
+          if (d + 2 > head || (d >= fade && d % 8 === 0)) {
+            ctx.globalAlpha = intensity * (.22 + .32 * Math.abs(k)) * (1 - smooth(d, fade, fade + 90));
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+          }
+        }
+      }
+      const lead = sections[head];
+      const warmth = smooth(t, 0, .26) * light;
+      const x = mix(cx, lead.x, smooth(t, .06, .4));
+      const y = mix(cy, lead.y, smooth(t, .06, .4)) - 4 * sin(PI * smooth(t, .06, .4));
+      spark(x, y, warmth * (1 + .58 * Math.exp(-120 * (t-.26)**2)), '#ff714b');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+
+    function fan(t, points, index) {
+      const p = progress(t, .94 + index * .18, 1.86 + index * .18);
+      if (!p) return;
+      if (p === 1) {
+        ctx.fillStyle = paint;
+        ctx.fill(polygons[index]);
+        return;
+      }
+      const [tip, a, b] = points;
+      const bx = (a.x + b.x) / 2, by = (a.y + b.y) / 2;
+      const angle = -.54 * (1 - out(p));
+      const spread = out(p) + .105 * sin(PI * p) ** 4;
+      const width = smooth(p, .03, .78);
+      const height = out(p) + .15 * sin(PI * p) ** 4;
+      const transform = (x,y) => ({
+        x:cx + (x-cx)*cos(angle) - (y-cy)*sin(angle),
+        y:cy + (x-cx)*sin(angle) + (y-cy)*cos(angle)
+      });
+      const x = mix(cx + .74*(bx-cx), bx, spread);
+      const y = mix(cy + .74*(by-cy), by, spread);
+      const apex = transform(x + (tip.x-bx)*height, y + (tip.y-by)*height);
+      const poly = triangle([apex, transform(x + (a.x-bx)*width, y + (a.y-by)*width),
+        transform(x + (b.x-bx)*width, y + (b.y-by)*width)]);
+      ctx.fillStyle = paint;
+      ctx.globalAlpha = smooth(p, .04, .55);
+      ctx.fill(poly);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineWidth = .35;
+      ctx.strokeStyle = '#fff6c7';
+      ctx.globalAlpha = sin(PI * p) ** 2 * .68;
+      ctx.stroke(poly);
+      spark(apex.x, apex.y, sin(PI * p) ** 2 * .86, index < 2 || index === 6 ? '#935fff' : '#ff6134');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+
+    // A luz parte do miolo e termina nas sete pontas.
+    function corona(t) {
+      const u = progress(t, 2.24, 3.78);
+      if (u <= 0 || u >= 1) return;
+      const r = 92 * (1 - (1-u)**2);
+      const shine = ctx.createRadialGradient(cx, cy, Math.max(0,r-24), cx, cy, r+12);
+      shine.addColorStop(0, '#fff4d300');
+      shine.addColorStop(.67, '#fff4d3');
+      shine.addColorStop(1, '#fff4d300');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = shine;
+      ctx.globalAlpha = .36 * sin(PI*u);
+      fillSun();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function embers(t) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 156; i++) {
+        const u = progress(t, .72 + (i%17)*.092, 2.76 + (i%17)*.092);
+        if (u <= 0 || u >= 1) continue;
+        const angle = i * 2.39996 - .54 * out(u);
+        const r = 42 + (26 + 42 * sin(i*23)**2) * out(u);
+        dot(cx + cos(angle)*r, cy + sin(angle)*r, .10 + .24 * ((i%9)/8),
+          i % 5 ? paint : '#ffdebe', .74*sin(PI*u)**2);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+
+    function reveal(t) {
+      weave(t);
+      rays.forEach((ray, i) => fan(t, ray, i));
+      corona(t);
+    }
+
+    // Os pontos nascem dentro das curvas da marca, já com sua cor de origem.
+    function scatter() {
+      const mask = document.createElement('canvas').getContext('2d');
+      const paths = [shape, ...polygons];
+      const [x1,y1,x2,y2] = axis;
+      const dx = x2 - x1, dy = y2 - y1;
+      const ramp = mask.createLinearGradient(0,0,256,0);
+      for (const [offset,color] of stops) ramp.addColorStop(offset, color);
+      mask.fillStyle = ramp;
+      mask.fillRect(0,0,256,1);
+      const pixels = mask.getImageData(0,0,256,1).data;
+      const palette = Array.from({length:256}, (_, i) =>
+        'rgb(' + pixels.slice(i*4, i*4 + 3).join(',') + ')');
+      const particles = [];
+      const random = Math.random;
+      for (let j = 7; j < 133; j += .92) {
+        for (let i = 10; i < 140; i += .92) {
+          const x = i + .92 * random(), y = j + .92 * random();
+          if (!paths.some(p => mask.isPointInPath(p, x, y))) continue;
+          const d = Math.hypot(x-cx,y-cy);
+          const shade = clamp(((x-x1)*dx + (y-y1)*dy) / (dx*dx + dy*dy));
+          const radius = 34 + 59 * random()**3;
+          particles.push({
+            angle:Math.atan2(y-cy,x-cx), d, radius,
+            tilt:(random()-.5) * (radius-25) * .32,
+            speed:1.62 * (37/radius)**1.5, delay:random()*.17 + d*.002,
+            size:.13 + .42 * random()**3,
+            color:palette[Math.round(255*shade)]
+          });
+        }
+      }
+      return particles;
+    }
+
+    function orbit(t, power) {
+      const light = smooth(power, .3, 1);
+      const fade = smooth(power, .02, .48);
+      if (fade < 1) {
+        ctx.globalAlpha = 1 - fade;
+        ctx.fillStyle = paint;
+        fillSun();
+      }
+      ctx.translate(cx,cy);
+      ctx.rotate(-.38 * light);
+      ctx.scale(1, 1 - .28 * light);
+      ctx.globalCompositeOperation = 'lighter';
+
+      if (light > 0) {
+        const halo = ctx.createRadialGradient(0,0,18,0,0,107);
+        halo.addColorStop(0, '#ff695000');
+        halo.addColorStop(.18, '#ff714484');
+        halo.addColorStop(.32, '#cc45863a');
+        halo.addColorStop(1, '#582aff00');
+        dot(0,0,107,halo,light*.7);
+        for (let i = 0; i < 48; i++) {
+          const a = t * (1.25 - i*.012) + i*2.4;
+          ctx.beginPath();
+          ctx.arc(0,0,33 + i*i*.017,a,a + .7 + 1.4*sin(i)**2);
+          ctx.lineWidth = .12 + .11 * cos(i*7)**2;
+          ctx.strokeStyle = ['#ff8426','#ff609d','#a783ff','#ffeb9d'][i%4];
+          ctx.globalAlpha = light * (.12 + .35 * (1 - i/48)**3);
+          ctx.stroke();
+        }
+      }
+
+      for (const p of dust) {
+        const k = smooth(power, p.delay, .69 + p.delay);
+        const a = p.angle + k * 2.6;
+        const b = p.angle + 2.6 + t * p.speed;
+        const x = mix(cos(a)*p.d, cos(b)*p.radius, k);
+        const y = mix(sin(a)*p.d, sin(b)*p.radius + p.tilt, k);
+        const twinkle = .68 + .32 * sin(p.d*14 + 4*t);
+        const r = p.size * (1.72 - .82*k);
+        ctx.globalAlpha = fade * mix(.63,twinkle,k);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(x-r, y-r, 2*r, 2*r);
+      }
+    }
+
+    const duration = 4.26;
+    let frame, mode, start, releaseTime, releasePower, pressTimer, pointer;
+    function rest() {
+      cancelAnimationFrame(frame);
+      mode = 'rest';
+      sun.classList.remove('animando');
+      if (!motion.matches) flow.beginElement();
+    }
+    function animate(next) {
+      cancelAnimationFrame(frame);
+      flow.endElement();
+      resize();
+      start = performance.now();
+      releaseTime = null;
+      mode = next;
+      tick(start);
+    }
+    function tick(now) {
+      const t = Math.max(0, (now-start)/1000);
+      ctx.save();
+      ctx.clearRect(-75, -80, 300, 300);
+      if (mode === 'orbit') {
+        const power = releaseTime === null ? clamp(t/.98) :
+          releasePower - (now - releaseTime)/1090;
+        if (power <= 0 && releaseTime !== null) {
+          ctx.restore();
+          rest();
+          return;
+        }
+        orbit(t, power);
+      } else {
+        // Antes de repetir, o sol recolhe a luz em um só ponto.
+        const intro = mode === 'replay' ? .44 : 0;
+        if (t < intro) {
+          const k = smooth(t, 0, intro);
+          ctx.translate(cx,cy);
+          ctx.rotate(-.75*k);
+          ctx.scale(1-.98*k,1-.98*k);
+          ctx.translate(-cx,-cy);
+          ctx.fillStyle = paint;
+          fillSun();
+        } else if (t - intro < duration) {
+          reveal(t-intro);
+        } else {
+          ctx.restore();
+          rest();
+          return;
+        }
+      }
+      ctx.restore();
+      sun.classList.add('animando');
+      frame = requestAnimationFrame(tick);
+    }
+    function press(id) {
+      if (pointer != null) return;
+      pointer = id;
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        dust ??= scatter();
+        animate('orbit');
+      }, 220);
+    }
+    function release(id, cancelled = false) {
+      if (pointer == null || pointer !== id) return;
+      pointer = null;
+      if (pressTimer != null) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        if (!cancelled) animate(mode === 'rest' ? 'replay' : 'reveal');
+      } else if (mode === 'orbit') {
+        releaseTime = performance.now();
+        releasePower = clamp((releaseTime-start)/980);
+      }
+    }
+    sun.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      sun.setPointerCapture(e.pointerId);
+      press(e.pointerId);
+    });
+    sun.addEventListener('pointerup', e => release(e.pointerId));
+    sun.addEventListener('lostpointercapture', e => release(e.pointerId, true));
+    sun.addEventListener('contextmenu', e => e.preventDefault());
+    sun.addEventListener('keydown', e => {
+      if (e.code !== 'Space') return;
+      e.preventDefault();
+      if (!e.repeat) press('space');
+    });
+    sun.addEventListener('keyup', e => {
+      if (e.code === 'Space') release('space');
+    });
+    sun.addEventListener('click', e => {
+      if (e.detail === 0 && pointer == null) animate('replay');
+    });
+    sun.addEventListener('blur', () => release('space', true));
+    window.addEventListener('blur', () => release(pointer, true));
+    window.addEventListener('resize', () => { if (mode !== 'rest') resize(); });
+    motion.addEventListener('change', () => {
+      release(pointer, true);
+      flow.endElement();
+      rest();
+    });
+    // Com movimento reduzido, a animação só começa por ação explícita.
+    if (motion.matches) rest();
+    else animate('reveal');
+  })();
+  </script>
+</body>
+</html>
