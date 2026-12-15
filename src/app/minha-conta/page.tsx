@@ -328,7 +328,7 @@ async function AbaCreditos({ usuarioId, saldo, creditos, chavePix }: { usuarioId
         )}
         {!gruposLista.length && <p className="mt-2 text-sm text-stone-500">Você ainda não tem créditos. Compre um pacote para usar nos próximos rituais.</p>}
         {saldo.debitosLista.length > 0 && (
-          <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 ring-1 ring-red-100">
+          <div className="aviso-debitos mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 ring-1 ring-red-100">
             <p className="font-medium">Você participou sem crédito de:</p>
             <ul className={saldo.disponiveis > 0 ? "mt-2 space-y-2 text-red-800" : "mt-1 list-inside list-disc text-red-800"}>
               {saldo.debitosLista.map((d) => (

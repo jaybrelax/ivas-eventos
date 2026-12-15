@@ -3,7 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, List } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, List, Search } from "lucide-react";
+import { BuscaRitual } from "./BuscaRitual";
 
 export function NavegacaoMes({ mes, rotulo, anterior, proximo, atual }: { mes: string; rotulo: string; anterior: string; proximo: string; atual: string }) {
   const searchParams = useSearchParams();
@@ -14,7 +15,7 @@ export function NavegacaoMes({ mes, rotulo, anterior, proximo, atual }: { mes: s
   };
 
   return (
-    <div className="flex w-full items-center justify-between gap-2 border-b border-stone-100 pb-2 sm:w-auto sm:justify-center sm:border-0 sm:pb-0">
+    <div className="flex w-full items-center justify-between gap-2 border-b border-stone-100 pb-2 sm:w-auto sm:shrink-0 sm:justify-center sm:border-0 sm:pb-0">
       <Link href={hrefMes(anterior)} className="btn-icone lg:h-11 lg:w-11" aria-label="Mês anterior"><ChevronLeft size={21} /></Link>
       <span className="min-w-36 text-center text-base font-semibold tracking-tight text-stone-900 capitalize lg:min-w-44 lg:text-[22px]">{rotulo}</span>
       <Link href={hrefMes(proximo)} className="btn-icone lg:h-11 lg:w-11" aria-label="Próximo mês"><ChevronRight size={21} /></Link>
@@ -60,6 +61,7 @@ export function AgendaNavegacao({
   const [resumoMobileVisivel, setResumoMobileVisivel] = useState(true);
   const [mobile, setMobile] = useState(false);
   const [vista, setVista] = useState(vistaInicial);
+  const [buscaMobile, setBuscaMobile] = useState(false);
 
   useEffect(() => {
     const breakpoint = window.matchMedia("(max-width: 639px)");
@@ -118,9 +120,21 @@ export function AgendaNavegacao({
           >
             <CalendarDays size={20} aria-hidden />
           </button>
+          <button
+            type="button"
+            aria-label={buscaMobile ? "Fechar busca" : "Buscar ritual"}
+            aria-expanded={buscaMobile}
+            aria-controls="agenda-busca-mobile"
+            onClick={() => setBuscaMobile(!buscaMobile)}
+            data-ativo={buscaMobile}
+            className="agenda-busca-toggle grid size-10 place-items-center rounded-full border border-stone-200 bg-white text-stone-700 shadow-sm transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mata-600 data-[ativo=true]:border-mata-700 data-[ativo=true]:bg-mata-700 data-[ativo=true]:text-white sm:hidden"
+          >
+            <Search size={19} aria-hidden />
+          </button>
           {acoes}
         </div>
       </header>
+      {buscaMobile && mobile && <div id="agenda-busca-mobile" className="mb-4 animate-surgir sm:hidden"><BuscaRitual autoFocus onFechar={() => setBuscaMobile(false)} /></div>}
       {avisos}
       <div
         id="agenda-controles-mensais"
@@ -129,13 +143,17 @@ export function AgendaNavegacao({
         className={`grid ${solto ? "overflow-visible" : "overflow-hidden"} sm:overflow-visible transition-[grid-template-rows,opacity,margin] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none sm:mb-5 sm:grid-rows-[1fr] sm:opacity-100 ${aberto ? "mb-5 grid-rows-[1fr] opacity-100" : "mb-0 grid-rows-[0fr] opacity-0 sm:mb-5"}`}
       >
         <div className={`min-h-0 ${solto ? "overflow-visible" : "overflow-hidden"} sm:overflow-visible`}>
-          <div className="cartao flex flex-wrap items-center justify-between gap-2 p-2.5 sm:flex-nowrap sm:p-3 lg:p-3.5">
+          {/* Mês à esquerda, busca ocupando o meio e formato + filtros à direita; entre sm e xl a busca desce para uma linha própria */}
+          <div className="cartao flex flex-wrap items-center justify-between gap-2 p-2.5 sm:gap-3 sm:p-3 lg:p-3.5 xl:flex-nowrap xl:gap-4">
             {controlesMes}
-            <div className="segmentado lg:text-base lg:[&>button]:h-10 lg:[&>button]:px-4" role="group" aria-label="Formato da agenda">
-              <button type="button" data-ativo={vista === "lista"} aria-pressed={vista === "lista"} onClick={() => escolherVista("lista")}><List size={15} aria-hidden /> Lista</button>
-              <button type="button" data-ativo={vista === "calendario"} aria-pressed={vista === "calendario"} onClick={() => escolherVista("calendario")}><CalendarDays size={15} aria-hidden /> Calendário</button>
+            <BuscaRitual className="hidden sm:order-last sm:block sm:w-full xl:order-none xl:w-auto xl:max-w-md xl:flex-1" />
+            <div className="flex items-center gap-2 sm:ml-auto lg:gap-3 xl:ml-0 max-sm:contents">
+              <div className="segmentado lg:text-base lg:[&>button]:h-10 lg:[&>button]:px-4" role="group" aria-label="Formato da agenda">
+                <button type="button" data-ativo={vista === "lista"} aria-pressed={vista === "lista"} onClick={() => escolherVista("lista")}><List size={15} aria-hidden /> Lista</button>
+                <button type="button" data-ativo={vista === "calendario"} aria-pressed={vista === "calendario"} onClick={() => escolherVista("calendario")}><CalendarDays size={15} aria-hidden /> Calendário</button>
+              </div>
+              {filtros}
             </div>
-            {filtros}
           </div>
         </div>
       </div>

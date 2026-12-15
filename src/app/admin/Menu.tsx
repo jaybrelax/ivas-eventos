@@ -85,7 +85,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
                     {on && <span className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full bg-ouro-400" aria-hidden />}
                     <Link href={i.href} aria-current={on ? "page" : undefined} title={fino ? i.rotulo : undefined} aria-label={fino ? i.rotulo : undefined}
                       className={`flex min-h-11 min-w-0 flex-1 items-center rounded-xl text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ouro-400 ${fino ? "justify-center px-0" : "gap-3 px-3"} ${on ? "text-white" : "text-mata-200/90 hover:text-white"}`}>
-                      <Icone size={18} className={on ? "text-ouro-400" : "text-mata-300/80"} aria-hidden />
+                      <Icone size={fino ? 22 : 18} className={on ? "text-ouro-400" : "text-mata-300/80"} aria-hidden />
                       {!fino && i.rotulo}
                     </Link>
                     {!fino && <Link href="/admin/eventos/novo" aria-label="Criar ritual" title="Criar ritual"
@@ -106,7 +106,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
                     }`}
                   >
                     {on && <span className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full bg-ouro-400" />}
-                    <Icone size={18} className={on ? "text-ouro-400" : "text-mata-300/80 transition group-hover:text-mata-100"} />
+                    <Icone size={fino ? 22 : 18} className={on ? "text-ouro-400" : "text-mata-300/80 transition group-hover:text-mata-100"} />
                     {!fino && i.rotulo}
                     {!!i.aviso && fino && <span className="absolute top-1.5 right-2 h-2.5 w-2.5 rounded-full bg-ouro-400 ring-2 ring-mata-950" aria-hidden />}
                     {!!i.aviso && !fino && (
@@ -149,7 +149,7 @@ export function Menu({ grupos, marca, usuario, sair }: Props) {
           aria-label={fino ? "Expandir menu" : "Recolher menu"}
           className={`mb-2 hidden w-full items-center rounded-xl py-2 text-sm font-medium text-mata-300 transition hover:bg-white/[0.06] hover:text-white md:flex ${fino ? "justify-center px-0" : "gap-3 px-3"}`}
         >
-          {fino ? <PanelLeftOpen size={18} /> : <><PanelLeftClose size={18} /> Recolher menu</>}
+          {fino ? <PanelLeftOpen size={21} /> : <><PanelLeftClose size={18} /> Recolher menu</>}
         </button>
         {fino ? (
           <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5">
