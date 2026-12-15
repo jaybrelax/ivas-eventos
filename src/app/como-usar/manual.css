@@ -451,7 +451,7 @@
    Navegação no celular: menu de aulas no topo, botões fixos no rodapé,
    uma aula por tela (aparelho + passo atual sempre à vista)
    ===================================================================== */
-.man-menu-btn, .man-barra, .man-folha-fundo { display: none; }
+.man-menu-linha, .man-menu-btn, .man-barra, .man-folha-fundo { display: none; }
 
 @media (max-width: 1023px) {
   .man { --h-topo: 56px; --h-barra: calc(76px + env(safe-area-inset-bottom)); }
@@ -459,11 +459,10 @@
 
   /* topo: um botão que mostra a aula atual e abre a lista de todas */
   .man-nav { display: none; }
-  .man-menu-btn { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 16px; color: #fff; cursor: pointer; }
+  .man-menu-btn { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 54px; padding: 0 16px 0 8px; color: #fff; cursor: pointer; }
   .man-menu-btn:focus-visible { outline: 2px solid var(--ouro); outline-offset: -4px; }
-  .man-menu-btn > svg:first-child { flex: none; color: var(--ouro-claro); }
-  .man-menu-btn > svg:last-child { flex: none; color: var(--ouro); }
-  .man-menu-txt { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+  .man-menu-btn > svg { flex: none; color: var(--ouro-claro); }
+  .man-menu-txt { flex: 1; min-width: 0; display: grid; line-height: 1.25; text-align: right; }
   .man-menu-txt small { font-size: 11.5px; color: var(--claro-1); }
   .man-menu-txt b { color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -720,3 +719,28 @@ html .man .man-topo .menu-usuario-trigger > svg { color: var(--claro-2) !importa
 .u-deb-linha .u-toque { width: auto; flex: none; margin-left: auto; border-radius: 99px; }
 .u-deb-linha .u-quitar { justify-content: center; width: 122px; }
 .u-quitar svg, .u-quitar-todos svg { flex: none; }
+
+/* Banner do ritual com imagem de fundo e sombra embaixo para o texto continuar legível */
+.u-capa-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.u-capa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 8 20 / 0.82) 0, rgb(10 8 20 / 0.35) 42%, transparent 70%); }
+.u-capa::before { display: none; }
+.u-capa b, .u-capa span { z-index: 1; text-shadow: 0 1px 6px rgb(0 0 0 / 0.55); }
+.u-capa span { color: #fff; }
+
+/* Modal de inscrição flutuante, no centro da tela (e não como folha presa embaixo) */
+.u-modal.centro { top: 50%; bottom: auto; left: 12px; right: 12px; translate: 0 -50%; max-height: calc(100% - 64px); }
+@media not (prefers-reduced-motion: reduce) {
+  .u-modal.centro { animation: man-modal-centro 0.4s var(--ease) both; }
+}
+@keyframes man-modal-centro { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+
+/* Celular: símbolo do IVAS à esquerda; texto alinhado à direita e ícone do menu no canto direito */
+@media (max-width: 1023px) {
+  .man-menu-linha { display: flex; align-items: center; padding-left: 16px; }
+  .man-menu-logo { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .man-menu-logo img { width: 36px; height: 36px; display: block; }
+  .man-menu-logo:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+  .man-menu-txt small, .man-menu-txt b { text-align: right; }
+}
+
+.u-mini { background: url("/icons/ritual-capa.webp") center 38% / cover no-repeat, linear-gradient(150deg, var(--mata), var(--noite)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }

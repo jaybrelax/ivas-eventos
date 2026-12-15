@@ -96,7 +96,7 @@ const CAPITULOS: Cap[] = [
     dica: "A cessão não tem volta pelo app. Confira bem o nome antes de confirmar.",
   },
   {
-    id: "acompanhar", nav: "Acompanhar", titulo: "Acompanhe e anexe o comprovante depois",
+    id: "acompanhar", nav: "Anexar comprovante", titulo: "Anexar comprovante",
     resumo: "Não deu para anexar na hora? Sem problema. Tudo o que está pendente fica em Minha conta.",
     Demo: DemoAcompanhar,
     passos: [
@@ -394,7 +394,7 @@ function MenuAulas({ itens, ativo, onEscolher, onFechar, logado }: { itens: Item
 }
 
 /** `menuConta`: o mesmo menu com avatar e "Minha conta" do cabeçalho público (só quando há sessão). */
-const TEMPO_INTRO = 4000;
+const TEMPO_INTRO = 10000;
 
 /** Tela cheia entre uma aula e outra: fundo desfocado, título em destaque e o botão "Ver aula". Fecha sozinha em 4 s. */
 function IntroAula({ num, total, titulo, resumo, onFechar }: { num: number; total: number; titulo: string; resumo: string; onFechar: () => void }) {
@@ -528,11 +528,17 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
       </header>
       {/* Só a barra de capítulos acompanha a rolagem: no celular, sobra mais tela para o aparelho */}
       <div className="man-fixo">
-        <button type="button" className="man-menu-btn" onClick={() => setMenuAberto(true)} aria-haspopup="dialog" aria-expanded={menuAberto}>
-          <Menu size={20} aria-hidden />
-          <span className="man-menu-txt"><small>{rotuloMenu}</small><b>{tituloMenu}</b></span>
-          <ChevronDown size={18} aria-hidden />
-        </button>
+        <div className="man-menu-linha">
+          {/* Símbolo do IVAS: leva para Minha conta quando há sessão e para a Home quando não há */}
+          <a href={logado ? "/minha-conta" : "/"} className="man-menu-logo" aria-label={logado ? "Ir para Minha conta" : "Ir para a página inicial"}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/icon-192.png" alt="" width={36} height={36} />
+          </a>
+          <button type="button" className="man-menu-btn" onClick={() => setMenuAberto(true)} aria-haspopup="dialog" aria-expanded={menuAberto}>
+            <span className="man-menu-txt"><small>{rotuloMenu}</small><b>{tituloMenu}</b></span>
+            <Menu size={22} aria-hidden />
+          </button>
+        </div>
         <nav className="man-nav" aria-label="Capítulos do manual">
           <div className="man-nav-lista" ref={navRef}>
             {capitulos.map((c) => <a key={c.id} href={`#${c.id}`} aria-current={ativo === c.id} data-id={c.id} className={feitas[c.id] ? "feito" : undefined}>{c.nav}</a>)}

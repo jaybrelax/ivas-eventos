@@ -76,8 +76,17 @@ function Selo({ espera = false }: { espera?: boolean }) {
   );
 }
 
+/** Imagem de fundo do banner do ritual (troque o arquivo em public/icons/ritual-capa.webp). */
+const CAPA_IMAGEM = "/icons/ritual-capa.webp";
+
 function Capa({ titulo, data }: { titulo: string; data: string }) {
-  return <div className="u-capa"><b>{titulo}</b><span>{data}</span></div>;
+  return (
+    <div className="u-capa" role="img" aria-label={`${titulo}, ${data}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="u-capa-img" src={CAPA_IMAGEM} alt="" loading="lazy" decoding="async" />
+      <b>{titulo}</b><span>{data}</span>
+    </div>
+  );
 }
 
 /* =====================================================================
@@ -182,7 +191,7 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
   const pagina = (
     <div className="u-pilha">
       <div className="u-barra"><b>Rituais IVAS</b><span className="u-chip mata">Olá, Maria</span></div>
-      <Capa titulo="Ritual 128" data="Sábado, 20/12/2026 às 19:00" />
+      <Capa titulo="Ritual 546" data="Quinta-feira, 31/12/2026 às 19:00" />
       <div className="u-card">
         <p style={{ fontWeight: 700, fontSize: 13 }}>Ritual de Fim de Ano</p>
         <p className="u-sub" style={{ marginTop: 2 }}>📍 Sede do Instituto · {lotado ? "Vagas esgotadas" : "8 vagas disponíveis"}</p>
@@ -200,7 +209,7 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
       {passo >= 1 && (
         <>
           <div className="u-fundo" />
-          <div className="u-modal">
+          <div className="u-modal centro">
             <div className="u-linha" style={{ marginBottom: 10 }}>
               <span className="u-ic ouro"><CalendarCheck size={18} /></span>
               <div className="u-grow"><p className="u-rotulo">Inscrições & Presença</p><p className="u-titulo" style={{ fontSize: 16 }}>Participar do ritual</p></div>
@@ -215,7 +224,7 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
             )}
             <div className="u-card u-linha" style={{ background: "#fafaf9", padding: 8 }}>
               <span className="u-mini" />
-              <div><p style={{ fontWeight: 700, fontSize: 12 }}>Ritual de Fim de Ano</p><p className="u-sub">Sábado, 20/12/2026 às 19:00</p></div>
+              <div><p style={{ fontWeight: 700, fontSize: 12 }}>Ritual de Fim de Ano</p><p className="u-sub">Quinta-feira, 31/12/2026 às 19:00</p></div>
             </div>
             {passo === 1 && (
               <div className="u-pilha" style={{ marginTop: 10 }}>
@@ -368,7 +377,7 @@ function ConferenciaPix({ ir }: { ir: (n: number) => void }) {
           <p className="u-sub" style={{ marginTop: 2 }}>{conferido ? "A coordenação conferiu o seu comprovante. Está tudo certo." : "Aguarda a conferência da coordenação."}</p>
         </div>
         <div className="u-card">
-          <div className="u-linha" style={{ marginBottom: 8 }}><span className="u-mini" style={{ width: 36, height: 36 }} /><div><p style={{ fontWeight: 700 }}>Ritual de Fim de Ano</p><p className="u-sub">20/12/2026 · 19:00</p></div></div>
+          <div className="u-linha" style={{ marginBottom: 8 }}><span className="u-mini" style={{ width: 36, height: 36 }} /><div><p style={{ fontWeight: 700 }}>Ritual de Fim de Ano</p><p className="u-sub">31/12/2026 · 19:00</p></div></div>
           <div className="u-linha" style={{ flexWrap: "wrap" }}>
             <span className="u-chip cin">Pendente</span><ArrowRight size={12} color="#a8a29e" />
             <span key={String(conferido)} className={`u-chip troca ${conferido ? "cin" : "amb"}`}>Informado</span><ArrowRight size={12} color="#a8a29e" />
@@ -654,11 +663,11 @@ export function DemoAcompanhar({ passo, ir }: DemoProps) {
     <div className="u-card">
       <div className="u-linha">
         <span className="u-mini" />
-        <div className="u-grow"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Ritual de Fim de Ano</p><p className="u-sub">Sábado, 20 de dezembro · 19:00</p></div>
+        <div className="u-grow"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Ritual de Fim de Ano</p><p className="u-sub">Quinta-feira, 31 de dezembro · 19:00</p></div>
       </div>
-      <div className="u-entre" style={{ marginTop: 8 }}>
-        <span key={passo} className="u-chip troca amb">{passo === 0 ? "Pagamento pendente" : "Pagamento informado"}</span>
-        <span className="u-sub">Contribuição: <b style={{ color: "#1c1917" }}>R$ 75,00</b></span>
+      <div className="u-pilha" style={{ marginTop: 8, gap: 4 }}>
+        <span key={passo} className="u-chip troca amb" style={{ alignSelf: "flex-start" }}>{passo === 0 ? "Pagamento pendente" : "Pagamento informado"}</span>
+        <span className="u-sub" style={{ textAlign: "right" }}>Contribuição: <b style={{ color: "#1c1917" }}>R$ 75,00</b></span>
       </div>
       {passo === 0 && (
         <div style={{ marginTop: 10 }}>
@@ -716,7 +725,7 @@ function PaginaNoNavegador() {
   return (
     <div className="u-pilha">
       <div className="u-barra"><b>Rituais IVAS</b><span className="u-chip mata">Agenda</span></div>
-      <Capa titulo="Ritual 128" data="Sábado, 20/12/2026 às 19:00" />
+      <Capa titulo="Ritual 546" data="Quinta-feira, 31/12/2026 às 19:00" />
       <div className="u-card"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Ritual de Fim de Ano</p><p className="u-sub">📍 Sede do Instituto · 8 vagas</p></div>
       <div className="u-card"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Encontro de Integração</p><p className="u-sub">Domingo, 04/01/2027 às 16:00</p></div>
     </div>
