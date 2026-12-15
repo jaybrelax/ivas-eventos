@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Calendar, CalendarCheck, ChevronDown, Cog, Download, LogOut, Settings, Share, Shield, Ticket } from "lucide-react";
+import { BookOpen, Calendar, CalendarCheck, ChevronDown, Cog, Download, LogOut, Settings, Share, Shield, Ticket } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { useInstalar } from "@/components/useInstalar";
 import { SeletorTema } from "@/components/SeletorTema";
@@ -90,6 +90,14 @@ export function MenuUsuario({
             className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50"
           >
             <Calendar size={16} className="text-stone-400" /> Agenda de Rituais
+          </Link>
+          <Link
+            href="/como-usar"
+            role="menuitem"
+            onClick={() => setAberto(false)}
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50"
+          >
+            <BookOpen size={16} className="text-stone-400" /> Como usar o app
           </Link>
           {(guarnicaoUrl || admin) && <div className="menu-usuario-divisor mx-2 my-1.5 h-px" aria-hidden />}
           {guarnicaoUrl && (

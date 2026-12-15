@@ -150,6 +150,7 @@ export function RodapePublico({
             Glória a Deus, aleluia, viva Cristo! <span className="text-ouro-400">✦</span>
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link href="/como-usar" className="underline underline-offset-2 transition hover:text-ouro-300">Como usar o app</Link>
             <Link href="/privacidade" className="underline underline-offset-2 transition hover:text-ouro-300">Políticas de privacidade</Link>
             <Link href="/termos" className="underline underline-offset-2 transition hover:text-ouro-300">Termos de uso</Link>
           </div>
