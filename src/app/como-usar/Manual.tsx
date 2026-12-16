@@ -142,16 +142,18 @@ function useCapituloAtivo(ids: string[]) {
   const [prog, setProg] = useState(0);
   const [dentro, setDentro] = useState(false);
   useEffect(() => {
-    const secoes = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
-    const obs = new IntersectionObserver(
-      (es) => { const v = es.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (v) setAtivo(v.target.id); },
-      { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.2, 0.5] },
-    );
-    secoes.forEach((s) => obs.observe(s));
     let raf = 0;
     const aoRolar = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
+        // A seção ativa é a última cujo topo já passou da linha de leitura (38% da tela). Calcular na rolagem,
+        // em vez de depender de cruzamentos do IntersectionObserver, evita ficar preso na seção errada ao subir ou pular por link.
+        const linha = innerHeight * 0.38;
+        // Seções buscadas a cada rolagem: a aula de instalar é recriada ao trocar iPhone/Android, e um nó antigo ficaria preso com topo 0
+        const secoes = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
+        let atual = secoes[0];
+        for (const sec of secoes) if (sec.getBoundingClientRect().top <= linha) atual = sec;
+        if (atual) setAtivo(atual.id);
         const max = document.documentElement.scrollHeight - innerHeight;
         setProg(max > 0 ? Math.min(1, scrollY / max) : 0);
         const miolo = document.querySelector(".man-miolo")?.getBoundingClientRect();
@@ -160,7 +162,7 @@ function useCapituloAtivo(ids: string[]) {
     };
     aoRolar();
     addEventListener("scroll", aoRolar, { passive: true });
-    return () => { obs.disconnect(); removeEventListener("scroll", aoRolar); cancelAnimationFrame(raf); };
+    return () => { removeEventListener("scroll", aoRolar); cancelAnimationFrame(raf); };
   }, [ids]);
   return { ativo, prog, dentro };
 }

@@ -1141,3 +1141,17 @@ html .man .man-menu-conta .man-entrar:hover { background: rgb(255 255 255 / 0.08
 
 /* Aula de contribuição: fundo da tela do celular um pouco mais escuro */
 .u-tela.u-tela-fixa { background: #e9e7e0; }
+
+/* Fundo da página na cor do botão (--mata) nos dois temas, para destacar o aparelho. Textos soltos sobre o fundo ficam claros */
+html .man { background: var(--mata); }
+html .man .man-cap, html .man .man-duvidas { border-top-color: rgb(255 255 255 / 0.14); }
+html .man .man-cap h2, html .man .man-duvidas h2 { color: #fff; }
+html .man .man-cap-resumo, html .man .man-duvidas > div > .man-cap-resumo, html .man .man-dica-toque, html .man .man-legenda-aula { color: var(--claro-2); }
+html .man .man-legenda-aula span { color: var(--ouro-claro); }
+html .man .man-cap-num { background: var(--ouro); color: var(--noite); }
+html .man .man-pontos i { background: rgb(255 255 255 / 0.28); }
+html .man .man-pontos i.on { background: var(--ouro); }
+html .man .man-pontos i.feito { background: var(--verde); opacity: 1; }
+html .man .man-cap-fone .man-ctrl.forte { background: var(--ouro); border-color: var(--ouro); color: var(--noite); }
+html .man .man-cap-fone .man-ctrl.forte:hover:not(:disabled) { background: var(--ouro-2); }
+html .man .man-cap-fone .man-ctrl.forte.fim { background: var(--verde); border-color: var(--verde); color: #fff; }

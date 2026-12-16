@@ -575,12 +575,15 @@ export function DemoPacote({ passo, ir }: DemoProps) {
               </Toque>
             </div>
           )}
-          <Toque ativo={copiado && !anexado} habilitado={copiado} rotulo="Anexar comprovante (opcional)" onClick={() => setAnexado(true)}>
-            <span className={`u-envio ${anexado ? "feito" : "destaque"}`} style={{ minHeight: 52, textAlign: "left" }}>
-              {anexado ? <span className="u-recibo"><i /><i /><i /></span> : <span className="u-ic cin" style={{ background: "#fff" }}><ImagePlus size={17} /></span>}
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: anexado ? "#047857" : "var(--acento)" }}>{anexado ? "Comprovante anexado" : "Já pagou? Toque aqui e anexe o comprovante (opcional)"}</span>
-            </span>
-          </Toque>
+          {/* Discreto até copiar o Pix; depois ganha destaque */}
+          <div style={{ opacity: copiado ? 1 : 0.45, filter: copiado ? "none" : "grayscale(0.5)", transition: "opacity 0.5s ease, filter 0.5s ease" }}>
+            <Toque ativo={copiado && !anexado} habilitado={copiado} rotulo="Anexar comprovante (opcional)" onClick={() => setAnexado(true)}>
+              <span className={`u-envio ${anexado ? "feito" : "destaque"}`} style={{ minHeight: 52, textAlign: "left" }}>
+                {anexado ? <span className="u-recibo"><i /><i /><i /></span> : <span className="u-ic cin" style={{ background: "#fff" }}><ImagePlus size={17} /></span>}
+                <span style={{ fontSize: 10.5, fontWeight: 600, color: anexado ? "#047857" : "var(--acento)" }}>{anexado ? "Comprovante anexado" : "Já pagou? Toque aqui e anexe o comprovante (opcional)"}</span>
+              </span>
+            </Toque>
+          </div>
           <div className="u-aviso"><b>Antes de finalizar:</b><ol><li>Pague pelo QR Code ou chave Pix.</li><li>Anexe o comprovante.</li><li>Toque em “Finalizar”.</li></ol></div>
           <div className="u-linha">
             <span className="u-btn sec u-grow" style={{ minHeight: 40 }}><ChevronLeft size={14} /> Voltar</span>
