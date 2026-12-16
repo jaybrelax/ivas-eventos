@@ -1131,3 +1131,10 @@ html .man .man-menu-conta .man-entrar:hover { background: rgb(255 255 255 / 0.08
 /* Ícone do menu: fundo circular suave */
 .man-menu-ic { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgb(255 255 255 / 0.09); color: var(--ouro-claro); }
 .man-menu-ic > svg { color: inherit; }
+
+/* Mobile: título da aula entre o card do passo e a barra fixa */
+.man-legenda-aula { display: none; }
+@media (max-width: 1023px) {
+  .man-cap-fone .man-legenda-aula { display: block; order: 6; width: 100%; max-width: 340px; margin: 2px 0 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+  .man-legenda-aula span { color: var(--mata); font-weight: 700; margin-right: 4px; }
+}

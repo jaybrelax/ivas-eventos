@@ -211,9 +211,9 @@ export function DemoConta({ passo, ir }: DemoProps) {
 export function DemoInscricao({ passo, ir }: DemoProps) {
   const pagina = (
     <div className="u-pilha u-pagina-capa escura">
-      <div className="u-barra"><b>Rituais IVAS</b><span className="u-chip mata">Acontece amanhã</span></div>
-      <Capa titulo="" data="" rotulo="Capa do Ritual da Gratidão" />
-      <h3 className="u-ritual-titulo">Ritual da Gratidão</h3>
+      <div className="u-barra"><b>Próximo ritual</b><span className="u-chip mata">Acontece amanhã</span></div>
+      <Capa titulo="" data="" rotulo="Capa do Ritual da Ayahuasca" />
+      <h3 className="u-ritual-titulo">Ritual da Ayahuasca</h3>
       <dl className="u-faixa">
         <div className="u-faixa-i u-faixa-larga"><CalendarDays size={15} /><span><dt>Data</dt><dd>Quinta-feira, 31 de dezembro</dd></span></div>
         <div className="u-faixa-i"><Clock3 size={15} /><span><dt>Início</dt><dd>19h00</dd></span></div>
@@ -246,7 +246,7 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
             )}
             <div className="u-card u-linha" style={{ background: "#fafaf9", padding: 8 }}>
               <span className="u-mini" />
-              <div><p style={{ fontWeight: 700, fontSize: 12 }}>Ritual da Gratidão</p><p className="u-sub">Quinta-feira, 31/12/2026 às 19:00</p></div>
+              <div><p style={{ fontWeight: 700, fontSize: 12 }}>Ritual da Ayahuasca</p><p className="u-sub">Quinta-feira, 31/12/2026 às 19:00</p></div>
             </div>
             {passo === 1 && (
               <div className="u-pilha" style={{ marginTop: 10 }}>

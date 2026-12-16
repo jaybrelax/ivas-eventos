@@ -289,6 +289,7 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
           <p className="man-legenda-d" key={`d${passo}`}>{atual.texto}</p>
           {botaoSim}
         </div>
+        <p className="man-legenda-aula"><span>Aula {indice + 1}</span> {cap.titulo}</p>
         <div onTouchStart={inicio} onTouchEnd={fim} className="man-fone-gesto">
           <Telefone rotulo={`Simulação interativa: ${cap.titulo}`} seguir>
             <SimulaCtx.Provider value={setAcao}><Demo passo={passo} ir={irDemo} aoTocar={() => setTocou(true)} /></SimulaCtx.Provider>
