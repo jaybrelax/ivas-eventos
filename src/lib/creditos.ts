@@ -529,6 +529,24 @@ export async function quitarTodosDebitosProprios(usuarioId: string): Promise<Res
   return { ok: `${quitados} ${quitados === 1 ? "débito quitado" : "débitos quitados"}.${restantes ? ` Faltam ${restantes}: compre um pacote para quitar.` : ""}` };
 }
 
+/** O participante quita só os débitos que marcou (até onde o saldo cobrir), na ordem em que vieram. */
+export async function quitarDebitosSelecionadosProprios(usuarioId: string, itens: { id: string; origem: OrigemDebito }[]): Promise<ResultadoCredito> {
+  if (!itens.length) return { erro: "Marque ao menos uma participação para quitar." };
+  const emAberto = await debitosEmAberto(usuarioId);
+  const abertos = new Set(emAberto.map((d) => `${d.origem}:${d.inscricaoId}`));
+  const escolhidos = itens.filter((it, i) => abertos.has(`${it.origem}:${it.id}`) && itens.findIndex((o) => o.id === it.id && o.origem === it.origem) === i);
+  if (!escolhidos.length) return { erro: "Estes débitos não estão mais em aberto." };
+  let quitados = 0;
+  for (const it of escolhidos) {
+    const r = await consumirParaDebito(it.origem, it.id, usuarioId, "Quitado pelo participante");
+    if (!r.ok) break;
+    quitados++;
+  }
+  if (!quitados) return { erro: "Você não tem crédito disponível. Compre um pacote para quitar." };
+  const faltaram = escolhidos.length - quitados;
+  return { ok: `${quitados} ${quitados === 1 ? "débito quitado" : "débitos quitados"}.${faltaram ? ` ${faltaram} ficou sem crédito.` : ""}` };
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Saldo e débitos
 // ---------------------------------------------------------------------------------------------------------------

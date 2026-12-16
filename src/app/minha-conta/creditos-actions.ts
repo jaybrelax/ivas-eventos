@@ -5,7 +5,7 @@ import { ID } from "node-appwrite";
 import { arquivoOtimizado } from "@/lib/imagem-servidor";
 import { exigirSessao } from "@/lib/auth";
 import { COMPROVANTES_BUCKET_ID } from "@/lib/config";
-import { cederCredito, cederCreditos, comprarPacote, quitarDebitoProprio, quitarTodosDebitosProprios, usuarioPorEmail, type ResultadoCredito } from "@/lib/creditos";
+import { cederCredito, cederCreditos, comprarPacote, quitarDebitoProprio, quitarDebitosSelecionadosProprios, quitarTodosDebitosProprios, usuarioPorEmail, type ResultadoCredito } from "@/lib/creditos";
 import { conferirImagem } from "@/lib/imagem";
 import { bloqueado, registrarFalha, textoEspera } from "@/lib/limite-taxa";
 import { arquivos } from "@/lib/arquivos";
@@ -42,6 +42,20 @@ export async function quitarTodosDebitosAction(): Promise<ResultadoCredito> {
     return r;
   } catch (e) {
     console.error("Quitar débitos:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível quitar agora. Tente de novo." };
+  }
+}
+
+/** O participante quita só os débitos que marcou na lista. */
+export async function quitarSelecionadosAction(itens: { id: string; origem: "inscricao" | "candidatura" }[]): Promise<ResultadoCredito> {
+  const u = await exigirSessao("/minha-conta?aba=creditos");
+  const lista = (Array.isArray(itens) ? itens : []).slice(0, 100).map((it) => ({ id: String(it.id), origem: it.origem === "candidatura" ? ("candidatura" as const) : ("inscricao" as const) }));
+  try {
+    const r = await quitarDebitosSelecionadosProprios(u.id, lista);
+    revalidar();
+    return r;
+  } catch (e) {
+    console.error("Quitar selecionados:", e instanceof Error ? e.message : e);
     return { erro: "Não foi possível quitar agora. Tente de novo." };
   }
 }

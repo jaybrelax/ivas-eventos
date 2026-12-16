@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ImagePlus, Package, Send, ShoppingBag, Star, Ticket, Upload, X } from "lucide-react";
+import { ArrowLeft, Check, ImagePlus, Package, Send, ShoppingBag, Star, Ticket, Upload, X } from "lucide-react";
 import { CartaoPix } from "@/components/publico/CartaoPix";
 import { useImagem } from "@/components/useImagem";
 import { ACEITA_COMPROVANTE } from "@/lib/imagem";
 import type { ChavePix } from "@/lib/types";
 import { BotaoConfirmar } from "@/components/Confirmar";
 import { toast } from "@/components/Toaster";
-import { cederCreditosAction, comprarPacoteAction, localizarDestinatarioAction, quitarDebitoAction, quitarTodosDebitosAction } from "./creditos-actions";
+import { cederCreditosAction, comprarPacoteAction, localizarDestinatarioAction, quitarDebitoAction, quitarSelecionadosAction, quitarTodosDebitosAction } from "./creditos-actions";
 
 type Resultado = { ok?: string; erro?: string };
 export type PlanoVisivel = { id: string; nome: string; quantidade: number; valor: number; descricao: string | null; destaque?: boolean };
@@ -313,5 +313,51 @@ export function QuitarTodosDebitos({ debitos, disponiveis }: { debitos: number; 
       className="inline-flex h-9 items-center gap-1.5 rounded-full bg-red-700 px-4 text-xs font-semibold text-white transition hover:bg-red-800 disabled:opacity-60">
       <Ticket size={14} aria-hidden /> {pendente ? "Quitando…" : usar === debitos ? "Quitar todos" : `Quitar ${usar} com meu saldo`}
     </BotaoConfirmar>
+  );
+}
+
+export type DebitoLista = { id: string; origem: "inscricao" | "candidatura"; rotulo: string };
+
+/** Lista de débitos com caixa de seleção à esquerda: marque quais participações quitar e use "Quitar selecionados". */
+export function QuitarSelecionados({ debitos, disponiveis }: { debitos: DebitoLista[]; disponiveis: number }) {
+  const { pendente, rodar } = useQuitar();
+  const [marcados, setMarcados] = useState<string[]>([]);
+  const chave = (d: DebitoLista) => `${d.origem}:${d.id}`;
+  const cheio = marcados.length >= disponiveis;
+  const alternar = (d: DebitoLista) => setMarcados((atual) => {
+    const k = chave(d);
+    if (atual.includes(k)) return atual.filter((x) => x !== k);
+    return atual.length >= disponiveis ? atual : [...atual, k];
+  });
+  const escolhidos = debitos.filter((d) => marcados.includes(chave(d)));
+  const n = escolhidos.length;
+  return (
+    <>
+      <ul className="mt-2 space-y-1 text-red-800">
+        {debitos.map((d) => {
+          const on = marcados.includes(chave(d));
+          const bloqueado = !on && cheio;
+          return (
+            <li key={chave(d)}>
+              <label className={`flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-1 ${bloqueado ? "opacity-50" : ""}`}>
+                <input type="checkbox" className="peer sr-only" checked={on} disabled={bloqueado || pendente} onChange={() => alternar(d)} />
+                <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-md ring-1 transition ${on ? "bg-red-700 text-white ring-red-700" : "bg-white ring-red-300"} peer-focus-visible:ring-2 peer-focus-visible:ring-red-500`}>
+                  {on && <Check size={14} strokeWidth={3} />}
+                </span>
+                <span>{d.rotulo}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {disponiveis < debitos.length && <p className="mt-1 text-xs text-red-700">Seu saldo cobre {disponiveis} {disponiveis === 1 ? "participação" : "participações"}.</p>}
+      <div className="mt-3 flex justify-end max-sm:[&>*]:w-full">
+        <BotaoConfirmar pergunta={`Usar ${n} ${n === 1 ? "crédito" : "créditos"} para quitar ${n === 1 ? "a participação marcada" : `as ${n} participações marcadas`}?`} confirmar="Sim, quitar" alinhar="esquerda" disabled={pendente || n === 0}
+          aoConfirmar={() => rodar(async () => { const r = await quitarSelecionadosAction(escolhidos.map((d) => ({ id: d.id, origem: d.origem }))); if (r.ok) setMarcados([]); return r; })}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-red-700 px-4 text-xs font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50 max-sm:h-11 max-sm:w-full max-sm:justify-center">
+          <Ticket size={14} aria-hidden /> {pendente ? "Quitando…" : n > 0 ? `Quitar selecionados (${n})` : "Quitar selecionados"}
+        </BotaoConfirmar>
+      </div>
+    </>
   );
 }

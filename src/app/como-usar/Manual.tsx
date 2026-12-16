@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { Apple, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, Menu, MousePointerClick, Plus, RotateCcw, ShieldCheck, Smartphone, Sparkles, User, X } from "lucide-react";
+import { Apple, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Info, Lightbulb, Menu, MousePointerClick, Plus, RotateCcw, ShieldCheck, Smartphone, Sparkles, User, X } from "lucide-react";
 import { DemoCeder, DemoConta, DemoFormas, DemoInscricao, DemoInstalarAndroid, DemoInstalarIphone, DemoPacote, DemoPix, DemoQuitar, ModoAuto, SimulaCtx, type AcaoSimulada, type DemoProps } from "./demos";
 
 type Passo = { titulo: string; texto: string };
@@ -37,11 +37,11 @@ const CAPITULOS: Cap[] = [
     resumo: "Logo depois de confirmar, o app pergunta como você quer registrar a contribuição do ritual. Toque em cada opção para ver o que ela faz.",
     Demo: DemoFormas,
     passos: [
-      { titulo: "Usar um crédito", texto: "Gasta 1 crédito do pacote. Sem Pix e sem comprovante. Só aparece se você tem saldo." },
-      { titulo: "Bônus de aniversário", texto: "1 participação por ano, em qualquer ritual do mês do seu aniversário." },
-      { titulo: "Contribuir via Pix", texto: "Mostra o QR Code e o Pix copia e cola. Depois, anexe o comprovante." },
-      { titulo: "Pagar em dinheiro", texto: "Vaga reservada. Você contribui pessoalmente no dia do ritual." },
-      { titulo: "Já fiz a contribuição", texto: "Para quem já pagou por fora. Anexe o comprovante para conferência." },
+      { titulo: "Usar um crédito", texto: "Gasta 1 crédito do seu pacote. A inscrição fica paga na hora, sem Pix e sem comprovante. Só aparece se você tem crédito." },
+      { titulo: "Bônus de aniversário", texto: "Uma participação especial por ano, válida em qualquer ritual do mês do seu aniversário. Só aparece quando estiver disponível." },
+      { titulo: "Contribuir via Pix", texto: "Mostra o QR Code e o Pix copia e cola com o valor certo. Depois do pagamento, anexe o comprovante." },
+      { titulo: "Pagar em dinheiro", texto: "Sua vaga fica reservada e você contribui pessoalmente no dia. A coordenação registra o pagamento quando você chegar." },
+      { titulo: "Já fiz a contribuição", texto: "Para quem já pagou por fora. Anexe o comprovante e a coordenação confere." },
     ],
     dica: "Mudou de ideia? Refaça a opção em Participações, antes da confirmação.",
   },
@@ -69,17 +69,17 @@ const CAPITULOS: Cap[] = [
       { titulo: "Aguarde a confirmação", texto: "O pacote fica Para conferir. Os créditos ainda não podem ser usados." },
       { titulo: "Créditos liberados", texto: "Confirmado, o pacote vira Ativo e o saldo sobe. Cada ticket é 1 crédito." },
     ],
-    dica: "Participou sem crédito? O app avisa. Com saldo, toque em Quitar com 1 crédito.",
+    dica: "Participou sem crédito? O app avisa. Com saldo, marque e toque em Quitar selecionados.",
   },
   {
     id: "quitar", nav: "Quitar com crédito", titulo: "Quite uma participação com seus créditos",
-    resumo: "Foi a um ritual sem crédito e ainda não contribuiu? Se você tem saldo no pacote, dá para quitar essa pendência com um toque.",
+    resumo: "Foi a um ritual sem crédito e ainda não contribuiu? Se você tem saldo no pacote, dá para marcar quais participações quitar e resolver tudo de uma vez.",
     Demo: DemoQuitar,
     passos: [
-      { titulo: "Encontre o aviso", texto: "Em Créditos, o app lista rituais em que você participou sem crédito. Com saldo, toque em Quitar com 1 crédito." },
-      { titulo: "Confirme o uso do crédito", texto: "O app pergunta se pode usar 1 crédito. Toque em Sim, quitar." },
-      { titulo: "Quite de uma vez", texto: "Restam pendências? Quitar todos usa seus créditos até onde o saldo der." },
-      { titulo: "Tudo em dia", texto: "O aviso some e o saldo mostra o que sobrou. Cada participação usa 1 crédito." },
+      { titulo: "Marque a participação", texto: "Em Créditos, o app lista rituais em que você participou sem crédito. Toque na caixinha para marcar quais quitar." },
+      { titulo: "Marque outras, se quiser", texto: "Marque quantas quiser, até onde o seu saldo der. Cada participação usa 1 crédito." },
+      { titulo: "Quitar selecionados", texto: "O botão mostra quantas você marcou. Toque nele e confirme o uso dos créditos." },
+      { titulo: "Tudo em dia", texto: "As marcadas saem da lista e o saldo desconta 1 crédito por participação." },
     ],
     dica: "Sem saldo? Compre um pacote: ele pode quitar as pendências sozinho.",
   },
@@ -135,11 +135,11 @@ const FAQ: { p: string; r: string }[] = [
   { p: "Os créditos têm validade?", r: "Não. Os créditos ficam na sua conta até serem usados. Cada crédito vale uma participação em um ritual." },
   { p: "Comprei um pacote e não consigo usar os créditos.", r: "Os créditos só são liberados depois que a coordenação confirma o pagamento. Até lá eles aparecem como aguardando pagamento. Anexar o comprovante acelera a conferência." },
   { p: "Para quem posso ceder créditos?", r: "Para qualquer pessoa que já tenha cadastro, usando o e-mail exato dela. O app mostra o nome para você conferir. O limite é metade do seu saldo atual." },
-  { p: "Participei sem crédito. E agora?", r: "O app mostra um aviso em vermelho com os rituais em aberto. Quem tem saldo quita tocando em Quitar com 1 crédito. Quem não tem pode comprar um pacote." },
+  { p: "Participei sem crédito. E agora?", r: "O app mostra um aviso em vermelho com os rituais em aberto. Quem tem saldo marca os rituais e toca em Quitar selecionados. Quem não tem pode comprar um pacote." },
+  { p: "Como funciona o bônus de aniversário?", r: "É uma participação especial por ano, válida em qualquer ritual do mês do seu aniversário. Quando disponível, aparece em Minha conta e entre as formas de contribuir." },
   { p: "Posso enviar PDF como comprovante?", r: "Pode. O app aceita foto, print e PDF legível, e converte e otimiza o arquivo antes de enviar." },
   { p: "Esqueci de anexar o comprovante.", r: "Entre em Minha conta, na aba Participações, e toque em Realizar contribuição ou Informar comprovante na inscrição correspondente." },
   { p: "Preciso baixar o app em alguma loja?", r: "Não. O IVAS vai para a tela inicial direto pelo navegador, sem App Store nem Google Play. O capítulo Tenha o app na tela inicial mostra como fazer no iPhone e no Android." },
-  { p: "Como funciona o bônus de aniversário?", r: "É uma participação especial por ano, válida em qualquer ritual do mês do seu aniversário. Quando disponível, aparece em Minha conta e entre as formas de contribuir." },
 ];
 
 /** Lê a posição de rolagem e diz qual aula está na tela. `dentro`: já passou do hero e ainda não chegou ao fim (a barra de baixo só aparece aí). */
@@ -523,16 +523,23 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
       </header>
       {/* Só a barra de capítulos acompanha a rolagem: no celular, sobra mais tela para o aparelho */}
       <div className="man-fixo">
+        {/* Celular: única barra de cabeçalho. Capa: logo + "Manual de Uso". Aulas: menu com todas as aulas. Direita: conta ou Entrar */}
         <div className="man-menu-linha">
-          {/* Símbolo do IVAS: leva para Minha conta quando há sessão e para a Home quando não há */}
-          <a href={logado ? "/minha-conta" : "/"} className="man-menu-logo" aria-label={logado ? "Ir para Minha conta" : "Ir para a página inicial"}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/icon-192.png" alt="" width={36} height={36} />
-          </a>
-          <button type="button" className="man-menu-btn" onClick={() => setMenuAberto(true)} aria-haspopup="dialog" aria-expanded={menuAberto}>
-            <span className="man-menu-txt"><small>{rotuloMenu}</small><b>{tituloMenu}</b></span>
-            <Menu size={22} aria-hidden />
-          </button>
+          {/* As duas versões ficam empilhadas: ao entrar na 1ª aula, a marca sai e o menu entra (e o contrário ao voltar) */}
+          <div className={`man-menu-troca ${emAula ? "aula" : "capa"}`}>
+            <a href="/" className="man-menu-marca" aria-label="Ir para a página inicial do site" aria-hidden={emAula} tabIndex={emAula ? -1 : 0}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons/icon-192.png" alt="" width={36} height={36} />
+              <span className="man-menu-titulo">Manual de Uso</span>
+            </a>
+            <button type="button" className="man-menu-btn" onClick={() => setMenuAberto(true)} aria-haspopup="dialog" aria-expanded={menuAberto} aria-hidden={!emAula} tabIndex={emAula ? 0 : -1}>
+              <Menu size={22} aria-hidden />
+              <span className="man-menu-txt"><small>{rotuloMenu}</small><b>{tituloMenu}</b></span>
+            </button>
+          </div>
+          <div className="man-menu-conta">
+            {logado && menuConta ? menuConta : <a href="/login" className="man-link-topo man-entrar">Entrar</a>}
+          </div>
         </div>
         <nav className="man-nav" aria-label="Capítulos do manual">
           <div className="man-nav-lista" ref={navRef}>
@@ -542,6 +549,7 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
           </div>
         </nav>
         <div className="man-progresso" aria-hidden><span style={{ ["--p" as string]: prog }} /></div>
+        {emAula && <p className="man-aviso-fixo" role="note"><Info size={13} aria-hidden /> <span>Manual interativo para fins de aprendizado. Nenhuma ação será registrada na sua conta.</span></p>}
       </div>
 
       <section className="man-hero" aria-labelledby="man-h1">

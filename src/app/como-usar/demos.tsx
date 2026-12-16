@@ -101,12 +101,12 @@ function Selo({ espera = false }: { espera?: boolean }) {
 /** Imagem de fundo do banner do ritual (troque o arquivo em public/icons/ritual-capa.webp). */
 const CAPA_IMAGEM = "/icons/ritual-capa.webp";
 
-function Capa({ titulo, data }: { titulo: string; data: string }) {
+function Capa({ titulo, data, rotulo }: { titulo: string; data: string; rotulo?: string }) {
   return (
-    <div className="u-capa" role="img" aria-label={`${titulo}, ${data}`}>
+    <div className="u-capa" role="img" aria-label={rotulo ?? `${titulo}, ${data}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="u-capa-img" src={CAPA_IMAGEM} alt="" loading="lazy" decoding="async" />
-      <b>{titulo}</b><span>{data}</span>
+      {titulo && <b>{titulo}</b>}{data && <span>{data}</span>}
     </div>
   );
 }
@@ -210,17 +210,18 @@ export function DemoConta({ passo, ir }: DemoProps) {
    ===================================================================== */
 export function DemoInscricao({ passo, ir }: DemoProps) {
   const pagina = (
-    <div className="u-pilha">
-      <div className="u-barra"><b>Rituais IVAS</b><span className="u-chip mata">Olá, Maria</span></div>
-      <Capa titulo="Ritual 546" data="Quinta-feira, 31/12/2026 às 19:00" />
-      <div className="u-card">
-        <p style={{ fontWeight: 700, fontSize: 13 }}>Ritual de Fim de Ano</p>
-        <p className="u-sub" style={{ marginTop: 2 }}>📍 Sede do Instituto · 8 vagas disponíveis</p>
-      </div>
+    <div className="u-pilha u-pagina-capa escura">
+      <div className="u-barra"><b>Rituais IVAS</b><span className="u-chip mata">Acontece amanhã</span></div>
+      <Capa titulo="" data="" rotulo="Capa do Ritual da Gratidão" />
+      <h3 className="u-ritual-titulo">Ritual da Gratidão</h3>
+      <dl className="u-faixa">
+        <div className="u-faixa-i u-faixa-larga"><CalendarDays size={15} /><span><dt>Data</dt><dd>Quinta-feira, 31 de dezembro</dd></span></div>
+        <div className="u-faixa-i"><Clock3 size={15} /><span><dt>Início</dt><dd>19h00</dd></span></div>
+        <div className="u-faixa-i"><MapPin size={15} /><span><dt>Local</dt><dd>Sede do Instituto</dd></span></div>
+      </dl>
       <Toque ativo={passo === 0} rotulo="Participar do Ritual" onClick={() => ir(1)}>
         <span className="u-btn grande verde"><CalendarCheck size={16} /> Participar do Ritual <ArrowRight size={15} /></span>
       </Toque>
-      <p className="u-sub" style={{ textAlign: "center" }}>Contribuição de exemplo: R$ 75</p>
     </div>
   );
 
@@ -245,7 +246,7 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
             )}
             <div className="u-card u-linha" style={{ background: "#fafaf9", padding: 8 }}>
               <span className="u-mini" />
-              <div><p style={{ fontWeight: 700, fontSize: 12 }}>Ritual de Fim de Ano</p><p className="u-sub">Quinta-feira, 31/12/2026 às 19:00</p></div>
+              <div><p style={{ fontWeight: 700, fontSize: 12 }}>Ritual da Gratidão</p><p className="u-sub">Quinta-feira, 31/12/2026 às 19:00</p></div>
             </div>
             {passo === 1 && (
               <div className="u-pilha" style={{ marginTop: 10 }}>
@@ -273,29 +274,42 @@ const OPCOES = [
 
 export function DemoFormas({ passo, ir }: DemoProps) {
   const sel = OPCOES[passo] ?? OPCOES[0];
-  const [fechado, setFechado] = useState(false);
+  // A explicação fica no card do passo; a dica flutuante some depois que a pessoa toca na opção
+  const [abertoEm, setAbertoEm] = useState<number | null>(null);
+  const aberto = abertoEm === passo;
   return (
     <div key={passo} className="u-tela">
       <div className="u-pilha">
-        <div className="u-barra"><b>Contribuição</b><span className="u-chip ver"><CheckCircle2 size={11} /> Inscrito</span></div>
+        <div className="u-barra"><b>Ritual da Gratidão</b><span className="u-chip ver"><CheckCircle2 size={11} /> Inscrito</span></div>
         <div className="u-card" style={{ background: "linear-gradient(135deg, #fbf7ec, #fff)" }}>
           <div className="u-entre"><span style={{ fontWeight: 700, fontSize: 12.5 }}>Contribuição</span><span className="u-valor"><small style={{ fontSize: 13 }}>R$ </small>75</span></div>
           <p className="u-sub" style={{ marginTop: 6 }}>Escolha como deseja registrar a contribuição:</p>
           <div className="u-pilha" style={{ gap: 6, marginTop: 8 }}>
-            {OPCOES.map((o, i) => (
-              <Fragment key={o.id}>
-                <button type="button" className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`} onClick={() => { setFechado(false); ir(i); }} aria-pressed={i === passo}>
+            {OPCOES.map((o, i) => {
+              const dica = i === passo && !aberto;
+              const conteudo = (
+                <>
                   <span className={`u-ic ${o.cor}`}><o.Icone size={17} /></span>
                   <span className="u-grow"><b>{o.titulo}</b><small>{o.detalhe}</small></span>
-                </button>
-                {i === passo && !fechado && (
-                  <div className="u-resultado" key={sel.id} style={{ position: "relative", paddingRight: 28 }}>
-                    <button type="button" onClick={() => setFechado(true)} aria-label="Fechar explicação" style={{ all: "unset", cursor: "pointer", position: "absolute", top: 6, right: 6, width: 20, height: 20, display: "grid", placeItems: "center", borderRadius: 6 }}><X size={14} /></button>
-                    <b style={{ display: "block", marginBottom: 2 }}>O que acontece</b>{sel.res}
+                </>
+              );
+              return (
+                <Fragment key={o.id}>
+                  <div className="u-opcao-caixa">
+                    {dica && <span className="u-dica-flutua" role="note">Toque aqui para ver o que acontece</span>}
+                    {dica ? (
+                      <Toque ativo rotulo={`Ver o que acontece: ${o.titulo}`} onClick={() => setAbertoEm(i)}>
+                        <span className={`u-opcao ${o.id === "credito" ? "credito" : ""} sel`}>{conteudo}</span>
+                      </Toque>
+                    ) : (
+                      <button type="button" className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`} onClick={() => { setAbertoEm(i); ir(i); }} aria-pressed={i === passo}>
+                        {conteudo}
+                      </button>
+                    )}
                   </div>
-                )}
-              </Fragment>
-            ))}
+                </Fragment>
+              );
+            })}
           </div>
         </div>
         <p className="u-sub" style={{ textAlign: "center" }}>Valor de exemplo. O real aparece na página de cada ritual.</p>
@@ -403,7 +417,7 @@ function ConferenciaPix({ ir }: { ir: (n: number) => void }) {
           <p className="u-sub" style={{ marginTop: 2 }}>{conferido ? "A coordenação conferiu o seu comprovante. Está tudo certo." : "Aguarda a conferência da coordenação."}</p>
         </div>
         <div className="u-card">
-          <div className="u-linha" style={{ marginBottom: 8 }}><span className="u-mini" style={{ width: 36, height: 36 }} /><div><p style={{ fontWeight: 700 }}>Ritual de Fim de Ano</p><p className="u-sub">31/12/2026 · 19:00</p></div></div>
+          <div className="u-linha" style={{ marginBottom: 8 }}><span className="u-mini" style={{ width: 36, height: 36 }} /><div><p style={{ fontWeight: 700 }}>Ritual da Gratidão</p><p className="u-sub">31/12/2026 · 19:00</p></div></div>
           <div className="u-linha" style={{ flexWrap: "wrap" }}>
             <span className="u-chip cin">Pendente</span><ArrowRight size={12} color="#a8a29e" />
             <span key={String(conferido)} className={`u-chip troca ${conferido ? "cin" : "amb"}`}>Informado</span><ArrowRight size={12} color="#a8a29e" />
@@ -533,65 +547,58 @@ function PacoteResultado({ passo, ir, plano }: { passo: number; ir: (n: number) 
    6. Ceder créditos
    ===================================================================== */
 const DEBITOS = [
-  { id: 0, nome: "Ritual 118", data: "08/11" },
-  { id: 1, nome: "Ritual 121", data: "22/11" },
-  { id: 2, nome: "Ritual 125", data: "06/12" },
+  { id: 0, nome: "Ritual 118 · A Meditação", data: "08/11" },
+  { id: 1, nome: "Ritual 121 · O Casamento Sagrado", data: "22/11" },
+  { id: 2, nome: "Ritual 125 · O Poder da Oração", data: "06/12" },
 ];
 
 /** Quitar, com o saldo do pacote, participações em que a pessoa foi sem crédito. */
 export function DemoQuitar({ passo, ir }: DemoProps) {
-  const restantes: number = passo <= 1 ? 3 : passo === 2 ? 2 : 0;
-  const disponiveis = 4 - (3 - restantes);
-  const lista = DEBITOS.slice(3 - restantes);
+  // 0: nada marcado · 1: uma marcada · 2: duas marcadas · 3: as duas já quitadas
+  const marcadas = passo === 1 ? [0] : passo === 2 ? [0, 1] : [];
+  const lista = passo === 3 ? DEBITOS.slice(2) : DEBITOS;
+  const restantes = lista.length;
+  const disponiveis = passo === 3 ? 2 : 4;
+  const n = marcadas.length;
 
   const saldo = (
     <div className="u-card" style={{ padding: 12 }}>
-      <p style={{ display: "flex", alignItems: "baseline", gap: 8 }}><span className="u-saldo" style={{ fontSize: 36 }} key={disponiveis}>{disponiveis}</span><span style={{ fontWeight: 500, fontSize: 13, color: "#57534e" }}>{disponiveis === 1 ? "crédito" : "créditos"} no saldo</span></p>
-      <p className="u-sub" style={{ marginTop: 4 }}>{disponiveis} {disponiveis === 1 ? "disponível" : "disponíveis"}{restantes > 0 ? ` · ${restantes} ${restantes === 1 ? "participação sem crédito" : "participações sem crédito"}` : ""}</p>
+      <p style={{ display: "flex", alignItems: "baseline", gap: 8 }}><span className="u-saldo" style={{ fontSize: 36 }} key={disponiveis}>{disponiveis}</span><span style={{ fontWeight: 500, fontSize: 13, color: "#57534e" }}>créditos no saldo</span></p>
+      <p className="u-sub" style={{ marginTop: 4 }}>{disponiveis} disponíveis · {restantes} {restantes === 1 ? "participação sem crédito" : "participações sem crédito"}</p>
       <div className="u-tickets" style={{ marginTop: 8 }} key={disponiveis}>{Array.from({ length: disponiveis }, (_, i) => <span key={i} className="u-ticket" style={{ width: 20, height: 20, ["--i" as string]: i }}><Ticket size={10} /></span>)}</div>
     </div>
   );
 
-  const aviso = passo === 2 ? "Participação quitada. Foi usado 1 crédito do seu saldo." : passo === 3 ? "Tudo quitado! Você não tem mais participações sem crédito." : "";
+  const linha = (x: (typeof DEBITOS)[number], i: number) => {
+    const on = marcadas.includes(i);
+    const conteudo = (
+      <span className="u-deb-sel">
+        <span className={`u-chk ${on ? "on" : ""}`} aria-hidden>{on && <Check size={11} strokeWidth={3.4} />}</span>
+        <span>{x.nome} · {x.data}</span>
+      </span>
+    );
+    // Passo 0 marca a 1ª participação; passo 1 marca a 2ª
+    if ((passo === 0 && i === 0) || (passo === 1 && i === 1))
+      return <Toque key={x.id} ativo rotulo={`Marcar ${x.nome}`} onClick={() => ir(passo + 1)}>{conteudo}</Toque>;
+    return <div key={x.id}>{conteudo}</div>;
+  };
 
   return (
     <div key={passo} className="u-tela">
       <div className="u-abas"><span className="u-aba">Participações</span><span className="u-aba on">Créditos</span></div>
       <div className="u-pilha" style={{ gap: 8 }}>
-        {aviso && <p className="u-ok" role="status">{aviso}</p>}
+        {passo === 3 && <p className="u-ok" role="status">2 débitos quitados.</p>}
         {saldo}
-        {restantes > 0 && (
-          <div className="u-deb" style={passo === 1 ? { opacity: 0.45 } : undefined}>
-            <p style={{ fontWeight: 700, fontSize: 11.5 }}>Você participou sem crédito de:</p>
-            <div className="u-pilha" style={{ gap: 6, marginTop: 6 }}>
-              {lista.map((x, i) => (
-                <div key={x.id} className="u-deb-linha">
-                  <span>{x.nome} · {x.data}</span>
-                  {passo === 0 && i === 0 ? (
-                    <Toque ativo rotulo="Quitar com 1 crédito" onClick={() => ir(1)}><span className="u-quitar"><Ticket size={11} /> Quitar com 1 crédito</span></Toque>
-                  ) : <span className="u-quitar"><Ticket size={11} /> Quitar com 1 crédito</span>}
-                </div>
-              ))}
-            </div>
-            {restantes > 1 && (
-              <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end" }}>
-                {passo === 2 ? (
-                  <Toque ativo rotulo="Quitar todos" onClick={() => ir(3)}><span className="u-quitar-todos"><Ticket size={12} /> Quitar todos</span></Toque>
-                ) : <span className="u-quitar-todos"><Ticket size={12} /> Quitar todos</span>}
-              </div>
-            )}
-            <p style={{ marginTop: 6, fontSize: 10, color: "#8a3b0b" }}>Use os créditos do seu saldo para quitar.</p>
+        <div className="u-deb">
+          <p style={{ fontWeight: 700, fontSize: 11.5 }}>Você participou sem crédito de:</p>
+          <div className="u-pilha" style={{ gap: 4, marginTop: 6 }}>{lista.map((x, i) => linha(x, i))}</div>
+          <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end" }}>
+            {passo === 2 ? (
+              <Toque ativo rotulo="Quitar selecionados" onClick={() => ir(3)}><span className="u-quitar-todos"><Ticket size={12} /> Quitar selecionados ({n})</span></Toque>
+            ) : <span className={`u-quitar-todos ${n === 0 ? "off" : ""}`}><Ticket size={12} /> {n > 0 ? `Quitar selecionados (${n})` : "Quitar selecionados"}</span>}
           </div>
-        )}
-        {passo === 1 && (
-          <div className="u-card u-confirma" style={{ padding: 12 }}>
-            <p style={{ fontWeight: 700, fontSize: 12.5 }}>Usar 1 crédito para quitar esta participação?</p>
-            <div className="u-pilha" style={{ gap: 6, marginTop: 10 }}>
-              <Toque ativo rotulo="Sim, quitar" onClick={() => ir(2)}><span className="u-btn primario grande">Sim, quitar</span></Toque>
-              <span className="u-btn sec" onClick={() => ir(0)} role="presentation">Cancelar</span>
-            </div>
-          </div>
-        )}
+          <p style={{ marginTop: 6, fontSize: 10, color: "#8a3b0b" }}>Use os créditos do seu saldo para quitar.</p>
+        </div>
       </div>
     </div>
   );
@@ -693,7 +700,7 @@ export function DemoAcompanhar({ passo, ir }: DemoProps) {
     <div className="u-card">
       <div className="u-linha">
         <span className="u-mini" />
-        <div className="u-grow"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Ritual de Fim de Ano</p><p className="u-sub">Quinta-feira, 31 de dezembro · 19:00</p></div>
+        <div className="u-grow"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Ritual da Gratidão</p><p className="u-sub">Quinta-feira, 31 de dezembro · 19:00</p></div>
       </div>
       <div className="u-pilha" style={{ marginTop: 8, gap: 4 }}>
         <span key={passo} className="u-chip troca amb" style={{ alignSelf: "flex-start" }}>{passo === 0 ? "Pagamento pendente" : "Pagamento informado"}</span>
@@ -753,10 +760,10 @@ const ICONE_APP = "/icons/icon-192.png";
 /** Página do app vista dentro do navegador, antes de instalar. */
 function PaginaNoNavegador() {
   return (
-    <div className="u-pilha">
+    <div className="u-pilha u-pagina-capa">
       <div className="u-barra"><b>Rituais IVAS</b><span className="u-chip mata">Agenda</span></div>
       <Capa titulo="Ritual 546" data="Quinta-feira, 31/12/2026 às 19:00" />
-      <div className="u-card"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Ritual de Fim de Ano</p><p className="u-sub">📍 Sede do Instituto · 8 vagas</p></div>
+      <div className="u-card"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Ritual da Gratidão</p><p className="u-sub">📍 Sede do Instituto · 8 vagas</p></div>
       <div className="u-card"><p style={{ fontWeight: 700, fontSize: 12.5 }}>Encontro de Integração</p><p className="u-sub">Domingo, 04/01/2027 às 16:00</p></div>
     </div>
   );
