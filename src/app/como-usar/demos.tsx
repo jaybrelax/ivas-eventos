@@ -251,7 +251,7 @@ export function DemoInscricao({ passo, ir }: DemoProps) {
             {passo === 1 && (
               <div className="u-pilha" style={{ marginTop: 10 }}>
                 <p className="u-sub">8 vagas disponíveis.</p>
-                <Toque ativo rotulo="Confirmar participação" onClick={() => ir(2)}><span className="u-btn grande verde"><CalendarCheck size={16} /> Confirmar participação</span></Toque>
+                <Toque ativo rotulo="Confirmar participação" onClick={() => ir(0)}><span className="u-btn grande verde"><CalendarCheck size={16} /> Confirmar participação</span></Toque>
               </div>
             )}
           </div>
@@ -274,8 +274,52 @@ const OPCOES = [
 
 export function DemoFormas({ passo, ir, aoTocar }: DemoProps) {
   // A explicação fica no card do passo (oculto até o 1º toque); a dica flutuante some depois que a pessoa toca na opção
-  const [abertoEm, setAbertoEm] = useState<number | null>(null);
-  const aberto = abertoEm === passo;
+  // A dica (tooltip + círculo dourado) começa na 1ª opção e vai passando para a seguinte a cada toque
+  const [dicaEm, setDicaEm] = useState<number | null>(0);
+  const tocar = (i: number) => {
+    aoTocar?.();
+    ir(i);
+    setDicaEm((d) => (d !== null && i >= d ? (i + 1 < OPCOES.length ? i + 1 : null) : d));
+  };
+  // Passos 5 e 6: fechamento da aula (presença confirmada e a participação já com contribuição)
+  if (passo === 5)
+    return (
+      <div key="ok" className="u-tela">
+        <div className="u-pilha" style={{ marginTop: 6 }}>
+          <div className="u-card" style={{ textAlign: "center", background: "linear-gradient(#ecfdf5, #fff)", padding: "12px 8px" }}>
+            <Selo />
+            <p style={{ fontWeight: 800, fontSize: 15, color: "#065f46", marginTop: 4 }}>Presença confirmada!</p>
+            <p className="u-sub" style={{ marginTop: 2 }}>Você está confirmado(a) neste evento.</p>
+          </div>
+          <div className="u-card u-linha" style={{ background: "#fafaf9", padding: 8 }}>
+            <span className="u-mini" />
+            <div><p style={{ fontWeight: 700, fontSize: 12 }}>Ritual da Ayahuasca</p><p className="u-sub">Quinta-feira, 31/12/2026 às 19:00</p></div>
+          </div>
+          <Toque ativo rotulo="Ver minha participação" onClick={() => ir(6)}><span className="u-btn grande verde">Ver minha participação <ArrowRight size={15} /></span></Toque>
+        </div>
+      </div>
+    );
+
+  if (passo >= 6)
+    return (
+      <div key="part" className="u-tela">
+        <div className="u-pilha" style={{ marginTop: 6 }}>
+          <div className="u-card" style={{ textAlign: "center", background: "linear-gradient(#fffbeb, #fff)" }}>
+            <span className="u-ic" style={{ margin: "0 auto 6px", width: 52, height: 52, borderRadius: "50%", background: "#f59e0b", color: "#fff" }}><Hourglass size={24} /></span>
+            <p style={{ fontWeight: 800, fontSize: 14 }}>Contribuição informada</p>
+            <p className="u-sub" style={{ marginTop: 2 }}>Aguarda a conferência da coordenação.</p>
+          </div>
+          <div className="u-card">
+            <div className="u-linha" style={{ marginBottom: 8 }}><span className="u-mini" style={{ width: 36, height: 36 }} /><div><p style={{ fontWeight: 700 }}>Ritual da Ayahuasca</p><p className="u-sub">31/12/2026 · 19:00</p></div></div>
+            <div className="u-entre">
+              <span aria-hidden style={{ fontSize: 10.5, color: "#dc2626", opacity: 0.7, pointerEvents: "none", userSelect: "none" }}>Cancelar participação</span>
+              <span className="u-chip ver">Contribuiu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+
   // Sem key por passo: trocar de opção não anima nem move a tela do celular
   return (
     <div className="u-tela u-tela-fixa">
@@ -286,7 +330,7 @@ export function DemoFormas({ passo, ir, aoTocar }: DemoProps) {
           <p className="u-sub" style={{ marginTop: 6 }}>Escolha como deseja registrar a contribuição:</p>
           <div className="u-pilha" style={{ gap: 6, marginTop: 8 }}>
             {OPCOES.map((o, i) => {
-              const dica = i === passo && !aberto;
+              const dica = i === dicaEm;
               const conteudo = (
                 <>
                   <span className={`u-ic ${o.cor}`}><o.Icone size={17} /></span>
@@ -298,11 +342,11 @@ export function DemoFormas({ passo, ir, aoTocar }: DemoProps) {
                   <div className="u-opcao-caixa">
                     {dica && <span className="u-dica-flutua" role="note">Toque aqui para ver o que acontece</span>}
                     {dica ? (
-                      <Toque ativo rotulo={`Ver o que acontece: ${o.titulo}`} onClick={() => { setAbertoEm(i); aoTocar?.(); }}>
-                        <span className={`u-opcao ${o.id === "credito" ? "credito" : ""} sel`}>{conteudo}</span>
+                      <Toque ativo rotulo={`Ver o que acontece: ${o.titulo}`} onClick={() => tocar(i)}>
+                        <span className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`}>{conteudo}</span>
                       </Toque>
                     ) : (
-                      <button type="button" className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`} onClick={() => { setAbertoEm(i); aoTocar?.(); ir(i); }} aria-pressed={i === passo}>
+                      <button type="button" className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`} onClick={() => tocar(i)} aria-pressed={i === passo}>
                         {conteudo}
                       </button>
                     )}
@@ -312,10 +356,19 @@ export function DemoFormas({ passo, ir, aoTocar }: DemoProps) {
             })}
           </div>
         </div>
+        {dicaEm === null && (
+          <Toque ativo rotulo="Continuar" onClick={() => ir(5)}><span className="u-btn grande verde">Continuar <ArrowRight size={15} /></span></Toque>
+        )}
         <p className="u-sub" style={{ textAlign: "center" }}>Valor de exemplo. O real aparece na página de cada ritual.</p>
       </div>
     </div>
   );
+}
+
+/** Aula única: inscrição (passos 0-1) seguida da escolha de contribuição (passos 2-8). */
+export function DemoInscreverContribuir({ passo, ir, aoTocar }: DemoProps) {
+  if (passo < 2) return <DemoInscricao passo={passo} ir={(n) => ir(n === 0 ? 2 : n)} />;
+  return <DemoFormas passo={passo - 2} ir={(n) => ir(n + 2)} aoTocar={aoTocar} />;
 }
 
 /* =====================================================================
@@ -405,9 +458,33 @@ export function DemoPix({ passo, ir }: DemoProps) {
 
 function ConferenciaPix({ ir }: { ir: (n: number) => void }) {
   const [conferido, setConferido] = useState(false);
-  useAcaoSimulada(conferido ? null : "Simular conferência da coordenação", () => setConferido(true));
+  // Ao informar a contribuição, abre o modal de inscrição confirmada (selo animado) antes da tela de conferência
+  const [modal, setModal] = useState(true);
+  useAcaoSimulada(conferido || modal ? null : "Simular conferência da coordenação", () => setConferido(true));
   return (
     <div className="u-tela">
+      {modal && (
+        <>
+          <div className="u-fundo" />
+          <div className="u-modal centro">
+            <div className="u-linha" style={{ marginBottom: 10 }}>
+              <span className="u-ic ouro"><CalendarCheck size={18} /></span>
+              <div className="u-grow"><p className="u-rotulo">Inscrições & Presença</p><p className="u-titulo" style={{ fontSize: 16 }}>Participar do ritual</p></div>
+              <X size={16} color="#a8a29e" />
+            </div>
+            <div className="u-card" style={{ textAlign: "center", background: "linear-gradient(#ecfdf5, #fff)", padding: "10px 8px", marginBottom: 8 }}>
+              <Selo />
+              <p style={{ fontWeight: 800, fontSize: 15, color: "#065f46", marginTop: 4 }}>Presença confirmada!</p>
+              <p className="u-sub" style={{ marginTop: 2 }}>Você está confirmado(a) neste evento.</p>
+            </div>
+            <div className="u-card u-linha" style={{ background: "#fafaf9", padding: 8, marginBottom: 10 }}>
+              <span className="u-mini" />
+              <div><p style={{ fontWeight: 700, fontSize: 12 }}>Ritual da Ayahuasca</p><p className="u-sub">Quinta-feira, 31/12/2026 às 19:00</p></div>
+            </div>
+            <Toque ativo rotulo="Ver minha participação" onClick={() => setModal(false)}><span className="u-btn grande verde">Ver minha participação <ArrowRight size={15} /></span></Toque>
+          </div>
+        </>
+      )}
       <div className="u-pilha" style={{ marginTop: 6 }}>
         <div className="u-card" style={{ textAlign: "center", background: "linear-gradient(#fffbeb, #fff)" }}>
           <span className="u-ic" style={{ margin: "0 auto 6px", width: 52, height: 52, borderRadius: "50%", background: conferido ? "#10b981" : "#f59e0b", color: "#fff", transition: "background 0.4s" }}>
