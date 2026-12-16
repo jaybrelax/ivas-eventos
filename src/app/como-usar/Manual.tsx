@@ -435,6 +435,7 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
   const [sistema, setSistema] = useState<Sistema>("iphone");
   const [menuAberto, setMenuAberto] = useState(false);
   const [intro, setIntro] = useState<string | null>(null);
+  const [avisoFechado, setAvisoFechado] = useState(false);
 
   useEffect(() => { if (/android/i.test(navigator.userAgent)) setSistema("android"); }, []);
 
@@ -508,7 +509,7 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
   const tituloMenu = emAula ? capAtivo!.titulo : ativo === "duvidas" && dentro ? "Dúvidas comuns" : "Todas as aulas";
 
   return (
-    <div className="man">
+    <div className="man" data-aviso={avisoFechado ? "off" : undefined}>
       <header className="man-topo">
         <div className="man-topo-linha">
           <a href="/" className="man-marca">
@@ -549,7 +550,7 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
           </div>
         </nav>
         <div className="man-progresso" aria-hidden><span style={{ ["--p" as string]: prog }} /></div>
-        {emAula && <p className="man-aviso-fixo" role="note"><Info size={13} aria-hidden /> <span>Manual interativo para fins de aprendizado. Nenhuma ação será registrada na sua conta.</span></p>}
+        {emAula && !avisoFechado && <p className="man-aviso-fixo" role="note"><Info size={13} aria-hidden /> <span>Manual interativo para fins de aprendizado. Nenhuma ação será registrada na sua conta.</span><button type="button" className="man-aviso-x" onClick={() => setAvisoFechado(true)} aria-label="Fechar aviso"><X size={14} aria-hidden /></button></p>}
       </div>
 
       <section className="man-hero" aria-labelledby="man-h1">
@@ -557,11 +558,16 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
         <div className="man-hero-grade">
           <div>
             <h1 id="man-h1">Do cadastro ao ritual, sem dúvidas.</h1>
-            <p className="man-hero-sub">{logado ? "Aprenda a se inscrever, contribuir, comprar pacotes e ceder créditos." : "Aprenda a criar sua conta, se inscrever, contribuir, comprar pacotes e ceder créditos."} Cada passo abaixo é uma simulação: toque, teste e veja como funciona no app.</p>
+            <p className="man-hero-sub">{logado ? "Aprenda a se inscrever, contribuir, comprar pacotes e ceder créditos." : "Aprenda a criar sua conta, se inscrever, contribuir, comprar pacotes e ceder créditos."}</p>
             <div className="man-hero-cta">
-              <a href={logado ? "#inscricao" : "#conta"} className="man-btn ouro">{logado ? "Começar o passo a passo" : "Começar pelo cadastro"} <ArrowRight size={17} /></a>
-              <a href="#pacote" className="man-btn vazado">Ir para os pacotes</a>
+              <a href={logado ? "#inscricao" : "#conta"} className="man-btn ouro" onClick={(e) => {
+                e.preventDefault();
+                const id = logado ? "inscricao" : "conta";
+                document.getElementById(id)?.scrollIntoView({ behavior: movimento(), block: "start" });
+                history.replaceState(null, "", `#${id}`);
+              }}>{logado ? "Começar o passo a passo" : "Começar pelo cadastro"} <ArrowRight size={17} /></a>
             </div>
+            <p className="man-hero-nota"><Smartphone size={16} aria-hidden /> <span>Cada passo abaixo é uma simulação: toque, teste e veja como funciona no app.</span></p>
             <div className="man-hero-pontos">
               <span><Sparkles size={15} /> Interativo, no seu ritmo</span>
               <span><Smartphone size={15} /> Feito para o celular</span>

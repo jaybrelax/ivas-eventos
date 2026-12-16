@@ -1100,3 +1100,26 @@ html .man .man-menu-conta .man-entrar:hover { background: rgb(255 255 255 / 0.08
 .man-menu-troca.capa .man-menu-marca, .man-menu-troca.aula .man-menu-btn { opacity: 1; transform: none; visibility: visible; transition-delay: 0s, 0s, 0s; }
 .man-menu-troca .man-menu-marca, .man-menu-troca .man-menu-btn { animation: none; }
 @media (prefers-reduced-motion: reduce) { .man-menu-troca > * { transition: none; } }
+
+/* Capa: texto sob o título maior; nota menor sob o botão de iniciar */
+.man-hero-sub { font-size: 1.1875rem; }
+.man-hero-nota { margin-top: 12px; font-size: 0.8125rem; line-height: 1.5; color: var(--claro-1); max-width: 34rem; }
+@media (max-width: 640px) { .man-hero-sub { font-size: 1.125rem; } .man-hero-nota { text-align: center; } }
+
+/* Capa no celular: sem os três itens; nota com respiro e ícone de celular em mostarda */
+.man-hero-nota > svg { flex: none; color: var(--ouro); margin-top: 2px; }
+@media (max-width: 640px) {
+  .man-hero-pontos { display: none; }
+  .man-hero-nota { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin-top: 22px; text-align: left; }
+}
+
+/* Mais respiro entre o botão de iniciar e a nota */
+@media (max-width: 640px) { .man-hero-cta + .man-hero-nota { margin-top: 38px; } }
+
+/* Aviso com X: ao fechar, o espaço reservado some e o celular sobe */
+.man-aviso-x { all: unset; box-sizing: border-box; flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: -2px -4px -2px 6px; border-radius: 8px; cursor: pointer; pointer-events: auto; color: inherit; opacity: 0.7; }
+.man-aviso-x:hover { opacity: 1; background: rgb(0 0 0 / 0.06); }
+.man-aviso-x:focus-visible { outline: 2px solid var(--ouro); outline-offset: 1px; }
+.man[data-aviso="off"] { --aviso-h: 0px; }
+.man-cap, .man-fone-tela, .man-cap-fone { transition: padding-top 0.3s var(--ease), height 0.3s var(--ease), top 0.3s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .man-cap, .man-fone-tela, .man-cap-fone { transition: none; } }
