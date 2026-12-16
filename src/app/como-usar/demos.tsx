@@ -8,7 +8,7 @@ import {
 
 /** Valores e nomes abaixo são só de exemplo: nenhuma tela deste manual conversa com o servidor. */
 
-export type DemoProps = { passo: number; ir: (n: number) => void };
+export type DemoProps = { passo: number; ir: (n: number) => void; aoTocar?: () => void };
 
 /** No hero a demonstração roda sozinha: os botões mostram o anel, mas não respondem ao toque. */
 const AutoCtx = createContext(false);
@@ -272,13 +272,13 @@ const OPCOES = [
   { id: "ja", titulo: "Já fiz a contribuição", detalhe: "Pagou antes? Envie o comprovante.", Icone: Check, cor: "cin", res: "Para quem já pagou por fora. Você anexa o comprovante e a coordenação confere." },
 ] as const;
 
-export function DemoFormas({ passo, ir }: DemoProps) {
-  const sel = OPCOES[passo] ?? OPCOES[0];
-  // A explicação fica no card do passo; a dica flutuante some depois que a pessoa toca na opção
+export function DemoFormas({ passo, ir, aoTocar }: DemoProps) {
+  // A explicação fica no card do passo (oculto até o 1º toque); a dica flutuante some depois que a pessoa toca na opção
   const [abertoEm, setAbertoEm] = useState<number | null>(null);
   const aberto = abertoEm === passo;
+  // Sem key por passo: trocar de opção não anima nem move a tela do celular
   return (
-    <div key={passo} className="u-tela">
+    <div className="u-tela u-tela-fixa">
       <div className="u-pilha">
         <div className="u-barra"><b>Ritual da Gratidão</b><span className="u-chip ver"><CheckCircle2 size={11} /> Inscrito</span></div>
         <div className="u-card" style={{ background: "linear-gradient(135deg, #fbf7ec, #fff)" }}>
@@ -298,11 +298,11 @@ export function DemoFormas({ passo, ir }: DemoProps) {
                   <div className="u-opcao-caixa">
                     {dica && <span className="u-dica-flutua" role="note">Toque aqui para ver o que acontece</span>}
                     {dica ? (
-                      <Toque ativo rotulo={`Ver o que acontece: ${o.titulo}`} onClick={() => setAbertoEm(i)}>
+                      <Toque ativo rotulo={`Ver o que acontece: ${o.titulo}`} onClick={() => { setAbertoEm(i); aoTocar?.(); }}>
                         <span className={`u-opcao ${o.id === "credito" ? "credito" : ""} sel`}>{conteudo}</span>
                       </Toque>
                     ) : (
-                      <button type="button" className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`} onClick={() => { setAbertoEm(i); ir(i); }} aria-pressed={i === passo}>
+                      <button type="button" className={`u-opcao ${o.id === "credito" ? "credito" : ""} ${i === passo ? "sel" : ""}`} onClick={() => { setAbertoEm(i); aoTocar?.(); ir(i); }} aria-pressed={i === passo}>
                         {conteudo}
                       </button>
                     )}

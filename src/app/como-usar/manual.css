@@ -1123,3 +1123,11 @@ html .man .man-menu-conta .man-entrar:hover { background: rgb(255 255 255 / 0.08
 .man[data-aviso="off"] { --aviso-h: 0px; }
 .man-cap, .man-fone-tela, .man-cap-fone { transition: padding-top 0.3s var(--ease), height 0.3s var(--ease), top 0.3s var(--ease); }
 @media (prefers-reduced-motion: reduce) { .man-cap, .man-fone-tela, .man-cap-fone { transition: none; } }
+
+/* Aula de contribuição: card do passo oculto até o primeiro toque; tela do celular estática ao trocar de opção */
+.man-cap[data-leg="off"] .man-legenda { display: none; }
+.u-tela.u-tela-fixa { animation: none; }
+
+/* Ícone do menu: fundo circular suave */
+.man-menu-ic { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgb(255 255 255 / 0.09); color: var(--ouro-claro); }
+.man-menu-ic > svg { color: inherit; }

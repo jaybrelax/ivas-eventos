@@ -5,7 +5,7 @@ import { Apple, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Info,
 import { DemoCeder, DemoConta, DemoFormas, DemoInscricao, DemoInstalarAndroid, DemoInstalarIphone, DemoPacote, DemoPix, DemoQuitar, ModoAuto, SimulaCtx, type AcaoSimulada, type DemoProps } from "./demos";
 
 type Passo = { titulo: string; texto: string };
-type Cap = { id: string; nav: string; titulo: string; resumo: string; passos: Passo[]; dica?: string; Demo: ComponentType<DemoProps> };
+type Cap = { id: string; nav: string; titulo: string; resumo: string; passos: Passo[]; dica?: string; legendaOculta?: boolean; proximoPulaAula?: boolean; Demo: ComponentType<DemoProps> };
 
 const CAPITULOS: Cap[] = [
   {
@@ -35,10 +35,11 @@ const CAPITULOS: Cap[] = [
   {
     id: "contribuicao", nav: "Contribuição", titulo: "Escolha como contribuir",
     resumo: "Logo depois de confirmar, o app pergunta como você quer registrar a contribuição do ritual. Toque em cada opção para ver o que ela faz.",
+    legendaOculta: true, proximoPulaAula: true,
     Demo: DemoFormas,
     passos: [
       { titulo: "Usar um crédito", texto: "Gasta 1 crédito do seu pacote. A inscrição fica paga na hora, sem Pix e sem comprovante. Só aparece se você tem crédito." },
-      { titulo: "Bônus de aniversário", texto: "Uma participação especial por ano, válida em qualquer ritual do mês do seu aniversário. Só aparece quando estiver disponível." },
+      { titulo: "Bônus de aniversário", texto: "Uma participação especial por ano, válida em qualquer ritual do mês do seu aniversário. Só aparece quando estiver disponível, no mês do seu aniversário." },
       { titulo: "Contribuir via Pix", texto: "Mostra o QR Code e o Pix copia e cola com o valor certo. Depois do pagamento, anexe o comprovante." },
       { titulo: "Pagar em dinheiro", texto: "Sua vaga fica reservada e você contribui pessoalmente no dia. A coordenação registra o pagamento quando você chegar." },
       { titulo: "Já fiz a contribuição", texto: "Para quem já pagou por fora. Anexe o comprovante e a coordenação confere." },
@@ -244,6 +245,9 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
   const { Demo } = cap;
   const foneRef = useRef<HTMLDivElement>(null);
   const [acao, setAcao] = useState<AcaoSimulada | null>(null);
+  // Aula com card do passo oculto até o primeiro toque na simulação (ou até mudar de passo)
+  const [tocou, setTocou] = useState(!cap.legendaOculta);
+  const legendaVisivel = tocou || passo > 0;
   const botaoSim = acao && (
     <button type="button" className="man-sim-acao" onClick={acao.executar}><Check size={13} strokeWidth={3} aria-hidden /> {acao.rotulo}</button>
   );
@@ -269,7 +273,7 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
   };
 
   return (
-    <section id={cap.id} className="man-cap" aria-labelledby={`${cap.id}-t`} data-aula={indice + 1} data-sim={acao ? "" : undefined}>
+    <section id={cap.id} className="man-cap" aria-labelledby={`${cap.id}-t`} data-aula={indice + 1} data-sim={acao ? "" : undefined} data-leg={legendaVisivel ? undefined : "off"}>
       <div className="man-cap-intro">
         <span className="man-cap-num" aria-hidden>{indice + 1}</span>
         <h2 id={`${cap.id}-t`}>{cap.titulo}</h2>
@@ -287,14 +291,14 @@ function Capitulo({ cap, indice, passo, onPasso, concluida, onConcluir, extra }:
         </div>
         <div onTouchStart={inicio} onTouchEnd={fim} className="man-fone-gesto">
           <Telefone rotulo={`Simulação interativa: ${cap.titulo}`} seguir>
-            <SimulaCtx.Provider value={setAcao}><Demo passo={passo} ir={irDemo} /></SimulaCtx.Provider>
+            <SimulaCtx.Provider value={setAcao}><Demo passo={passo} ir={irDemo} aoTocar={() => setTocou(true)} /></SimulaCtx.Provider>
           </Telefone>
         </div>
         <div className="man-controles">
           <button type="button" className="man-ctrl" onClick={() => irPara(passo - 1)} disabled={passo === 0} aria-label="Passo anterior"><ChevronLeft size={18} /></button>
           <div className="man-pontos" aria-hidden>{cap.passos.map((_, i) => <i key={i} className={i === passo && !concluida ? "on" : i < passo || concluida ? "feito" : ""} />)}</div>
           {passo < total - 1
-            ? <button type="button" className="man-ctrl forte" onClick={() => irPara(passo + 1)}>Próximo <ChevronRight size={17} /></button>
+            ? <button type="button" className="man-ctrl forte" onClick={() => (cap.proximoPulaAula ? onConcluir() : irPara(passo + 1))}>Próximo <ChevronRight size={17} /></button>
             : <button type="button" className={`man-ctrl forte ${concluida ? "" : "fim"}`} onClick={onConcluir}><Check size={16} /> Concluir aula</button>}
         </div>
         <p className="man-dica-toque"><b aria-hidden /> <span className="so-desktop">Toque no círculo dourado dentro do celular</span><span className="so-celular">Toque no círculo dourado ou deslize para os lados</span></p>
@@ -476,7 +480,7 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
   };
   const avancar = () => {
     if (!emAula) return;
-    if (passoAtivo < totalAtivo - 1) definir(ativo, passoAtivo + 1);
+    if (passoAtivo < totalAtivo - 1 && !capAtivo?.proximoPulaAula) definir(ativo, passoAtivo + 1);
     else concluir(ativo);
   };
 
@@ -534,7 +538,7 @@ export function Manual({ logado = false, menuConta = null }: { logado?: boolean;
               <span className="man-menu-titulo">Manual de Uso</span>
             </a>
             <button type="button" className="man-menu-btn" onClick={() => setMenuAberto(true)} aria-haspopup="dialog" aria-expanded={menuAberto} aria-hidden={!emAula} tabIndex={emAula ? 0 : -1}>
-              <Menu size={22} aria-hidden />
+              <span className="man-menu-ic" aria-hidden><Menu size={20} /></span>
               <span className="man-menu-txt"><small>{rotuloMenu}</small><b>{tituloMenu}</b></span>
             </button>
           </div>
