@@ -3,7 +3,8 @@
 import { useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { ClipboardCheck, Crown, Settings, Shield, SlidersHorizontal, X } from "lucide-react";
+import { ClipboardCheck, Crown, Eye, EyeOff, Settings, Shield, SlidersHorizontal, X } from "lucide-react";
+import { useOcultarContribuicao } from "../ocultar-contribuicao";
 import { AcoesListaContexto } from "../Participantes";
 import type { Pessoa } from "@/lib/types";
 import { Aviso, Carregando } from "@/components/ui";
@@ -152,7 +153,9 @@ function GerenciarGuardioesReuniao({ eventoId, equipe, inicial, controle }: Equi
 }
 
 /** Desktop: engrenagem no canto do card da equipe, com "Editar mestres" e "Editar guardiões". */
-export function MenuEquipeCard({ mestres, guarnicao, reuniao, webhookLista }: {
+export function MenuEquipeCard({ eventoId, mestres, guarnicao, reuniao, webhookLista }: {
+  /** Ritual da lista: habilita "Ocultar contribuição". */
+  eventoId?: string;
   mestres?: { eventoId: string; equipe: Pessoa[]; inicial: string[] };
   guarnicao?: DadosGuarnicao | null;
   reuniao?: EquipeReuniao;
@@ -173,7 +176,8 @@ export function MenuEquipeCard({ mestres, guarnicao, reuniao, webhookLista }: {
   }, [menu]);
 
   const webhook = useWebhookListaMenuItem(webhookLista);
-  if (!mestres && !guarnicao && !reuniao && !webhookLista) return null;
+  const { ocultar, alternar: alternarOcultar } = useOcultarContribuicao(eventoId);
+  if (!mestres && !guarnicao && !reuniao && !webhookLista && !eventoId) return null;
   const item = "flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100";
 
   return (
@@ -187,6 +191,7 @@ export function MenuEquipeCard({ mestres, guarnicao, reuniao, webhookLista }: {
           {mestres && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditMestres(true); }}><Crown size={16} className="text-mata-600" aria-hidden /> Editar mestres</button>}
           {(guarnicao || reuniao) && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); setEditGuardioes(true); }}><Shield size={16} className="text-sky-600" aria-hidden /> Editar guardiões</button>}
           {webhook.item}
+          {eventoId && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); alternarOcultar(); }}>{ocultar ? <Eye size={16} className="text-stone-500" aria-hidden /> : <EyeOff size={16} className="text-stone-500" aria-hidden />} {ocultar ? "Mostrar contribuição" : "Ocultar contribuição"}</button>}
         </div>
       )}
       {webhook.modal}
@@ -198,7 +203,9 @@ export function MenuEquipeCard({ mestres, guarnicao, reuniao, webhookLista }: {
 }
 
 /** Mobile: menu ⋮ do card da lista de presença: "Editar mestres", "Editar guardiões" e "Filtrar". */
-export function MenuEquipeMobile({ mestres, guarnicao, reuniao, webhookLista }: {
+export function MenuEquipeMobile({ eventoId, mestres, guarnicao, reuniao, webhookLista }: {
+  /** Ritual da lista: habilita "Ocultar contribuição". */
+  eventoId?: string;
   mestres?: { eventoId: string; equipe: Pessoa[]; inicial: string[] };
   guarnicao?: DadosGuarnicao | null;
   reuniao?: EquipeReuniao;
@@ -220,7 +227,8 @@ export function MenuEquipeMobile({ mestres, guarnicao, reuniao, webhookLista }: 
 
   const { abrirFiltro, chamada } = useContext(AcoesListaContexto);
   const webhook = useWebhookListaMenuItem(webhookLista);
-  if (!mestres && !guarnicao && !reuniao && !abrirFiltro && !chamada && !webhookLista) return null;
+  const { ocultar, alternar: alternarOcultar } = useOcultarContribuicao(eventoId);
+  if (!mestres && !guarnicao && !reuniao && !abrirFiltro && !chamada && !webhookLista && !eventoId) return null;
   const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone-700 hover:bg-stone-50 active:bg-stone-100";
 
   return (
@@ -236,6 +244,7 @@ export function MenuEquipeMobile({ mestres, guarnicao, reuniao, webhookLista }: 
           {chamada && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); chamada.alternar(); }}><ClipboardCheck size={16} className="text-emerald-600" aria-hidden /> {chamada.ativa ? "Encerrar chamada" : "Ativar chamada"}</button>}
           {abrirFiltro && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); abrirFiltro(); }}><SlidersHorizontal size={16} className="text-stone-500" aria-hidden /> Filtrar</button>}
           {webhook.item}
+          {eventoId && <button role="menuitem" type="button" className={item} onClick={() => { setMenu(false); alternarOcultar(); }}>{ocultar ? <Eye size={16} className="text-stone-500" aria-hidden /> : <EyeOff size={16} className="text-stone-500" aria-hidden />} {ocultar ? "Mostrar contribuição" : "Ocultar contribuição"}</button>}
         </div>
       )}
       {webhook.modal}

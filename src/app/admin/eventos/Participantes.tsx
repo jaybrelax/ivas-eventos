@@ -11,6 +11,7 @@ import type { HistoricoContribuicao } from "@/lib/historico-inscricoes";
 import { Avatar } from "@/components/Avatar";
 import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
 import { IconePix } from "@/components/IconePix";
+import { useOcultarContribuicao } from "./ocultar-contribuicao";
 import { Aviso, Carregando } from "@/components/ui";
 import { incluirAvulsoAction, incluirParticipanteAction } from "./participantes-actions";
 import { ModalInscricao } from "./ModalInscricao";
@@ -268,6 +269,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
       animar: animarDose?.chave === chave ? animarDose : null,
     };
   };
+  const { ocultar: ocultarContribuicao } = useOcultarContribuicao(dados.eventoId);
   // Chamada: presença marcada por pessoa, guardada só neste aparelho (localStorage), por evento
   const [chamadaAtiva, setChamadaAtiva] = useState(false);
   const [presentes, setPresentes] = useState<Set<string>>(new Set());
@@ -506,7 +508,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
           <ul className="space-y-2 md:space-y-1">
             {/* Equipe primeiro (guardiões, guardiãs, mestres); a tag identifica a função e o cartão mantém o tom dos participantes. */}
             {equipeOrdenada.map((x) => x.p ? (
-              <Linha key={x.id} p={x.p} {...dosesDaLinha(x.id, x.p.doses)} novo={destacado === x.p.id} papel={x.papel} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(x.id)} presente={presentes.has(x.id)} abrir={() => (ehMarcavel(x.id) ? marcar(x.id) : setAberta(x.p!.inscricaoId))} />
+              <Linha ocultarContribuicao={ocultarContribuicao} key={x.id} p={x.p} {...dosesDaLinha(x.id, x.p.doses)} novo={destacado === x.p.id} papel={x.papel} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(x.id)} presente={presentes.has(x.id)} abrir={() => (ehMarcavel(x.id) ? marcar(x.id) : setAberta(x.p!.inscricaoId))} />
             ) : (
               <li key={`equipe-${x.id}`}>
                 {dados.gerenciar && !financeiro ? (
@@ -515,7 +517,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
                     <Avatar nome={x.nome} foto={x.foto} tamanho={32} className={`avatar-presenca ${chamadaAtiva && presentes.has(x.id) ? "ring-[3px]! ring-emerald-500! ring-offset-1" : "avatar-presenca-sem-aro ring-0"}`} />
                     <span className="flex min-w-0 flex-1 items-center gap-1.5">
                       <span className="truncate text-sm font-medium text-stone-800">{x.nome}</span>
-                      <SeloPapel papel={x.papel} sexo={sexoDe.get(x.id)} soIcone={dosesDaLinha(x.id, dados.dosesEquipe?.[x.id]).doses.some((d) => d.ml > 0)} />
+                      <SeloPapel papel={x.papel} sexo={sexoDe.get(x.id)} />
                     </span>
                     <ChipsDose {...dosesDaLinha(x.id, dados.dosesEquipe?.[x.id])} />
                     {chamadaAtiva ? null : <ChevronRight size={16} className="shrink-0 text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-mata-600 max-md:hidden" />}
@@ -535,7 +537,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
               <li aria-hidden className="mx-1 border-b border-stone-200 px-0.5 pt-3 pb-1.5 text-xs font-semibold tracking-wider text-stone-400 uppercase">Participantes <span className="tabular-nums">({confirmados.filter((p) => !papelDe.has(p.id)).length})</span></li>
             )}
             {confirmados.filter((p) => !papelDe.has(p.id)).map((p) => (
-              <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
+              <Linha ocultarContribuicao={ocultarContribuicao} key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
             ))}
           </ul>
         ) : (
@@ -570,7 +572,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
             </p>
             <ol className="space-y-1">
               {espera.map(({ p, pos }) => (
-                <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} papel={papelDe.get(p.id)} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} posicao={pos} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} abrir={() => setAberta(p.inscricaoId)} />
+                <Linha ocultarContribuicao={ocultarContribuicao} key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} papel={papelDe.get(p.id)} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} posicao={pos} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} abrir={() => setAberta(p.inscricaoId)} />
               ))}
             </ol>
           </div>
@@ -708,8 +710,9 @@ function ValorContribuicao({ p, esperado }: { p: ItemParticipanteInscrito; esper
 }
 
 function Linha({
-  p, papel, guardiao = false, mestre = false, posicao, temContribuicao: comContribuicao, gerenciar, abrir, chamada = false, presente = false, financeiro = false, esperado = null, novo = false, doses, animar = null,
+  ocultarContribuicao = false, p, papel, guardiao = false, mestre = false, posicao, temContribuicao: comContribuicao, gerenciar, abrir, chamada = false, presente = false, financeiro = false, esperado = null, novo = false, doses, animar = null,
 }: {
+  /** Preferência local: esconde as tags de contribuição que não são pendentes. */ ocultarContribuicao?: boolean;
   /** Doses que a linha mostra (inclui a que acabou de ser registrada) e a dose a animar. */ doses?: Dose[]; animar?: { n: number; tick: number } | null;
   p: ItemParticipanteInscrito; papel?: MembroLista["papel"]; guardiao?: boolean; mestre?: boolean; posicao?: number; temContribuicao: boolean; gerenciar: boolean; abrir: () => void; novo?: boolean;
   /** Chamada ativa: a linha vira marcador de presença. */ chamada?: boolean; presente?: boolean;
@@ -788,17 +791,17 @@ function Linha({
           {gerenciar && !financeiro && !!p.anotacao?.trim() && (
             <span className="icone-anotacao inline-flex shrink-0 items-center justify-center" title="Esta participação tem anotação" aria-label="Esta participação tem anotação"><NotebookPen size={14} strokeWidth={2} aria-hidden /></span>
           )}
-          {mostrarTagPresenca && confirmadoComPacote && (
+          {mostrarTagPresenca && !ocultarContribuicao && confirmadoComPacote && (
             <span className={`chip tag-debitado shrink-0 py-px text-[11px] whitespace-nowrap ${soIcone ? "gap-0.5 px-1.5" : "gap-1 px-2"}`} title={`Confirmado com pacote${p.creditoRotulo ? ` (${p.creditoRotulo})` : ""}`} aria-label={`Confirmado com pacote${p.creditoRotulo ? `, ${p.creditoRotulo}` : ""}`}>
               <Ticket size={11} strokeWidth={2.3} aria-hidden />{soIcone && !p.creditoRotulo && <span aria-hidden>{"\u200b"}</span>}{(!soIcone || p.creditoRotulo) && <span className="texto-debitado">{!soIcone && "Pacote"}{!soIcone && p.creditoRotulo ? " " : ""}{p.creditoRotulo}</span>}
             </span>
           )}
-          {mostrarTagPresenca && !confirmadoComPacote && p.pagamento === "pago" && (
+          {mostrarTagPresenca && !ocultarContribuicao && !confirmadoComPacote && p.pagamento === "pago" && (
             <span className={`chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 py-px text-[11px] whitespace-nowrap text-emerald-800 ${soIconeForma ? "px-1.5" : "px-2"}`} title={rotuloForma} aria-label={rotuloForma}>
               {p.forma === "pix" ? <IconePix size={11} aria-hidden /> : p.forma === "dinheiro" ? <Banknote size={11} strokeWidth={2.3} aria-hidden /> : <Check size={11} aria-hidden />}{soIconeForma && <span aria-hidden>{"\u200b"}</span>}{soIconeForma && p.forma && <Check size={11} strokeWidth={2.6} aria-hidden />}{!soIconeForma && rotuloForma}
             </span>
           )}
-          {mostrarTagPresenca && p.pagamento === "aniversario" && (
+          {mostrarTagPresenca && !ocultarContribuicao && p.pagamento === "aniversario" && (
             <span className={`chip tag-bonus-aniversario shrink-0 gap-1 bg-violet-100 py-px text-[11px] whitespace-nowrap px-2 text-violet-800`} title="Confirmado com bônus de aniversário" aria-label="Confirmado com bônus de aniversário">
               <Gift size={11} strokeWidth={2.3} aria-hidden />{soIcone ? "Bônus" : "Bônus de aniversário"}
             </span>
