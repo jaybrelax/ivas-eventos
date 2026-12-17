@@ -724,8 +724,18 @@ function Linha({
   const duasDosesConsumidas = dosesLinha.filter((d) => d.ml > 0).length >= 2;
   const mostrarTagPresenca = temContribuicao && !financeiro;
   // Com as duas doses registradas os copos ocupam o espaço: a tag da contribuição fica só com o ícone
-  const soIcone = mostrarTagPresenca && duasDosesConsumidas;
+  // Soldados da luz (mestres e guardiões) mantêm as tags inteiras
+  const soIcone = mostrarTagPresenca && duasDosesConsumidas && !papel && !mestre && !guardiao;
+  // A tag do Pix nunca encolhe
+  const soIconeForma = soIcone && p.forma !== "pix";
   const pagamentoOk = p.pagamento === "pago" || p.pagamento === "credito" || p.pagamento === "aniversario" || p.pagamento === "isento";
+  // Aba Financeiro: "na hora" é contribuição em aberto, igual a pendente
+  const finPendente = p.pagamento === "pendente" || p.pagamento === "na_hora";
+  const pagoViaPix = p.pagamento === "pago" && !p.usouPacote && p.forma === "pix";
+  const rotuloFin = p.pagamento === "credito" ? "Crédito de pacote"
+    : finPendente ? "Contribuição pendente"
+    : p.pagamento === "pago" && !p.usouPacote ? (p.forma === "pix" ? "Contribuído via Pix" : p.forma === "dinheiro" ? "Contribuído via dinheiro" : pg.rotulo)
+    : pg.rotulo;
   const rotuloForma = p.forma === "pix" ? "Pix" : p.forma === "dinheiro" ? "Dinheiro" : "Contribuído";
   const confirmadoComPacote = p.pagamento === "credito" || (p.pagamento === "pago" && (p.usouPacote || p.forma === "pacote"));
   const conteudo = (
@@ -759,8 +769,8 @@ function Linha({
         </span>
         {/* Financeiro: a tag da situação embaixo do nome, um pouco menor */}
         {financeiro && temContribuicao && (
-          <span data-pg={p.pagamento} className={`chip tag-fin ${p.pagamento === "credito" ? "tag-credito-usado" : pagamentoOk ? "tag-pagamento-ok" : "tag-pagamento-pendente"} ${p.pagamento === "isento" ? "tag-isento" : ""} mt-0.5 gap-0.5 px-2 py-px text-[11px] ${pg.cor}`} title={p.pagamento === "pago" && p.usouPacote ? "Pago com pacote" : pg.rotulo}>
-            <IconeStatusContribuicao situacao={p.pagamento} />{p.pagamento === "pago" && <Check size={11} className="shrink-0" />}{p.pagamento === "credito" ? <Ticket size={11} className="shrink-0" aria-hidden /> : p.pagamento === "aniversario" ? <Gift size={11} className="shrink-0" aria-hidden /> : null}{conferir && <Receipt size={11} className="shrink-0" />}{p.pagamento === "credito" ? "Crédito de pacote" : pg.rotulo}
+          <span data-pg={finPendente ? "pendente" : p.pagamento} className={`chip tag-fin ${p.pagamento === "credito" ? "tag-credito-usado" : pagamentoOk ? "tag-pagamento-ok" : "tag-pagamento-pendente"} ${p.pagamento === "isento" ? "tag-isento" : ""} mt-0.5 gap-0.5 px-2 py-px text-[11px] ${pg.cor}`} title={p.pagamento === "pago" && p.usouPacote ? "Pago com pacote" : pg.rotulo}>
+            <IconeStatusContribuicao situacao={finPendente ? "pendente" : p.pagamento} />{p.pagamento === "pago" && <Check size={11} className="shrink-0" />}{p.pagamento === "credito" ? <Ticket size={11} className="shrink-0" aria-hidden /> : p.pagamento === "aniversario" ? <Gift size={11} className="shrink-0" aria-hidden /> : null}{conferir && <Receipt size={11} className="shrink-0" />}{pagoViaPix ? <>Contribuído via <IconePix size={11} className="shrink-0" aria-hidden />Pix</> : rotuloFin}
           </span>
         )}
         {conferir && !financeiro && p.informadoEm && (
@@ -785,8 +795,8 @@ function Linha({
             </span>
           )}
           {mostrarTagPresenca && !confirmadoComPacote && p.pagamento === "pago" && (
-            <span className={`chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 py-px text-[11px] whitespace-nowrap text-emerald-800 ${soIcone ? "px-1.5" : "px-2"}`} title={rotuloForma} aria-label={rotuloForma}>
-              {p.forma === "pix" ? <IconePix size={11} aria-hidden /> : p.forma === "dinheiro" ? <Banknote size={11} strokeWidth={2.3} aria-hidden /> : <Check size={11} aria-hidden />}{soIcone && <span aria-hidden>{"\u200b"}</span>}{soIcone && p.forma && <Check size={11} strokeWidth={2.6} aria-hidden />}{!soIcone && rotuloForma}
+            <span className={`chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 py-px text-[11px] whitespace-nowrap text-emerald-800 ${soIconeForma ? "px-1.5" : "px-2"}`} title={rotuloForma} aria-label={rotuloForma}>
+              {p.forma === "pix" ? <IconePix size={11} aria-hidden /> : p.forma === "dinheiro" ? <Banknote size={11} strokeWidth={2.3} aria-hidden /> : <Check size={11} aria-hidden />}{soIconeForma && <span aria-hidden>{"\u200b"}</span>}{soIconeForma && p.forma && <Check size={11} strokeWidth={2.6} aria-hidden />}{!soIconeForma && rotuloForma}
             </span>
           )}
           {mostrarTagPresenca && p.pagamento === "aniversario" && (

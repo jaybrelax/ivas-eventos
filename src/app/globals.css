@@ -3365,7 +3365,7 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente svg
 
 /* Ampulheta da tag Pendente: vira 180° a cada ciclo, com uma pausa entre as viradas */
 @media (prefers-reduced-motion: no-preference) {
-  .lista-presenca-evento .tag-pagamento-pendente svg { animation: ampulheta-vira 2.8s cubic-bezier(.6, 0, .25, 1) infinite; }
+  .lista-presenca-evento .tag-pagamento-pendente svg, .tag-fin[data-pg="pendente"] svg { animation: ampulheta-vira 2.8s cubic-bezier(.6, 0, .25, 1) infinite; }
 }
 @keyframes ampulheta-vira {
   0%, 35% { transform: rotate(0deg); }
