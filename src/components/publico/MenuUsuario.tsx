@@ -2,20 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Calendar, CalendarCheck, ChevronDown, Cog, Download, LogOut, Settings, Share, Shield, Ticket } from "lucide-react";
+import { BookOpen, Calendar, CalendarCheck, ChevronDown, Cog, Download, LogIn, LogOut, Settings, Share, Shield, Ticket, User, UserPlus } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { useInstalar } from "@/components/useInstalar";
 import { SeletorTema } from "@/components/SeletorTema";
 
 /** Avatar + nome no cabeçalho público; clicar abre o menu com os atalhos da conta. */
 export function MenuUsuario({
-  nome, foto, sair, guarnicaoUrl = null, admin = false, compactoNoCelular = false,
+  nome, foto, sair, guarnicaoUrl = null, admin = false, compactoNoCelular = false, visitante = false,
 }: {
+  /** Sem login: ícone de usuário, "Sua conta" e um menu com Entrar, Criar conta, manual e tema. */
+  visitante?: boolean;
   /** No celular mostra só a foto (a página já exibe o nome, ex.: Minha conta). */
   compactoNoCelular?: boolean;
   nome: string;
   foto: string | null;
-  sair: () => Promise<void>;
+  sair?: () => Promise<void>;
   /** Endereço do app da Guarnição; null esconde a opção. */
   guarnicaoUrl?: string | null;
   admin?: boolean;
@@ -37,7 +39,7 @@ export function MenuUsuario({
     };
   }, [aberto]);
 
-  const primeiroNome = nome.split(" ")[0];
+  const primeiroNome = visitante ? "Visitante" : nome.split(" ")[0];
 
   return (
     <div ref={caixa} className="relative">
@@ -53,12 +55,36 @@ export function MenuUsuario({
           <span className="block max-w-28 truncate text-xs font-semibold text-stone-800">{primeiroNome}</span>
           <span className="block text-[11px] text-stone-500">Minha conta</span>
         </span>
-        <Avatar nome={nome} foto={foto} tamanho={30} />
+        {visitante ? (
+          <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-stone-200 text-stone-500" aria-hidden><User size={17} /></span>
+        ) : (
+          <Avatar nome={nome} foto={foto} tamanho={30} />
+        )}
         <ChevronDown size={14} className={`shrink-0 text-stone-400 transition-transform ${aberto ? "rotate-180" : ""}`} />
       </button>
 
       {aberto && (
         <div role="menu" className="menu-usuario-painel absolute top-full right-0 z-30 mt-2 w-56 animate-surgir rounded-2xl border border-stone-200 bg-white p-1.5 shadow-elevado">
+          {visitante && (
+            <>
+              <Link href="/login" role="menuitem" onClick={() => setAberto(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50">
+                <LogIn size={16} className="text-stone-400" /> Entrar
+              </Link>
+              <Link href="/cadastro" role="menuitem" onClick={() => setAberto(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50">
+                <UserPlus size={16} className="text-stone-400" /> Criar conta
+              </Link>
+              <div className="menu-usuario-divisor mx-2 my-1.5 h-px" aria-hidden />
+              <Link href="/como-usar" role="menuitem" onClick={() => setAberto(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50">
+                <BookOpen size={16} className="text-stone-400" /> Como usar o app
+              </Link>
+              <div className="menu-usuario-divisor mx-2 my-1.5 h-px" aria-hidden />
+              <div className="menu-usuario-tema">
+                <SeletorTema inline />
+              </div>
+            </>
+          )}
+          {!visitante && (
+            <>
           <Link
             href="/minha-conta/dados"
             role="menuitem"
@@ -159,6 +185,8 @@ export function MenuUsuario({
               <LogOut size={16} /> Sair
             </button>
           </form>
+            </>
+          )}
         </div>
       )}
     </div>

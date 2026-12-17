@@ -102,7 +102,9 @@ function CapaAnimada({ corCapa, src, srcSet, sizes, alt }: Props) {
             const f = 1 - (1 - smooth(p, 0, .88)) ** 3;
             const raioFundo = f * 130; // termina com o card inteiro sólido (borda interna em 100%)
             foto.parentElement?.style.setProperty("--mascara-fundo", `radial-gradient(circle at 50% 50%, #000 ${raioFundo - 30}%, transparent ${raioFundo}%)`);
-            foto.style.transform = `scale(${1 + .06 * (1 - e)})`;
+            // Scale up: a foto cresce de 94% a 100% e termina (0,85 s) antes de os selos entrarem (1 s).
+            const q = Math.min(1, (t - inicioVoo) / .85);
+            foto.style.transform = `scale(${.94 + .06 * (1 - (1 - q) ** 3)})`;
           }
         }
         quadro = requestAnimationFrame(animar);

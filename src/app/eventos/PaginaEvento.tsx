@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, Flame, Info, MapPin, Navigation, Pencil, Star } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Flame, Info, MapPin, Navigation, Star } from "lucide-react";
 import { descricaoComTags, getDadosInstituto, listarEventos } from "@/lib/data";
 import { srcsetImagem, urlImagem, urlPublicaEvento } from "@/lib/links";
 import { listarEquipe } from "@/lib/usuarios";
@@ -10,6 +10,8 @@ import { saldoDoUsuario } from "@/lib/creditos";
 import { equipeEscaladaNoRitual } from "@/lib/creditos-regras";
 import { CapaEvento } from "@/components/publico/CapaEvento";
 import { MusicaNatal, NeveNatal } from "@/components/publico/EfeitoNatal";
+import { ExplosaoCapa } from "@/components/publico/ExplosaoCapa";
+import { MenuAdminEvento } from "@/components/publico/MenuAdminEvento";
 import { entradaFranca, valorDoEvento } from "@/lib/pagamento-regras";
 import { bonusAniversarioDisponivel } from "@/lib/bonus-aniversario";
 import {
@@ -138,6 +140,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
   const usuario = await getUsuario();
   const podeEditar = pode(usuario, PODE.editarEventos);
   const editarHref = `/admin/eventos/${evento.$id}/editar`;
+  const gerenciarHref = `/admin/eventos/${evento.$id}`;
   const reuniaoDaEquipe = !!tipo?.fechado_guardioes && !!usuario && (usuario.funcaoRitual === "guardiao" || usuario.funcaoRitual === "mestre")
     ? await dadosReuniao(evento, usuario.id)
     : null;
@@ -251,6 +254,8 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
         {/* Fundo: a própria capa desfocada sobre o degradê, com parallax ao rolar */}
         {capaFundo && <FundoParallax src={capaFundo} />}
         {natal && <NeveNatal />}
+        {/* Explosão única de partículas quando a capa surge (o ritual natalino já tem a sua) */}
+        {capa && !natal && <ExplosaoCapa />}
         <div aria-hidden className="pointer-events-none absolute -top-40 right-[-10%] -z-10 h-[34rem] w-[34rem] rounded-full bg-ouro-500/10 blur-3xl" />
 
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pt-16 lg:pb-20">
@@ -285,11 +290,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                 {etiquetaTipo}
                 {etiquetaDestaque}
                 {etiquetaPrazo}
-                {podeEditar && (
-                  <Link href={editarHref} aria-label={`Editar evento: ${evento.titulo}`} className="ml-auto inline-flex min-h-9 items-center gap-2 rounded-full bg-white/10 px-3 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-300 lg:px-3.5">
-                    <Pencil size={14} /> <span className="hidden lg:inline">Editar evento</span>
-                  </Link>
-                )}
+                {podeEditar && <MenuAdminEvento gerenciarHref={gerenciarHref} editarHref={editarHref} titulo={evento.titulo} className="ml-auto" />}
               </div>
 
               <h1 className="font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance text-white sm:text-5xl md:mt-5 md:text-[2.5rem] lg:text-[3.4rem]">
@@ -317,7 +318,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                   ].map(({ Icone, rotulo, valor }, i) => (
                     <div
                       key={rotulo}
-                      className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${i === 0 && podeEditar ? "max-md:pr-28" : ""} ${
+                      className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${i === 0 && podeEditar ? "max-md:pr-14" : ""} ${
                         // celular: data na linha toda, início e local lado a lado
                         ["col-span-2 border-b border-white/10 lg:col-span-1 lg:border-b-0", "border-r border-white/10 lg:border-x", ""][i]
                       }`}
@@ -330,11 +331,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                     </div>
                   ))}
                 </dl>
-                {podeEditar && (
-                  <Link href={editarHref} aria-label={`Editar evento: ${evento.titulo}`} className="absolute top-2 right-2 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-300 md:hidden">
-                    <Pencil size={14} /> Editar
-                  </Link>
-                )}
+                {podeEditar && <MenuAdminEvento gerenciarHref={gerenciarHref} editarHref={editarHref} titulo={evento.titulo} className="absolute top-2 right-2 z-20 md:hidden" />}
               </div>
 
               <div className="mt-6 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">

@@ -21,7 +21,10 @@ export function FundoParallax({ src }: { src: string }) {
       quadro = 0;
       const caixa = img.parentElement!.getBoundingClientRect();
       if (caixa.bottom < 0) return; // topo já saiu da tela: não precisa mexer
-      img.style.transform = `translate3d(0, ${Math.max(0, -caixa.top) * VELOCIDADE}px, 0)`;
+      // Limita o deslocamento à sobra da imagem (acima e abaixo do topo, na escala final 1) menos a margem do desfoque
+      const folga = Math.max(0, (img.offsetHeight - caixa.height) / 2 - 24);
+      const deslocamento = Math.min(Math.max(0, -caixa.top) * VELOCIDADE, folga);
+      img.style.transform = `translate3d(0, ${deslocamento}px, 0)`;
     };
     const aoRolar = () => {
       if (!quadro) quadro = requestAnimationFrame(mover);
@@ -37,14 +40,17 @@ export function FundoParallax({ src }: { src: string }) {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {/* mais alta que o topo e começando acima dele, para nunca aparecer borda ao descer */}
+    // containerType: as medidas do topo (cqw/cqh) definem o tamanho da imagem sem depender do JavaScript
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" style={{ containerType: "size" }}>
+      {/* Sempre preenche o topo todo (cobre largura e altura, com 12% de sobra para o desfoque e o parallax) e
+          começa maior, reduzindo até a escala 1 sem nunca deixar a borda aparecer. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={ref}
         src={src}
         alt=""
-        className="absolute inset-x-0 -top-[60%] h-[160%] w-full scale-105 object-cover fundo-capa-desfoque opacity-30 will-change-transform"
+        style={{ width: "max(112cqw, 112cqh)" }}
+        className="absolute top-1/2 left-1/2 aspect-square max-w-none -translate-x-1/2 -translate-y-1/2 object-cover fundo-capa-desfoque opacity-30 will-change-transform"
       />
     </div>
   );

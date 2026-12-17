@@ -533,12 +533,28 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
                 )}
               </li>
             ))}
-            {equipeOrdenada.length > 0 && confirmados.some((p) => !papelDe.has(p.id)) && (
-              <li aria-hidden className="mx-1 border-b border-stone-200 px-0.5 pt-3 pb-1.5 text-xs font-semibold tracking-wider text-stone-400 uppercase">Participantes <span className="tabular-nums">({confirmados.filter((p) => !papelDe.has(p.id)).length})</span></li>
-            )}
-            {confirmados.filter((p) => !papelDe.has(p.id)).map((p) => (
-              <Linha ocultarContribuicao={ocultarContribuicao} key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
-            ))}
+            {(() => {
+              const resto = confirmados.filter((p) => !papelDe.has(p.id));
+              const linha = (p: (typeof resto)[number]) => (
+                <Linha ocultarContribuicao={ocultarContribuicao} key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
+              );
+              const cabecalho = (rotulo: string, n: number) => (
+                <li key={`grupo-${rotulo}`} aria-hidden className="mx-1 border-b border-stone-200 px-0.5 pt-3 pb-1.5 text-xs font-semibold tracking-wider text-stone-400 uppercase">{rotulo} <span className="tabular-nums">({n})</span></li>
+              );
+              // Chamada ativa: participantes em dois grupos, masculinos primeiro e depois femininos
+              if (ehMarcavel("")) {
+                const fem = resto.filter((p) => p.contato?.sexo === "feminino");
+                const masc = resto.filter((p) => p.contato?.sexo !== "feminino");
+                return [
+                  ...(masc.length ? [cabecalho("Participantes masculinos", masc.length), ...masc.map(linha)] : []),
+                  ...(fem.length ? [cabecalho("Participantes femininos", fem.length), ...fem.map(linha)] : []),
+                ];
+              }
+              return [
+                ...(equipeOrdenada.length > 0 && resto.length ? [cabecalho("Participantes", resto.length)] : []),
+                ...resto.map(linha),
+              ];
+            })()}
           </ul>
         ) : (
           <p className="px-1.5 pb-2 text-sm text-stone-400">
