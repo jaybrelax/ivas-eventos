@@ -3318,3 +3318,66 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-debitado .texto-debita
 /* Lista de presença: ícone de anotação, sem fundo e em cinza discreto */
 .icone-anotacao { color: #a8a29e; }
 html[data-tema-ivas="escuro"] .icone-anotacao { color: #8b8794; }
+
+/* Resumo da aba (ex.: "25 pessoas"): gradiente animado que varre o texto, no mesmo tamanho.
+   As cores vêm de variáveis, ajustadas por tema (claro/escuro, Ametista/Floresta). */
+.resumo-destaque {
+  --rd-a: #6d28d9; --rd-b: #0d9488; --rd-c: #2563eb; --rd-d: #db2777;
+  width: fit-content;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rd-b) 45%, transparent));
+  background: linear-gradient(100deg, var(--rd-a) 0%, var(--rd-b) 20%, var(--rd-c) 40%, var(--rd-d) 60%, var(--rd-b) 80%, var(--rd-a) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html[data-tema="floresta"] .resumo-destaque { --rd-a: #166a4a; --rd-b: #1fae8c; --rd-c: #2f6fd0; --rd-d: #c98a14; }
+html[data-tema-ivas="escuro"] .resumo-destaque { --rd-a: #d7c0ff; --rd-b: #5eead4; --rd-c: #7db4ff; --rd-d: #ff9ad5; }
+html[data-tema="floresta"][data-tema-ivas="escuro"] .resumo-destaque { --rd-a: #cfe7e2; --rd-b: #5eead4; --rd-c: #8fd0ff; --rd-d: #ffd27a; }
+@media (prefers-reduced-motion: no-preference) {
+  .resumo-destaque { animation: resumo-destaque-fluxo 3s linear infinite; }
+}
+@keyframes resumo-destaque-fluxo {
+  from { background-position: 0% 50%; }
+  to { background-position: -166.6667% 50%; }
+}
+
+/* Lista de presença: tag "Pendente" em degradê, igual ao do pacote. À esquerda (atrás do ícone) um laranja
+   bem forte, que se dissolve no laranja amarelado de sempre até a palavra. */
+.lista-presenca-evento .tag-pagamento-pendente {
+  background: linear-gradient(90deg, #f2562b 0, #f2562b 17px, #fef3c7 36px, #fef3c7 100%);
+  color: #92400e;
+}
+.lista-presenca-evento .tag-pagamento-pendente svg { color: #fff; }
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente {
+  background: linear-gradient(90deg, rgb(244 72 38 / 0.7) 0, rgb(244 72 38 / 0.55) 17px, rgb(194 126 39 / 0.2) 36px, rgb(194 126 39 / 0.2) 100%) !important;
+  color: #f4c579 !important;
+}
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente svg { color: #ffc2ad !important; }
+
+/* Título da gestão do ritual: sempre na fonte do tema Ametista, em qualquer tema */
+.titulo-gestao-evento { font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif !important; }
+
+/* Ampulheta da tag Pendente: vira 180° a cada ciclo, com uma pausa entre as viradas */
+@media (prefers-reduced-motion: no-preference) {
+  .lista-presenca-evento .tag-pagamento-pendente svg { animation: ampulheta-vira 2.8s cubic-bezier(.6, 0, .25, 1) infinite; }
+}
+@keyframes ampulheta-vira {
+  0%, 35% { transform: rotate(0deg); }
+  75%, 100% { transform: rotate(180deg); }
+}
+
+/* Tags de contribuição e status de contribuição: 80% de opacidade */
+.lista-presenca-evento .tag-pagamento-pendente,
+.lista-presenca-evento .tag-pagamento-ok,
+.lista-presenca-evento .tag-confirmado-pacote,
+.lista-presenca-evento .tag-bonus-aniversario,
+.lista-presenca-evento .tag-debitado,
+.lista-presenca-evento .tag-isento,
+.tag-fin,
+.modal-status-tag { opacity: 0.8; }

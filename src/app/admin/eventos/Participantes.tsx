@@ -4,12 +4,13 @@ import { CabecalhoAba } from "./[id]/CabecalhoAba";
 import { createPortal } from "react-dom";
 import { capitalizarNomeProprio } from "@/lib/format";
 import { createContext, Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Check, ChevronRight, Clock, Crown, Gift, NotebookPen, Receipt, Search, Shield, SlidersHorizontal, Sprout, Ticket, UserPlus, Users, X } from "lucide-react";
+import { Banknote, Check, ChevronRight, Clock, Crown, Gift, NotebookPen, Receipt, Search, Shield, SlidersHorizontal, Sprout, Ticket, UserPlus, Users, X } from "lucide-react";
 import type { ChavePix, FormaPagamento, Sexo, SituacaoPagamento } from "@/lib/types";
 import type { Dose } from "@/lib/doses";
 import type { HistoricoContribuicao } from "@/lib/historico-inscricoes";
 import { Avatar } from "@/components/Avatar";
 import { IconeStatusContribuicao } from "@/components/IconeStatusContribuicao";
+import { IconePix } from "@/components/IconePix";
 import { Aviso, Carregando } from "@/components/ui";
 import { incluirAvulsoAction, incluirParticipanteAction } from "./participantes-actions";
 import { ModalInscricao } from "./ModalInscricao";
@@ -369,6 +370,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
           resumo={(() => { const n = equipe.length ? totalPresentes : dados.confirmados.length; return `${n} ${n === 1 ? "pessoa" : "pessoas"}`; })()}
           fundo="linear-gradient(180deg, #2f9e6e 0%, #0f4a33 100%)"
           tom="ciano"
+          destacarResumo
           className={embutido ? "md:hidden" : ""}
         />
         <div className="flex items-center gap-2">
@@ -724,6 +726,7 @@ function Linha({
   // Com as duas doses registradas os copos ocupam o espaço: a tag da contribuição fica só com o ícone
   const soIcone = mostrarTagPresenca && duasDosesConsumidas;
   const pagamentoOk = p.pagamento === "pago" || p.pagamento === "credito" || p.pagamento === "aniversario" || p.pagamento === "isento";
+  const rotuloForma = p.forma === "pix" ? "Pix" : p.forma === "dinheiro" ? "Dinheiro" : "Contribuído";
   const confirmadoComPacote = p.pagamento === "credito" || (p.pagamento === "pago" && (p.usouPacote || p.forma === "pacote"));
   const conteudo = (
     <>
@@ -768,8 +771,8 @@ function Linha({
       </span>
           {/* Situação da contribuição na lista de presença; após duas doses, os copos ocupam esse espaço. */}
           {mostrarTagPresenca && (p.pagamento === "pendente" || p.pagamento === "na_hora") && (
-            <span className={`chip tag-pagamento-pendente shrink-0 gap-1 py-px text-[11px] whitespace-nowrap ${soIcone ? "px-1.5" : "px-2"} ${PAGAMENTO.pendente.cor}`} title="Pendente" aria-label="Pendente">
-              <IconeStatusContribuicao situacao="pendente" />{!soIcone && "Pendente"}
+            <span className={`chip tag-pagamento-pendente shrink-0 gap-1 py-px text-[11px] whitespace-nowrap px-2 ${PAGAMENTO.pendente.cor}`} title="Pendente" aria-label="Pendente">
+              <IconeStatusContribuicao situacao="pendente" />Pendente
             </span>
           )}
           {/* Participação com anotação interna: ícone discreto à esquerda da tag da contribuição (só para a gestão) */}
@@ -777,18 +780,18 @@ function Linha({
             <span className="icone-anotacao inline-flex shrink-0 items-center justify-center" title="Esta participação tem anotação" aria-label="Esta participação tem anotação"><NotebookPen size={14} strokeWidth={2} aria-hidden /></span>
           )}
           {mostrarTagPresenca && confirmadoComPacote && (
-            <span className={`chip tag-debitado shrink-0 gap-1 py-px text-[11px] whitespace-nowrap ${soIcone ? "px-1.5" : "px-2"}`} title={`Confirmado com pacote${p.creditoRotulo ? ` (${p.creditoRotulo})` : ""}`} aria-label={`Confirmado com pacote${p.creditoRotulo ? `, ${p.creditoRotulo}` : ""}`}>
-              <Ticket size={11} strokeWidth={2.3} aria-hidden />{!soIcone && <span className="texto-debitado">Pacote{p.creditoRotulo ? ` ${p.creditoRotulo}` : ""}</span>}
+            <span className={`chip tag-debitado shrink-0 py-px text-[11px] whitespace-nowrap ${soIcone ? "gap-0.5 px-1.5" : "gap-1 px-2"}`} title={`Confirmado com pacote${p.creditoRotulo ? ` (${p.creditoRotulo})` : ""}`} aria-label={`Confirmado com pacote${p.creditoRotulo ? `, ${p.creditoRotulo}` : ""}`}>
+              <Ticket size={11} strokeWidth={2.3} aria-hidden />{soIcone && !p.creditoRotulo && <span aria-hidden>{"\u200b"}</span>}{(!soIcone || p.creditoRotulo) && <span className="texto-debitado">{!soIcone && "Pacote"}{!soIcone && p.creditoRotulo ? " " : ""}{p.creditoRotulo}</span>}
             </span>
           )}
           {mostrarTagPresenca && !confirmadoComPacote && p.pagamento === "pago" && (
-            <span className={`chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 py-px text-[11px] whitespace-nowrap text-emerald-800 ${soIcone ? "px-1.5" : "px-2"}`} title="Contribuído" aria-label="Contribuído">
-              <Check size={11} aria-hidden />{!soIcone && "Contribuído"}
+            <span className={`chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 py-px text-[11px] whitespace-nowrap text-emerald-800 ${soIcone ? "px-1.5" : "px-2"}`} title={rotuloForma} aria-label={rotuloForma}>
+              {p.forma === "pix" ? <IconePix size={11} aria-hidden /> : p.forma === "dinheiro" ? <Banknote size={11} strokeWidth={2.3} aria-hidden /> : <Check size={11} aria-hidden />}{soIcone && <span aria-hidden>{"\u200b"}</span>}{soIcone && p.forma && <Check size={11} strokeWidth={2.6} aria-hidden />}{!soIcone && rotuloForma}
             </span>
           )}
           {mostrarTagPresenca && p.pagamento === "aniversario" && (
-            <span className={`chip tag-bonus-aniversario shrink-0 gap-1 bg-violet-100 py-px text-[11px] whitespace-nowrap text-violet-800 ${soIcone ? "px-1.5" : "px-2"}`} title="Confirmado com bônus de aniversário" aria-label="Confirmado com bônus de aniversário">
-              <Gift size={11} strokeWidth={2.3} aria-hidden />{!soIcone && "Bônus"}
+            <span className={`chip tag-bonus-aniversario shrink-0 gap-1 bg-violet-100 py-px text-[11px] whitespace-nowrap px-2 text-violet-800`} title="Confirmado com bônus de aniversário" aria-label="Confirmado com bônus de aniversário">
+              <Gift size={11} strokeWidth={2.3} aria-hidden />{soIcone ? "Bônus" : "Bônus de aniversário"}
             </span>
           )}
       {gerenciar && !financeiro && <ChipsDose doses={dosesLinha} animar={animar} />}

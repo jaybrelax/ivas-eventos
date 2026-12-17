@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
  * Título no topo do painel de uma aba (Consumo, Central, Financeiro): ícone em degradê,
  * título e uma linha de resumo. Mesmo desenho do cabeçalho do "Consumo da medicina".
  */
-export function CabecalhoAba({ Icone, titulo, resumo, fundo, tom = "dourado", className = "" }: {
+export function CabecalhoAba({ Icone, titulo, resumo, fundo, tom = "dourado", destacarResumo = false, className = "" }: {
   Icone: LucideIcon;
   titulo: string;
   resumo?: string;
@@ -12,6 +12,8 @@ export function CabecalhoAba({ Icone, titulo, resumo, fundo, tom = "dourado", cl
   fundo: string;
   /** Tonalidade do ícone no tema escuro. */
   tom?: "dourado" | "ciano" | "verde";
+  /** Resumo com gradiente animado (chama atenção sem mudar o tamanho do texto). */
+  destacarResumo?: boolean;
   className?: string;
 }) {
   return (
@@ -21,7 +23,7 @@ export function CabecalhoAba({ Icone, titulo, resumo, fundo, tom = "dourado", cl
       </span>
       <div className="min-w-0 flex-1">
         <h2 className="text-sm font-semibold text-stone-900">{titulo}</h2>
-        {resumo && <p className="text-xs text-stone-500">{resumo}</p>}
+        {resumo && <p className={destacarResumo ? "resumo-destaque text-xs" : "text-xs text-stone-500"}>{resumo}</p>}
       </div>
     </header>
   );
