@@ -5,8 +5,8 @@ import { Music, VolumeX } from "lucide-react";
 
 /**
  * Efeito natalino temporário da página pública de um ritual: neve caindo atrás da capa
- * e "Noite Feliz" (Franz Gruber, 1818, domínio público) tocada por uma caixinha de música
- * sintetizada no navegador (Web Audio), sem arquivo de áudio.
+ * e "Noite Feliz" (Franz Gruber, 1818, domínio público) em caixinha de música, tocada a partir
+ * de um MP3 leve em /audio/noite-feliz.mp3 (gerado de uma síntese própria, sem direitos autorais).
  * Os navegadores só liberam som depois de um toque/clique: a música começa na primeira
  * interação com a página, e o botão flutuante liga/desliga (preferência salva no aparelho).
  */
@@ -171,100 +171,36 @@ export function NeveNatal() {
 }
 
 // ── Música ────────────────────────────────────────────────────────────────────────────────────
-const NOTA: Record<string, number> = {
-  C3: 48, D3: 50, E3: 52, F3: 53, G2: 43, G3: 55, A3: 57, B3: 59,
-  C4: 60, D4: 62, E4: 64, F4: 65, G4: 67, A4: 69, B4: 71, C5: 72, D5: 74, E5: 76, F5: 77,
-};
-const hz = (n: string) => 440 * 2 ** ((NOTA[n] - 69) / 12);
-
-// "Noite Feliz" em 6/8: [nota, duração em colcheias] por compasso, e o baixo de cada compasso.
-const MELODIA: [string, number][][] = [
-  [["G4", 3], ["A4", 1], ["G4", 2]], [["E4", 6]], [["G4", 3], ["A4", 1], ["G4", 2]], [["E4", 6]],
-  [["D5", 4], ["D5", 2]], [["B4", 6]], [["C5", 4], ["C5", 2]], [["G4", 6]],
-  [["A4", 4], ["A4", 2]], [["C5", 3], ["B4", 1], ["A4", 2]], [["G4", 3], ["A4", 1], ["G4", 2]], [["E4", 6]],
-  [["A4", 4], ["A4", 2]], [["C5", 3], ["B4", 1], ["A4", 2]], [["G4", 3], ["A4", 1], ["G4", 2]], [["E4", 6]],
-  [["D5", 4], ["D5", 2]], [["F5", 3], ["D5", 1], ["B4", 2]], [["C5", 6]], [["E5", 6]],
-  [["C5", 2], ["G4", 2], ["E4", 2]], [["G4", 3], ["F4", 1], ["D4", 2]], [["C4", 6]], [],
-];
-const BAIXO = ["C3", "C3", "C3", "C3", "G2", "G2", "C3", "C3", "F3", "F3", "C3", "C3",
-  "F3", "F3", "C3", "C3", "G2", "G2", "C3", "C3", "C3", "G2", "C3", "C3"];
-const COLCHEIA = .3; // segundos
-const COMPASSO = 6 * COLCHEIA;
-const DURACAO = MELODIA.length * COMPASSO;
+// Arquivo leve (MP3 mono, ~175 KB, 45 s) gerado a partir da síntese da caixinha de música; toca em loop.
+const ARQUIVO = "/audio/noite-feliz.mp3";
+const VOLUME = .55;
 
 function criarCaixinha() {
-  const ctx = new AudioContext();
-  const mestre = ctx.createGain();
-  mestre.gain.value = 0;
-  // Reverberação curta gerada por ruído com decaimento (sala pequena e quente)
-  const reverb = ctx.createConvolver();
-  const tam = Math.round(ctx.sampleRate * 2.4);
-  const ir = ctx.createBuffer(2, tam, ctx.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const d = ir.getChannelData(c);
-    for (let i = 0; i < tam; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / tam) ** 3;
-  }
-  reverb.buffer = ir;
-  const molhado = ctx.createGain();
-  molhado.gain.value = .35;
-  mestre.connect(ctx.destination);
-  mestre.connect(reverb).connect(molhado).connect(ctx.destination);
-
-  const tocar = (freq: number, t: number, dur: number, vol: number, sino: boolean) => {
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(vol, t + .008);
-    env.gain.exponentialRampToValueAtTime(.0008, t + dur);
-    env.connect(mestre);
-    // Fundamental + harmônicos inarmônicos leves (timbre de lâmina de caixinha de música)
-    const parciais = sino ? [[1, 1], [2, .28], [3.01, .12], [4.2, .05]] : [[1, 1], [2, .15]];
-    for (const [mult, ganho] of parciais) {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = mult === 1 ? "triangle" : "sine";
-      osc.frequency.value = freq * mult;
-      g.gain.value = ganho;
-      osc.connect(g).connect(env);
-      osc.start(t);
-      osc.stop(t + dur + .05);
-    }
-  };
-
-  let fim = 0;
-  const agendar = (inicio: number) => {
-    MELODIA.forEach((compasso, i) => {
-      const t0 = inicio + i * COMPASSO;
-      tocar(hz(BAIXO[i]), t0, COMPASSO * 1.1, .16, false);
-      tocar(hz(BAIXO[i]) * 1.5, t0 + 3 * COLCHEIA, COMPASSO * .6, .06, false); // quinta no tempo fraco
-      let pos = 0;
-      for (const [n, d] of compasso) {
-        tocar(hz(n) * 2, t0 + pos * COLCHEIA, Math.max(1.4, d * COLCHEIA * 1.6), .2, true);
-        pos += d;
+  const audio = new Audio(ARQUIVO);
+  audio.loop = true;
+  audio.preload = "auto";
+  audio.volume = 0;
+  let fade = 0;
+  const ir = (alvo: number, aoFim?: () => void) => {
+    clearInterval(fade);
+    fade = window.setInterval(() => {
+      const d = alvo - audio.volume;
+      if (Math.abs(d) < .02) {
+        audio.volume = alvo;
+        clearInterval(fade);
+        aoFim?.();
+      } else {
+        audio.volume = Math.min(1, Math.max(0, audio.volume + Math.sign(d) * .02));
       }
-    });
-    fim = inicio + DURACAO + 1.5; // pausa curta antes de repetir
+    }, 40);
   };
-
-  let timer = 0;
-  const ciclo = () => {
-    if (ctx.currentTime > fim - 3) agendar(Math.max(ctx.currentTime + .1, fim));
-    timer = window.setTimeout(ciclo, 1000);
-  };
-
   return {
     async ligar() {
-      await ctx.resume();
-      if (!fim) agendar(ctx.currentTime + .15);
-      mestre.gain.cancelScheduledValues(ctx.currentTime);
-      mestre.gain.setTargetAtTime(.55, ctx.currentTime, .4); // entra em fade
-      clearTimeout(timer);
-      ciclo();
+      await audio.play(); // rejeita se o navegador ainda não liberou o som
+      ir(VOLUME); // entra em fade
     },
-    desligar() {
-      mestre.gain.cancelScheduledValues(ctx.currentTime);
-      mestre.gain.setTargetAtTime(0, ctx.currentTime, .15);
-    },
-    fechar() { clearTimeout(timer); ctx.close(); },
+    desligar() { ir(0, () => audio.pause()); },
+    fechar() { clearInterval(fade); audio.pause(); audio.removeAttribute("src"); audio.load(); },
   };
 }
 
@@ -318,7 +254,7 @@ export function MusicaNatal() {
       aria-pressed={tocando}
       aria-label={tocando ? "Desligar música de Natal" : "Tocar música de Natal"}
       title={tocando ? "Desligar música" : "Tocar música de Natal"}
-      className="absolute right-3 bottom-3 z-20 inline-flex size-11 sm:right-4 sm:bottom-4 sm:size-12 items-center justify-center rounded-full bg-[#21192e]/60 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_28px_rgba(0,0,0,0.35)] ring-1 ring-white/25 backdrop-blur-xl transition hover:scale-105 active:scale-95"
+      className="botao-musica-natal absolute right-3 bottom-3 z-20 inline-flex size-11 sm:right-4 sm:bottom-4 sm:size-12 items-center justify-center rounded-full bg-[#21192e]/60 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_28px_rgba(0,0,0,0.35)] ring-1 ring-white/25 backdrop-blur-xl transition hover:scale-105 active:scale-95"
     >
       {tocando ? <Music size={20} className="animate-pulse" /> : <VolumeX size={20} />}
     </button>

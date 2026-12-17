@@ -56,7 +56,7 @@ export async function dadosParticipantes(
     const resultados = await Promise.all(inscricoes.map(async (i) => {
       const u = usuarios.get(i.usuario_id);
       const bonus = u
-        ? await bonusAniversarioDisponivel({ id: u.id, dataNascimento: u.dataNascimento }, evento, tipo)
+        ? await bonusAniversarioDisponivel({ id: u.id, dataNascimento: u.dataNascimento }, evento, tipo, true)
         : { disponivel: false };
       return [i.$id, bonus.disponivel] as const;
     }));

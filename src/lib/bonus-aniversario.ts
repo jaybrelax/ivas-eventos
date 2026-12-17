@@ -46,6 +46,21 @@ async function bonusDoAno(usuarioId: string, ano: number) {
   return linhas[0] ?? null;
 }
 
+/**
+ * Quem acabou de criar o cadastro não recebe o bônus no primeiro agendamento: só vale para quem já
+ * participou de um ritual que aconteceu (inscrição confirmada em evento com data anterior a hoje).
+ * `exceto` ignora o próprio evento que está sendo avaliado.
+ */
+async function jaParticipouAntes(usuarioId: string, dataHoje: string, exceto?: string) {
+  const inscricoes = await listar<Inscricao>(TABLES.inscricoes, [Query.equal("usuario_id", usuarioId), Query.equal("situacao", "confirmada")]);
+  const ids = [...new Set(inscricoes.map((i) => i.evento_id).filter((id) => id && id !== exceto))];
+  for (let i = 0; i < ids.length; i += 100) {
+    const passados = await listar<Evento>(TABLES.eventos, [Query.equal("$id", ids.slice(i, i + 100)), Query.lessThan("data", dataHoje), Query.limit(1)]);
+    if (passados.length) return true;
+  }
+  return false;
+}
+
 function elegivel(nascimento: string | null | undefined, evento: Evento, tipo: TipoEvento | undefined, dataHoje = hoje()) {
   return podeUsarBonusAniversario({ nascimento, dataEvento: evento.data, hoje: dataHoje, ritualElegivel: consomeCredito(tipo) && evento.valor_contribuicao !== 0 });
 }
@@ -53,6 +68,8 @@ function elegivel(nascimento: string | null | undefined, evento: Evento, tipo: T
 /** Dados mínimos para renderizar a opção no ritual, sem criar um registro de bônus prematuramente. */
 export async function bonusAniversarioDisponivel(
   usuario: { id: string; dataNascimento: string | null }, evento: Evento, tipo: TipoEvento | undefined,
+  /** A coordenação (gestão do ritual) pode quitar com o bônus mesmo na primeira participação da pessoa. */
+  ignorarPrimeiraParticipacao = false,
 ): Promise<BonusAniversarioDisponivel> {
   const dataHoje = hoje();
   if (!elegivel(usuario.dataNascimento, evento, tipo, dataHoje)) return { disponivel: false, mesNome: mesNome(usuario.dataNascimento) };
@@ -60,7 +77,10 @@ export async function bonusAniversarioDisponivel(
   if (!ano) return { disponivel: false, mesNome: mesNome(usuario.dataNascimento) };
   try {
     const bonus = await bonusDoAno(usuario.id, ano);
-    return { disponivel: !bonus || bonus.situacao === "disponivel", mesNome: mesNome(usuario.dataNascimento) };
+    const livre = !bonus || bonus.situacao === "disponivel";
+    // Só consulta o histórico quando o bônus ainda estaria disponível
+    if (livre && !ignorarPrimeiraParticipacao && !(await jaParticipouAntes(usuario.id, dataHoje, evento.$id))) return { disponivel: false, mesNome: mesNome(usuario.dataNascimento) };
+    return { disponivel: livre, mesNome: mesNome(usuario.dataNascimento) };
   } catch (e) {
     // A página pública continua funcional enquanto a migração ainda não foi executada.
     if (e instanceof AppwriteException && e.code === 404) return { disponivel: false, mesNome: mesNome(usuario.dataNascimento) };
@@ -77,7 +97,10 @@ export async function resumoBonusAniversario(usuario: { id: string; dataNascimen
   if (!ano) return null;
   try {
     const bonus = await bonusDoAno(usuario.id, ano);
-    return { disponivel: !bonus || bonus.situacao === "disponivel", utilizado: bonus?.situacao === "utilizado", mesNome: mes };
+    const livre = !bonus || bonus.situacao === "disponivel";
+    // Primeira participação: o bônus ainda não aparece em Minha conta
+    if (livre && !(await jaParticipouAntes(usuario.id, dataHoje))) return null;
+    return { disponivel: livre, utilizado: bonus?.situacao === "utilizado", mesNome: mes };
   } catch (e) {
     if (e instanceof AppwriteException && e.code === 404) return null;
     throw e;
@@ -148,6 +171,8 @@ async function aplicarBonusAniversario(
   const tipo = evento ? tipos.find((t) => t.$id === evento.tipo_id) : undefined;
   if (!evento || !elegivel(usuario.dataNascimento, evento, tipo)) return { erro: "O bônus só vale durante o mês do seu aniversário, em rituais desse mesmo mês." };
   if (!permitirAposInicio && inicioDe(evento).getTime() <= Date.now()) return { erro: "O ritual já começou." };
+  // A regra da primeira participação vale para o próprio participante; a coordenação (permitirAposInicio) pode quitar mesmo assim.
+  if (!permitirAposInicio && !(await jaParticipouAntes(usuario.id, hoje(), evento.$id))) return { erro: "O bônus de aniversário vale a partir da sua segunda participação, depois de ter participado de um ritual." };
   const ano = anoDoBonus(hoje());
   if (!ano) return { erro: "Não foi possível identificar o período do bônus." };
 

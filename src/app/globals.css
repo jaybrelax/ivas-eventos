@@ -3182,18 +3182,39 @@ html[data-tema-ivas="escuro"] .cabecalho-aba-icone.cabecalho-aba-icone[data-tom=
 .capa-particulas { mix-blend-mode: screen; }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* O primeiro quadro do canvas inicia também o cartão e os selos. */
-  .entrada-evento:has(.capa-sol:not([data-animando])) :is(.capa-evento, .etiqueta-evento) {
+  /* O primeiro quadro do canvas inicia o cartão da capa. */
+  .entrada-evento:has(.capa-sol:not([data-animando])) .capa-evento {
     opacity: 0;
   }
   .entrada-evento:has(.capa-sol[data-animando]) .capa-evento {
     animation: entrada-capa 1050ms cubic-bezier(.22,.72,.22,1) backwards;
   }
-  .entrada-evento:has(.capa-sol[data-animando]) .etiqueta-evento {
-    animation: entrada-etiqueta 680ms cubic-bezier(.22,.72,.22,1) 300ms backwards;
+  /* Os selos (tipo, prazo, destaque) entram 1 s depois de a foto começar a se formar, 180 ms um do outro.
+     O gatilho é o atributo data-capa-voando (colocado uma vez pelo CapaEvento e mantido), para a
+     animação terminar mesmo depois de o canvas do sol ser removido. */
+  .entrada-evento:has(.capa-sol):not([data-capa-voando]) .etiqueta-evento {
+    opacity: 0;
   }
-  .entrada-evento:has(.capa-sol[data-animando]) .etiqueta-prazo { animation-delay: 450ms; }
-  .entrada-evento:has(.capa-sol[data-animando]) .etiqueta-destaque { animation-delay: 600ms; }
+  .entrada-evento[data-capa-voando] .etiqueta-evento {
+    animation: entrada-etiqueta 680ms cubic-bezier(.22,.72,.22,1) 1000ms backwards;
+  }
+  /* Celular: tipo e prazo no topo da imagem, destaque embaixo. Desktop: tipo, destaque e prazo em linha. */
+  .entrada-evento[data-capa-voando] .etiqueta-prazo { animation-delay: 1180ms; }
+  .entrada-evento[data-capa-voando] .etiqueta-destaque { animation-delay: 1360ms; }
+  @media (min-width: 768px) {
+    .entrada-evento[data-capa-voando] .etiqueta-destaque { animation-delay: 1180ms; }
+    .entrada-evento[data-capa-voando] .etiqueta-prazo { animation-delay: 1360ms; }
+  }
+  /* O botão de música entra logo depois do último selo. */
+  .entrada-evento:has(.capa-sol):not([data-capa-voando]) .botao-musica-natal { opacity: 0; }
+  .entrada-evento[data-capa-voando] .botao-musica-natal { animation: entrada-etiqueta 680ms cubic-bezier(.22,.72,.22,1) 1540ms backwards; }
+}
+
+/* Desfoque do fundo do topo: leve enquanto a capa não surgiu; aumenta para o valor final na revelação. */
+.fundo-capa-desfoque { filter: blur(12px); }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .fundo-capa-desfoque { transition: filter 1100ms cubic-bezier(.22,.72,.22,1); }
+  .hero-evento:has(.capa-sol:not([data-voando])) .fundo-capa-desfoque { filter: blur(3px); }
 }
 
 @keyframes entrada-capa {
@@ -3201,7 +3222,7 @@ html[data-tema-ivas="escuro"] .cabecalho-aba-icone.cabecalho-aba-icone[data-tom=
   to { opacity: 1; transform: none; border-radius: 1.75rem; }
 }
 @keyframes entrada-etiqueta {
-  from { opacity: 0; transform: translateY(7px) scale(.94); }
+  from { opacity: 0; transform: translateY(14px) scale(.94); }
   to { opacity: 1; transform: none; }
 }
 
@@ -3252,3 +3273,48 @@ html[data-tema-ivas="escuro"] .agenda-busca-toggle.agenda-busca-toggle:not([data
   border-color: rgb(255 255 255 / 0.12) !important;
   color: #e7e5e4 !important;
 }
+
+/* Lista de presença: tag "Debitado" (confirmado com crédito de pacote). O roxo fica só atrás do ícone do ticket
+   e se dissolve em verde até a palavra. */
+.tag-debitado {
+  background: linear-gradient(90deg, #d8c6fb 0, #d8c6fb 17px, #d1fae5 36px, #d1fae5 100%);
+  color: #065f46;
+}
+.tag-debitado svg { color: #6d28d9; }
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-debitado {
+  background: linear-gradient(90deg, rgb(150 105 245 / 0.5) 0, rgb(150 105 245 / 0.4) 17px, rgb(35 147 99 / 0.2) 36px, rgb(35 147 99 / 0.2) 100%) !important;
+  color: #8de0b3 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-debitado svg { color: #d0b6ff !important; }
+
+
+/* Lista de presença: tag do bônus de aniversário em lilás (vence as regras verdes dos temas) */
+html[data-tema-ivas="escuro"][data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario {
+  background-color: rgb(186 148 246 / 0.22) !important;
+  color: #dcc7ff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-tema-ivas="escuro"][data-tema-ivas="escuro"] .lista-presenca-evento .tag-bonus-aniversario svg { color: #dcc7ff !important; }
+
+/* "Debitado": a palavra também vai do roxo ao verde */
+.tag-debitado .texto-debitado {
+  background: linear-gradient(90deg, #7c3aed, #047857);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-debitado .texto-debitado {
+  background: linear-gradient(90deg, #cdb4ff, #8de0b3) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Lista de presença: ícone de anotação, sem fundo e em cinza discreto */
+.icone-anotacao { color: #a8a29e; }
+html[data-tema-ivas="escuro"] .icone-anotacao { color: #8b8794; }

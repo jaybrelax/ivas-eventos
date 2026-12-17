@@ -4,7 +4,7 @@ import { CabecalhoAba } from "./[id]/CabecalhoAba";
 import { createPortal } from "react-dom";
 import { capitalizarNomeProprio } from "@/lib/format";
 import { createContext, Fragment, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Check, ChevronRight, Clock, Crown, Gift, Receipt, Search, Shield, SlidersHorizontal, Sprout, Ticket, UserPlus, Users, X } from "lucide-react";
+import { Check, ChevronRight, Clock, Crown, Gift, NotebookPen, Receipt, Search, Shield, SlidersHorizontal, Sprout, Ticket, UserPlus, Users, X } from "lucide-react";
 import type { ChavePix, FormaPagamento, Sexo, SituacaoPagamento } from "@/lib/types";
 import type { Dose } from "@/lib/doses";
 import type { HistoricoContribuicao } from "@/lib/historico-inscricoes";
@@ -130,16 +130,15 @@ function LiquidoCopo({ pct, animar }: { pct: number; animar: boolean }) {
   );
 }
 
-function ChipsDose({ doses, animar = null, pagamentoNaHora = false }: { doses: Dose[]; animar?: { n: number; tick: number } | null; pagamentoNaHora?: boolean }) {
+function ChipsDose({ doses, animar = null }: { doses: Dose[]; animar?: { n: number; tick: number } | null }) {
   const lista = doses.filter((d) => d.ml > 0);
-  if (!lista.length && !pagamentoNaHora) return null;
+  if (!lista.length) return null;
   return (
     <span className="flex shrink-0 items-center gap-1">
       {lista.map((d) => {
         // O líquido nunca fica abaixo da faixa do número (que é branco), senão ele some na parte clara
         const pct = 38 + Math.min(1, d.ml / 70) * 62;
         return <Fragment key={d.n}>
-          {pagamentoNaHora && d.n === 2 && <TagNaHora />}
           <span
             className={`copo-dose-consumo ${animar?.n === d.n ? "copo-dose-novo" : ""} relative block h-9 w-[26px] overflow-hidden rounded-t-[3px] rounded-b-[8px] border border-[#c9c9c9] bg-gradient-to-b from-[#fbf8f6] to-[#d8a994]`}
             title={`${d.n}ª dose: ${d.ml} ml`}
@@ -148,16 +147,10 @@ function ChipsDose({ doses, animar = null, pagamentoNaHora = false }: { doses: D
             <LiquidoCopo key={animar?.n === d.n ? animar.tick : "fixo"} pct={pct} animar={animar?.n === d.n} />
             <span aria-hidden className="dose-copo-valor absolute inset-x-0 bottom-[2px] text-center text-[13px] leading-none font-semibold tabular-nums text-white">{d.ml}</span>
           </span>
-          {pagamentoNaHora && d.n === 1 && !lista.some((dose) => dose.n === 2) && <TagNaHora />}
         </Fragment>;
       })}
-      {pagamentoNaHora && !lista.length && <TagNaHora />}
     </span>
   );
-}
-
-function TagNaHora() {
-  return <span className="chip tag-pagamento-pendente shrink-0 gap-1 px-2 py-px text-[11px] whitespace-nowrap" title="Pagamento na hora"><Clock size={11} strokeWidth={2.4} aria-hidden />Na hora</span>;
 }
 
 /** Linha marcada na chamada: faixa verde à esquerda e um degradê verde bem sutil. */
@@ -727,7 +720,9 @@ function Linha({
   const dosesLinha = doses ?? p.doses ?? [];
   const temDose = gerenciar && !financeiro && dosesLinha.some((d) => d.ml > 0);
   const duasDosesConsumidas = dosesLinha.filter((d) => d.ml > 0).length >= 2;
-  const mostrarTagPresenca = temContribuicao && !financeiro && !duasDosesConsumidas;
+  const mostrarTagPresenca = temContribuicao && !financeiro;
+  // Com as duas doses registradas os copos ocupam o espaço: a tag da contribuição fica só com o ícone
+  const soIcone = mostrarTagPresenca && duasDosesConsumidas;
   const pagamentoOk = p.pagamento === "pago" || p.pagamento === "credito" || p.pagamento === "aniversario" || p.pagamento === "isento";
   const confirmadoComPacote = p.pagamento === "credito" || (p.pagamento === "pago" && (p.usouPacote || p.forma === "pacote"));
   const conteudo = (
@@ -772,22 +767,31 @@ function Linha({
         )}
       </span>
           {/* Situação da contribuição na lista de presença; após duas doses, os copos ocupam esse espaço. */}
-          {mostrarTagPresenca && p.pagamento === "pendente" && (
-            <span className={`chip tag-pagamento-pendente shrink-0 gap-1 px-2 py-px text-[11px] whitespace-nowrap ${pg.cor}`} title={pg.rotulo}>
-              <IconeStatusContribuicao situacao={p.pagamento} />{pg.rotulo}
+          {mostrarTagPresenca && (p.pagamento === "pendente" || p.pagamento === "na_hora") && (
+            <span className={`chip tag-pagamento-pendente shrink-0 gap-1 py-px text-[11px] whitespace-nowrap ${soIcone ? "px-1.5" : "px-2"} ${PAGAMENTO.pendente.cor}`} title="Pendente" aria-label="Pendente">
+              <IconeStatusContribuicao situacao="pendente" />{!soIcone && "Pendente"}
             </span>
           )}
-          {mostrarTagPresenca && !temDose && (confirmadoComPacote || p.pagamento === "pago") && (
-            <span className="chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 px-2 py-px text-[11px] whitespace-nowrap text-emerald-800" title={confirmadoComPacote ? "Confirmado com pacote" : "Contribuído"} aria-label={confirmadoComPacote ? "Confirmado com pacote" : "Contribuído"}>
-              {confirmadoComPacote ? <Ticket size={11} strokeWidth={2.3} aria-hidden /> : <Check size={11} aria-hidden />}{confirmadoComPacote ? "Confirmado" : "Contribuído"}
+          {/* Participação com anotação interna: ícone discreto à esquerda da tag da contribuição (só para a gestão) */}
+          {gerenciar && !financeiro && !!p.anotacao?.trim() && (
+            <span className="icone-anotacao inline-flex shrink-0 items-center justify-center" title="Esta participação tem anotação" aria-label="Esta participação tem anotação"><NotebookPen size={14} strokeWidth={2} aria-hidden /></span>
+          )}
+          {mostrarTagPresenca && confirmadoComPacote && (
+            <span className={`chip tag-debitado shrink-0 gap-1 py-px text-[11px] whitespace-nowrap ${soIcone ? "px-1.5" : "px-2"}`} title={`Confirmado com pacote${p.creditoRotulo ? ` (${p.creditoRotulo})` : ""}`} aria-label={`Confirmado com pacote${p.creditoRotulo ? `, ${p.creditoRotulo}` : ""}`}>
+              <Ticket size={11} strokeWidth={2.3} aria-hidden />{!soIcone && <span className="texto-debitado">Pacote{p.creditoRotulo ? ` ${p.creditoRotulo}` : ""}</span>}
+            </span>
+          )}
+          {mostrarTagPresenca && !confirmadoComPacote && p.pagamento === "pago" && (
+            <span className={`chip tag-confirmado-pacote shrink-0 gap-1 bg-emerald-100 py-px text-[11px] whitespace-nowrap text-emerald-800 ${soIcone ? "px-1.5" : "px-2"}`} title="Contribuído" aria-label="Contribuído">
+              <Check size={11} aria-hidden />{!soIcone && "Contribuído"}
             </span>
           )}
           {mostrarTagPresenca && p.pagamento === "aniversario" && (
-            <span className="chip tag-bonus-aniversario shrink-0 gap-1 bg-emerald-100 px-2 py-px text-[11px] whitespace-nowrap text-emerald-800" title="Confirmado com bônus de aniversário" aria-label="Confirmado com bônus de aniversário">
-              <Gift size={11} strokeWidth={2.3} aria-hidden />Bônus
+            <span className={`chip tag-bonus-aniversario shrink-0 gap-1 bg-violet-100 py-px text-[11px] whitespace-nowrap text-violet-800 ${soIcone ? "px-1.5" : "px-2"}`} title="Confirmado com bônus de aniversário" aria-label="Confirmado com bônus de aniversário">
+              <Gift size={11} strokeWidth={2.3} aria-hidden />{!soIcone && "Bônus"}
             </span>
           )}
-      {gerenciar && !financeiro && <ChipsDose doses={dosesLinha} animar={animar} pagamentoNaHora={mostrarTagPresenca && p.pagamento === "na_hora"} />}
+      {gerenciar && !financeiro && <ChipsDose doses={dosesLinha} animar={animar} />}
       {/* A situação da contribuição só aparece na aba Financeiro: o valor na ponta direita */}
       {financeiro && temContribuicao && <ValorContribuicao p={p} esperado={esperado} />}
     </>

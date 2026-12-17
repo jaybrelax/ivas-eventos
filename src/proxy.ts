@@ -19,5 +19,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!login|cadastro|aguardando-aprovacao|_next|favicon.ico|icon|apple-icon|api/arquivo|api/og|api/auth|api/cron|evento|ritual|privacidade|termos|como-usar|fundo_login|manifest.webmanifest|admin-app.webmanifest|sw.js|offline).*)"],
+  matcher: ["/((?!login|cadastro|aguardando-aprovacao|_next|favicon.ico|icon|apple-icon|api/arquivo|api/og|api/auth|api/cron|evento|ritual|privacidade|termos|como-usar|audio|fundo_login|manifest.webmanifest|admin-app.webmanifest|sw.js|offline).*)"],
 };

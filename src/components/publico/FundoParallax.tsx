@@ -44,7 +44,7 @@ export function FundoParallax({ src }: { src: string }) {
         ref={ref}
         src={src}
         alt=""
-        className="absolute inset-x-0 -top-[60%] h-[160%] w-full scale-105 object-cover opacity-30 blur-md will-change-transform"
+        className="absolute inset-x-0 -top-[60%] h-[160%] w-full scale-105 object-cover fundo-capa-desfoque opacity-30 will-change-transform"
       />
     </div>
   );

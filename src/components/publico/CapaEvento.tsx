@@ -90,6 +90,7 @@ function CapaAnimada({ corCapa, src, srcSet, sizes, alt }: Props) {
             if (p >= 1) return mostrar();
             // Sinaliza ao CSS que a foto começou a surgir: fundo e sombra do card entram em fade.
             canvas.dataset.voando = "true";
+            foto.closest(".entrada-evento")?.setAttribute("data-capa-voando", "");
             desenharSol(t, cores, p);
             // A foto é revelada por uma máscara circular de borda suave que cresce a partir do centro.
             const e = 1 - (1 - smooth(p, 0, 1)) ** 3;

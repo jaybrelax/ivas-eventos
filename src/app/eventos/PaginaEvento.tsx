@@ -244,7 +244,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
 
       {/* ───────── Hero: capa + título + dados essenciais ───────── */}
       <section
-        className={`relative isolate overflow-hidden text-white ${evento.cor_capa ? "" : "bg-gradient-to-br from-mata-900 via-mata-950 to-[#120a1c]"}`}
+        className={`hero-evento relative isolate overflow-hidden text-white ${evento.cor_capa ? "" : "bg-gradient-to-br from-mata-900 via-mata-950 to-[#120a1c]"}`}
         // Degradê da cor predominante da capa (calculada ao salvar) até o preto
         style={evento.cor_capa ? { background: `linear-gradient(135deg, ${evento.cor_capa} 0%, color-mix(in oklab, ${evento.cor_capa} 45%, #000) 55%, #050307 100%)` } : undefined}
       >

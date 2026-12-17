@@ -195,6 +195,9 @@ export function ModalInscricao({
 
   const c = p.contato;
   const situacao = SITUACAO_CONTRIBUICAO[p.pagamento];
+  // "Na hora" ainda é contribuição em aberto: a tag do cabeçalho é a mesma de pendente
+  const tagSituacao: SituacaoPagamento = p.pagamento === "na_hora" ? "pendente" : p.pagamento;
+  const IconeTag = SITUACAO_CONTRIBUICAO[tagSituacao].Icone;
   const pago = p.pagamento === "pago";
   // Isenção não exige comprovante, mesmo se houver um anexo antigo.
   // Isenção compartilha o tom violeta da tag; os demais estados mantêm sua cor semântica.
@@ -456,7 +459,7 @@ export function ModalInscricao({
                   <h4 className="text-sm font-semibold text-stone-900">Contribuição</h4>
                   {!contribAberta && (
                     <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
-                    <span className={`modal-status-tag modal-status-${p.pagamento} ${p.pagamento === "isento" ? "tag-isento" : ""} inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${situacao.cor}`}><situacao.Icone size={11} aria-hidden /> {situacao.rotulo}{pago && formaRotulo ? ` · ${formaRotulo}` : ""}</span>
+                    <span className={`modal-status-tag modal-status-${tagSituacao} ${p.pagamento === "isento" ? "tag-isento" : ""} inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${tagSituacao === p.pagamento ? situacao.cor : SITUACAO_CONTRIBUICAO[tagSituacao].cor}`}><IconeTag size={11} aria-hidden /> {SITUACAO_CONTRIBUICAO[tagSituacao].rotulo}{pago && formaRotulo ? ` · ${formaRotulo}` : ""}</span>
                     {p.pagamento === "aniversario" ? null : p.pagamento === "credito" ? <span className="font-semibold text-stone-800">1 crédito{p.creditoRotulo ? ` · ${p.creditoRotulo}` : ""}</span> : p.usouPacote ? <span className="font-semibold text-stone-800">Pacote{p.pacoteObs ? ` ${p.pacoteObs}` : ""}</span> : (p.valor ?? dados.valorContribuicao) != null && <span className="font-semibold tabular-nums text-stone-800">{formatoReal((p.valor ?? dados.valorContribuicao) as number)}</span>}
                   </p>
                   )}
