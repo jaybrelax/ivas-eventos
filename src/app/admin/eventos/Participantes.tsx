@@ -747,6 +747,9 @@ function Linha({
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className="truncate text-sm font-medium text-stone-800">{p.nome}</span>
+          {gerenciar && p.contato && !p.contato.telefone?.trim() && (
+            <span className="sem-telefone shrink-0 text-[11px] font-medium whitespace-nowrap">(sem telefone)</span>
+          )}
           {/* Primeira vez em um ritual: tag logo à direita do nome */}
           {gerenciar && !financeiro && p.primeiraVez && (
             <span className="chip tag-primeira-vez shrink-0 gap-1 bg-sky-50 px-2 py-px text-[11px] font-bold tracking-wide whitespace-nowrap text-sky-800 uppercase" title="Primeira vez em um ritual">

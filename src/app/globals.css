@@ -3381,3 +3381,7 @@ html[data-tema-ivas="escuro"] .lista-presenca-evento .tag-pagamento-pendente svg
 .lista-presenca-evento .tag-isento,
 .tag-fin,
 .modal-status-tag { opacity: 0.8; }
+
+/* Participante sem telefone cadastrado: vermelho quente discreto. */
+.sem-telefone { color: #e8432b; }
+html[data-tema-ivas="escuro"] .sem-telefone { color: #ff7a63; }
