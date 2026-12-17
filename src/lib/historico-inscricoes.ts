@@ -24,20 +24,24 @@ export type RegistroHistorico = {
 export type HistoricoContribuicao = {
   id: string;
   inscricaoId: string;
-  acao: "pagamento_confirmado" | "pagamento_isento" | "pagamento_reaberto";
+  acao: "pagamento_confirmado" | "pagamento_isento" | "pagamento_reaberto" | "inscricao" | "inclusao";
   em: string;
   por: string;
+  /** Função de quem fez a ação (guardião = monitor); só preenchida quando o usuário é conhecido. */
+  porFuncao?: string | null;
+  /** Quem fez a ação é a própria pessoa da inscrição. */
+  porOProprio?: boolean;
   valor: number | null;
   pagamentoDe: string | null;
 };
 
 type LinhaHistorico = RegistroHistorico & { $id: string; $createdAt: string };
-const ACOES_CONTRIBUICAO = new Set<AcaoHistorico>(["pagamento_confirmado", "pagamento_isento", "pagamento_reaberto"]);
+const ACOES_CONTRIBUICAO = new Set<AcaoHistorico>(["pagamento_confirmado", "pagamento_isento", "pagamento_reaberto", "inscricao", "inclusao"]);
 
 /** Lê a trilha de contribuições de um evento ou participante, com o responsável por cada ação. */
 export async function historicoContribuicoes(
   filtro: { eventoId: string } | { usuarioId: string },
-  usuarios: Map<string, { nome: string }>,
+  usuarios: Map<string, { nome: string; funcao?: string | null }>,
 ): Promise<Record<string, HistoricoContribuicao[]>> {
   const campo = "eventoId" in filtro ? "evento_id" : "usuario_id";
   const id = "eventoId" in filtro ? filtro.eventoId : filtro.usuarioId;
@@ -55,6 +59,7 @@ export async function historicoContribuicoes(
         (porInscricao[row.inscricao_id] ??= []).push({
           id: row.$id, inscricaoId: row.inscricao_id, acao: row.acao as HistoricoContribuicao["acao"],
           em: row.$createdAt, por: usuarios.get(row.por)?.nome ?? `Usuário ${row.por}`,
+          porFuncao: usuarios.get(row.por)?.funcao ?? null, porOProprio: row.por === row.usuario_id,
           valor: row.valor ?? null, pagamentoDe: row.pagamento_de ?? null,
         });
       }

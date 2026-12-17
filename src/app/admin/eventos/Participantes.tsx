@@ -532,7 +532,7 @@ export function Participantes({ dados, semResumo = false, equipe = [], guardioes
               </li>
             ))}
             {equipeOrdenada.length > 0 && confirmados.some((p) => !papelDe.has(p.id)) && (
-              <li aria-hidden className="px-1.5 pt-3 pb-1 text-xs font-semibold tracking-wider text-stone-400 uppercase">Participantes <span className="tabular-nums">({confirmados.filter((p) => !papelDe.has(p.id)).length})</span></li>
+              <li aria-hidden className="mx-1 border-b border-stone-200 px-0.5 pt-3 pb-1.5 text-xs font-semibold tracking-wider text-stone-400 uppercase">Participantes <span className="tabular-nums">({confirmados.filter((p) => !papelDe.has(p.id)).length})</span></li>
             )}
             {confirmados.filter((p) => !papelDe.has(p.id)).map((p) => (
               <Linha key={p.id} p={p} {...dosesDaLinha(p.id, p.doses)} novo={destacado === p.id} guardiao={ehGuardiao.has(p.id)} mestre={ehMestre.has(p.id)} temContribuicao={dados.temContribuicao} gerenciar={dados.gerenciar} financeiro={financeiro} esperado={dados.valorContribuicao} chamada={ehMarcavel(p.id)} presente={presentes.has(p.id)} abrir={() => (ehMarcavel(p.id) ? marcar(p.id) : setAberta(p.inscricaoId))} />
@@ -724,8 +724,7 @@ function Linha({
   const duasDosesConsumidas = dosesLinha.filter((d) => d.ml > 0).length >= 2;
   const mostrarTagPresenca = temContribuicao && !financeiro;
   // Com as duas doses registradas os copos ocupam o espaço: a tag da contribuição fica só com o ícone
-  // Soldados da luz (mestres e guardiões) mantêm as tags inteiras
-  const soIcone = mostrarTagPresenca && duasDosesConsumidas && !papel && !mestre && !guardiao;
+  const soIcone = mostrarTagPresenca && duasDosesConsumidas;
   // A tag do Pix nunca encolhe
   const soIconeForma = soIcone && p.forma !== "pix";
   const pagamentoOk = p.pagamento === "pago" || p.pagamento === "credito" || p.pagamento === "aniversario" || p.pagamento === "isento";
@@ -752,7 +751,7 @@ function Linha({
             </span>
           )}
           {/* Cargo (mestre/guardião) logo à direita do nome */}
-          {papel && <SeloPapel papel={papel} sexo={p.contato?.sexo} soIcone={temDose} />}
+          {papel && <SeloPapel papel={papel} sexo={p.contato?.sexo} />}
           {/* Guardião que veio como participante (não está na guarnição deste ritual): só o escudo */}
           {mestre && !papel && (
             <span title="Mestre" className="shrink-0 text-mata-700">

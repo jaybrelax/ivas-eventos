@@ -216,7 +216,12 @@ export function ModalInscricao({
     { chave: "nascimento", ordem: 2, Icone: CalendarDays, rotulo: "Data de nascimento", valor: c.nascimento ? c.nascimento.split("-").reverse().join("/") : null, href: null, externo: false, vazio: "Não informada" },
     { chave: "cidade", ordem: 3, Icone: MapPin, rotulo: "Cidade", valor: local || null, href: null, externo: false, vazio: "Não informada" },
   ] : [];
-  const acoesContribuicao = p.historicoContribuicao ?? [];
+  const acoesContribuicao = (p.historicoContribuicao ?? []).filter((a) => a.acao !== "inscricao" && a.acao !== "inclusao");
+  // Quem fez a inscrição: a própria pessoa, o monitor (guardião responsável) ou a coordenação
+  const origemInscricao = (p.historicoContribuicao ?? []).filter((a) => a.acao === "inscricao" || a.acao === "inclusao").sort((a, b) => Date.parse(a.em) - Date.parse(b.em))[0];
+  const detalheInscricao = !origemInscricao ? undefined
+    : origemInscricao.acao === "inscricao" || origemInscricao.porOProprio ? "Feita pelo participante"
+    : `${origemInscricao.porFuncao === "guardiao" ? "Feita pelo monitor" : "Feita pela coordenação"} · ${origemInscricao.por}`;
   // Linha do tempo: doses, contribuição, inscrição e cadastro, do mais recente ao mais antigo
   const linhaDoTempo = ([
     ...dosesTela.filter((d) => d.ml > 0 && d.em).map((d) => ({
@@ -233,7 +238,7 @@ export function ModalInscricao({
     })),
     ...(pago && p.pagoEm && !acoesContribuicao.some((acao) => acao.acao === "pagamento_confirmado") ? [{ chave: "pago-legado", em: p.pagoEm, Icone: CheckCircle2, cor: "bg-emerald-100 text-emerald-700", fundo: undefined, titulo: "Contribuição confirmada", detalhe: [p.valor != null ? formatoReal(p.valor) : null, "Responsável não registrado"].filter(Boolean).join(" · ") }] : []),
     ...(p.informadoEm ? [{ chave: "informado", em: p.informadoEm, Icone: Receipt, cor: "bg-amber-100 text-amber-700", fundo: undefined, titulo: "Contribuição informada", detalhe: undefined }] : []),
-    { chave: "inscricao", em: p.inscritoEm, Icone: CalendarClock, cor: "bg-mata-100 text-mata-700", fundo: undefined, titulo: "Inscrição", detalhe: undefined },
+    { chave: "inscricao", em: p.inscritoEm, Icone: CalendarClock, cor: "bg-mata-100 text-mata-700", fundo: undefined, titulo: "Inscrição", detalhe: detalheInscricao },
     ...(c ? [{ chave: "cadastro", em: c.desde, Icone: UserRound, cor: "bg-stone-100 text-stone-600", fundo: undefined, titulo: "Cadastro", detalhe: undefined }] : []),
   ] as { chave: string; em: string; Icone: typeof Mail; cor: string; fundo?: string; titulo: string; detalhe?: string }[])
     .sort((a, b) => Date.parse(b.em) - Date.parse(a.em))
