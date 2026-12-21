@@ -5,8 +5,7 @@ import { Music, VolumeX } from "lucide-react";
 
 /**
  * Efeito natalino temporário da página pública de um ritual: neve caindo atrás da capa
- * e "Noite Feliz" (Franz Gruber, 1818, domínio público) em caixinha de música, tocada a partir
- * de um MP3 leve em /audio/noite-feliz.mp3 (gerado de uma síntese própria, sem direitos autorais).
+ * e música de fundo a partir do arquivo enviado em /audio/natal-bg.opus.
  * Os navegadores só liberam som depois de um toque/clique: a música começa na primeira
  * interação com a página, e o botão flutuante liga/desliga (preferência salva no aparelho).
  */
@@ -171,8 +170,8 @@ export function NeveNatal() {
 }
 
 // ── Música ────────────────────────────────────────────────────────────────────────────────────
-// Arquivo leve (MP3 mono, ~175 KB, 45 s) gerado a partir da síntese da caixinha de música; toca em loop.
-const ARQUIVO = "/audio/noite-feliz.mp3";
+// Áudio natalino enviado pelo instituto (Opus estéreo, ~607 KB, 41 s); toca em loop.
+const ARQUIVO = "/audio/natal-bg.opus";
 const VOLUME = .55;
 
 function criarCaixinha() {
