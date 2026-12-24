@@ -290,7 +290,6 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                 {etiquetaTipo}
                 {etiquetaDestaque}
                 {etiquetaPrazo}
-                {podeEditar && <MenuAdminEvento gerenciarHref={gerenciarHref} editarHref={editarHref} titulo={evento.titulo} className="ml-auto" />}
               </div>
 
               <h1 className="font-display text-[32px] leading-[1.08] font-bold tracking-tight text-balance text-white sm:text-5xl md:mt-5 md:text-[2.5rem] lg:text-[3.4rem]">
@@ -310,7 +309,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
 
               {/* Dados essenciais em uma faixa */}
               <div className="relative mt-6 sm:mt-8">
-                <dl className="grid grid-cols-[2fr_3fr] overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-white/12 backdrop-blur-md lg:grid-cols-[1.45fr_0.8fr_1fr]">
+                <dl className={`relative z-20 grid grid-cols-[2fr_3fr] rounded-2xl bg-white/[0.06] ring-1 ring-white/12 backdrop-blur-md lg:grid-cols-[1.45fr_0.8fr_1fr]`}>
                   {[
                     { Icone: CalendarDays, rotulo: "Data", valor: dataExtenso },
                     { Icone: Clock, rotulo: "Início", valor: `${evento.hora_inicio.replace(":", "h")}` },
@@ -318,7 +317,7 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                   ].map(({ Icone, rotulo, valor }, i) => (
                     <div
                       key={rotulo}
-                      className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${i === 0 && podeEditar ? "max-md:pr-14" : ""} ${
+                      className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${
                         // celular: data na linha toda, início e local lado a lado
                         ["col-span-2 border-b border-white/10 lg:col-span-1 lg:border-b-0", "border-r border-white/10 lg:border-x", ""][i]
                       }`}
@@ -328,10 +327,10 @@ export async function PaginaEvento({ evento, abrirParticipacao = false, abrirPag
                         <dt className="text-[11px] font-medium tracking-wider text-white/50 uppercase">{rotulo}</dt>
                         <dd className="text-[15px] leading-snug font-semibold text-white first-letter:uppercase">{valor}</dd>
                       </div>
+                      {i === 0 && podeEditar && <MenuAdminEvento gerenciarHref={gerenciarHref} editarHref={editarHref} titulo={evento.titulo} className="ml-auto shrink-0" />}
                     </div>
                   ))}
                 </dl>
-                {podeEditar && <MenuAdminEvento gerenciarHref={gerenciarHref} editarHref={editarHref} titulo={evento.titulo} className="absolute top-2 right-2 z-20 md:hidden" />}
               </div>
 
               <div className="mt-6 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
